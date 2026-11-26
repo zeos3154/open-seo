@@ -119,4 +119,7 @@ export const keywordResearchMessages: Record<string, string> = {
 
   // Empty state
   "Not enough keyword data for this query yet": "该查询暂无足够的关键词数据",
+  "Enter a keyword, or a pattern like best * for dogs":
+    "输入关键词，或输入 best * for dogs 这样的模式",
+  "Loading SERP results": "正在加载搜索结果",
 };

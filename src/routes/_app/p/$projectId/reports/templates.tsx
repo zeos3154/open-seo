@@ -20,8 +20,10 @@ import {
 } from "@/serverFunctions/reportTemplates";
 import type { ReportTemplate } from "@/types/schemas/report-templates";
 import { useT } from "@/client/lib/i18n";
+import { pageHead } from "@/client/lib/pageHead";
 
 export const Route = createFileRoute("/_app/p/$projectId/reports/templates")({
+  head: () => pageHead("Report templates"),
   component: ReportTemplatesPage,
 });
 

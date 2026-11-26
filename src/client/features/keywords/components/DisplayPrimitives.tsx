@@ -29,9 +29,12 @@ export type SortDir = "asc" | "desc";
 export function AreaTrendChart({
   trend,
   label = "Search volume",
+  className = "h-[210px]",
 }: {
   trend: MonthlySearch[];
   label?: string;
+  /** Height utility for the chart. */
+  className?: string;
 }) {
   const t = useT();
   const last12 = lastTwelveMonths(trend);
@@ -50,7 +53,7 @@ export function AreaTrendChart({
           searchVolume: { label: chartLabel, color: "var(--color-primary)" },
         } satisfies ChartConfig
       }
-      className="h-[210px]"
+      className={className}
       aria-label={t("{label} trend chart", { label: chartLabel })}
     >
       <AreaChart

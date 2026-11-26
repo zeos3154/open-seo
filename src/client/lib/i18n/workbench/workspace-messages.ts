@@ -10,6 +10,11 @@ export const workspaceMessages: Record<string, string> = {
   "DataForSEO isn't set up on your Every App gateway yet. An owner or admin sets it with":
     "你的 Every App 网关尚未配置 DataForSEO。所有者或管理员可以使用以下命令设置：",
   ". Steps on the": "。具体步骤见",
+  ", or": "，或",
+  "to use treg instead. Steps on the": "改用 treg。操作步骤请见",
+  "An owner or admin sets it on your Every App gateway with":
+    "所有者或管理员可在 Every App 网关中使用以下命令设置",
+  "to use treg instead.": "改用 treg。",
   "help page": "帮助页面",
   "Setup needed: add your DataForSEO API key to use OpenSEO features. See the quick steps on the":
     "需要完成设置：添加你的 DataForSEO API 密钥才能使用 OpenSEO 功能。快速步骤见",
@@ -98,6 +103,15 @@ export const workspaceMessages: Record<string, string> = {
     "把以上任意结果保存为“报告”页面中的报告。",
 
   // Settings: MCP connections / API keys / privacy
+  "Your account, teammates and AI connections are managed on Every App.":
+    "请在 Every App 中管理账号、团队成员和 AI 连接。",
+  "Open Every App": "打开 Every App",
+  "AI clients signed in to OpenSEO with OAuth or added through Stripe Projects.":
+    "通过 OAuth 登录 OpenSEO 或通过 Stripe Projects 添加的 AI 客户端。",
+  "Stripe can't create new keys, and the keys it created stop working. Run stripe projects add openseo/api to connect again.":
+    "Stripe 将无法创建新密钥，此前创建的密钥也会失效。运行 stripe projects add openseo/api 重新连接。",
+  "Ask your AI agent for an SEO audit or a competitor analysis and its report is saved here.":
+    "请你的 AI 智能体运行 SEO 审计或竞争对手分析，报告会保存在这里。",
   "Connected agents": "已连接的智能体",
   "AI clients signed in to OpenSEO with OAuth.":
     "通过 OAuth 登录 OpenSEO 的 AI 客户端。",
@@ -111,6 +125,8 @@ export const workspaceMessages: Record<string, string> = {
   "Disconnect “{name}”?": "断开“{name}”的连接？",
   "It will have to sign in to OpenSEO again.": "它将需要重新登录 OpenSEO。",
   "API keys": "API 密钥",
+  "API key": "API 密钥",
+  "Claude Code on laptop": "笔记本上的 Claude Code",
   "Authenticate MCP clients when OAuth doesn't work":
     "在 OAuth 不可用时为 MCP 客户端做身份验证",
   "Use this for remote agents like Hermes where the normal login flow doesn't work.":

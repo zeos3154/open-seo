@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { getLocalScan } from "@/serverFunctions/local-seo";
 import { EmptyState } from "@/client/components/EmptyState";
 import {
@@ -14,9 +15,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/client/components/ui/table";
-import { LocalPointStatus } from "@/shared/local-seo";
-import { useT } from "@/client/lib/i18n";
+import { type DistanceUnit, formatDistance } from "@/shared/distance-unit";
+import { LocalPointStatus, localPointOffsetKm } from "@/shared/local-seo";
 import type { LocalGridDisplayPoint } from "./LocalRankGrid";
+import { useDistanceUnit } from "./useDistanceUnit";
 
 type PointResult = Awaited<ReturnType<typeof getLocalScan>>["results"][number];
 
@@ -25,23 +27,23 @@ export function LocalPointResults({
   results,
   cid,
   placeId,
-  gridSize,
-  spacingKm,
+  center,
 }: {
   point: LocalGridDisplayPoint;
   results: PointResult[];
   cid: string | null;
   placeId: string | null;
-  gridSize: number;
-  spacingKm: number;
+  /** The center of this check's grid. The tracker's center can move later. */
+  center: { latitude: number; longitude: number };
 }) {
   const t = useT();
+  const unit = useDistanceUnit();
   return (
     <Card className="h-full min-h-0 min-w-0 gap-0 overflow-hidden py-0 shadow-none">
       <CardHeader className="shrink-0 items-center gap-2 px-4 py-3">
         <CardTitle className="text-sm">{t("Results")}</CardTitle>
         <CardAction className="row-span-1 self-center text-xs text-muted-foreground">
-          {searchedFrom(point, gridSize, spacingKm, t)}
+          {searchedFrom(point, center, unit, t)}
         </CardAction>
       </CardHeader>
       <div className="min-h-0 flex-1 overflow-y-auto border-t border-border">
@@ -112,21 +114,21 @@ export function LocalPointResults({
   );
 }
 
-/** Where a point's search ran, e.g. "Searched 2 km north, 2 km west of your listing". */
+/** Where a point's search ran, e.g. "Searched 2 km north, 2 km west of the center". */
 function searchedFrom(
   point: LocalGridDisplayPoint,
-  gridSize: number,
-  spacingKm: number,
-  t: (key: string, vars?: Record<string, string | number>) => string,
+  center: { latitude: number; longitude: number },
+  unit: DistanceUnit,
+  t: ReturnType<typeof useT>,
 ) {
-  const center = (gridSize - 1) / 2;
-  const north = (center - point.row) * spacingKm;
-  const east = (point.col - center) * spacingKm;
+  const { north, east } = localPointOffsetKm(center, point);
   const parts = [
-    north && `${Math.abs(north)} km ${north > 0 ? t("north") : t("south")}`,
-    east && `${Math.abs(east)} km ${east > 0 ? t("east") : t("west")}`,
+    north &&
+      `${formatDistance(Math.abs(north), unit)} ${north > 0 ? t("north") : t("south")}`,
+    east &&
+      `${formatDistance(Math.abs(east), unit)} ${east > 0 ? t("east") : t("west")}`,
   ].filter(Boolean);
   return parts.length
-    ? t("Searched {parts} of your listing", { parts: parts.join(", ") })
-    : t("Searched from your listing");
+    ? t("Searched {parts} of the center", { parts: parts.join(", ") })
+    : t("Searched from the center");
 }

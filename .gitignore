@@ -52,3 +52,6 @@ dist/
 .cloudflare/
 .agent-slug
 CLAUDE.local.md
+
+# built by `stripe apps upload`
+deploy/stripe-app/.build/

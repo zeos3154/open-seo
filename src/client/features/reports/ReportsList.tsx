@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { FileText, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { ReportIllustration } from "@/client/components/EmptyIllustrations";
 import { EmptyState } from "@/client/components/EmptyState";
+import { Button } from "@/client/components/ui/button";
 import { RowActionsMenu } from "@/client/components/RowActionsMenu";
 import { DropdownMenuItem } from "@/client/components/ui/dropdown-menu";
 import {
@@ -31,11 +33,20 @@ export function ReportsList({
   if (reports.length === 0) {
     return (
       <EmptyState
-        icon={FileText}
+        illustration={<ReportIllustration />}
         title={t("No reports yet")}
         description={t(
-          "Run an OpenSEO skill such as seo-audit from Claude Code or Codex and the report will appear here.",
+          "Ask your AI agent for an SEO audit or a competitor analysis and its report is saved here.",
         )}
+        action={
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<Link to="/ai" />}
+          >
+            {t("Set up your agent")}
+          </Button>
+        }
       />
     );
   }

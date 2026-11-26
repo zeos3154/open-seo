@@ -22,13 +22,17 @@ import {
   MIN_PAGES,
 } from "@/client/features/audit/launch/types";
 import type { useLaunchController } from "@/client/features/audit/launch/useLaunchController";
+import { ExcludePathsField } from "@/client/features/audit/launch/ExcludePathsField";
 import { getFieldError, getFormError } from "@/client/lib/forms";
 import {
   isEveryAppClientAuthMode,
   isHostedClientAuthMode,
 } from "@/lib/auth-mode";
 import { PAID_MAX_AUDIT_PAGES } from "@/shared/audit-limits";
-import { renderingEstimateText } from "@/shared/audit-rendering";
+import {
+  RENDERING_COST_NOTE,
+  renderingCostUsd,
+} from "@/shared/audit-rendering";
 import { SUBSCRIBE_ROUTE } from "@/shared/billing";
 import { useT } from "@/client/lib/i18n";
 
@@ -113,6 +117,7 @@ export function LaunchFormCard({
               />
             </div>
           </div>
+          <ExcludePathsField launchForm={launchForm} />
         </form>
 
         <LaunchErrors launchForm={launchForm} outOfCredits={outOfCredits} />
@@ -250,9 +255,12 @@ function RenderingOptions({
           {({ renderJavaScript, maxPagesInput }) =>
             renderJavaScript ? (
               <FieldDescription>
-                {renderingEstimateText(
-                  clampMaxPagesInput(maxPagesInput, maxPagesLimit),
-                )}
+                {t("Costs up to {cost}.", {
+                  cost: renderingCostUsd(
+                    clampMaxPagesInput(maxPagesInput, maxPagesLimit),
+                  ),
+                })}{" "}
+                {t(RENDERING_COST_NOTE)}
               </FieldDescription>
             ) : null
           }

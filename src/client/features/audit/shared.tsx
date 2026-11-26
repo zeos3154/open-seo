@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   AlertCircle,
+  Ban,
   CheckCircle,
   FileWarning,
   Info,
@@ -12,8 +13,10 @@ import { cn } from "cn";
 import { Badge } from "@/client/components/ui/badge";
 import { Spinner } from "@/client/components/ui/spinner";
 import { getAuditCapabilities } from "@/serverFunctions/audit";
-import { currentLocale, useT } from "@/client/lib/i18n";
+import { useT } from "@/client/lib/i18n";
 import type { IssueSeverity } from "@/shared/audit-issues";
+import { AuditStatus } from "@/shared/audit-status";
+import { parseDbTimestamp } from "@/client/lib/db-timestamp";
 
 export function extractPathname(url: string): string {
   try {
@@ -31,18 +34,8 @@ export function extractHostname(url: string): string {
   }
 }
 
-// SQLite's current_timestamp default is UTC but has no timezone marker; treat
-// it as UTC rather than letting the browser parse it as local time.
-function parseTimestamp(dateStr: string): Date {
-  return new Date(
-    /^\d{4}-\d{2}-\d{2} /.test(dateStr)
-      ? `${dateStr.replace(" ", "T")}Z`
-      : dateStr,
-  );
-}
-
 export function formatDate(dateStr: string): string {
-  return parseTimestamp(dateStr).toLocaleDateString(currentLocale(), {
+  return parseDbTimestamp(dateStr).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -50,7 +43,7 @@ export function formatDate(dateStr: string): string {
 }
 
 export function formatStartedAt(dateStr: string): string {
-  return parseTimestamp(dateStr).toLocaleString(currentLocale(), {
+  return parseDbTimestamp(dateStr).toLocaleString("en-US", {
     month: "short",
     day: "numeric",
     hour: "numeric",
@@ -58,9 +51,9 @@ export function formatStartedAt(dateStr: string): string {
   });
 }
 
-export function StatusBadge({ status }: { status: string }) {
+export function StatusBadge({ status }: { status: AuditStatus }) {
   const t = useT();
-  if (status === "running") {
+  if (status === AuditStatus.Running) {
     return (
       <Badge variant="info">
         <Spinner /> {t("Running")}
@@ -68,10 +61,18 @@ export function StatusBadge({ status }: { status: string }) {
     );
   }
 
-  if (status === "completed") {
+  if (status === AuditStatus.Completed) {
     return (
       <Badge variant="success">
         <CheckCircle /> {t("Done")}
+      </Badge>
+    );
+  }
+
+  if (status === AuditStatus.Refused) {
+    return (
+      <Badge variant="destructive">
+        <Ban /> Blocked
       </Badge>
     );
   }

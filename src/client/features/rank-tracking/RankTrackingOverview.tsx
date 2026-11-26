@@ -27,6 +27,7 @@ import {
   TrendEmptyState,
   TrendRangeToggle,
 } from "./RankTrackingTrendChart";
+import { parseDbTimestamp } from "@/client/lib/db-timestamp";
 
 // Bucket labels are English source text; the legend and chart config
 // translate at render so a locale switch updates the mounted chart.
@@ -41,7 +42,7 @@ const BUCKETS = [
     key: "notChecked",
     label: "Not checked",
     color: "#d1d5db",
-    hint: "Check failed, no position recorded.",
+    hint: "No result from Google on this check.",
   },
 ] as const;
 
@@ -78,7 +79,7 @@ export function RankTrackingOverview({
   const chartData = useMemo(
     () =>
       (trend ?? []).map((p) => ({
-        checkedAt: new Date(p.checkedAt).getTime(),
+        checkedAt: parseDbTimestamp(p.checkedAt).getTime(),
         top3: p.top3,
         top4to10: p.top4to10,
         top11to20: p.top11to20,

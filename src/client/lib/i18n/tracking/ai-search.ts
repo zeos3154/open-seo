@@ -190,4 +190,7 @@ export const aiSearchMessages: Record<string, string> = {
   "no web search": "未联网搜索",
   "no {brand}": "未提及 {brand}",
   "Loading answers": "正在加载回答",
+  "See what AI says about your market": "查看 AI 如何评价你的市场",
+  "Each model's answer comes with the sources it cited.":
+    "每个模型的回答都会附上引用来源。",
 };

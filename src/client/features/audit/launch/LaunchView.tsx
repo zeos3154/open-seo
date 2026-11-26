@@ -7,7 +7,7 @@ import { useHostedPlanGate } from "@/client/features/billing/HostedPlanGate";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import {
   RENDERING_COST_NOTE,
-  renderingCostText,
+  renderingCostUsd,
 } from "@/shared/audit-rendering";
 import { useT } from "@/client/lib/i18n";
 
@@ -96,7 +96,7 @@ function LargeCrawlDialog({
           {t(RENDERING_COST_NOTE)}
           {t(" Rendered audits can take longer than regular audits.")}
           <span className="mt-3 block font-semibold text-foreground">
-            {renderingCostText(pages)}
+            {t("Costs up to {cost}.", { cost: renderingCostUsd(pages) })}
           </span>
         </>
       ) : (

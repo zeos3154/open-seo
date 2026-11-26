@@ -1,34 +1,32 @@
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 
-/**
- * Custom-domain decision for the self-host stage, extracted from
- * alchemy.run.ts's main generator (kept tiny there for the lint complexity
- * cap). Behavior must stay identical to the inline version it replaced:
- *
- * - SELFHOST_DOMAIN is read only for stage "selfhost" — any other stage never
- *   touches the variable;
- * - the value is trimmed, empty falling back to no custom domain
- *   (workers.dev only);
- * - with a hostname and AUTH_MODE=password, passwordAuthUrl is the
- *   https://hostname auth URL used for BETTER_AUTH_URL.
- */
-export const resolveSelfHostDomain = (stage: string, authMode: string) =>
+const readHostname = (name: string) =>
   Effect.gen(function* () {
-    if (stage !== "selfhost") {
-      return { hostname: undefined, passwordAuthUrl: undefined };
+    const hostname = (yield* Config.string(name).pipe(Config.withDefault("")))
+      .trim()
+      .toLowerCase();
+    if (hostname && !/^[a-z0-9.-]+$/.test(hostname)) {
+      return yield* Effect.die(
+        new Error(`${name} must be a bare hostname (seo.example.com).`),
+      );
     }
-    // Same read pattern as optionalVar in alchemy.run.ts: string-or-empty,
-    // trimmed, so unset behaves exactly like an empty value.
-    const hostname = (yield* Config.string("SELFHOST_DOMAIN").pipe(
-      Config.withDefault(""),
-    )).trim();
-    if (!hostname) {
-      return { hostname: undefined, passwordAuthUrl: undefined };
+    return hostname;
+  });
+
+/** Hosted prod uses fixed domains; only the selfhost stage reads the legacy alias. */
+export const readCustomDomain = (stage: string, prod: boolean) =>
+  Effect.gen(function* () {
+    if (prod) return "";
+    const custom = yield* readHostname("CUSTOM_DOMAIN");
+    const legacy =
+      stage === "selfhost" ? yield* readHostname("SELFHOST_DOMAIN") : "";
+    if (custom && legacy && custom !== legacy) {
+      return yield* Effect.die(
+        new Error(
+          "CUSTOM_DOMAIN and SELFHOST_DOMAIN specify different hostnames. Set only CUSTOM_DOMAIN to the hostname you intend to keep, or make the values match, before deploying.",
+        ),
+      );
     }
-    return {
-      hostname,
-      passwordAuthUrl:
-        authMode === "password" ? `https://${hostname}` : undefined,
-    };
+    return custom || legacy;
   });

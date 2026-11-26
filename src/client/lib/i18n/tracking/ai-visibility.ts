@@ -376,4 +376,12 @@ export const aiVisibilityMessages: Record<string, string> = {
   "e.g. SEO tools": "例如：SEO 工具",
 
   Save: "保存",
+  "Add the questions your customers ask AI": "添加客户会问 AI 的问题",
+  "We run them on a schedule and show which answers mention or cite you.":
+    "我们会定期查询，并标出提及你的品牌或引用你的网站的回答。",
+  "No matching prompts. Add prompts or adjust your search and filter.":
+    "没有匹配的提示词。请添加提示词，或调整搜索和筛选条件。",
+  "Competitors named": "提及的竞品",
+  "about {cost} a month (1 run)": "每月约 {cost}（运行 1 次）",
+  "live answers, ready in {duration}": "实时回答，预计 {duration} 后就绪",
 };

@@ -79,8 +79,12 @@ export function renderingCreditsNeededText(maxPages: number) {
 export const RENDERING_COST_NOTE =
   "Sites that block our browser need an advanced renderer. If the cost is higher than expected, it will stop.";
 
+export function renderingCostUsd(maxPages: number) {
+  return formatRenderingUsd(renderingHoldCredits(maxPages));
+}
+
 export function renderingCostText(maxPages: number) {
-  return `Costs up to ${formatRenderingUsd(renderingHoldCredits(maxPages))}.`;
+  return `Costs up to ${renderingCostUsd(maxPages)}.`;
 }
 
 export function renderingEstimateText(maxPages: number) {

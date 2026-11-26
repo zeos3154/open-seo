@@ -1,12 +1,39 @@
+import { useT } from "@/client/lib/i18n";
+import { useEffect, useState } from "react";
 import { CalendarDays, SlidersHorizontal, Table } from "lucide-react";
+import { clamp } from "remeda";
 import { SegmentedToggle } from "@/client/components/SegmentedToggle";
 import { ExportMenu } from "@/client/components/ExportMenu";
 import { Badge } from "@/client/components/ui/badge";
 import { Button } from "@/client/components/ui/button";
 import { Progress } from "@/client/components/ui/progress";
 import { Spinner } from "@/client/components/ui/spinner";
-import { useT } from "@/client/lib/i18n";
+import { parseDbTimestamp } from "@/client/lib/db-timestamp";
 import { MoreMenu } from "./ToolbarMenus";
+
+const USUAL_CHECK_MS = 60 * 60_000;
+
+/**
+ * An estimate, not a measure: the bar follows the time since the check started
+ * against how long one usually takes, and stops short of full for slower ones.
+ */
+function RankCheckProgress({ startedAt }: { startedAt: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  const t = useT();
+  const elapsedMs = now - parseDbTimestamp(startedAt).getTime();
+  return (
+    <Progress
+      className="ml-1 w-36"
+      aria-label={t("Rank check progress")}
+      value={clamp(elapsedMs / USUAL_CHECK_MS, { min: 0.03, max: 0.95 })}
+      max={1}
+    />
+  );
+}
 
 export function RankTrackingTableToolbar({
   showFilters,
@@ -32,7 +59,7 @@ export function RankTrackingTableToolbar({
   activeFilterCount: number;
   isRunning: boolean;
   latestRun:
-    | { status: string; keywordsChecked: number; keywordsTotal: number }
+    | { status: string; keywordsTotal: number; startedAt: string }
     | null
     | undefined;
   keywordCount: number;
@@ -49,14 +76,6 @@ export function RankTrackingTableToolbar({
   hasData: boolean;
 }) {
   const t = useT();
-  // Once every keyword has had its first check, a running run is retrying the
-  // ones that errored or came back missing. Retries wait on DataForSEO's task
-  // queue, so a full progress bar would sit there for up to an hour.
-  const isDoubleChecking =
-    latestRun?.status === "running" &&
-    latestRun.keywordsTotal > 0 &&
-    latestRun.keywordsChecked >= latestRun.keywordsTotal;
-
   return (
     <div className="shrink-0 flex flex-wrap items-center gap-2 px-4 py-2 border-y border-border">
       {/* History needs at least two checks to compare; until then the toggle
@@ -95,35 +114,19 @@ export function RankTrackingTableToolbar({
       </Button>
 
       {isRunning && latestRun ? (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Spinner className="size-3.5 text-primary" />
-          {isDoubleChecking ? (
-            <span>
-              {t("Double-checking some results. This can take up to an hour.")}
-            </span>
-          ) : (
-            <>
-              <span>
-                {latestRun.status === "pending"
-                  ? t("Preparing...")
-                  : latestRun.keywordsTotal === 1
-                    ? t("Getting rankings for 1 keyword...", {
-                        count: latestRun.keywordsTotal,
-                      })
-                    : t("Getting rankings for {count} keywords...", {
-                        count: latestRun.keywordsTotal || "?",
-                      })}{" "}
-                {latestRun.keywordsChecked}/{latestRun.keywordsTotal || "?"}
-              </span>
-              {latestRun.keywordsTotal > 0 && (
-                <Progress
-                  className="w-24"
-                  aria-label={t("Rank check progress")}
-                  value={latestRun.keywordsChecked}
-                  max={latestRun.keywordsTotal}
-                />
-              )}
-            </>
+        <div className="ml-2 flex items-center gap-2.5 text-sm font-medium text-foreground">
+          <Spinner className="text-primary" />
+          <span>
+            {latestRun.status === "pending"
+              ? t("Preparing...")
+              : latestRun.keywordsTotal === 1
+                ? t("Getting rankings for 1 keyword...")
+                : t("Getting rankings for {count} keywords...", {
+                    count: latestRun.keywordsTotal || "?",
+                  })}
+          </span>
+          {latestRun.status === "running" && (
+            <RankCheckProgress startedAt={latestRun.startedAt} />
           )}
         </div>
       ) : (

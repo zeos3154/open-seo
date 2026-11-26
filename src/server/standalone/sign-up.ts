@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { APIError } from "better-auth/api";
 import { z } from "zod";
 import { AuthRepository } from "@/server/auth/repositories/AuthRepository";
@@ -11,7 +12,10 @@ const signUpBodySchema = z.object({ email: z.string() });
 // invitation, which joins the inviter's organization. Everything else comes
 // from the operator command (src/server/standalone/admin.ts).
 export async function isFirstAccountOpen(): Promise<boolean> {
-  return !(await AuthRepository.hasAnyUser());
+  return (
+    env.OPENSEO_OPERATOR_ONLY_BOOTSTRAP !== "1" &&
+    !(await AuthRepository.hasAnyUser())
+  );
 }
 
 export async function isStandaloneSignUpOpen(

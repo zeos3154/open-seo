@@ -82,7 +82,7 @@ pnpm exec wrangler whoami
 
 `wrangler whoami` 仅核对 Wrangler 的身份，不能证明 Alchemy 使用同一账号或具有全部权限。另核对 Alchemy 当前 profile/目标账号，并通过资源读取和第 4 节 `plan` 验证；授权不足时按第 1 节补齐，不每次重新登录。不输出 profile 的 token 或 resolved state 明文。
 
-保留原 `.env.selfhost`；不要用 `deploy/.env.selfhost.example` 覆盖，它默认是 `AUTH_MODE=password`，与本实例的 Access 登录方式不同。核对 `AUTH_MODE=cloudflare_access`、`SELFHOST_DOMAIN=openseo.willship.dev`，并在私有环境中比较原密钥、白名单及资源配置。部署预检查只检查部分缺项，不能替代这些核对。
+保留原 `.env.selfhost`；不要用 `deploy/.env.selfhost.example` 覆盖，它默认是 `AUTH_MODE=password`，与本实例的 Access 登录方式不同。核对 `AUTH_MODE=cloudflare_access`、`CUSTOM_DOMAIN=openseo.willship.dev`（旧配置中的 `SELFHOST_DOMAIN` 仍有效），并在私有环境中比较原密钥、白名单及资源配置。部署预检查只检查部分缺项，不能替代这些核对。
 
 对照待发布差异：
 
@@ -157,7 +157,7 @@ pnpm alchemy plan deploy/alchemy/alchemy.run.ts \
 
 部署脚本会重新同步 Worker 的变量和密钥。只在控制台手动设置、却不在部署配置里的值可能被覆盖；发布前先查清差异。Access 由 Alchemy 管理时，不要临时改成“手工管理”来绕过检查：移除受管资源可能触发资源删除。
 
-自有域名须继续保留 `.env.selfhost` 中的 `SELFHOST_DOMAIN`。保留原 Access audience、workers.dev 与自有域名两个 destinations、邮箱策略和 Managed OAuth。
+在 `.env.selfhost` 中保留现有自有域名，可继续使用 `SELFHOST_DOMAIN`，或改用 `CUSTOM_DOMAIN` 并保留原值。两个变量同时非空且域名不同时，部署会报错停止。保留原 Access audience、workers.dev 与自有域名两个 destinations、邮箱策略和 Managed OAuth。
 
 ### 合并与部署
 

@@ -1,6 +1,6 @@
-import { useId, useMemo, useState } from "react";
+import { useId } from "react";
 import { SlidersHorizontal } from "lucide-react";
-import { FormDialog } from "@/client/components/FormDialog";
+import { Badge } from "@/client/components/ui/badge";
 import { Button } from "@/client/components/ui/button";
 import {
   Field,
@@ -8,6 +8,11 @@ import {
   FieldDescription,
   FieldLabel,
 } from "@/client/components/ui/field";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/client/components/ui/popover";
 import { Switch } from "@/client/components/ui/switch";
 import {
   RESULT_LIMITS,
@@ -21,6 +26,11 @@ type Props = {
   controller: KeywordResearchControllerState;
 };
 
+const RESULT_ITEMS = RESULT_LIMITS.map((limit) => ({
+  value: limit,
+  label: `${limit} results`,
+}));
+
 const MODE_ITEMS: { value: KeywordMode; label: string }[] = [
   { value: "auto", label: "Auto" },
   { value: "suggestions", label: "Phrase match" },
@@ -33,27 +43,12 @@ const GOOGLE_ADS_ONLY_NOTE =
 
 /** The search settings most people leave at their defaults. */
 export function KeywordSearchOptions({ controller }: Props) {
+  const t = useT();
   const {
     controlsForm,
     preferredGroupKeywords: groupKeywords,
     setPreferredGroupKeywords: setGroupKeywords,
   } = controller;
-  const [open, setOpen] = useState(false);
-  const t = useT();
-  // Labels translate at render so a locale switch updates an open dialog.
-  const resultItems = useMemo(
-    () =>
-      RESULT_LIMITS.map((limit) => ({
-        value: limit,
-        label: t("{count} results", { count: limit }),
-      })),
-    [t],
-  );
-  const modeItems = useMemo(
-    () => MODE_ITEMS.map((item) => ({ ...item, label: t(item.label) })),
-    [t],
-  );
-  const labsNote = t(GOOGLE_ADS_ONLY_NOTE);
 
   return (
     <controlsForm.Subscribe selector={(state) => state.values}>
@@ -62,79 +57,82 @@ export function KeywordSearchOptions({ controller }: Props) {
         const labs = isLabsLocationCode(values.locationCode);
         const local = Boolean(values.locationName);
 
+        // Options that don't apply to this search don't count.
+        const changedCount = [
+          values.resultLimit !== RESULT_LIMITS[0],
+          labs && values.mode !== "auto",
+          labs && !local && values.clickstream,
+          labs && groupKeywords,
+        ].filter(Boolean).length;
+
         return (
-          <>
-            <Button
-              variant="outline"
-              className="w-full font-normal lg:w-auto lg:shrink-0"
-              aria-haspopup="dialog"
-              onClick={() => setOpen(true)}
+          <Popover>
+            <PopoverTrigger
+              render={<Button variant="outline" className="font-normal" />}
             >
               <SlidersHorizontal data-icon="inline-start" />
-              {t("Options")}
-            </Button>
+              Options
+              {changedCount > 0 ? (
+                <Badge variant="secondary" size="sm">
+                  {changedCount}
+                </Badge>
+              ) : null}
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-80 gap-4 p-4">
+              <controlsForm.AppField name="resultLimit">
+                {(field) => (
+                  <field.SelectField
+                    label={t("Results")}
+                    items={RESULT_ITEMS.map((item) => ({
+                      ...item,
+                      label: t(item.label),
+                    }))}
+                  />
+                )}
+              </controlsForm.AppField>
 
-            {open ? (
-              <FormDialog
-                title={t("Search options")}
-                onClose={() => setOpen(false)}
-                actions={
-                  <Button onClick={() => setOpen(false)}>{t("Done")}</Button>
-                }
-              >
-                <controlsForm.AppField name="resultLimit">
-                  {(field) => (
-                    <field.SelectField
-                      label={t("Results")}
-                      items={resultItems}
-                    />
-                  )}
-                </controlsForm.AppField>
+              <controlsForm.AppField name="mode">
+                {(field) => (
+                  <field.SelectField
+                    label={t("Keyword source")}
+                    description={labs ? undefined : t(GOOGLE_ADS_ONLY_NOTE)}
+                    items={MODE_ITEMS.map((item) => ({
+                      ...item,
+                      label: t(item.label),
+                    }))}
+                    disabled={!labs}
+                  />
+                )}
+              </controlsForm.AppField>
 
-                <controlsForm.AppField name="mode">
-                  {(field) => (
-                    <field.SelectField
-                      label={t("Keyword source")}
-                      description={labs ? undefined : labsNote}
-                      items={modeItems}
-                      disabled={!labs}
-                    />
-                  )}
-                </controlsForm.AppField>
+              <controlsForm.Field name="clickstream">
+                {(field) => (
+                  <ToggleRow
+                    label={t("Clickstream-refined volumes")}
+                    help={
+                      !labs
+                        ? GOOGLE_ADS_ONLY_NOTE
+                        : local
+                          ? "Not available for local results. Clickstream data covers whole countries only."
+                          : "Google reports one combined volume for similar keywords. This estimates each keyword's own volume. Costs 2x the credits."
+                    }
+                    // The saved choice returns when the option applies again.
+                    checked={labs && !local && field.state.value}
+                    disabled={!labs || local}
+                    onChange={(checked) => field.handleChange(checked)}
+                  />
+                )}
+              </controlsForm.Field>
 
-                <controlsForm.Field name="clickstream">
-                  {(field) => (
-                    <ToggleRow
-                      label={t("Clickstream-refined volumes")}
-                      help={
-                        !labs
-                          ? labsNote
-                          : local
-                            ? t(
-                                "Not available for local results. Clickstream data covers whole countries only.",
-                              )
-                            : t(
-                                "Google reports one combined volume for similar keywords. This estimates each keyword's own volume. Costs 2x the credits.",
-                              )
-                      }
-                      // The saved choice returns when the option applies again.
-                      checked={labs && !local && field.state.value}
-                      disabled={!labs || local}
-                      onChange={(checked) => field.handleChange(checked)}
-                    />
-                  )}
-                </controlsForm.Field>
-
-                <ToggleRow
-                  label={t("Group keywords")}
-                  help={labs ? undefined : labsNote}
-                  checked={labs && groupKeywords}
-                  disabled={!labs}
-                  onChange={setGroupKeywords}
-                />
-              </FormDialog>
-            ) : null}
-          </>
+              <ToggleRow
+                label={t("Group keywords")}
+                help={labs ? undefined : t(GOOGLE_ADS_ONLY_NOTE)}
+                checked={labs && groupKeywords}
+                disabled={!labs}
+                onChange={setGroupKeywords}
+              />
+            </PopoverContent>
+          </Popover>
         );
       }}
     </controlsForm.Subscribe>

@@ -142,4 +142,16 @@ export const localSeoMessages: Record<string, string> = {
   "Matching listings on a Google Maps basemap": "Google Maps 底图上的匹配商户",
   "Local search ranking grid on a Google Maps basemap":
     "Google Maps 底图上的本地搜索排名网格",
+  "{area} · {distance} wide · {count} points":
+    "{area} · 宽 {distance} · {count} 个点",
+  "Searched {parts} of the center": "从中心点的{parts}搜索",
+  "Searched from the center": "从中心点搜索",
+  "We search Google Maps from points spread across this area.":
+    "我们会从该区域内的多个点位搜索 Google 地图。",
+  "See where you rank on Google Maps": "查看你在 Google 地图上的排名",
+  "Rankings change from block to block. Add your business to check a keyword across the surrounding area.":
+    "不同街区的排名可能不同。添加你的商家，查看关键词在周边各处的排名。",
+  "Delete business": "删除商家",
+  "Business deleted": "已删除商家",
+  "{count} points across {distance}": "{count} 个点，覆盖 {distance}",
 };

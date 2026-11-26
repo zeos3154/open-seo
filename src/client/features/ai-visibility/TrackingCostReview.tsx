@@ -19,10 +19,11 @@ import {
   runAiVisibilityCheck,
   setAiVisibilitySchedule,
 } from "@/serverFunctions/ai-visibility";
-import type {
-  AiRun,
-  AiScheduleInterval,
-  AiTracker,
+import {
+  aiLiveRunDuration,
+  type AiRun,
+  type AiScheduleInterval,
+  type AiTracker,
 } from "@/shared/ai-visibility";
 import { ScheduleField } from "@/client/features/rank-tracking/ScheduleField";
 import {
@@ -229,10 +230,14 @@ export function TrackingCostReview({
               </span>
               <FieldDescription>
                 {/* No per-answer price: engines cost different amounts. */}
-                {mode === "schedule"
-                  ? `${cost.observations} ${cost.observations === 1 ? t("answer") : t("answers")} · ${t("about {cost} a month ({count} runs)", { cost: aiMoney(cost.monthlyCostUsd), count: cost.checksPerMonth })}`
-                  : `${cost.observations} ${cost.observations === 1 ? t("answer") : t("answers")} · ${t("live answers, ready in a few minutes")}`}
+                {`${cost.observations} ${cost.observations === 1 ? t("answer") : t("answers")}${mode === "schedule" ? ` · ${t(cost.checksPerMonth === 1 ? "about {cost} a month (1 run)" : "about {cost} a month ({count} runs)", { cost: aiMoney(cost.monthlyCostUsd), count: cost.checksPerMonth })}` : ` · ${t("live answers, ready in {duration}", { duration: t(aiLiveRunDuration(cost.observations)) })}`}`}
               </FieldDescription>
+              {/* Pausing keeps the next check, so only a tracker never scheduled has none. */}
+              {mode === "check" && tracker.nextCheckAt && (
+                <FieldDescription>
+                  Your scheduled tracking doesn't change.
+                </FieldDescription>
+              )}
             </Field>
             {start.error && <AiQueryError error={start.error} />}
           </>

@@ -358,4 +358,31 @@ export const rankTrackingMessages: Record<string, string> = {
   Thursday: "周四",
   Friday: "周五",
   Saturday: "周六",
+  "{keywords} × {devices}": "{keywords} × {devices}",
+  "/month": "/月",
+  "1 keyword": "1 个关键词",
+  "Start check": "开始检查",
+  "Your scheduled tracking won't change.": "不会更改定时追踪设置。",
+  "Track your Google rankings over time": "持续追踪你在 Google 上的排名",
+  "Add a domain and the keywords you care about to see when their positions move.":
+    "添加域名和你关心的关键词，查看排名变化。",
+  "No result from Google on this check.": "本次检查未收到 Google 的结果。",
+  "Rank tracking now detects and replaces incomplete Google results.":
+    "排名追踪现在会识别并替换不完整的 Google 结果。",
+  "This check stopped responding. You can start a new one to replace it.":
+    "本次检查已停止响应。你可以启动新的检查来替换它。",
+  "This check is delayed": "本次检查已延迟",
+  "because our search data provider is slow. We'll keep waiting for up to 6 hours. You can leave this page.":
+    "，因为搜索数据提供商响应较慢。我们会继续等待，最长 6 小时。你可以离开此页面。",
+  "This check takes about an hour": "本次检查大约需要一小时",
+  "because Google's results have been unreliable lately. You can leave this page while it's running.":
+    "，因为 Google 最近返回的结果不稳定。检查期间你可以离开此页面。",
+  "We couldn't finish your last check.": "上次检查未能完成。",
+  "Our search data provider didn't return Google's results within 6 hours. Please try again later.":
+    "搜索数据提供商未在 6 小时内返回 Google 结果。请稍后重试。",
+  "Google's results have been unreliable for all rank trackers lately. Please try again later.":
+    "最近 Google 返回的结果不稳定，所有排名追踪均受影响。请稍后重试。",
+  "Some keywords couldn't be checked.": "部分关键词未能完成检查。",
+  "Google's results have been unreliable for all rank trackers lately, so these show their last known position.":
+    "最近 Google 返回的结果不稳定，所有排名追踪均受影响。这些关键词显示的是上次已知排名。",
 };

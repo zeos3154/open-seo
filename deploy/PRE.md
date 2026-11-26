@@ -1,0 +1,11 @@
+# Password PRE preparation
+
+`pnpm pre:prepare --check` checks a clean integration checkout without building. `pnpm pre:prepare` builds the two Worker artifacts offline with Vite mode `pre` and a reduced environment. The build refuses Vite dotenv files and Wrangler’s root `.dev.vars`: Vite can copy the latter into the Worker artifacts. Use a clean checkout/snapshot if local development needs those files. Do not use `.env.preview` or `.env.selfhost` for PRE.
+
+The Alchemy stack reserves stage `pre` for password authentication and D1. It uses dedicated `-pre` storage and workflows, a newly generated session secret and a fixed auth origin of `https://pre-openseo.willship.dev`. It requires `PRE_EXPECTED_ACCOUNT_ID` to match the resolved Cloudflare account and a fresh, high-entropy `PRE_OPERATOR_SECRET` from a dedicated private deployment environment, never from a checked-in file or the selfhost environment. It does not configure external provider credentials, browser rendering or scheduled jobs. No cloud command is included in `pre:prepare`.
+
+## Separate approval required before any cloud writes
+
+1. Confirm the exact Cloudflare account, DNS/routes and resource names are unused. Use a dedicated, single-source deployment environment, without `--adopt` or production credentials. Verify the build outputs and operator-only app signup guard.
+2. The initial stack declares no custom domain and disables `workers.dev` for both Workers. The current Alchemy provider disables the subdomain **after** upload and omits an explicit preview-URL disable flag; verify both Cloudflare settings independently. Do not assume either endpoint is unreachable during reconciliation or after an API failure. The permanent operator-only signup guard is required independently of routing.
+3. For bootstrap, review and set `PRE_PUBLISH=1` only when separately approved to bind the exact custom domain, behind a host-wide allowlist gate if possible; keep all `workers.dev` and version-preview URLs disabled. Use the existing secret-protected operator create-user path, then confirm password login, expected org ownership, and that browser signup stays blocked. Remove a temporary outer gate only after those checks; never remove the operator-only signup guard. Reconcile any future custom-domain change with the stack so it is not accidentally undone.

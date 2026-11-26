@@ -195,4 +195,6 @@ export const integrationMessages: Record<string, string> = {
     "在 Cloudflare 上：在 Cloudflare 的缓存设置中开启 Crawler Hints，它会代你把变化的页面提交到 IndexNow。",
   "Website builders like Webflow, Shopify, Squarespace and Wix usually don't let you add files at the root. Check whether yours already supports IndexNow.":
     "Webflow、Shopify、Squarespace 和 Wix 等建站工具通常不允许在根目录添加文件。请检查你使用的平台是否已支持 IndexNow。",
+  "{count} Google accounts": "{count} 个 Google 账号",
+  "Properties come from these accounts.": "媒体资源来自这些账号。",
 };

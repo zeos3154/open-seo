@@ -23,6 +23,7 @@ import {
   comparePeriodSchema,
   type ComparePeriod,
 } from "@/types/schemas/rank-tracking-search";
+import { parseDbTimestamp } from "@/client/lib/db-timestamp";
 
 const COMPARE_ITEMS: { value: ComparePeriod; label: string }[] = [
   { value: "1d", label: "vs yesterday" },
@@ -96,7 +97,7 @@ export function RankTrackingDetailHeader({
               {" "}
               &middot;{" "}
               {t("Last: {time}", {
-                time: new Date(run.lastCheckedAt).toLocaleDateString(),
+                time: parseDbTimestamp(run.lastCheckedAt).toLocaleDateString(),
               })}
             </>
           )}

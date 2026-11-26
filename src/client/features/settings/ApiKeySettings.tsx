@@ -32,7 +32,7 @@ import { CopyButton } from "@/client/components/CopyButton";
 import { useOrganizations } from "@/client/features/settings/useOrganizations";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { authClient } from "@/lib/auth-client";
-import { useT } from "@/client/lib/i18n";
+import { translateCurrent, useT } from "@/client/lib/i18n";
 
 // Better Auth rejects longer names with INVALID_NAME_LENGTH.
 const MAX_KEY_NAME_LENGTH = 32;
@@ -53,9 +53,10 @@ export function ApiKeySettings() {
   const queryClient = useQueryClient();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [createdKey, setCreatedKey] = useState<string | null>(null);
-  const [revoking, setRevoking] = useState<{ id: string; name: string } | null>(
-    null,
-  );
+  const [revoking, setRevoking] = useState<{
+    id: string;
+    name: string | null;
+  } | null>(null);
   const {
     hasMultiple: showOrganization,
     activeOrganizationName,
@@ -111,7 +112,7 @@ export function ApiKeySettings() {
     },
     onSuccess: () => {
       captureClientEvent("mcp:api_key_revoked");
-      toast.success("API key revoked");
+      toast.success(translateCurrent("API key revoked"));
       setRevoking(null);
       void queryClient.invalidateQueries({ queryKey: ["apiKeys"] });
     },
@@ -189,7 +190,7 @@ export function ApiKeySettings() {
                   {apiKeys.map((key) => (
                     <TableRow key={key.id}>
                       <TableCell className="max-w-[220px] truncate font-medium">
-                        {key.name || "Unnamed key"}
+                        {key.name || t("Unnamed key")}
                       </TableCell>
                       <TableCell
                         className="font-mono text-xs text-muted-foreground"
@@ -213,7 +214,7 @@ export function ApiKeySettings() {
                       <TableCell>
                         <RowActionsMenu
                           label={t("Actions for {name}", {
-                            name: key.name || "API key",
+                            name: key.name || t("API key"),
                           })}
                         >
                           <DropdownMenuItem
@@ -221,7 +222,7 @@ export function ApiKeySettings() {
                             onClick={() =>
                               setRevoking({
                                 id: key.id,
-                                name: key.name || "Unnamed key",
+                                name: key.name,
                               })
                             }
                           >
@@ -241,7 +242,9 @@ export function ApiKeySettings() {
 
       {revoking ? (
         <ConfirmDialog
-          title={t("Revoke “{name}”?", { name: revoking.name })}
+          title={t("Revoke “{name}”?", {
+            name: revoking.name || t("Unnamed key"),
+          })}
           confirmLabel={t("Revoke key")}
           destructive
           pending={revokeMutation.isPending}
@@ -287,8 +290,8 @@ export function ApiKeySettings() {
                 </code>
                 <CopyButton
                   value={createdKey}
-                  successMessage="API key copied"
-                  label="Copy API key"
+                  successMessage={t("API key copied")}
+                  label={t("Copy API key")}
                   variant="ghost"
                   size="icon-sm"
                 />
@@ -307,7 +310,7 @@ export function ApiKeySettings() {
                   {(field) => (
                     <field.TextField
                       label={t("Name")}
-                      placeholder="Claude Code on laptop"
+                      placeholder={t("Claude Code on laptop")}
                       maxLength={MAX_KEY_NAME_LENGTH}
                       required
                       autoFocus

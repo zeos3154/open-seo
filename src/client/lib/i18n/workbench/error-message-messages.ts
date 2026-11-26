@@ -51,6 +51,12 @@ export const errorMessageMessages: Record<string, string> = {
     "你的 Every App 网关尚未配置 DataForSEO，或它保存的密钥被拒绝。所有者或管理员可以使用 pnpm everyapp secret set DATAFORSEO_API_KEY 完成设置。",
   "DataForSEO rejected the credentials. Check that DATAFORSEO_API_KEY is the base64 of your DataForSEO login:password, and that the DataForSEO account is verified and has API access.":
     "DataForSEO 拒绝了凭据。请检查 DATAFORSEO_API_KEY 是否为 DataForSEO 登录名:密码的 base64 编码，并确认 DataForSEO 账户已通过验证且具有 API 访问权限。",
+  "DataForSEO isn't set up on your Every App gateway yet, or rejected the key it holds. An owner or admin sets it with pnpm everyapp secret set DATAFORSEO_API_KEY, or TREG_API_TOKEN to use treg instead.":
+    "你的 Every App 网关尚未配置 DataForSEO，或凭据被拒绝。所有者或管理员可运行 pnpm everyapp secret set DATAFORSEO_API_KEY；如果使用 treg，则设置 TREG_API_TOKEN。",
+  "DataForSEO rejected the credentials. Check that DATAFORSEO_API_KEY is the base64 of your DataForSEO login:password, and that the DataForSEO account is verified and has API access. If you use TREG_API_TOKEN instead, check the token and its balance at treg.to.":
+    "DataForSEO 拒绝了凭据。请确认 DATAFORSEO_API_KEY 是 DataForSEO 登录名:密码的 Base64 编码，且账号已验证并开通 API 访问。若使用 TREG_API_TOKEN，请到 treg.to 检查令牌和余额。",
+  "Cloudflare stopped this at its limit on requests per run. On Workers Paid, redeploy OpenSEO to raise it.":
+    "已达到 Cloudflare 单次运行的请求数上限。若使用 Workers Paid，可重新部署 OpenSEO 以提高上限。",
   "Too many requests. Please wait and try again.": "请求过于频繁。请稍候再试。",
   "The data provider is temporarily unavailable. Please retry in a moment.":
     "数据提供商暂时不可用。请稍后重试。",

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { aiObservations, aiRuns } from "@/db/schema";
 import { AiVisibilityRepository as repo } from "../repositories/AiVisibilityRepository";
 import { runCheck } from "./aiVisibilityRuns";
+import { saveTracker } from "./aiVisibilitySetup";
 import { getTracker } from "./aiVisibilityState";
 import { configuration, customer } from "./aiVisibilityTestFixtures";
 import { sendCreditsExhaustedEvent } from "@/server/email/onboarding-drip";
@@ -46,6 +47,7 @@ beforeEach(async () => {
     }),
   );
   workflowStatus("running");
+  workflow.create.mockResolvedValue(undefined);
   hosted.mockResolvedValue(false);
   credits.mockResolvedValue({ monthlyRemaining: 0, topupRemaining: 0 });
 });
@@ -62,6 +64,17 @@ describe("AI visibility checks", () => {
       runCheck({ projectId, maxCostUsd: 1 }, customer),
     ).rejects.toMatchObject({ reason: "RUN_IN_PROGRESS", runId: run.id });
     expect(workflow.create).toHaveBeenCalledOnce();
+  });
+
+  it("collects Google AI Mode once a saved tracker turns it on", async () => {
+    await saveTracker({ projectId, engines: ["chatgpt", "google_ai_mode"] });
+
+    const run = await runCheck({ projectId, maxCostUsd: 1 }, customer);
+
+    const answers = await repo.getObservations([run.id]);
+    expect(new Set(answers.map((answer) => answer.engine))).toEqual(
+      new Set(["chatgpt", "google_ai_mode"]),
+    );
   });
 
   it("fails a check whose workflow stopped, so it never blocks the next one", async () => {
@@ -83,6 +96,22 @@ describe("AI visibility checks", () => {
         .from(aiObservations)
         .where(eq(aiObservations.runId, stuck.id)),
     ).toEqual([{ status: "failed" }]);
+  });
+
+  it("keeps a running check when its workflow lookup fails", async () => {
+    const run = await runCheck({ projectId, maxCostUsd: 1 }, customer);
+    await testDb.db.update(aiRuns).set({
+      status: "running",
+      createdAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+    });
+    workflow.get.mockRejectedValue(new Error("internal error"));
+
+    await expect(
+      runCheck({ projectId, maxCostUsd: 1 }, customer),
+    ).rejects.toMatchObject({ reason: "RUN_IN_PROGRESS", runId: run.id });
+    expect(await repo.getRunInternal(run.id)).toMatchObject({
+      status: "running",
+    });
   });
 
   it("terminates a check whose workflow is still running after 12 hours, so it stops blocking", async () => {
@@ -153,6 +182,28 @@ describe("AI visibility checks", () => {
     expect(workflow.create).toHaveBeenCalledOnce();
   });
 
+  it("keeps a refused start active when its possible workflow cannot be stopped", async () => {
+    vi.useFakeTimers();
+    try {
+      workflow.create.mockRejectedValue(new Error("create reply lost"));
+      workflow.get.mockRejectedValue(new Error("Workflow RPC unavailable"));
+      const outcome = runCheck({ projectId, maxCostUsd: 1 }, customer).catch(
+        (error: unknown) => error,
+      );
+      await vi.advanceTimersByTimeAsync(10_000);
+      await outcome;
+      const runs = await repo.listRuns(projectId);
+      expect(runs).toHaveLength(1);
+      expect(runs[0]?.status).toBe("queued");
+      expect(await repo.getObservations([runs[0].id])).toEqual([
+        expect.objectContaining({ status: "pending" }),
+        expect.objectContaining({ status: "pending" }),
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("refuses a check that now costs more than the approved maximum", async () => {
     await expect(
       runCheck({ projectId, maxCostUsd: 0.001 }, customer),
@@ -173,6 +224,18 @@ describe("AI visibility checks", () => {
       "INSUFFICIENT_CREDITS",
     );
     expect(sendCreditsExhaustedEvent).toHaveBeenCalledWith(customer);
+  });
+
+  it("drops the credits notice once a later check starts", async () => {
+    hosted.mockResolvedValue(true);
+    await expect(
+      runCheck({ projectId, maxCostUsd: 1 }, customer),
+    ).rejects.toMatchObject({ code: "INSUFFICIENT_CREDITS" });
+    credits.mockResolvedValue({ monthlyRemaining: 1000, topupRemaining: 0 });
+
+    await runCheck({ projectId, maxCostUsd: 1 }, customer);
+
+    expect((await repo.getTracker(projectId))?.lastSkipReason).toBeNull();
   });
 
   it("starts a check that top-up credits cover after research overdrew monthly credits", async () => {

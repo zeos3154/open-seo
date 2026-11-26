@@ -232,6 +232,7 @@ export const auditMessages: Record<string, string> = {
   "Re-run the audit after the rate limit resets, or ask the site owner to allow the":
     "等速率限制重置后重新运行审计，或请网站所有者允许",
   ".": "。",
+  "Costs up to {cost}.": "最高费用为 {cost}。",
   "Sites that block our browser need an advanced renderer. If the cost is higher than expected, it will stop.":
     "拦截我们浏览器的网站需要高级渲染器。如果费用高于预期，它会自动停止。",
   "JavaScript rendering isn't set up on your Every App gateway yet. An owner or admin sets it with {command}.":
@@ -242,4 +243,15 @@ export const auditMessages: Record<string, string> = {
   "Audit actions": "审计操作",
   "Delete audit": "删除审计",
   "Delete this audit?": "删除这次审计？",
+  "Find what's holding your site back": "找出影响网站表现的问题",
+  "An audit crawls your pages for broken links, missing titles and pages Google can't index.":
+    "审计会抓取网页，检查失效链接、缺失标题以及 Google 无法索引的页面。",
+  "Could not load the affected URLs": "无法加载受影响的网址",
+  "Could not load the pages": "无法加载页面",
+  "Re-run with Render JavaScript": "启用 JavaScript 渲染并重新运行",
+  "Shopify refused our crawler on 1 page.": "Shopify 拒绝爬虫访问 1 个页面。",
+  "Shopify refused our crawler on {count} pages.":
+    "Shopify 拒绝爬虫访问 {count} 个页面。",
+  "Shopify refused our crawler, so this audit couldn't reach any pages.":
+    "Shopify 拒绝了爬虫访问，因此本次审计未能访问任何页面。",
 };

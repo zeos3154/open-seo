@@ -35,6 +35,9 @@ export const dashboardMessages: Record<string, string> = {
   "Crawl for broken links, missing tags, and indexability problems.":
     "抓取以发现损坏的链接、缺失的标签和可索引性问题。",
   "Connect your AI agent": "连接你的 AI 智能体",
+  "Try OpenSEO skills": "试用 OpenSEO 技能",
+  "Give your agent repeatable SEO workflows.":
+    "让你的智能体按固定流程执行 SEO 任务。",
   "Use OpenSEO inside Claude or your favorite agent.":
     "在 Claude 或你喜欢的智能体中使用 OpenSEO。",
   "Invite a teammate": "邀请团队成员",
@@ -101,6 +104,9 @@ export const dashboardMessages: Record<string, string> = {
     "无法加载 Search Console 数据。请稍后重试。",
 
   // Site health card
+  "Your site refused our crawler, so the latest scan couldn’t reach any pages.":
+    "你的网站拒绝了爬虫访问，最近一次扫描未能访问任何页面。",
+  "Organic search · Last 28 days": "自然搜索 · 最近 28 天",
   "Site health": "网站健康度",
   "Find what's holding your website back": "找出拖累你网站的问题",
   "Scan up to 50 pages for broken links, missing titles and pages Google can't index.":
@@ -228,4 +234,10 @@ export const dashboardMessages: Record<string, string> = {
     "已将 {count} 个组织迁移到共享组织。",
   "Migrated {count} organizations into the shared organization.":
     "已将 {count} 个组织迁移到共享组织。",
+  "Google Analytics": "Google Analytics",
+  GSC: "GSC",
+  "View all": "查看全部",
+  "View backlinks": "查看外链",
+  "View full GSC insights": "查看完整 GSC 洞察",
+  "View GSC insights": "查看 GSC 洞察",
 };

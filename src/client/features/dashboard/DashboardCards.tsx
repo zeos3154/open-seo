@@ -1,12 +1,19 @@
 import { GoogleSearchConsoleLogo } from "@/client/features/integrations/GoogleProductLogos";
 import { startAudit } from "@/serverFunctions/audit";
+import { EmptyState } from "@/client/components/EmptyState";
 import { QueryError } from "@/client/components/QueryState";
-import { LoaderCircle, ScanSearch } from "lucide-react";
+import { Globe, LoaderCircle, ScanSearch } from "lucide-react";
 import { CardShell } from "@/client/components/CardShell";
 import { Progress } from "@/client/components/ui/progress";
 import { Button } from "@/client/components/ui/button";
 import { Link } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { useState } from "react";
 import { Check } from "lucide-react";
 import { GoogleConnectionCard } from "@/client/features/integrations/GoogleConnectionCard";
 import { SeverityBadge } from "@/client/features/audit/shared";
@@ -18,12 +25,21 @@ import {
   formatPosition,
 } from "@/client/features/search-performance/SearchPerformanceColumns";
 import { getSearchPerformanceReport } from "@/serverFunctions/searchPerformance";
+import { DateRangeSelect } from "@/client/features/search-performance/SearchPerformanceSelects";
 import {
+  cardMetaClass,
+  cardTableClass,
   formatDay,
   moreDetailsClass,
-  MetricsTableSkeleton,
 } from "@/client/features/dashboard/cardParts";
+import {
+  MetricRow,
+  MetricsSkeleton,
+  TrendChart,
+} from "@/client/features/dashboard/DashboardMetrics";
 import { percentChange } from "@/client/components/MetricsTable";
+import type { ChartConfig } from "@/client/components/ui/chart";
+import type { SearchPerformanceDateRange } from "@/types/schemas/search-performance";
 import {
   Table,
   TableBody,
@@ -34,12 +50,18 @@ import {
 } from "@/client/components/ui/table";
 import type { DashboardAuditSummary } from "@/server/features/dashboard/services/DashboardService";
 import { useT } from "@/client/lib/i18n";
+import { AuditStatus } from "@/shared/audit-status";
 
 // Plain string-keyed view of the registry: issue types from the DB are not
 // statically guaranteed to be registry keys.
 const issueTitles: Record<string, string | undefined> = Object.fromEntries(
   Object.entries(AUDIT_ISSUE_TYPES).map(([key, value]) => [key, value.title]),
 );
+
+const gscChartConfig = {
+  clicks: { label: "Clicks", color: "var(--chart-1)" },
+  impressions: { label: "Impressions", color: "var(--chart-2)" },
+} satisfies ChartConfig;
 
 export function GscCard({
   projectId,
@@ -51,14 +73,15 @@ export function GscCard({
   siteUrl: string | null;
 }) {
   const t = useT();
+  const [dateRange, setDateRange] =
+    useState<SearchPerformanceDateRange>("last_28_days");
   const reportQuery = useQuery({
-    queryKey: ["dashboardGscReport", projectId, siteUrl],
+    queryKey: ["dashboardGscReport", projectId, siteUrl, dateRange],
     queryFn: () =>
-      getSearchPerformanceReport({
-        data: { projectId, dateRange: "last_28_days" },
-      }),
+      getSearchPerformanceReport({ data: { projectId, dateRange } }),
     enabled: connected,
     staleTime: 10 * 60_000,
+    placeholderData: keepPreviousData,
   });
   const report = reportQuery.data;
 
@@ -74,38 +97,38 @@ export function GscCard({
 
   return (
     <CardShell
-      title={t("Google Search Console Performance")}
+      title={t("GSC")}
       icon={<GoogleSearchConsoleLogo className="size-5" />}
+      titleInfo={
+        <DateRangeSelect
+          value={dateRange}
+          onChange={setDateRange}
+          triggerClassName="border-transparent bg-transparent pl-2 pr-1.5 font-normal text-muted-foreground hover:bg-foreground/5"
+        />
+      }
       action={
         <Link
           to="/p/$projectId/search-performance"
           params={{ projectId }}
+          search={{ range: dateRange }}
           className={moreDetailsClass}
         >
-          {t("View GSC insights →")}
+          {t("View GSC insights")}
         </Link>
       }
     >
-      <p className="mb-4 text-sm font-medium text-muted-foreground">
-        {t("Last 28 days")}
-      </p>
       {reportQuery.isError ? (
         <p className="text-sm text-muted-foreground">
           {t("Couldn't load Search Console data. Try again shortly.")}
         </p>
       ) : !report ? (
-        <MetricsTableSkeleton />
+        <MetricsSkeleton />
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t("Metric")}</TableHead>
-              <TableHead className="text-right">{t("Value")}</TableHead>
-              <TableHead className="text-right">{t("Change")}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {[
+        <div
+          className={`flex flex-1 flex-col gap-4 transition-opacity ${reportQuery.isPlaceholderData ? "opacity-50" : ""}`}
+        >
+          <MetricRow
+            metrics={[
               {
                 label: t("Clicks"),
                 value: formatCount(report.totals.clicks),
@@ -113,6 +136,7 @@ export function GscCard({
                   report.totals.clicks,
                   report.prevTotals.clicks,
                 ),
+                dotClass: "bg-chart-1",
               },
               {
                 label: t("Impressions"),
@@ -121,6 +145,7 @@ export function GscCard({
                   report.totals.impressions,
                   report.prevTotals.impressions,
                 ),
+                dotClass: "bg-chart-2",
               },
               {
                 label: t("Click-through rate"),
@@ -132,27 +157,22 @@ export function GscCard({
                 value: formatPosition(report.totals.position),
                 change: null,
               },
-            ].map((metric) => (
-              <TableRow key={metric.label}>
-                <TableCell>{metric.label}</TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {metric.value}
-                </TableCell>
-                <TableCell
-                  className={`text-right tabular-nums ${metric.change === null || metric.change === 0 ? "text-muted-foreground" : metric.change > 0 ? "text-success" : "text-destructive"}`}
-                >
-                  {metric.change === null
-                    ? "—"
-                    : `${metric.change > 0 ? "+" : ""}${metric.change}%`}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            ]}
+          />
+          {report.totals.impressions > 0 ? (
+            <TrendChart config={gscChartConfig} data={report.trend} />
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              No search data for this period yet.
+            </p>
+          )}
+        </div>
       )}
     </CardShell>
   );
 }
+
+const siteHealthIcon = <Globe className="size-5" />;
 
 export function AuditHealthCard({
   projectId,
@@ -183,42 +203,43 @@ export function AuditHealthCard({
   const t = useT();
   if (!audit)
     return (
-      <CardShell title={t("Site health")}>
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 py-6 text-center">
-          <ScanSearch className="size-7 text-muted-foreground" />
-          <h3 className="font-medium">
-            {t("Find what's holding your website back")}
-          </h3>
-          <p className="max-w-sm text-sm text-muted-foreground">
-            {t(
-              "Scan up to 50 pages for broken links, missing titles and pages Google can't index.",
-            )}
-          </p>
-          {domain ? (
-            <Button disabled={scan.isPending} onClick={() => scan.mutate()}>
-              {scan.isPending ? t("Starting scan…") : t("Scan my website")}
-            </Button>
-          ) : (
-            <Button
-              nativeButton={false}
-              render={
-                <Link to="/p/$projectId/settings" params={{ projectId }} />
-              }
-            >
-              {t("Add your website")}
-            </Button>
+      <CardShell title={t("Site health")} icon={siteHealthIcon}>
+        <EmptyState
+          variant="plain"
+          icon={ScanSearch}
+          title={t("Find what's holding your website back")}
+          description={t(
+            "Scan up to 50 pages for broken links, missing titles and pages Google can't index.",
           )}
-          {scan.isError && (
-            <QueryError
-              error={scan.error}
-              fallback="Could not start your scan"
-            />
-          )}
-        </div>
+          action={
+            <>
+              {domain ? (
+                <Button disabled={scan.isPending} onClick={() => scan.mutate()}>
+                  {scan.isPending ? t("Starting scan…") : t("Scan my website")}
+                </Button>
+              ) : (
+                <Button
+                  nativeButton={false}
+                  render={
+                    <Link to="/p/$projectId/settings" params={{ projectId }} />
+                  }
+                >
+                  {t("Add your website")}
+                </Button>
+              )}
+              {scan.isError && (
+                <QueryError
+                  error={scan.error}
+                  fallback="Could not start your scan"
+                />
+              )}
+            </>
+          }
+        />
       </CardShell>
     );
 
-  if (audit.status === "running") {
+  if (audit.status === AuditStatus.Running) {
     const isLighthouse = audit.currentPhase === "lighthouse";
     const isFinalizing = audit.currentPhase === "finalizing";
     const checked = isLighthouse
@@ -230,6 +251,7 @@ export function AuditHealthCard({
     return (
       <CardShell
         title={t("Site health")}
+        icon={siteHealthIcon}
         action={
           <Link
             to="/p/$projectId/audit"
@@ -282,6 +304,17 @@ export function AuditHealthCard({
   return (
     <CardShell
       title={t("Site health")}
+      icon={siteHealthIcon}
+      titleInfo={
+        audit.status === AuditStatus.Completed ? (
+          <span className={cardMetaClass}>
+            {t("{count} pages checked · {date}", {
+              count: audit.pagesCrawled,
+              date: formatDay(audit.startedAt),
+            })}
+          </span>
+        ) : null
+      }
       action={
         <Link
           to="/p/$projectId/audit"
@@ -293,21 +326,20 @@ export function AuditHealthCard({
         </Link>
       }
     >
-      {audit.status === "failed" && (
+      {audit.status === AuditStatus.Failed && (
         <p className="mb-4 text-sm text-destructive">
           {t("The latest scan didn’t finish. Review the results or try again.")}
         </p>
       )}
-      {audit.status === "completed" && (
-        <p className="mb-4 text-sm text-muted-foreground">
-          {t("{count} pages checked · {date}", {
-            count: audit.pagesCrawled,
-            date: formatDay(audit.startedAt),
-          })}
+      {audit.status === AuditStatus.Refused && (
+        <p className="mb-4 text-sm text-destructive">
+          {t(
+            "Your site refused our crawler, so the latest scan couldn’t reach any pages.",
+          )}
         </p>
       )}
       {audit.topIssues.length === 0 ? (
-        audit.status === "completed" ? (
+        audit.status === AuditStatus.Completed ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Check className="size-4 text-success" />
             {t("No issues found — your site looks healthy.")}
@@ -318,7 +350,7 @@ export function AuditHealthCard({
           </p>
         )
       ) : (
-        <Table>
+        <Table className={cardTableClass}>
           <TableHeader>
             <TableRow>
               <TableHead>{t("Issue")}</TableHead>

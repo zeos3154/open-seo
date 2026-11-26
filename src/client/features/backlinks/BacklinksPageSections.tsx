@@ -56,6 +56,7 @@ export function BacklinksResultsCard({
   onHideSpamChange,
   domainExpansion,
   isTabLoading,
+  isTabRefreshing,
   showTable,
   tabErrorMessage,
   tabError,
@@ -80,6 +81,7 @@ export function BacklinksResultsCard({
   onHideSpamChange: (hideSpam: boolean) => void;
   domainExpansion: BacklinksDomainExpansion;
   isTabLoading: boolean;
+  isTabRefreshing: boolean;
   showTable: boolean;
   tabErrorMessage: string | null;
   tabError?: unknown;
@@ -131,6 +133,7 @@ export function BacklinksResultsCard({
   const filterState = filters[activeTab];
   const frame: DataTableFrameProps = {
     isLoading: isTabLoading,
+    isRefreshing: isTabRefreshing,
     isFiltered: activeFilterCount > 0,
     onClearFilters: () => {
       filterState.reset();

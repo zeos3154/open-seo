@@ -1,3 +1,4 @@
+import { CostEstimate } from "./CostEstimate";
 import { useId, useState } from "react";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { useQuery } from "@tanstack/react-query";
@@ -29,7 +30,7 @@ import { Spinner } from "@/client/components/Spinner";
 import { getFieldError } from "@/client/lib/forms";
 import { SearchTargetingField } from "./SearchTargetingField";
 import { KeywordSuggestionStep } from "./KeywordSuggestionStep";
-import { CostEstimate } from "./CostEstimate";
+
 import {
   useSaveConfigMutations,
   type SaveConfigInput,
@@ -41,6 +42,7 @@ import {
   withBrowserTimeZone,
   type LocalScheduleTime,
 } from "./scheduleTime";
+import { parseDbTimestamp } from "@/client/lib/db-timestamp";
 
 type Props = {
   projectId: string;
@@ -194,7 +196,7 @@ function RankTrackingConfigModalContent({
     // Shown and edited in the browser's timezone; the server converts it to UTC.
     scheduleTime: localScheduleTimeFrom(
       existingConfig?.nextCheckAt
-        ? new Date(existingConfig.nextCheckAt)
+        ? parseDbTimestamp(existingConfig.nextCheckAt)
         : randomScheduleDate(),
     ),
     serpDepth: existingConfig?.serpDepth ?? 40,

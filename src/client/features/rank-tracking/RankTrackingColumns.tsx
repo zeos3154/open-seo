@@ -21,8 +21,11 @@ import type { SelectionAnchor } from "@/client/components/table/tableSelection";
 export const RANK_TRACKING_HEADER_CLASS =
   "text-xs uppercase tracking-wide text-muted-foreground";
 
-// English source text; translate at render so a locale switch updates the
-// already-mounted table.
+const RIGHT_ALIGNED = {
+  headerClassName: "text-right",
+  cellClassName: "text-right tabular-nums",
+} as const;
+
 const HEADER_TOOLTIPS: Record<string, string> = {
   keyword: "The search term being tracked in Google",
   volume: "Estimated monthly search volume from Google",
@@ -58,6 +61,7 @@ function makeVolumeColumn(
             : t(HEADER_TOOLTIPS.volume)
         }
         className={RANK_TRACKING_HEADER_CLASS}
+        align="right"
       />
     ),
     size: 90,
@@ -65,52 +69,53 @@ function makeVolumeColumn(
       <VolumeCell value={getValue<number | undefined>() ?? null} />
     ),
     sortUndefined: "last",
+    meta: RIGHT_ALIGNED,
   };
 }
 
-function makeKdColumn(
-  t: (key: string, vars?: Record<string, string | number>) => string,
-): ColumnDef<RankTrackingRow> {
-  return {
-    id: "kd",
-    accessorFn: (row) => row.keywordDifficulty ?? undefined,
-    header: ({ column }) => (
-      <SortableHeader
-        column={column}
-        label="KD"
-        title={t(HEADER_TOOLTIPS.kd)}
-        className={RANK_TRACKING_HEADER_CLASS}
-      />
-    ),
-    size: 70,
-    cell: ({ getValue }) => (
-      <ScoreBadge value={getValue<number | undefined>() ?? null} />
-    ),
-    sortUndefined: "last",
-  };
-}
+const makeKdColumn = (
+  t: ReturnType<typeof useT>,
+): ColumnDef<RankTrackingRow> => ({
+  id: "kd",
+  accessorFn: (row) => row.keywordDifficulty ?? undefined,
+  header: ({ column }) => (
+    <SortableHeader
+      column={column}
+      label="KD"
+      title={t(HEADER_TOOLTIPS.kd)}
+      className={RANK_TRACKING_HEADER_CLASS}
+      align="right"
+    />
+  ),
+  size: 70,
+  cell: ({ getValue }) => (
+    <ScoreBadge value={getValue<number | undefined>() ?? null} />
+  ),
+  sortUndefined: "last",
+  meta: { headerClassName: "text-right", cellClassName: "text-right" },
+});
 
-function makeCpcColumn(
-  t: (key: string, vars?: Record<string, string | number>) => string,
-): ColumnDef<RankTrackingRow> {
-  return {
-    id: "cpc",
-    accessorFn: (row) => row.cpc ?? undefined,
-    header: ({ column }) => (
-      <SortableHeader
-        column={column}
-        label="CPC"
-        title={t(HEADER_TOOLTIPS.cpc)}
-        className={RANK_TRACKING_HEADER_CLASS}
-      />
-    ),
-    size: 80,
-    cell: ({ getValue }) => (
-      <CpcCell value={getValue<number | undefined>() ?? null} />
-    ),
-    sortUndefined: "last",
-  };
-}
+const makeCpcColumn = (
+  t: ReturnType<typeof useT>,
+): ColumnDef<RankTrackingRow> => ({
+  id: "cpc",
+  accessorFn: (row) => row.cpc ?? undefined,
+  header: ({ column }) => (
+    <SortableHeader
+      column={column}
+      label="CPC"
+      title={t(HEADER_TOOLTIPS.cpc)}
+      className={RANK_TRACKING_HEADER_CLASS}
+      align="right"
+    />
+  ),
+  size: 80,
+  cell: ({ getValue }) => (
+    <CpcCell value={getValue<number | undefined>() ?? null} />
+  ),
+  sortUndefined: "last",
+  meta: RIGHT_ALIGNED,
+});
 
 // Hidden column. The table always sorts by it first, so pinned keywords stay
 // on top and each group keeps the sort the user picked.
@@ -121,10 +126,15 @@ const pinnedColumn: ColumnDef<RankTrackingRow> = {
   accessorFn: (row) => (row.pinned ? 0 : 1),
 };
 
+type RankTrackingActions = {
+  selectAnchorRef: MutableRefObject<SelectionAnchor | null>;
+  onKeywordClick: (row: RankTrackingRow) => void;
+  onSetPinned: (vars: { trackingKeywordId: string; pinned: boolean }) => void;
+};
+
 function makeKeywordColumn(
-  onKeywordClick: (row: RankTrackingRow) => void,
-  onSetPinned: (vars: { trackingKeywordId: string; pinned: boolean }) => void,
-  t: (key: string, vars?: Record<string, string | number>) => string,
+  actions: RankTrackingActions | undefined,
+  t: ReturnType<typeof useT>,
 ): ColumnDef<RankTrackingRow> {
   return {
     id: "keyword",
@@ -139,23 +149,29 @@ function makeKeywordColumn(
     ),
     cell: ({ row }) => (
       <div className="flex items-center gap-1.5">
-        <PinButton
-          pinned={row.original.pinned}
-          onClick={() =>
-            onSetPinned({
-              trackingKeywordId: row.original.trackingKeywordId,
-              pinned: !row.original.pinned,
-            })
-          }
-        />
-        <button
-          type="button"
-          className="text-left font-medium decoration-dotted underline-offset-2 hover:underline"
-          onClick={() => onKeywordClick(row.original)}
-          title={t("View position history")}
-        >
-          {row.original.keyword}
-        </button>
+        {actions ? (
+          <>
+            <PinButton
+              pinned={row.original.pinned}
+              onClick={() =>
+                actions.onSetPinned({
+                  trackingKeywordId: row.original.trackingKeywordId,
+                  pinned: !row.original.pinned,
+                })
+              }
+            />
+            <button
+              type="button"
+              className="text-left font-medium decoration-dotted underline-offset-2 hover:underline"
+              onClick={() => actions.onKeywordClick(row.original)}
+              title={t("View position history")}
+            >
+              {row.original.keyword}
+            </button>
+          </>
+        ) : (
+          <span className="font-medium">{row.original.keyword}</span>
+        )}
         {row.original.matchCase && (
           <Badge
             variant="secondary"
@@ -267,34 +283,25 @@ function makeSerpColumn(
   };
 }
 
+/** Without `actions` the table is read-only: no selection, pins or history. */
 export function useRankTrackingColumns(options: {
   showDesktop: boolean;
   showMobile: boolean;
   domain: string;
-  selectAnchorRef: MutableRefObject<SelectionAnchor | null>;
-  onKeywordClick: (row: RankTrackingRow) => void;
-  onSetPinned: (vars: { trackingKeywordId: string; pinned: boolean }) => void;
+  actions?: RankTrackingActions;
   locationName?: string | null;
 }): ColumnDef<RankTrackingRow>[] {
-  const {
-    showDesktop,
-    showMobile,
-    domain,
-    selectAnchorRef,
-    onKeywordClick,
-    onSetPinned,
-    locationName,
-  } = options;
+  const { showDesktop, showMobile, domain, actions, locationName } = options;
   const locationLabel = locationName
     ? formatLocationLabel(locationName, 2)
     : undefined;
   const t = useT();
   return useMemo(() => {
-    const cols: ColumnDef<RankTrackingRow>[] = [
-      pinnedColumn,
-      makeSelectionColumn<RankTrackingRow>(selectAnchorRef),
-      makeKeywordColumn(onKeywordClick, onSetPinned, t),
-    ];
+    const cols: ColumnDef<RankTrackingRow>[] = [pinnedColumn];
+    if (actions) {
+      cols.push(makeSelectionColumn<RankTrackingRow>(actions.selectAnchorRef));
+    }
+    cols.push(makeKeywordColumn(actions, t));
     if (showDesktop) {
       cols.push(makeDeviceColumn("desktop", t));
       cols.push(makeUrlColumn("desktop", domain, t));
@@ -315,14 +322,5 @@ export function useRankTrackingColumns(options: {
       cols.push(makeSerpColumn("mobile", t));
     }
     return cols;
-  }, [
-    showDesktop,
-    showMobile,
-    domain,
-    selectAnchorRef,
-    onKeywordClick,
-    onSetPinned,
-    locationLabel,
-    t,
-  ]);
+  }, [showDesktop, showMobile, domain, actions, locationLabel, t]);
 }

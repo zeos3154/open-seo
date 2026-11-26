@@ -49,4 +49,6 @@ export const domainOverviewMessages: Record<string, string> = {
     "此范围每次请求最多支持 {max} 个筛选条件",
   "Saved filters exceed this scope's {max}-condition limit and were not applied. Open Filters to trim them.":
     "已保存的筛选超出此范围 {max} 个条件的上限，未被应用。请打开筛选进行精简。",
+  "See what brings a site its search traffic.":
+    "了解哪些内容为网站带来搜索流量。",
 };

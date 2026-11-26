@@ -1,12 +1,14 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { ConfirmDialog } from "@/client/components/ConfirmDialog";
 import { ExportMenu } from "@/client/components/ExportMenu";
 import { PageHeader } from "@/client/components/PageHeader";
 import { Button } from "@/client/components/ui/button";
-import { useT } from "@/client/lib/i18n";
+import { ImportKeywordsButton } from "./ImportKeywordsDialog";
 
 export function SavedKeywordsHeader({
+  projectId,
   totalCount,
   exporting,
   metricsRefreshing,
@@ -14,6 +16,7 @@ export function SavedKeywordsHeader({
   onExportSheets,
   onRefreshMetrics,
 }: {
+  projectId: string;
   totalCount: number;
   exporting: "csv" | "sheets" | null;
   metricsRefreshing: boolean;
@@ -34,6 +37,7 @@ export function SavedKeywordsHeader({
         )}
         actions={
           <>
+            <ImportKeywordsButton projectId={projectId} />
             <Button
               variant="outline"
               size="sm"

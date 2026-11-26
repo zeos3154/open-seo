@@ -42,7 +42,8 @@ function SeoApiStatusBanners({
                 "DataForSEO isn't set up on your Every App gateway yet. An owner or admin sets it with",
               )}{" "}
               <code>pnpm everyapp secret set DATAFORSEO_API_KEY</code>
-              {t(". Steps on the")} {helpLink}
+              {t(", or")} <code>TREG_API_TOKEN</code>{" "}
+              {t("to use treg instead. Steps on the")} {helpLink}
               {t(".")}
             </>
           ) : (
@@ -132,10 +133,11 @@ function MissingSeoSetupModal({ onClose }: { onClose: () => void }) {
               {everyApp ? (
                 <>
                   {t(
-                    "Keyword, domain, backlink and rank data comes from DataForSEO through your Every App gateway. An owner or admin sets it once for every app with",
+                    "An owner or admin sets it on your Every App gateway with",
                   )}{" "}
                   <code>pnpm everyapp secret set DATAFORSEO_API_KEY</code>
-                  {t("; the setup guide has the steps.")}
+                  {t(", or")} <code>TREG_API_TOKEN</code>{" "}
+                  {t("to use treg instead.")}
                 </>
               ) : (
                 t("Add your DataForSEO API key to start using OpenSEO.")
