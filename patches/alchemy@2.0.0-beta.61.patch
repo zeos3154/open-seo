@@ -1,3 +1,187 @@
+diff --git a/lib/Cli/commands/deploy.js b/lib/Cli/commands/deploy.js
+index f476c69a60bed5cb32bb2201e7671eaf0017556e..f091dcf9698c1cf64868d8e9da24028b485dfa12 100644
+--- a/lib/Cli/commands/deploy.js
++++ b/lib/Cli/commands/deploy.js
+@@ -1,4 +1,5 @@
+ import * as Cause from "effect/Cause";
++import * as Config from "effect/Config";
+ import * as ConfigProvider from "effect/ConfigProvider";
+ import * as Console from "effect/Console";
+ import * as Effect from "effect/Effect";
+@@ -17,6 +18,7 @@ import { withProfileOverride } from "../../Auth/Profile.js";
+ import * as CLI from "../../Cli/Cli.js";
+ import * as Plan from "../../Plan.js";
+ import { Stage } from "../../Stage.js";
++import { State } from "../../State/State.js";
+ import { loadConfigProvider } from "../../Util/ConfigProvider.js";
+ import { fileLogger } from "../../Util/FileLogger.js";
+ import { dryRun as dryRunFlag, envFile, force, importStack, instrumentCommand, profile, script, stage, yes, } from "./_shared.js";
+@@ -44,7 +46,99 @@ const stackSpanAttrs = (args) => ({
+ });
+ const adopt = Flag.boolean("adopt").pipe(Flag.withDescription("Adopt pre-existing cloud resources that conflict with this stack instead of failing. " +
+     "Useful for re-importing infrastructure into a fresh state store."), Flag.withDefault(false));
++// Exact resources for this selfhost installation, not a selective deploy API.
++const guardedSelfhostResourceTypes = {
++    "open-seo": "Cloudflare.Worker",
++    "open-seo-audit": "Cloudflare.Worker",
++    DB: "Cloudflare.D1Database",
++    KV: "Cloudflare.KV.Namespace",
++    OAUTH_KV: "Cloudflare.KV.Namespace",
++    R2: "Cloudflare.R2.Bucket",
++    SelfHostAccess: "Cloudflare.Access.Application",
++    SelfHostAllowUsers: "Cloudflare.Access.Policy",
++    "ai-visibility-workflow-selfhost": "Cloudflare.Workflow",
++    "local-rank-workflow-selfhost": "Cloudflare.Workflow",
++    "rank-check-workflow-selfhost": "Cloudflare.Workflow",
++    "site-audit-workflow-selfhost": "Cloudflare.Workflow",
++};
++const validateGuardedSelfhostPlan = (plan, replacedRows, direct) => {
++    const abort = (message) => { throw new Error(`${direct ? "Direct selfhost" : "Phase-one retry"} plan refused: ${message}`); };
++    const { resources, actions, actionDeletions, deletions, cycleMembers } = plan;
++    if (Object.keys(actions).length || Object.keys(actionDeletions).length ||
++        Object.keys(deletions).length || cycleMembers.size || replacedRows.length) {
++        abort("tasks, deletions, cycles or old replacement generations are present");
++    }
++    if (Object.keys(resources).length !== Object.keys(guardedSelfhostResourceTypes).length) {
++        abort("unexpected resource set");
++    }
++    for (const [fqn, type] of Object.entries(guardedSelfhostResourceTypes)) {
++        const node = resources[fqn];
++        const worker = type === "Cloudflare.Worker";
++        if (!node || node.resource.Type !== type || node.state?.resourceType !== type ||
++            !(worker && direct ? node.action === "update" || node.action === "noop" : node.action === (worker ? "update" : "noop"))) {
++            abort(`unexpected type, state or plan action for ${fqn}`);
++        }
++        if (((!worker || node.action === "noop") && node.bindings.some((binding) => binding.action !== "noop")) ||
++            ((!worker || !!direct) && !["created", "updated"].includes(node.state.status))) {
++            abort(`expected stable unchanged state and bindings for ${fqn}`);
++        }
++    }
++    const db = resources.DB.state;
++    const id = db.attr?.databaseId;
++    if (db.status !== "updated" || typeof id !== "string" || !id ||
++        db.props?.migrationsDir !== "drizzle/sqlite" || db.props?.migrationsTable !== "d1_migrations" ||
++        db.attr?.migrationsDir !== "drizzle/sqlite" || db.attr?.migrationsTable !== "d1_migrations" ||
++        Object.keys(db.attr?.migrationsHashes ?? {}).length !== 75) {
++        abort("D1 is not the already migrated 75-file baseline");
++    }
++    if (direct && (id !== direct.databaseId || db.attr?.accountId !== direct.accountId)) {
++        abort("D1 state does not match the pinned database and account");
++    }
++    if (direct && resources.SelfHostAccess.state.attr?.applicationId !== direct.accessAppId) {
++      abort("Access state does not match the pinned parked application");
++    }
++    const app = resources["open-seo"];
++    const audit = resources["open-seo-audit"];
++    if (!direct && (app.state.status !== "updating" || !["created", "updated"].includes(app.state.old?.status) ||
++        audit.state.status !== "updated")) {
++        abort("unexpected main/audit recovery state");
++    }
++    for (const [node, inheritAuthSecrets] of [[app, true], [audit, false]]) {
++        // Noops do not carry resolved props in the plan.
++        const props = node.action === "noop" ? node.resource.Props : node.props;
++        const guard = props?.selfhostReleaseGuard;
++        if (!guard || guard.databaseId !== id || guard.accountId !== db.attr?.accountId || guard.inheritAuthSecrets !== inheritAuthSecrets ||
++            (direct && (guard.direct !== true || !guard.activeVersion || guard.activeVersion !== guard.latestVersion))) {
++            abort("a Worker is missing its expected protected upload guard");
++        }
++        const dbBindings = node.bindings.filter((binding) => binding.action !== "delete")
++            .flatMap((binding) => binding.data.bindings ?? [])
++            .filter((binding) => binding.type === "d1");
++        if (dbBindings.length !== 1 || dbBindings[0].name !== "DB" || dbBindings[0].databaseId !== id) {
++            abort("a Worker does not bind exactly the existing D1 database as DB");
++        }
++    }
++};
+ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, dryRun = false, force = false, yes = false, destroy = false, dev = false, adopt = false, }) {
++    const config = withProfileOverride(yield* loadConfigProvider(envFile), profile);
++    const setting = (name) => Config.string(name).pipe(Config.withDefault(""), Config.map((value) => value.trim()));
++    const { cutover, retry, frozen, accountId, databaseId, accessAppId } = yield* Config.all({
++        cutover: setting("SELFHOST_PASSWORD_CUTOVER"),
++        retry: setting("SELFHOST_PHASE1_RETRY"),
++        frozen: setting("SELFHOST_RELEASE_WRITES_FROZEN"),
++        accountId: setting("SELFHOST_EXPECTED_ACCOUNT_ID"),
++        databaseId: setting("SELFHOST_EXPECTED_D1_ID"),
++        accessAppId: setting("SELFHOST_EXPECTED_ACCESS_APP_ID"),
++    }).pipe(Effect.provide(ConfigProvider.layer(config)));
++    const protectedCutover = cutover === "protected";
++    const direct = cutover === "direct";
++    const guarded = protectedCutover || direct;
++    const phase1Retry = retry === "1";
++    if ((retry && (!phase1Retry || !protectedCutover || frozen !== "1")) ||
++        (direct && (frozen !== "1" || !accountId || !databaseId || !accessAppId)) ||
++        (guarded && (stage !== "selfhost" || force || adopt || destroy || dev))) {
++        return yield* Effect.die(new Error("Invalid guarded selfhost flags or stage; direct also requires frozen writes and account/D1/Access app pins."));
++    }
+     const stackEffect = yield* importStack(main);
+     const services = Layer.mergeAll(Layer.effect(AlchemyContext, AlchemyContext.pipe(Effect.map((ctx) => ({
+         ...ctx,
+@@ -52,7 +146,7 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
+         adopt,
+         // `--yes` also auto-accepts (and performs) an out-of-date state
+         // store upgrade, instead of prompting.
+-        updateStateStore: yes,
++        updateStateStore: yes && !guarded,
+     })))), 
+     // `--adopt` opts the entire deploy in to adoption-on-conflict.
+     // Resource providers that wire `AdoptPolicy` (Worker domains,
+@@ -60,11 +154,14 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
+     // pre-existing cloud resources instead of failing on duplicates.
+     // Default is `false` so an unintentional collision still surfaces
+     // loudly.
+-    Layer.succeed(AdoptPolicy, adopt), Layer.succeed(ArtifactStore, createArtifactStore()), Layer.succeed(AuthProviders, yield* Effect.serviceOption(AuthProviders).pipe(Effect.map(Option.getOrElse(() => ({}))))), ConfigProvider.layer(withProfileOverride(yield* loadConfigProvider(envFile), profile)), Logger.layer([fileLogger("out")], { mergeWithExisting: true }), Layer.succeed(Stage, stage));
++    Layer.succeed(AdoptPolicy, adopt), Layer.succeed(ArtifactStore, createArtifactStore()), Layer.succeed(AuthProviders, yield* Effect.serviceOption(AuthProviders).pipe(Effect.map(Option.getOrElse(() => ({}))))), ConfigProvider.layer(config), Logger.layer([fileLogger("out")], { mergeWithExisting: true }), Layer.succeed(Stage, stage));
+     yield* Effect.gen(function* () {
+         const cli = yield* CLI.Cli;
+         const stack = yield* stackEffect;
+         yield* Effect.gen(function* () {
++            if (guarded && (stack.name !== "open-seo" || stack.stage !== "selfhost")) {
++                return yield* Effect.die(new Error("Guarded release is restricted to open-seo/selfhost."));
++            }
+             const updatePlan = yield* Plan.make(destroy
+                 ? {
+                     ...stack,
+@@ -75,7 +172,15 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
+                     actions: {},
+                     output: {},
+                 }
+-                : stack, { force });
++                : stack, {
++                force,
++                requireExistingState: guarded,
++                forceUpdateFqns: phase1Retry ? new Set(["open-seo-audit"]) : undefined,
++            });
++            if (phase1Retry || direct) {
++                const state = yield* yield* State;
++                validateGuardedSelfhostPlan(updatePlan, yield* state.getReplacedResources({ stack: stack.name, stage }), direct ? { accountId, databaseId, accessAppId } : undefined);
++            }
+             if (dryRun) {
+                 yield* cli.displayPlan(updatePlan);
+             }
+diff --git a/lib/Cli/commands/sync.js b/lib/Cli/commands/sync.js
+index 14e04df89ff0a91fc57dcb7a4f9b8b98f2fcb9e9..1c4c480b7d0be2b9794ab205d67389a03e603028 100644
+--- a/lib/Cli/commands/sync.js
++++ b/lib/Cli/commands/sync.js
+@@ -1,3 +1,4 @@
++import * as Config from "effect/Config";
+ import * as ConfigProvider from "effect/ConfigProvider";
+ import * as Effect from "effect/Effect";
+ import * as Layer from "effect/Layer";
+@@ -17,8 +18,13 @@ import { fileLogger } from "../../Util/FileLogger.js";
+ import { envFile, importStack, instrumentCommand, profile, script, stage, yes, } from "./_shared.js";
+ const dryRunFlag = Flag.boolean("dry-run").pipe(Flag.withDescription("Detect and report drift without repairing it (no reconcile, no state writes)"), Flag.withDefault(false));
+ export const execSync = Effect.fn(function* ({ main, stage, envFile, profile, dryRun = false, yes = false, }) {
++    const config = withProfileOverride(yield* loadConfigProvider(envFile), profile);
++    const cutover = yield* Config.string("SELFHOST_PASSWORD_CUTOVER").pipe(Config.withDefault(""), Effect.provide(ConfigProvider.layer(config)));
++    if (cutover.trim() === "direct") {
++        return yield* Effect.die(new Error("Alchemy sync is disabled in direct selfhost mode; use the guarded plan/deploy commands."));
++    }
+     const stackEffect = yield* importStack(main);
+-    const services = Layer.mergeAll(Layer.succeed(AdoptPolicy, false), Layer.succeed(ArtifactStore, createArtifactStore()), Layer.succeed(AuthProviders, yield* Effect.serviceOption(AuthProviders).pipe(Effect.map(Option.getOrElse(() => ({}))))), ConfigProvider.layer(withProfileOverride(yield* loadConfigProvider(envFile), profile)), Logger.layer([fileLogger("out")], { mergeWithExisting: true }), Layer.succeed(Stage, stage));
++    const services = Layer.mergeAll(Layer.succeed(AdoptPolicy, false), Layer.succeed(ArtifactStore, createArtifactStore()), Layer.succeed(AuthProviders, yield* Effect.serviceOption(AuthProviders).pipe(Effect.map(Option.getOrElse(() => ({}))))), ConfigProvider.layer(config), Logger.layer([fileLogger("out")], { mergeWithExisting: true }), Layer.succeed(Stage, stage));
+     yield* Effect.gen(function* () {
+         const cli = yield* CLI.Cli;
+         const stack = yield* stackEffect;
 diff --git a/lib/Cloudflare/Access/Application.d.ts b/lib/Cloudflare/Access/Application.d.ts
 index 0f5153414a09a0eb1692be5ab010657ab812e389..83b284865bc28f9a6d405c16ca1ccb5e8434cb35 100644
 --- a/lib/Cloudflare/Access/Application.d.ts
@@ -217,11 +401,208 @@ index c8ab1322347095c9f7cfda63c382c0b6ad17775d..7e311e120658debd792d45e99a2818d7
      return true;
  };
  //# sourceMappingURL=Application.js.map
+\ No newline at end of file
+diff --git a/lib/Cloudflare/StateStore/State.js b/lib/Cloudflare/StateStore/State.js
+index 1cf755bc84e5c21b2270b2c648da51d83055569b..c89f1ca34688feda10a35ca2bfb40615df2a16d7 100644
+--- a/lib/Cloudflare/StateStore/State.js
++++ b/lib/Cloudflare/StateStore/State.js
+@@ -37,6 +37,8 @@ const CI = Config.boolean("CI").pipe(Config.withDefault(false));
+ const CREDENTIALS_FILE = "cloudflare-state-store";
+ export const state = () => Layer.effect(State, Effect.gen(function* () {
+     const isCI = yield* CI;
++    const cutover = (yield* Config.string("SELFHOST_PASSWORD_CUTOVER").pipe(Config.withDefault(""))).trim();
++    const guardedCutover = cutover === "protected" || cutover === "direct";
+     const scriptName = STATE_STORE_SCRIPT_NAME;
+     const profileName = yield* ALCHEMY_PROFILE;
+     const localStage = `${profileName}_${scriptName}`;
+@@ -48,6 +50,18 @@ export const state = () => Layer.effect(State, Effect.gen(function* () {
+         ?.updateStateStore ?? false;
+     const context = yield* Effect.context();
+     const init = Effect.gen(function* () {
++        if (guardedCutover) {
++            // The ordinary initializer can deploy/upgrade a state store or
++            // upload a temporary Worker to read its bearer credentials.
++            // A protected cutover can only use a current, already-authenticated store.
++            const credentials = yield* credStore.read(profileName, CREDENTIALS_FILE);
++            if (!credentials || (yield* hasLocalStack(localStage)) ||
++                !(yield* checkStateStoreVersion(credentials.url)).matches ||
++                !(yield* checkHttpStateStoreAuth(credentials))) {
++                return yield* Effect.die(new AuthError({ message: "Protected cutover requires an existing current state store and valid cached credentials; refusing to bootstrap or refresh them." }));
++            }
++            return yield* makeHttpStateStore({ ...credentials, id: "cloudflare-http" });
++        }
+         if (yield* hasLocalStack(localStage)) {
+             // if there's still a local stack, then we need to finish the bootstrap
+             // TODO(sam): what if the local stack was
+diff --git a/lib/Cloudflare/Workers/Worker.d.ts b/lib/Cloudflare/Workers/Worker.d.ts
+index 6f3eabb84f83491278e458155c91a645bec7b6b8..dd23543080c361d02c8e78dd9fa50ae0646d3a7e 100644
+--- a/lib/Cloudflare/Workers/Worker.d.ts
++++ b/lib/Cloudflare/Workers/Worker.d.ts
+@@ -181,6 +181,16 @@ export interface WorkerProps<Bindings extends WorkerBindingProps = any, Assets e
+      * @see https://developers.cloudflare.com/cloudflare-for-platforms/workers-for-platforms/
+      */
+     namespace?: string | DispatchNamespace;
++    /** @internal Guard the protected OpenSEO self-host release at the legacy PUT. */
++    selfhostReleaseGuard?: {
++      accountId: string;
++      databaseId: string;
++      activeVersion: string;
++      latestVersion: string;
++      inheritAuthSecrets: boolean;
++      /** Refuse to upload or inherit an operator binding on the direct deployment. */
++      direct?: boolean;
++    };
+     /**
+      * Whether to enable a workers.dev URL for this worker
+      * @default true
 diff --git a/lib/Cloudflare/Workers/WorkerProvider.js b/lib/Cloudflare/Workers/WorkerProvider.js
-index 5c4c4555cbbe92330341c470079addd7af5e94cb..e345bbbf0fe2224cf5a7cb0be989a0b30ef6e88b 100644
+index 5c4c4555cbbe92330341c470079addd7af5e94cb..8e3a6f5788281196da9e96ba7cf5f8a44c8f78d7 100644
 --- a/lib/Cloudflare/Workers/WorkerProvider.js
 +++ b/lib/Cloudflare/Workers/WorkerProvider.js
-@@ -364,9 +364,10 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1,3 +1,4 @@
++import { Retry } from "@distilled.cloud/cloudflare";
+ import * as workers from "@distilled.cloud/cloudflare/workers";
+ import * as wfp from "@distilled.cloud/cloudflare/workers-for-platforms";
+ import * as zones from "@distilled.cloud/cloudflare/zones";
+@@ -107,6 +108,93 @@ const isBindingTargetNotFound = (e) => e._tag === "SecretsStoreBindingNotFound"
+     e._tag === "DispatchNamespaceNotFound" ||
+     e._tag === "MtlsCertificateNotFound";
+ const bindingTargetNotFoundRetrySchedule = () => Schedule.fixed("2 seconds").pipe(Schedule.both(Schedule.recurs(10)));
++const selfhostAuthSecrets = ["BETTER_AUTH_SECRET", "GOOGLE_CLIENT_SECRET"];
++const operatorBinding = "OPENSEO_OPERATOR_SECRET";
++
++// The legacy endpoint resolves `latest` at upload time, not at plan time.
++// Keep this check next to the PUT; its caller must separately freeze other writers.
++const verifySelfhostRelease = (params) => Effect.gen(function* () {
++  const { accountId, scriptName, dispatchNamespace, metadata, guard } = params;
++  const app = scriptName === "open-seo-selfhost";
++  if (dispatchNamespace || accountId !== guard.accountId ||
++      (!app && scriptName !== "open-seo-selfhost-audit") ||
++      (!app && guard.inheritAuthSecrets)) {
++    return yield* Effect.die(new Error("Unexpected protected Worker upload target."));
++  }
++  if (guard.direct && (guard.inheritAuthSecrets !== app || guard.activeVersion !== guard.latestVersion)) {
++    return yield* Effect.die(new Error("Direct Worker requires matching active/latest pins and the expected auth inheritance mode."));
++  }
++  const bindings = metadata.bindings ?? [];
++  if (guard.direct && bindings.some((binding) => binding.name === operatorBinding)) {
++    return yield* Effect.die(new Error("Direct Worker upload must not contain the temporary operator binding."));
++  }
++  const db = bindings.filter((binding) => binding.name === "DB");
++  if (db.length !== 1 || db[0]?.type !== "d1" || db[0].databaseId !== guard.databaseId) {
++    return yield* Effect.die(new Error("Protected Worker upload has an unexpected D1 binding."));
++  }
++  if (metadata.migrations !== undefined) {
++    return yield* Effect.die(new Error("Protected Worker upload must omit migration metadata."));
++  }
++  const inherited = bindings.filter((binding) => binding.type === "inherit");
++  if (inherited.length !== (guard.inheritAuthSecrets ? selfhostAuthSecrets.length : 0)) {
++    return yield* Effect.die(new Error("Protected Worker upload has unexpected inherited bindings."));
++  }
++  if (guard.inheritAuthSecrets) {
++    if (guard.activeVersion !== guard.latestVersion) {
++      return yield* Effect.die(new Error("Secret inheritance requires identical active and latest version pins."));
++    }
++    for (const name of selfhostAuthSecrets) {
++      const matches = bindings.filter((binding) => binding.name === name);
++      const binding = matches[0];
++      if (matches.length !== 1 || binding?.type !== "inherit" || binding.oldName !== undefined || binding.versionId !== "latest") {
++        return yield* Effect.die(new Error("Protected secrets must inherit from literal latest."));
++      }
++      const observed = yield* workers.getScriptSecret({ accountId, scriptName, secretName: name });
++      if (observed.type !== "secret_text" || observed.name !== name) {
++        return yield* Effect.die(new Error(`Expected an existing secret_text binding for ${name}.`));
++      }
++    }
++  }
++  const url = yield* workers.getScriptSubdomain({ accountId, scriptName });
++  if (url.enabled !== false || url.previewsEnabled !== false) {
++    return yield* Effect.die(new Error("Protected Worker requires both alternate URL flags to be off."));
++  }
++  // The REST endpoints document most-recent first. Do not use the
++  // deployable-only list: a staged upload or secret rotation must also be seen.
++  const { deployments: [active] } = yield* workers.listScriptDeployments({ accountId, scriptName });
++  if (active?.versions.length !== 1 || active.versions[0]?.percentage !== 100 ||
++      active.versions[0].versionId !== guard.activeVersion) {
++    return yield* Effect.die(new Error("Expected Worker version is not the sole 100%-active deployment."));
++  }
++  if (guard.direct) {
++    const source = yield* workers.getScriptVersion({ accountId, scriptName, versionId: guard.activeVersion });
++    const activeBindings = source.resources.bindings;
++    if (source.id !== guard.activeVersion || !activeBindings || activeBindings.some((binding) => binding.name === operatorBinding)) {
++      return yield* Effect.die(new Error("Direct Worker source must be the pinned version without the temporary operator binding."));
++    }
++    if (guard.inheritAuthSecrets && selfhostAuthSecrets.some((name) => !activeBindings.some((binding) => binding.name === name && binding.type === "secret_text"))) {
++      return yield* Effect.die(new Error("Direct Worker source lacks one of the pinned secret_text bindings."));
++    }
++    // Do not add, remove, rename or re-target durable object bindings under a
++    // Worker-only release. The provider still rejects all class migrations.
++    const activeDurables = activeBindings.filter((binding) => binding.type === "durable_object_namespace");
++    const desiredDurables = bindings.filter((binding) => binding.type === "durable_object_namespace");
++    if (activeDurables.length !== desiredDurables.length || desiredDurables.some((binding) =>
++      activeDurables.filter((previous) => previous.name === binding.name &&
++        previous.className === binding.className &&
++        (previous.scriptName ?? scriptName) === (binding.scriptName ?? scriptName) &&
++        (previous.environment ?? "production") === (binding.environment ?? "production") &&
++        (previous.dispatchNamespace ?? undefined) === (binding.dispatchNamespace ?? undefined)
++      ).length !== 1)) {
++      return yield* Effect.die(new Error("Direct Worker release refuses Durable Object binding changes."));
++    }
++  }
++  const { result } = yield* workers.listScriptVersions({ accountId, scriptName, page: 1, perPage: 1 });
++  if (result.items?.[0]?.id !== guard.latestVersion) {
++    return yield* Effect.die(new Error("Latest uploaded Worker version does not match the expected version."));
++  }
++});
++
+ /**
+  * Upsert a Worker script, routing to the dispatch-namespace endpoint when
+  * `dispatchNamespace` is set. The metadata/files contract is identical, and
+@@ -116,6 +204,16 @@ const bindingTargetNotFoundRetrySchedule = () => Schedule.fixed("2 seconds").pip
+  * @internal
+  */
+ const putWorkerScript = (params) => Effect.gen(function* () {
++    if (params.guard) {
++        yield* verifySelfhostRelease({ ...params, guard: params.guard }).pipe(Retry.none);
++        return yield* workers.putScript({
++            accountId: params.accountId,
++            scriptName: params.scriptName,
++            bindingsInherit: params.guard.inheritAuthSecrets ? "strict" : undefined,
++            metadata: params.metadata,
++            files: params.files,
++        }).pipe(Retry.none);
++    }
+     if (params.dispatchNamespace) {
+         return yield* wfp
+             .putDispatchNamespaceScript({
+@@ -134,6 +232,9 @@ const putWorkerScript = (params) => Effect.gen(function* () {
+         .putScript({
+         accountId: params.accountId,
+         scriptName: params.scriptName,
++        bindingsInherit: params.metadata.bindings?.some((binding) => binding.type === "inherit")
++            ? "strict"
++            : undefined,
+         metadata: params.metadata,
+         files: params.files,
+     })
+@@ -297,14 +398,14 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+     // implementation in `.vendor/alchemy/.../worker-subdomain.ts`.
+     // When enabling we also set `previewsEnabled: true` so the
+     // script is reachable both at its stable workers.dev URL and at
+-    // version-preview URLs; on disable we send just `enabled: false`.
++    // version-preview URLs; disable both explicitly when the URL is off.
+     const setWorkerSubdomain = Effect.fn(function* (name, enabled) {
+         const { accountId } = yield* yield* CloudflareEnvironment;
+         return yield* workers.createScriptSubdomain({
+             accountId,
+             scriptName: name,
+             enabled,
+-            previewsEnabled: enabled ? true : undefined,
++            previewsEnabled: enabled,
+         });
+     });
+     // Convert non-ASCII hostnames (emoji, IDN, etc.) to punycode so the
+@@ -364,9 +465,10 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
          const cached = zoneCache.get(hostname);
          if (cached)
              return cached;
@@ -235,3 +616,989 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..e345bbbf0fe2224cf5a7cb0be989a0b3
          for (const zone of zoneList) {
              zoneCache.set(zone.name, zone.id);
          }
+@@ -807,6 +909,24 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+         // account-level script. The put/settings calls switch endpoints and
+         // the subdomain / custom-domain / cron reconciliation is skipped.
+         const dispatchNamespace = resolveNamespaceName(news?.namespace);
++        let protectedRouting;
++        if (news.selfhostReleaseGuard) {
++          if (!existingSettings || news.url !== false || news.routes?.length || output?.routes?.length) {
++            return yield* Effect.die(new Error("Protected release requires an existing Worker with alternate URLs off and no Worker routes."));
++          }
++          const domains = normalizeDomains(news.domain);
++          const live = yield* workers.listDomains({ accountId, service: name }).pipe(Retry.none);
++          const crons = normalizeCrons([...getCronBindings(bindings), ...(news.crons ?? [])]);
++          const schedule = yield* workers.getScriptSchedule({ accountId, scriptName: name }).pipe(Retry.none);
++          const observedCrons = normalizeCrons(schedule.schedules.map(({ cron }) => cron));
++          if (!live.result || live.result.length !== domains.length ||
++              !domains.every((hostname) => live.result?.some((domain) => domain.hostname === hostname && domain.service === name && domain.id && domain.zoneId)) ||
++              crons.length !== observedCrons.length || !crons.every((cron) => observedCrons.includes(cron))) {
++            return yield* Effect.die(new Error("Protected release refuses changes to existing custom domains or schedules."));
++          }
++          protectedRouting = { domains: domains.map((hostname) => `https://${hostname}`), crons: observedCrons };
++        }
++
+         yield* Effect.logInfo(`Cloudflare Worker ${olds ? "update" : "create"}: preparing bundle for ${name}`);
+         // If the caller handed us a precomputed asset hash that matches
+         // what we previously stored, we can skip walking the directory
+@@ -954,7 +1074,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+         const oldMigrationTag = oldTags.flatMap((tag) => tag.startsWith("alchemy:migration-tag:")
+             ? [tag.slice("alchemy:migration-tag:".length)]
+             : [])[0];
+-        const newMigrationTag = bumpMigrationTagVersion(oldMigrationTag);
++        const newMigrationTag = news.selfhostReleaseGuard ? oldMigrationTag : bumpMigrationTagVersion(oldMigrationTag);
+         // Compute deleted classes
+         const deletedClasses = [];
+         for (const [logicalId, className] of Object.entries(oldDoClassNameByLogicalId)) {
+@@ -1050,6 +1170,9 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+             className,
+         }));
+         const compatibility = getCompatibility(news);
++        if (news.selfhostReleaseGuard && [newClasses, deletedClasses, renamedClasses, newSqliteClasses].some((classes) => classes.length > 0)) {
++          return yield* Effect.die(new Error("Protected Worker upload would change Durable Object classes."));
++        }
+         const metadata = {
+             assets: metadataAssets,
+             bindings: metadataBindings,
+@@ -1063,7 +1186,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+             limits: news.limits,
+             logpush: news.logpush,
+             mainModule: bundle.main,
+-            migrations,
++            migrations: news.selfhostReleaseGuard ? undefined : migrations,
+             observability: news.observability ?? {
+                 enabled: true,
+                 logs: {
+@@ -1082,7 +1205,9 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+             dispatchNamespace,
+             metadata,
+             files: bundle.files,
++            guard: news.selfhostReleaseGuard,
+         }).pipe(Effect.catch((err) => {
++            if (news.selfhostReleaseGuard) return Effect.fail(err);
+             // When adopting a Worker managed by Wrangler (or after a previous
+             // deploy with mismatched migrations), the old_tag precondition
+             // fails. The only way to discover the actual tag is through the
+@@ -1132,6 +1257,22 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+                 hash,
+             };
+         }
++        if (protectedRouting) {
++          return {
++            workerId: worker.id ?? name,
++            workerName: name,
++            namespace: undefined,
++            logpush: worker.logpush ?? undefined,
++            url: protectedRouting.domains[0],
++            tags: settings.tags ?? metadata.tags,
++            durableObjectNamespaces,
++            accountId,
++            domains: protectedRouting.domains,
++            routes: [],
++            crons: protectedRouting.crons,
++            hash,
++          };
++        }
+         // Reconcile workers.dev subdomain against observed cloud state.
+         // We can't diff `news.url` against `olds.url` here because both
+         // default to `undefined` (meaning "enable") — that comparison
+@@ -1504,6 +1645,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+                 yield* Effect.logInfo(`Cloudflare Worker precreate: reusing existing ${name}`);
+             }
+             else {
++                if (news.selfhostReleaseGuard) return yield* Effect.die(new Error("Protected deployment cannot pre-create a Worker."));
+                 yield* session.note("Pre-creating worker...");
+                 const mainModule = "main.js";
+                 const placeholderScript = `${doClasses.length > 0 ? 'import { DurableObject } from "cloudflare:workers";\n\n' : ""}export default { fetch() { return new Response("Alchemy worker is being deployed...") } };\n${doClasses
+diff --git a/lib/Plan.d.ts b/lib/Plan.d.ts
+index 4f29d34927bbb1fd4604a9ff982aff124df1d0e3..35625a3a631c77b0c3938ca00ac98fc8e2f6989c 100644
+--- a/lib/Plan.d.ts
++++ b/lib/Plan.d.ts
+@@ -100,6 +100,8 @@ export type Plan<Output = any> = {
+ };
+ export interface MakePlanOptions {
+     force?: boolean;
++    forceUpdateFqns?: ReadonlySet<string>;
++    requireExistingState?: boolean;
+ }
+ export declare const make: <A>(stack: StackSpec<A>, options?: MakePlanOptions) => Effect.Effect<Plan<A>, never, State>;
+ declare const DeleteResourceHasDownstreamDependencies_base: new <A extends Record<string, any> = {}>(args: import("effect/Types").VoidIfEmpty<{ readonly [P in keyof A as P extends "_tag" ? never : P]: A[P]; }>) => import("effect/Cause").YieldableError & {
+diff --git a/lib/Plan.js b/lib/Plan.js
+index 37afd8a330da07a65b8adb75bd24bb5ab27917a9..9a74dcb71767db5f3bc6422b9a92ad259522d739 100644
+--- a/lib/Plan.js
++++ b/lib/Plan.js
+@@ -124,6 +124,9 @@ Effect.gen(function* () {
+                 else if (diff.action === "replace") {
+                     return resourceExpr;
+                 }
++                if (options.forceUpdateFqns?.has(resource.FQN)) {
++                    return withStables(oldState.attr);
++                }
+                 if (oldState.status === "created" ||
+                     oldState.status === "updated" ||
+                     oldState.status === "replaced") {
+@@ -432,6 +435,9 @@ Effect.gen(function* () {
+         // not-yet-created upstreams cannot themselves be pre-existing
+         // — there's nothing to adopt.
+         let forceUpdateAfterAdoption = false;
++        if (oldState === undefined && options.requireExistingState) {
++            return yield* Effect.die(new Error(`Missing existing state for resource '${fqn}'; adoption is forbidden.`));
++        }
+         if (oldState === undefined && provider.read && isResolved(news)) {
+             const adoptInstanceId = yield* generateInstanceId();
+             const readResult = yield* provider
+@@ -543,7 +549,7 @@ Effect.gen(function* () {
+                     bindingDiffs.some((b) => b.action !== "noop")
+                     ? "update"
+                     : "noop",
+-            }), Effect.map((diff) => options.force && diff.action === "noop"
++            }), Effect.map((diff) => (options.force || options.forceUpdateFqns?.has(fqn)) && diff.action === "noop"
+             ? {
+                 action: "update",
+             }
+diff --git a/src/Cli/commands/deploy.ts b/src/Cli/commands/deploy.ts
+index 6eeead80cfd7a55cb653a3d30cb8902cc0714d02..7b0d739618503d2a18d4663e406fcceeb7ba4637 100644
+--- a/src/Cli/commands/deploy.ts
++++ b/src/Cli/commands/deploy.ts
+@@ -1,4 +1,5 @@
+ import * as Cause from "effect/Cause";
++import * as Config from "effect/Config";
+ import * as ConfigProvider from "effect/ConfigProvider";
+ import * as Console from "effect/Console";
+ import * as Effect from "effect/Effect";
+@@ -18,6 +19,7 @@ import { withProfileOverride } from "../../Auth/Profile.ts";
+ import * as CLI from "../../Cli/Cli.ts";
+ import * as Plan from "../../Plan.ts";
+ import { Stage } from "../../Stage.ts";
++import { State } from "../../State/State.ts";
+ import { loadConfigProvider } from "../../Util/ConfigProvider.ts";
+ import { fileLogger } from "../../Util/FileLogger.ts";
+ 
+@@ -67,6 +69,142 @@ const adopt = Flag.boolean("adopt").pipe(
+   Flag.withDefault(false),
+ );
+ 
++// Exact resources for this selfhost installation, not a selective deploy API.
++const guardedSelfhostResourceTypes = {
++  "open-seo": "Cloudflare.Worker",
++  "open-seo-audit": "Cloudflare.Worker",
++  DB: "Cloudflare.D1Database",
++  KV: "Cloudflare.KV.Namespace",
++  OAUTH_KV: "Cloudflare.KV.Namespace",
++  R2: "Cloudflare.R2.Bucket",
++  SelfHostAccess: "Cloudflare.Access.Application",
++  SelfHostAllowUsers: "Cloudflare.Access.Policy",
++  "ai-visibility-workflow-selfhost": "Cloudflare.Workflow",
++  "local-rank-workflow-selfhost": "Cloudflare.Workflow",
++  "rank-check-workflow-selfhost": "Cloudflare.Workflow",
++  "site-audit-workflow-selfhost": "Cloudflare.Workflow",
++};
++const validateGuardedSelfhostPlan = (
++  plan: Plan.Plan,
++  replacedRows: readonly unknown[],
++  direct:
++    | { accountId: string; databaseId: string; accessAppId: string }
++    | undefined,
++) => {
++  const abort = (message: string): never => {
++    throw new Error(
++      `${direct ? "Direct selfhost" : "Phase-one retry"} plan refused: ${message}`,
++    );
++  };
++  const { resources, actions, actionDeletions, deletions, cycleMembers } = plan;
++  if (
++    Object.keys(actions).length ||
++    Object.keys(actionDeletions).length ||
++    Object.keys(deletions).length ||
++    cycleMembers.size ||
++    replacedRows.length
++  ) {
++    abort(
++      "tasks, deletions, cycles or old replacement generations are present",
++    );
++  }
++  if (
++    Object.keys(resources).length !==
++    Object.keys(guardedSelfhostResourceTypes).length
++  ) {
++    abort("unexpected resource set");
++  }
++  for (const [fqn, type] of Object.entries(guardedSelfhostResourceTypes)) {
++    const node = resources[fqn];
++    const worker = type === "Cloudflare.Worker";
++    if (
++      !node ||
++      node.resource.Type !== type ||
++      node.state?.resourceType !== type ||
++      !(worker && direct
++        ? node.action === "update" || node.action === "noop"
++        : node.action === (worker ? "update" : "noop"))
++    ) {
++      abort(`unexpected type, state or plan action for ${fqn}`);
++    }
++    if (
++      ((!worker || node.action === "noop") &&
++        node.bindings.some((binding) => binding.action !== "noop")) ||
++      ((!worker || !!direct) &&
++        !["created", "updated"].includes(node.state.status))
++    ) {
++      abort(`expected stable unchanged state and bindings for ${fqn}`);
++    }
++  }
++  const db = resources.DB.state;
++  const id = db.attr?.databaseId;
++  if (
++    db.status !== "updated" ||
++    typeof id !== "string" ||
++    !id ||
++    db.props?.migrationsDir !== "drizzle/sqlite" ||
++    db.props?.migrationsTable !== "d1_migrations" ||
++    db.attr?.migrationsDir !== "drizzle/sqlite" ||
++    db.attr?.migrationsTable !== "d1_migrations" ||
++    Object.keys(db.attr?.migrationsHashes ?? {}).length !== 75
++  ) {
++    abort("D1 is not the already migrated 75-file baseline");
++  }
++  if (
++    direct &&
++    (id !== direct.databaseId || db.attr?.accountId !== direct.accountId)
++  ) {
++    abort("D1 state does not match the pinned database and account");
++  }
++  if (
++    direct &&
++    resources.SelfHostAccess.state.attr?.applicationId !== direct.accessAppId
++  ) {
++    abort("Access state does not match the pinned parked application");
++  }
++  const app = resources["open-seo"];
++  const audit = resources["open-seo-audit"];
++  if (
++    !direct &&
++    (app.state.status !== "updating" ||
++      !["created", "updated"].includes(app.state.old?.status) ||
++      audit.state.status !== "updated")
++  ) {
++    abort("unexpected main/audit recovery state");
++  }
++  for (const [node, inheritAuthSecrets] of [
++    [app, true],
++    [audit, false],
++  ] as const) {
++    // Alchemy noops ignore resource props; use the evaluated declaration for
++    // the read-only/no-upload branch, resolved plan props for actual updates.
++    const props = node.action === "noop" ? node.resource.Props : node.props;
++    const guard = props?.selfhostReleaseGuard;
++    if (
++      !guard ||
++      guard.databaseId !== id ||
++      guard.accountId !== db.attr?.accountId ||
++      guard.inheritAuthSecrets !== inheritAuthSecrets ||
++      (direct &&
++        (guard.direct !== true ||
++          !guard.activeVersion ||
++          guard.activeVersion !== guard.latestVersion))
++    ) {
++      abort("a Worker is missing its expected protected upload guard");
++    }
++    const dbBindings = node.bindings
++      .filter((binding) => binding.action !== "delete")
++      .flatMap((binding) => binding.data.bindings ?? [])
++      .filter((binding) => binding.type === "d1");
++    if (
++      dbBindings.length !== 1 ||
++      dbBindings[0].name !== "DB" ||
++      dbBindings[0].databaseId !== id
++    ) {
++      abort("a Worker does not bind exactly the existing D1 database as DB");
++    }
++  }
++};
+ export const execStack = Effect.fn(function* ({
+   main,
+   stage,
+@@ -79,6 +217,39 @@ export const execStack = Effect.fn(function* ({
+   dev = false,
+   adopt = false,
+ }: ExecStackOptions) {
++  const config = withProfileOverride(
++    yield* loadConfigProvider(envFile),
++    profile,
++  );
++  const setting = (name: string) =>
++    Config.string(name).pipe(
++      Config.withDefault(""),
++      Config.map((value) => value.trim()),
++    );
++  const { cutover, retry, frozen, accountId, databaseId, accessAppId } =
++    yield* Config.all({
++      cutover: setting("SELFHOST_PASSWORD_CUTOVER"),
++      retry: setting("SELFHOST_PHASE1_RETRY"),
++      frozen: setting("SELFHOST_RELEASE_WRITES_FROZEN"),
++      accountId: setting("SELFHOST_EXPECTED_ACCOUNT_ID"),
++      databaseId: setting("SELFHOST_EXPECTED_D1_ID"),
++      accessAppId: setting("SELFHOST_EXPECTED_ACCESS_APP_ID"),
++    }).pipe(Effect.provide(ConfigProvider.layer(config)));
++  const protectedCutover = cutover === "protected";
++  const direct = cutover === "direct";
++  const guarded = protectedCutover || direct;
++  const phase1Retry = retry === "1";
++  if (
++    (retry && (!phase1Retry || !protectedCutover || frozen !== "1")) ||
++    (direct && (frozen !== "1" || !accountId || !databaseId || !accessAppId)) ||
++    (guarded && (stage !== "selfhost" || force || adopt || destroy || dev))
++  ) {
++    return yield* Effect.die(
++      new Error(
++        "Invalid guarded selfhost flags or stage; direct also requires frozen writes and account/D1/Access app pins.",
++      ),
++    );
++  }
+   const stackEffect = yield* importStack(main);
+ 
+   const services = Layer.mergeAll(
+@@ -91,7 +262,7 @@ export const execStack = Effect.fn(function* ({
+           adopt,
+           // `--yes` also auto-accepts (and performs) an out-of-date state
+           // store upgrade, instead of prompting.
+-          updateStateStore: yes,
++          updateStateStore: yes && !guarded,
+         })),
+       ),
+     ),
+@@ -109,9 +280,7 @@ export const execStack = Effect.fn(function* ({
+         Effect.map(Option.getOrElse(() => ({}))),
+       ),
+     ),
+-    ConfigProvider.layer(
+-      withProfileOverride(yield* loadConfigProvider(envFile), profile),
+-    ),
++    ConfigProvider.layer(config),
+     Logger.layer([fileLogger("out")], { mergeWithExisting: true }),
+     Layer.succeed(Stage, stage),
+   );
+@@ -121,6 +290,14 @@ export const execStack = Effect.fn(function* ({
+     const stack = yield* stackEffect;
+ 
+     yield* Effect.gen(function* () {
++      if (
++        guarded &&
++        (stack.name !== "open-seo" || stack.stage !== "selfhost")
++      ) {
++        return yield* Effect.die(
++          new Error("Guarded release is restricted to open-seo/selfhost."),
++        );
++      }
+       const updatePlan = yield* Plan.make(
+         destroy
+           ? {
+@@ -133,8 +310,22 @@ export const execStack = Effect.fn(function* ({
+               output: {},
+             }
+           : stack,
+-        { force },
++        {
++          force,
++          requireExistingState: guarded,
++          forceUpdateFqns: phase1Retry
++            ? new Set(["open-seo-audit"])
++            : undefined,
++        },
+       );
++      if (phase1Retry || direct) {
++        const state = yield* yield* State;
++        validateGuardedSelfhostPlan(
++          updatePlan,
++          yield* state.getReplacedResources({ stack: stack.name, stage }),
++          direct ? { accountId, databaseId, accessAppId } : undefined,
++        );
++      }
+       if (dryRun) {
+         yield* cli.displayPlan(updatePlan);
+       } else {
+diff --git a/src/Cli/commands/sync.ts b/src/Cli/commands/sync.ts
+index 5767710703477ed7b9c0af82368e5abcc381e0ea..758dfbf164e1431c8dd6d6e1be84215cbf9d7cee 100644
+--- a/src/Cli/commands/sync.ts
++++ b/src/Cli/commands/sync.ts
+@@ -1,3 +1,4 @@
++import * as Config from "effect/Config";
+ import * as ConfigProvider from "effect/ConfigProvider";
+ import * as Effect from "effect/Effect";
+ import * as Layer from "effect/Layer";
+@@ -50,6 +51,21 @@ export const execSync = Effect.fn(function* ({
+   dryRun = false,
+   yes = false,
+ }: SyncArgs) {
++  const config = withProfileOverride(
++    yield* loadConfigProvider(envFile),
++    profile,
++  );
++  const cutover = yield* Config.string("SELFHOST_PASSWORD_CUTOVER").pipe(
++    Config.withDefault(""),
++    Effect.provide(ConfigProvider.layer(config)),
++  );
++  if (cutover.trim() === "direct") {
++    return yield* Effect.die(
++      new Error(
++        "Alchemy sync is disabled in direct selfhost mode; use the guarded plan/deploy commands.",
++      ),
++    );
++  }
+   const stackEffect = yield* importStack(main);
+ 
+   const services = Layer.mergeAll(
+@@ -61,9 +77,7 @@ export const execSync = Effect.fn(function* ({
+         Effect.map(Option.getOrElse(() => ({}))),
+       ),
+     ),
+-    ConfigProvider.layer(
+-      withProfileOverride(yield* loadConfigProvider(envFile), profile),
+-    ),
++    ConfigProvider.layer(config),
+     Logger.layer([fileLogger("out")], { mergeWithExisting: true }),
+     Layer.succeed(Stage, stage),
+   );
+diff --git a/src/Cloudflare/StateStore/State.ts b/src/Cloudflare/StateStore/State.ts
+index fd7f37f25dc9930183863d6ce73a0644678fc16c..473f8f1baf464b4e35599ff454435ee8f30a23cc 100644
+--- a/src/Cloudflare/StateStore/State.ts
++++ b/src/Cloudflare/StateStore/State.ts
+@@ -56,6 +56,10 @@ export const state = () =>
+     State,
+     Effect.gen(function* () {
+       const isCI = yield* CI;
++      const cutover = (yield* Config.string("SELFHOST_PASSWORD_CUTOVER").pipe(
++        Config.withDefault(""),
++      )).trim();
++      const guardedCutover = cutover === "protected" || cutover === "direct";
+       const scriptName = STATE_STORE_SCRIPT_NAME;
+       const profileName = yield* ALCHEMY_PROFILE;
+       const localStage = `${profileName}_${scriptName}`;
+@@ -69,6 +73,30 @@ export const state = () =>
+       const context = yield* Effect.context<Effect.Services<typeof init>>();
+ 
+       const init = Effect.gen(function* () {
++        if (guardedCutover) {
++          // Never bootstrap, upgrade, or probe for a bearer during cutover.
++          const credentials = yield* credStore.read<HttpStateStoreCredentials>(
++            profileName,
++            CREDENTIALS_FILE,
++          );
++          if (
++            !credentials ||
++            (yield* hasLocalStack(localStage)) ||
++            !(yield* checkStateStoreVersion(credentials.url)).matches ||
++            !(yield* checkHttpStateStoreAuth(credentials))
++          ) {
++            return yield* Effect.die(
++              new AuthError({
++                message:
++                  "Protected cutover requires an existing current state store and valid cached credentials; refusing to bootstrap or refresh them.",
++              }),
++            );
++          }
++          return yield* makeHttpStateStore({
++            ...credentials,
++            id: "cloudflare-http",
++          });
++        }
+         if (yield* hasLocalStack(localStage)) {
+           // if there's still a local stack, then we need to finish the bootstrap
+           // TODO(sam): what if the local stack was
+diff --git a/src/Cloudflare/Workers/Worker.ts b/src/Cloudflare/Workers/Worker.ts
+index 1ba7a4cf216b2e3ebd743a5d443b9f32199b7c3b..d89fc223c0ee89aeddd508f3caf3013d8962600b 100644
+--- a/src/Cloudflare/Workers/Worker.ts
++++ b/src/Cloudflare/Workers/Worker.ts
+@@ -350,6 +350,16 @@ export interface WorkerProps<
+    * @see https://developers.cloudflare.com/cloudflare-for-platforms/workers-for-platforms/
+    */
+   namespace?: string | DispatchNamespace;
++  /** @internal Guard the protected OpenSEO self-host release at the legacy PUT. */
++  selfhostReleaseGuard?: {
++    accountId: string;
++    databaseId: string;
++    activeVersion: string;
++    latestVersion: string;
++    inheritAuthSecrets: boolean;
++    /** Refuse to upload or inherit an operator binding on the direct deployment. */
++    direct?: boolean;
++  };
+   /**
+    * Whether to enable a workers.dev URL for this worker
+    * @default true
+diff --git a/src/Cloudflare/Workers/WorkerProvider.ts b/src/Cloudflare/Workers/WorkerProvider.ts
+index ac4b5508499e089a7a7a4b92fb3a5159a634e49d..ca84d614243cc51463bedde68e619fcd8b5f853a 100644
+--- a/src/Cloudflare/Workers/WorkerProvider.ts
++++ b/src/Cloudflare/Workers/WorkerProvider.ts
+@@ -1,3 +1,4 @@
++import { Retry } from "@distilled.cloud/cloudflare";
+ import * as workers from "@distilled.cloud/cloudflare/workers";
+ import * as wfp from "@distilled.cloud/cloudflare/workers-for-platforms";
+ import * as zones from "@distilled.cloud/cloudflare/zones";
+@@ -127,6 +128,216 @@ const isBindingTargetNotFound = (
+ const bindingTargetNotFoundRetrySchedule = () =>
+   Schedule.fixed("2 seconds").pipe(Schedule.both(Schedule.recurs(10)));
+ 
++const selfhostAuthSecrets = ["BETTER_AUTH_SECRET", "GOOGLE_CLIENT_SECRET"];
++const operatorBinding = "OPENSEO_OPERATOR_SECRET";
++
++// The legacy endpoint resolves `latest` at upload time, not at plan time.
++// Keep this check next to the PUT; its caller must separately freeze other writers.
++const verifySelfhostRelease = (params: {
++  accountId: string;
++  scriptName: string;
++  dispatchNamespace: string | undefined;
++  metadata: workers.PutScriptRequest["metadata"];
++  guard: NonNullable<WorkerProps["selfhostReleaseGuard"]>;
++}) =>
++  Effect.gen(function* () {
++    const { accountId, scriptName, dispatchNamespace, metadata, guard } =
++      params;
++    const app = scriptName === "open-seo-selfhost";
++    if (
++      dispatchNamespace ||
++      accountId !== guard.accountId ||
++      (!app && scriptName !== "open-seo-selfhost-audit") ||
++      (!app && guard.inheritAuthSecrets)
++    ) {
++      return yield* Effect.die(
++        new Error("Unexpected protected Worker upload target."),
++      );
++    }
++    if (
++      guard.direct &&
++      (guard.inheritAuthSecrets !== app ||
++        guard.activeVersion !== guard.latestVersion)
++    ) {
++      return yield* Effect.die(
++        new Error(
++          "Direct Worker requires matching active/latest pins and the expected auth inheritance mode.",
++        ),
++      );
++    }
++    const bindings = metadata.bindings ?? [];
++    if (
++      guard.direct &&
++      bindings.some((binding) => binding.name === operatorBinding)
++    ) {
++      return yield* Effect.die(
++        new Error(
++          "Direct Worker upload must not contain the temporary operator binding.",
++        ),
++      );
++    }
++    const db = bindings.filter((binding) => binding.name === "DB");
++    if (
++      db.length !== 1 ||
++      db[0]?.type !== "d1" ||
++      db[0].databaseId !== guard.databaseId
++    ) {
++      return yield* Effect.die(
++        new Error("Protected Worker upload has an unexpected D1 binding."),
++      );
++    }
++    if (metadata.migrations !== undefined) {
++      return yield* Effect.die(
++        new Error("Protected Worker upload must omit migration metadata."),
++      );
++    }
++    const inherited = bindings.filter((binding) => binding.type === "inherit");
++    if (
++      inherited.length !==
++      (guard.inheritAuthSecrets ? selfhostAuthSecrets.length : 0)
++    ) {
++      return yield* Effect.die(
++        new Error("Protected Worker upload has unexpected inherited bindings."),
++      );
++    }
++    if (guard.inheritAuthSecrets) {
++      if (guard.activeVersion !== guard.latestVersion) {
++        return yield* Effect.die(
++          new Error(
++            "Secret inheritance requires identical active and latest version pins.",
++          ),
++        );
++      }
++      for (const name of selfhostAuthSecrets) {
++        const matches = bindings.filter((binding) => binding.name === name);
++        const binding = matches[0];
++        if (
++          matches.length !== 1 ||
++          binding?.type !== "inherit" ||
++          binding.oldName !== undefined ||
++          binding.versionId !== "latest"
++        ) {
++          return yield* Effect.die(
++            new Error("Protected secrets must inherit from literal latest."),
++          );
++        }
++        const observed = yield* workers.getScriptSecret({
++          accountId,
++          scriptName,
++          secretName: name,
++        });
++        if (observed.type !== "secret_text" || observed.name !== name) {
++          return yield* Effect.die(
++            new Error(`Expected an existing secret_text binding for ${name}.`),
++          );
++        }
++      }
++    }
++    const url = yield* workers.getScriptSubdomain({ accountId, scriptName });
++    if (url.enabled !== false || url.previewsEnabled !== false) {
++      return yield* Effect.die(
++        new Error(
++          "Protected Worker requires both alternate URL flags to be off.",
++        ),
++      );
++    }
++    // The REST endpoints document most-recent first. Do not use the
++    // deployable-only list: a staged upload or secret rotation must also be seen.
++    const {
++      deployments: [active],
++    } = yield* workers.listScriptDeployments({ accountId, scriptName });
++    if (
++      active?.versions.length !== 1 ||
++      active.versions[0]?.percentage !== 100 ||
++      active.versions[0].versionId !== guard.activeVersion
++    ) {
++      return yield* Effect.die(
++        new Error(
++          "Expected Worker version is not the sole 100%-active deployment.",
++        ),
++      );
++    }
++    if (guard.direct) {
++      const source = yield* workers.getScriptVersion({
++        accountId,
++        scriptName,
++        versionId: guard.activeVersion,
++      });
++      const activeBindings = source.resources.bindings;
++      if (
++        source.id !== guard.activeVersion ||
++        !activeBindings ||
++        activeBindings.some((binding) => binding.name === operatorBinding)
++      ) {
++        return yield* Effect.die(
++          new Error(
++            "Direct Worker source must be the pinned version without the temporary operator binding.",
++          ),
++        );
++      }
++      if (
++        guard.inheritAuthSecrets &&
++        selfhostAuthSecrets.some(
++          (name) =>
++            !activeBindings.some(
++              (binding) =>
++                binding.name === name && binding.type === "secret_text",
++            ),
++        )
++      ) {
++        return yield* Effect.die(
++          new Error(
++            "Direct Worker source lacks one of the pinned secret_text bindings.",
++          ),
++        );
++      }
++      // Do not add, remove, rename or re-target durable object bindings under a
++      // Worker-only release. The provider still rejects all class migrations.
++      const activeDurables = activeBindings.filter(
++        (binding) => binding.type === "durable_object_namespace",
++      );
++      const desiredDurables = bindings.filter(
++        (binding) => binding.type === "durable_object_namespace",
++      );
++      if (
++        activeDurables.length !== desiredDurables.length ||
++        desiredDurables.some(
++          (binding) =>
++            activeDurables.filter(
++              (previous) =>
++                previous.name === binding.name &&
++                previous.className === binding.className &&
++                (previous.scriptName ?? scriptName) ===
++                  (binding.scriptName ?? scriptName) &&
++                (previous.environment ?? "production") ===
++                  (binding.environment ?? "production") &&
++                (previous.dispatchNamespace ?? undefined) ===
++                  (binding.dispatchNamespace ?? undefined),
++            ).length !== 1,
++        )
++      ) {
++        return yield* Effect.die(
++          new Error(
++            "Direct Worker release refuses Durable Object binding changes.",
++          ),
++        );
++      }
++    }
++    const { result } = yield* workers.listScriptVersions({
++      accountId,
++      scriptName,
++      page: 1,
++      perPage: 1,
++    });
++    if (result.items?.[0]?.id !== guard.latestVersion) {
++      return yield* Effect.die(
++        new Error(
++          "Latest uploaded Worker version does not match the expected version.",
++        ),
++      );
++    }
++  });
++
+ /**
+  * Upsert a Worker script, routing to the dispatch-namespace endpoint when
+  * `dispatchNamespace` is set. The metadata/files contract is identical, and
+@@ -141,8 +352,25 @@ const putWorkerScript = (params: {
+   dispatchNamespace: string | undefined;
+   metadata: workers.PutScriptRequest["metadata"];
+   files: workers.PutScriptRequest["files"];
++  guard?: WorkerProps["selfhostReleaseGuard"];
+ }) =>
+   Effect.gen(function* () {
++    if (params.guard) {
++      yield* verifySelfhostRelease({ ...params, guard: params.guard }).pipe(
++        Retry.none,
++      );
++      return yield* workers
++        .putScript({
++          accountId: params.accountId,
++          scriptName: params.scriptName,
++          bindingsInherit: params.guard.inheritAuthSecrets
++            ? "strict"
++            : undefined,
++          metadata: params.metadata,
++          files: params.files,
++        })
++        .pipe(Retry.none);
++    }
+     if (params.dispatchNamespace) {
+       return yield* wfp
+         .putDispatchNamespaceScript({
+@@ -164,6 +392,11 @@ const putWorkerScript = (params: {
+       .putScript({
+         accountId: params.accountId,
+         scriptName: params.scriptName,
++        bindingsInherit: params.metadata.bindings?.some(
++          (binding) => binding.type === "inherit",
++        )
++          ? "strict"
++          : undefined,
+         metadata: params.metadata,
+         files: params.files,
+       })
+@@ -400,7 +633,7 @@ export const LiveWorkerProvider = () =>
+       // implementation in `.vendor/alchemy/.../worker-subdomain.ts`.
+       // When enabling we also set `previewsEnabled: true` so the
+       // script is reachable both at its stable workers.dev URL and at
+-      // version-preview URLs; on disable we send just `enabled: false`.
++      // version-preview URLs; disable both explicitly when the URL is off.
+       const setWorkerSubdomain = Effect.fn(function* (
+         name: string,
+         enabled: boolean,
+@@ -410,7 +643,7 @@ export const LiveWorkerProvider = () =>
+           accountId,
+           scriptName: name,
+           enabled,
+-          previewsEnabled: enabled ? true : undefined,
++          previewsEnabled: enabled,
+         });
+       });
+ 
+@@ -1184,6 +1417,63 @@ export const LiveWorkerProvider = () =>
+         // account-level script. The put/settings calls switch endpoints and
+         // the subdomain / custom-domain / cron reconciliation is skipped.
+         const dispatchNamespace = resolveNamespaceName(news?.namespace);
++        let protectedRouting:
++          | { domains: string[]; crons: string[] }
++          | undefined;
++        if (news.selfhostReleaseGuard) {
++          if (
++            !existingSettings ||
++            news.url !== false ||
++            news.routes?.length ||
++            output?.routes?.length
++          ) {
++            return yield* Effect.die(
++              new Error(
++                "Protected release requires an existing Worker with alternate URLs off and no Worker routes.",
++              ),
++            );
++          }
++          const domains = normalizeDomains(news.domain);
++          const live = yield* workers
++            .listDomains({ accountId, service: name })
++            .pipe(Retry.none);
++          const crons = normalizeCrons([
++            ...getCronBindings(bindings),
++            ...(news.crons ?? []),
++          ]);
++          const schedule = yield* workers
++            .getScriptSchedule({ accountId, scriptName: name })
++            .pipe(Retry.none);
++          const observedCrons = normalizeCrons(
++            schedule.schedules.map(({ cron }) => cron),
++          );
++          if (
++            !live.result ||
++            live.result.length !== domains.length ||
++            !domains.every((hostname) =>
++              live.result?.some(
++                (domain) =>
++                  domain.hostname === hostname &&
++                  domain.service === name &&
++                  domain.id &&
++                  domain.zoneId,
++              ),
++            ) ||
++            crons.length !== observedCrons.length ||
++            !crons.every((cron) => observedCrons.includes(cron))
++          ) {
++            return yield* Effect.die(
++              new Error(
++                "Protected release refuses changes to existing custom domains or schedules.",
++              ),
++            );
++          }
++          protectedRouting = {
++            domains: domains.map((hostname) => `https://${hostname}`),
++            crons: observedCrons,
++          };
++        }
++
+         yield* Effect.logInfo(
+           `Cloudflare Worker ${olds ? "update" : "create"}: preparing bundle for ${name}`,
+         );
+@@ -1366,7 +1656,9 @@ export const LiveWorkerProvider = () =>
+             ? [tag.slice("alchemy:migration-tag:".length)]
+             : [],
+         )[0];
+-        const newMigrationTag = bumpMigrationTagVersion(oldMigrationTag);
++        const newMigrationTag = news.selfhostReleaseGuard
++          ? oldMigrationTag
++          : bumpMigrationTagVersion(oldMigrationTag);
+ 
+         // Compute deleted classes
+         const deletedClasses: string[] = [];
+@@ -1496,6 +1788,18 @@ export const LiveWorkerProvider = () =>
+         );
+ 
+         const compatibility = getCompatibility(news);
++        if (
++          news.selfhostReleaseGuard &&
++          [newClasses, deletedClasses, renamedClasses, newSqliteClasses].some(
++            (classes) => classes.length > 0,
++          )
++        ) {
++          return yield* Effect.die(
++            new Error(
++              "Protected Worker upload would change Durable Object classes.",
++            ),
++          );
++        }
+         const metadata: workers.PutScriptRequest["metadata"] = {
+           assets: metadataAssets,
+           bindings: metadataBindings,
+@@ -1510,7 +1814,7 @@ export const LiveWorkerProvider = () =>
+           limits: news.limits,
+           logpush: news.logpush,
+           mainModule: bundle.main,
+-          migrations,
++          migrations: news.selfhostReleaseGuard ? undefined : migrations,
+           observability: news.observability ?? {
+             enabled: true,
+             logs: {
+@@ -1529,8 +1833,10 @@ export const LiveWorkerProvider = () =>
+           dispatchNamespace,
+           metadata,
+           files: bundle.files,
++          guard: news.selfhostReleaseGuard,
+         }).pipe(
+           Effect.catch((err) => {
++            if (news.selfhostReleaseGuard) return Effect.fail(err);
+             // When adopting a Worker managed by Wrangler (or after a previous
+             // deploy with mismatched migrations), the old_tag precondition
+             // fails. The only way to discover the actual tag is through the
+@@ -1590,6 +1896,22 @@ export const LiveWorkerProvider = () =>
+             hash,
+           } satisfies Worker["Attributes"];
+         }
++        if (protectedRouting) {
++          return {
++            workerId: worker.id ?? name,
++            workerName: name,
++            namespace: undefined,
++            logpush: worker.logpush ?? undefined,
++            url: protectedRouting.domains[0],
++            tags: settings.tags ?? metadata.tags,
++            durableObjectNamespaces,
++            accountId,
++            domains: protectedRouting.domains,
++            routes: [],
++            crons: protectedRouting.crons,
++            hash,
++          } satisfies Worker["Attributes"];
++        }
+         // Reconcile workers.dev subdomain against observed cloud state.
+         // We can't diff `news.url` against `olds.url` here because both
+         // default to `undefined` (meaning "enable") — that comparison
+@@ -2072,6 +2394,10 @@ export const LiveWorkerProvider = () =>
+               `Cloudflare Worker precreate: reusing existing ${name}`,
+             );
+           } else {
++            if (news.selfhostReleaseGuard)
++              return yield* Effect.die(
++                new Error("Protected deployment cannot pre-create a Worker."),
++              );
+             yield* session.note("Pre-creating worker...");
+             const mainModule = "main.js";
+             const placeholderScript = `${doClasses.length > 0 ? 'import { DurableObject } from "cloudflare:workers";\n\n' : ""}export default { fetch() { return new Response("Alchemy worker is being deployed...") } };\n${doClasses
+diff --git a/src/Plan.ts b/src/Plan.ts
+index 27c96450613c945491f04f9b2e401c059ee6336b..102409cf472b7e82ad94a6800f7307dc083694c9 100644
+--- a/src/Plan.ts
++++ b/src/Plan.ts
+@@ -231,6 +231,8 @@ export type Plan<Output = any> = {
+ 
+ export interface MakePlanOptions {
+   force?: boolean;
++  forceUpdateFqns?: ReadonlySet<string>;
++  requireExistingState?: boolean;
+ }
+ 
+ export const make = <A>(
+@@ -362,6 +364,9 @@ export const make = <A>(
+               } else if (diff.action === "replace") {
+                 return resourceExpr;
+               }
++              if (options.forceUpdateFqns?.has(resource.FQN)) {
++                return withStables(oldState.attr);
++              }
+               if (
+                 oldState.status === "created" ||
+                 oldState.status === "updated" ||
+@@ -725,6 +730,13 @@ export const make = <A>(
+             // not-yet-created upstreams cannot themselves be pre-existing
+             // — there's nothing to adopt.
+             let forceUpdateAfterAdoption = false;
++            if (oldState === undefined && options.requireExistingState) {
++              return yield* Effect.die(
++                new Error(
++                  `Missing existing state for resource '${fqn}'; adoption is forbidden.`,
++                ),
++              );
++            }
+             if (oldState === undefined && provider.read && isResolved(news)) {
+               const adoptInstanceId = yield* generateInstanceId();
+               const readResult = yield* provider
+@@ -858,7 +870,8 @@ export const make = <A>(
+                   } as UpdateDiff | NoopDiff),
+               ),
+               Effect.map((diff) =>
+-                options.force && diff.action === "noop"
++                (options.force || options.forceUpdateFqns?.has(fqn)) &&
++                diff.action === "noop"
+                   ? ({
+                       action: "update",
+                     } satisfies UpdateDiff)

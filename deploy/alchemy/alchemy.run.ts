@@ -6,6 +6,7 @@ import * as ZeroTrust from "@distilled.cloud/cloudflare/zero-trust";
 import * as Config from "effect/Config";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
+import * as Stream from "effect/Stream";
 import { Redacted } from "effect";
 import { unstable_readConfig } from "wrangler";
 import { z } from "zod";
@@ -76,6 +77,7 @@ const wrangler = z
 // Physical names of the wrangler-era production resources (see git history of
 // wrangler.jsonc). Adoption matches on these exact names/titles.
 const PRE_DOMAIN = "pre-openseo.willship.dev";
+const DIRECT_SELFHOST_DOMAIN = "openseo.willship.dev";
 
 const PROD_NAMES = {
   d1: "open-seo",
@@ -199,6 +201,7 @@ const resolveSelfHostAccess = (
   provision: boolean,
   workersSubdomain: string,
   customDomain: string,
+  existingOnly: boolean,
 ) =>
   Effect.gen(function* () {
     let teamDomain = yield* optionalVar("TEAM_DOMAIN");
@@ -236,6 +239,13 @@ const resolveSelfHostAccess = (
       if (organization?.authDomain) {
         teamDomain = `https://${organization.authDomain}`;
       } else {
+        if (existingOnly) {
+          return yield* Effect.die(
+            new Error(
+              "The existing Cloudflare Zero Trust team is not available; refusing to provision one during cutover.",
+            ),
+          );
+        }
         // Fresh account with no Zero Trust team: create one, named after the
         // workers.dev subdomain — both are globally unique account handles.
         const teamName = subdomain.replace(/\.workers\.dev$/, "");
@@ -269,9 +279,11 @@ const resolveSelfHostAccess = (
         policyName: `open-seo ${stage} self-host users`,
         applicationName: `open-seo ${stage}`,
         domain: `${workerName(stage)}.${subdomain}`,
-        extraDomain: customDomain || undefined,
+        // The existing protected-stage app already has its original
+        // destinations and Managed OAuth. Retain them without a PUT.
+        extraDomain: existingOnly ? undefined : customDomain || undefined,
         emails: allowedEmails,
-        managedOAuth: true,
+        managedOAuth: !existingOnly,
       });
       policyAud = application.aud;
     }
@@ -285,70 +297,26 @@ const resolveSelfHostAccess = (
 // partway through its answers.
 const PAID_WORKER_LIMITS = { cpuMs: 300_000, subrequests: 1_000_000 };
 
-/**
- * The `limits` both workers deploy with. Hosted runs on Workers Paid. A
- * self-host may run on Workers Free, which refuses PAID_WORKER_LIMITS (it caps
- * subrequests at 50) and keeps the plan's defaults. The deploy's login can't
- * read the account's plan, so a throwaway plan-check Worker asks Cloudflare:
- * one upload with the limits and, only when that is refused, one without. A
- * failure of the second upload is a real deploy problem, so it fails the
- * deploy.
- */
-const resolveWorkerLimits = (stage: string, selfHost: boolean) =>
+// Self-hosts use Cloudflare's defaults unless the operator confirms Workers
+// Paid. Stack evaluation also runs for `plan`, so it cannot probe via uploads.
+const resolveWorkerLimits = (useDefaults: boolean) =>
   Effect.gen(function* () {
-    if (!selfHost) return { limits: PAID_WORKER_LIMITS };
-    const { accountId } = yield* yield* Cloudflare.CloudflareEnvironment;
-    // A fixed name, so a check left behind by an interrupted deploy is
-    // replaced and deleted by the next one.
-    const scriptName = `${workerName(stage)}-plan-check`;
-    const upload = (limits?: typeof PAID_WORKER_LIMITS) =>
-      CfWorkers.putScript({
-        accountId,
-        scriptName,
-        metadata: {
-          mainModule: "probe.js",
-          compatibilityDate: wrangler.compatibility_date,
-          limits,
-        },
-        files: [
-          new File(
-            [
-              "export default { fetch: () => new Response(null, { status: 404 }) };",
-            ],
-            "probe.js",
-            { type: "application/javascript+module" },
-          ),
-        ],
-      });
-    const accepted = yield* upload(PAID_WORKER_LIMITS).pipe(
-      Effect.as(true),
-      Effect.catch(() => upload().pipe(Effect.as(false))),
-      Effect.catch((error) =>
-        Effect.die(
-          new Error(
-            `Could not upload a Worker to check the account's limits: ${String(error)}`,
-          ),
-        ),
-      ),
-    );
-    yield* CfWorkers.deleteScript({ accountId, scriptName }).pipe(
-      Effect.catch((error) =>
-        Effect.die(
-          new Error(`Could not delete ${scriptName}: ${String(error)}`),
-        ),
-      ),
-    );
-    if (accepted) return { limits: PAID_WORKER_LIMITS };
-    yield* Console.log(
-      "Workers Free: deploying with the plan's default limits. Site audits and AI visibility need Workers Paid (docs/SELF_HOSTING_CLOUDFLARE.md).",
-    );
-    return {};
+    if (!useDefaults) return { limits: PAID_WORKER_LIMITS };
+    const tier = yield* optionalVar("OPENSEO_WORKERS_PLAN");
+    if (tier && tier !== "default" && tier !== "paid") {
+      return yield* Effect.die(
+        new Error("OPENSEO_WORKERS_PLAN must be default or paid."),
+      );
+    }
+    return tier === "paid" ? { limits: PAID_WORKER_LIMITS } : {};
   });
 
 // Secrets/vars resolve from Config (`Config.redacted` → Cloudflare
 // `secret_text`, `Config.string` → plaintext var). Previews and self-host pass
 // an `--env-file`, which the alchemy CLI loads into Config, NOT process.env;
 // the production workflow exports them as job/step env instead.
+const googleClientSecret = optionalSecret("GOOGLE_CLIENT_SECRET");
+const authSecret = optionalSecret("BETTER_AUTH_SECRET");
 const dataEnv = {
   // AUTH_MODE, DATABASE_PROVIDER, BETTER_AUTH_URL, TEAM_DOMAIN, POLICY_AUD,
   // and OPENSEO_OPERATOR_SECRET are stage-dependent and set in the stack body
@@ -356,11 +324,9 @@ const dataEnv = {
   DATAFORSEO_API_KEY: optionalSecret("DATAFORSEO_API_KEY"),
   TREG_API_TOKEN: optionalSecret("TREG_API_TOKEN"),
   BYPASS_EMAIL_VERIFICATION: optionalVar("BYPASS_EMAIL_VERIFICATION"),
-  BETTER_AUTH_SECRET: optionalSecret("BETTER_AUTH_SECRET"),
   CRAWLER_ACCESS_SECRET: optionalSecret("CRAWLER_ACCESS_SECRET"),
   WEB_BOT_AUTH_JWK: optionalSecret("WEB_BOT_AUTH_JWK"),
   GOOGLE_CLIENT_ID: optionalVar("GOOGLE_CLIENT_ID"),
-  GOOGLE_CLIENT_SECRET: optionalSecret("GOOGLE_CLIENT_SECRET"),
   GOOGLE_MAPS_API_KEY: optionalSecret("GOOGLE_MAPS_API_KEY"),
   // Sign in with ChatGPT (hosted only). Unset = no button.
   OPENAI_SIWC_CLIENT_ID: optionalVar("OPENAI_SIWC_CLIENT_ID"),
@@ -429,11 +395,345 @@ const requireDataForSeoCredentials = (prod: boolean) =>
     }
   });
 
+const existingAuthSecrets = ["BETTER_AUTH_SECRET", "GOOGLE_CLIENT_SECRET"];
+
+// Reject a stale retry before Alchemy can update either Worker. The provider
+// repeats these checks immediately before the actual legacy PUT.
+type ReleaseGuard = {
+  accountId: string;
+  databaseId: string;
+  activeVersion: string;
+  latestVersion: string;
+  inheritAuthSecrets: boolean;
+  direct?: boolean;
+};
+
+const verifyCutoverBaseline = (scriptName: string, guard: ReleaseGuard) =>
+  Effect.gen(function* () {
+    const target = { accountId: guard.accountId, scriptName };
+    const {
+      deployments: [active],
+    } = yield* CfWorkers.listScriptDeployments(target);
+    const { result } = yield* CfWorkers.listScriptVersions({
+      ...target,
+      page: 1,
+      perPage: 1,
+    });
+    if (
+      active?.versions.length !== 1 ||
+      active.versions[0]?.percentage !== 100 ||
+      active.versions[0].versionId !== guard.activeVersion ||
+      result.items?.[0]?.id !== guard.latestVersion
+    ) {
+      return yield* Effect.die(
+        new Error(
+          `Protected release baseline changed for ${scriptName}. Stop and check active and latest versions.`,
+        ),
+      );
+    }
+  }).pipe(
+    Effect.catch(() =>
+      Effect.die(
+        new Error(
+          `Cannot verify protected release baseline for ${scriptName}.`,
+        ),
+      ),
+    ),
+  );
+
+// Keep the existing rollback application in Alchemy without moving its target.
+// Verify live selectors too: a noop plan alone does not detect Access drift.
+const verifyParkedAccess = (
+  accountId: string,
+  appId: string,
+  hostname: string,
+  workersSubdomain: string,
+) =>
+  Effect.gen(function* () {
+    const service = workerName("selfhost");
+    const subdomain = yield* resolveWorkersSubdomain(
+      workersSubdomain,
+      accessScopeHint,
+    );
+    const retiredHost = `${service}.${subdomain}`;
+    const app = yield* ZeroTrust.getAccessApplicationForAccount({
+      accountId,
+      appId,
+    });
+    const destinations = "destinations" in app ? app.destinations : undefined;
+    const target = destinations?.[0];
+    if (
+      app.type !== "self_hosted" ||
+      app.id !== appId ||
+      !app.aud ||
+      !("domain" in app) ||
+      app.domain !== retiredHost ||
+      destinations?.length !== 1 ||
+      target?.type !== "public" ||
+      target.uri !== retiredHost
+    ) {
+      return yield* Effect.die(
+        new Error(
+          "The saved Access app is not parked on the disabled Worker URL.",
+        ),
+      );
+    }
+    const { result: domains } = yield* CfWorkers.listDomains({
+      accountId,
+      service,
+    });
+    const domain = domains[0];
+    if (
+      domains.length !== 1 ||
+      domain?.hostname !== hostname ||
+      domain.service !== service ||
+      !domain.zoneId
+    ) {
+      return yield* Effect.die(
+        new Error("The official hostname is not bound to the expected Worker."),
+      );
+    }
+    const scripts = yield* CfWorkers.listScripts
+      .items({ accountId })
+      .pipe(Stream.runCollect);
+    const tag = scripts.find((script) => script.id === service)?.tag;
+    if (!tag)
+      return yield* Effect.die(
+        new Error("Cannot verify the production Worker tag."),
+      );
+    const accountApps = yield* ZeroTrust.listAccessApplicationsForAccount
+      .items({ accountId })
+      .pipe(Stream.runCollect);
+    if (!accountApps.some((entry) => entry.id === appId)) {
+      return yield* Effect.die(
+        new Error(
+          "The account Access inventory did not include the rollback app.",
+        ),
+      );
+    }
+    const zoneApps = yield* ZeroTrust.listAccessApplicationsForZone
+      .items({ zoneId: domain.zoneId })
+      .pipe(Stream.runCollect);
+    const covers = (pattern: string) => {
+      const host = pattern
+        .toLowerCase()
+        .replace(/^https?:\/\//, "")
+        .split("/")[0];
+      if (!host) return false;
+      const escaped = host
+        .split("*")
+        .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+        .join(".*");
+      return new RegExp(`^${escaped}$`).test(hostname);
+    };
+    for (const entry of [...accountApps, ...zoneApps]) {
+      if (
+        ("domain" in entry && entry.domain && covers(entry.domain)) ||
+        ("destinations" in entry &&
+          entry.destinations?.some(
+            (dest) =>
+              ("uri" in dest && dest.uri && covers(dest.uri)) ||
+              dest.type === "all_workers" ||
+              (dest.type === "worker" &&
+                [service, tag].includes(dest.workerId)),
+          ))
+      ) {
+        return yield* Effect.die(
+          new Error(
+            "An Access app still covers the official hostname or production Worker.",
+          ),
+        );
+      }
+    }
+  }).pipe(
+    Effect.catch(() =>
+      Effect.die(
+        new Error("Cannot verify live Access application and Worker targets."),
+      ),
+    ),
+  );
+
+const assertNotMigratedWorker = (stage: string) =>
+  Effect.gen(function* () {
+    if (stage !== "selfhost") return;
+    const { accountId } = yield* yield* Cloudflare.CloudflareEnvironment;
+    const service = workerName(stage);
+    const { result } = yield* CfWorkers.listDomains({
+      accountId,
+      hostname: DIRECT_SELFHOST_DOMAIN,
+      service,
+    }).pipe(
+      Effect.catch(() =>
+        Effect.die(
+          new Error(
+            "Cannot determine whether the migrated production domain is already attached.",
+          ),
+        ),
+      ),
+    );
+    if (
+      result.some(
+        (domain) =>
+          domain.hostname === DIRECT_SELFHOST_DOMAIN &&
+          domain.service === service,
+      )
+    ) {
+      return yield* Effect.die(
+        new Error(
+          "The existing production Worker requires the official domain and guarded direct mode; do not reuse an old environment.",
+        ),
+      );
+    }
+  });
+
+const readDirectRelease = ({
+  stage,
+  authMode,
+  databaseProvider,
+  customDomain,
+  workersSubdomain,
+  operatorSecret,
+}: {
+  stage: string;
+  authMode: string;
+  databaseProvider: string;
+  customDomain: string;
+  workersSubdomain: string;
+  operatorSecret: Redacted.Redacted;
+}) =>
+  Effect.gen(function* () {
+    const mode = yield* optionalVar("SELFHOST_PASSWORD_CUTOVER");
+    const inheritFrom = yield* optionalVar("SELFHOST_INHERIT_SECRET_VERSION");
+    const retry = yield* optionalVar("SELFHOST_PHASE1_RETRY");
+    const appId = yield* optionalVar("SELFHOST_EXPECTED_ACCESS_APP_ID");
+    const production =
+      stage === "selfhost" && customDomain === DIRECT_SELFHOST_DOMAIN;
+    if (!mode && !production && !inheritFrom && !retry && !appId) {
+      yield* assertNotMigratedWorker(stage);
+      return undefined;
+    }
+    if (
+      !production ||
+      mode !== "direct" ||
+      authMode !== "password" ||
+      databaseProvider !== "d1" ||
+      retry
+    ) {
+      return yield* Effect.die(
+        new Error(
+          "The migrated production site requires guarded password direct mode. Do not reuse a previous cutover environment.",
+        ),
+      );
+    }
+    const { accountId } = yield* yield* Cloudflare.CloudflareEnvironment;
+    const expectedAccount = yield* optionalVar("SELFHOST_EXPECTED_ACCOUNT_ID");
+    const databaseId = yield* optionalVar("SELFHOST_EXPECTED_D1_ID");
+    const auditActive = yield* optionalVar(
+      "SELFHOST_EXPECTED_AUDIT_ACTIVE_VERSION",
+    );
+    const auditLatest = yield* optionalVar(
+      "SELFHOST_EXPECTED_AUDIT_LATEST_VERSION",
+    );
+    const writesFrozen = yield* optionalVar("SELFHOST_RELEASE_WRITES_FROZEN");
+    if (
+      !expectedAccount ||
+      accountId !== expectedAccount ||
+      writesFrozen !== "1" ||
+      auditActive !== auditLatest ||
+      ![databaseId, inheritFrom, auditActive, appId].every(
+        (id) => z.uuid().safeParse(id).success,
+      )
+    ) {
+      return yield* Effect.die(
+        new Error(
+          "Direct mode requires the expected account, a publication freeze, and exact IDs for both Worker versions, D1 and the rollback Access app.",
+        ),
+      );
+    }
+    const teamDomain = yield* optionalVar("TEAM_DOMAIN");
+    const policyAud = yield* optionalVar("POLICY_AUD");
+    const authValue = yield* authSecret;
+    const googleValue = yield* googleClientSecret;
+    if (
+      [
+        teamDomain,
+        policyAud,
+        Redacted.value(operatorSecret),
+        Redacted.value(authValue),
+        Redacted.value(googleValue),
+      ].some(Boolean)
+    ) {
+      return yield* Effect.die(
+        new Error(
+          "Direct mode requires inherited auth secrets and no temporary operator or manual Access override.",
+        ),
+      );
+    }
+    const targets = [
+      {
+        scriptName: workerName(stage),
+        version: inheritFrom,
+        inheritAuthSecrets: true,
+      },
+      {
+        scriptName: `${workerName(stage)}-audit`,
+        version: auditActive,
+        inheritAuthSecrets: false,
+      },
+    ];
+    const guards: ReleaseGuard[] = [];
+    for (const { scriptName, version, inheritAuthSecrets } of targets) {
+      const urls = yield* CfWorkers.getScriptSubdomain({
+        accountId,
+        scriptName,
+      }).pipe(
+        Effect.catch(() =>
+          Effect.die(
+            new Error("Cannot verify the existing Worker URL settings."),
+          ),
+        ),
+      );
+      if (urls.enabled || urls.previewsEnabled) {
+        return yield* Effect.die(
+          new Error("Both alternate Worker URL flags must remain off."),
+        );
+      }
+      const guard = {
+        accountId,
+        databaseId,
+        activeVersion: version,
+        latestVersion: version,
+        inheritAuthSecrets,
+        direct: true,
+      };
+      yield* verifyCutoverBaseline(scriptName, guard);
+      guards.push(guard);
+    }
+    yield* verifyParkedAccess(accountId, appId, customDomain, workersSubdomain);
+    return {
+      appGuard: guards[0],
+      auditGuard: guards[1],
+      inheritedSecrets: existingAuthSecrets.map((name) => ({
+        type: "inherit" as const,
+        name,
+        versionId: "latest",
+      })),
+    };
+  });
+
 const resolveStageSettings = (stage: string) =>
   Effect.gen(function* () {
     const prod = stage === HOSTED_PROD_STAGE;
     const pre = stage === "pre";
     const preOperatorSecret = yield* optionalSecret("PRE_OPERATOR_SECRET");
+    const preSessionSecret = yield* optionalSecret("PRE_SESSION_SECRET");
+    if (pre !== Boolean(Redacted.value(preSessionSecret))) {
+      return yield* Effect.die(
+        new Error(
+          "PRE_SESSION_SECRET is required for stage pre and forbidden elsewhere.",
+        ),
+      );
+    }
     if (pre !== Boolean(Redacted.value(preOperatorSecret))) {
       return yield* Effect.die(
         new Error(
@@ -459,6 +759,8 @@ const resolveStageSettings = (stage: string) =>
       }
       for (const name of [
         ...Object.keys(dataEnv),
+        "BETTER_AUTH_SECRET",
+        "GOOGLE_CLIENT_SECRET",
         "AUTH_MODE",
         "DATABASE_PROVIDER",
         "CUSTOM_DOMAIN",
@@ -478,6 +780,16 @@ const resolveStageSettings = (stage: string) =>
             new Error(`Stage pre forbids setting ${name}.`),
           );
         }
+      }
+      if (
+        Redacted.value(preSessionSecret).length < 32 ||
+        Redacted.value(preSessionSecret) === Redacted.value(preOperatorSecret)
+      ) {
+        return yield* Effect.die(
+          new Error(
+            "PRE_SESSION_SECRET must be at least 32 characters and differ from PRE_OPERATOR_SECRET.",
+          ),
+        );
       }
       if (Redacted.value(preOperatorSecret).length < 32) {
         return yield* Effect.die(
@@ -548,21 +860,6 @@ const resolveStageSettings = (stage: string) =>
       authUrl = "";
     }
 
-    const access = yield* resolveSelfHostAccess(
-      stage,
-      authMode === "cloudflare_access" && !prod,
-      workersSubdomain,
-      customDomain,
-    );
-
-    // Password accounts need a session secret. The self-host env file sets
-    // none: the deploy mints one and keeps it in alchemy state, so redeploys
-    // keep every session valid. An explicit BETTER_AUTH_SECRET always wins.
-    const configuredAuthSecret = yield* dataEnv.BETTER_AUTH_SECRET;
-    const betterAuthSecret =
-      authMode === "password" && !Redacted.value(configuredAuthSecret)
-        ? yield* Alchemy.makeRandom("BetterAuthSecret")
-        : configuredAuthSecret;
     // Operator account commands (`pnpm selfhost:admin`: password resets,
     // accounts outside the invitation flow) stay off until the self-hoster
     // sets a secret for them.
@@ -570,10 +867,37 @@ const resolveStageSettings = (stage: string) =>
       ? preOperatorSecret
       : yield* optionalSecret("OPENSEO_OPERATOR_SECRET");
 
+    const direct = yield* readDirectRelease({
+      stage,
+      authMode,
+      databaseProvider,
+      customDomain,
+      workersSubdomain,
+      operatorSecret,
+    });
+    const access = yield* resolveSelfHostAccess(
+      stage,
+      (authMode === "cloudflare_access" && !prod) || Boolean(direct),
+      workersSubdomain,
+      customDomain,
+      Boolean(direct),
+    );
+
+    // Password accounts need a session secret. The self-host env file sets
+    // none: the deploy mints one and keeps it in alchemy state, so redeploys
+    // keep every session valid. An explicit BETTER_AUTH_SECRET always wins.
+    const configuredAuthSecret = yield* authSecret;
+    const betterAuthSecret = pre
+      ? preSessionSecret
+      : !direct &&
+          authMode === "password" &&
+          !Redacted.value(configuredAuthSecret)
+        ? yield* Alchemy.makeRandom("BetterAuthSecret")
+        : configuredAuthSecret;
+
     const workerLimits = pre
       ? {}
       : yield* resolveWorkerLimits(
-          stage,
           authMode === "cloudflare_access" || authMode === "password",
         );
 
@@ -590,6 +914,7 @@ const resolveStageSettings = (stage: string) =>
       betterAuthSecret,
       operatorSecret,
       workerLimits,
+      direct,
     };
   });
 
@@ -617,7 +942,10 @@ export default Alchemy.Stack(
       betterAuthSecret,
       operatorSecret,
       workerLimits,
+      direct,
     } = yield* resolveStageSettings(stage);
+
+    const { inheritedSecrets = [], appGuard, auditGuard } = direct ?? {};
 
     // Created once and bound into BOTH workers — they share the same
     // D1/KV/R2 (and prod Hyperdrive). OAUTH_KV and FLAGS stay
@@ -632,6 +960,7 @@ export default Alchemy.Stack(
     // always have a target. Takes no direct traffic (url off).
     const auditWorker = yield* Cloudflare.Worker("open-seo-audit", {
       name: `${workerName(stage)}-audit`,
+      selfhostReleaseGuard: auditGuard,
       main: "./dist/open_seo_audit/index.js",
       bundle: false,
       url: false,
@@ -693,8 +1022,9 @@ export default Alchemy.Stack(
 
     const app = yield* Cloudflare.Worker("open-seo", {
       name: workerName(stage),
+      selfhostReleaseGuard: appGuard,
       // Prod serves the real domains; the zone is inferred from the hostname.
-      ...(pre ? { url: false } : {}),
+      ...(pre || direct ? { url: false } : {}),
       domain: pre
         ? prePublish._tag === "Some"
           ? PRE_DOMAIN
@@ -741,10 +1071,16 @@ export default Alchemy.Stack(
               OPENSEO_OPERATOR_ONLY_BOOTSTRAP: "1",
             }
           : dataEnv),
+        ...(direct ? { OPENSEO_OPERATOR_ONLY_BOOTSTRAP: "1" } : {}),
         AUTH_MODE: authMode,
         DATABASE_PROVIDER: databaseProvider || "d1",
         BETTER_AUTH_URL: authUrl,
-        BETTER_AUTH_SECRET: betterAuthSecret,
+        ...(inheritedSecrets.length
+          ? {}
+          : { BETTER_AUTH_SECRET: betterAuthSecret }),
+        ...(!pre && !inheritedSecrets.length
+          ? { GOOGLE_CLIENT_SECRET: googleClientSecret }
+          : {}),
         ...(authMode === "password" && Redacted.value(operatorSecret)
           ? { OPENSEO_OPERATOR_SECRET: operatorSecret }
           : {}),
@@ -845,6 +1181,11 @@ export default Alchemy.Stack(
 
     if (prod) {
       yield* app.bind("hyperdrive", hyperdriveBinding(hyperdriveId));
+    }
+    if (inheritedSecrets.length) {
+      yield* app.bind("preserve-selfhost-auth-secrets", {
+        bindings: inheritedSecrets,
+      });
     }
 
     return { url: app.url.as<string>() };

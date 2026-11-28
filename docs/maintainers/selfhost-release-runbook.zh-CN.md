@@ -2,13 +2,15 @@
 
 适用实例：`openseo.willship.dev`，主 Worker `open-seo-selfhost`，审计 Worker `open-seo-selfhost-audit`，Alchemy stack `open-seo` / stage `selfhost`。这份文档说明操作流程；每次实际执行的版本号、备份、时间和验收结果另存私有发布记录，不提交到 Git。
 
-当前选择：保留 CLI 手动发布，不新增 GitHub 自动构建连接。每次更新按本 SOP 先备份、检查，再合并代码并执行 `pnpm deploy:selfhost --yes`。合并 main 不等于上线。改变为自动发布需要用户另行确认。
+**当前生产基线（2026-11-28）**：OpenSEO v0.1.32。正式站直接使用 OpenSEO 邮箱和密码登录；Codex 使用本实例的 OpenSEO API Key，不需要 Cloudflare Access 登录。原 Access 应用和策略保留供回退，仅指向已停用的旧地址。主 Worker 的临时账号管理凭据已移除，两个 Worker 的备用 URL 保持关闭。
+
+**常规发布走 `direct`。** 继续由 CLI 手动发布，不接 GitHub 自动部署。此次源码合并把第二阶段现状纳入部署声明，不是一次生产部署：没有改线上 Worker 或补写远程 Alchemy 状态，也没有在线执行本版发布。下次先刷新生产版本和资源 ID，按第 2、4 节核对并预演；不能沿用迁移阶段的环境文件或重跑受门禁保护的第一阶段。
 
 ## 日常从这里开始
 
 | 要做的事             | 操作入口                                           |
 | -------------------- | -------------------------------------------------- |
-| 更新线上版本         | 按下列六步执行，命令和检查标准见第 1–5 节          |
+| 更新线上版本         | 先完成第 2 节的生产基线对齐，再按第 1–5 节预演     |
 | 页面或代码出错       | 第 6A 节：回到本次发布前的 Worker 版本，再验收     |
 | 怀疑数据损坏         | 第 6B 节：先保全现状，确认恢复点和数据损失后再恢复 |
 | 登录、域名或配置出错 | 第 6C 节：比对本次私有备份，恢复具体配置           |
@@ -20,13 +22,15 @@
 1. 更新源码，记录准备上线的提交，检查变更范围及 CI；保留已有未提交文件。
 2. 核对账号、Alchemy 授权、原环境文件和线上资源；确认 Git 自动构建仍未连接。
 3. 建立本次私有备份并验证可恢复；涉及结构或资源迁移时先确认方案。
-4. 检查准确提交的构建与 Alchemy 计划，通过后更新本地 main，手动发布。
+4. 核对生产与候选配置并完成对齐；检查准确提交的构建与 Alchemy 计划，另获发布授权后手动发布。
 5. 核对版本、数据、登录后健康接口和主要页面，观察至少 15 分钟并检查原调度。
 6. 保存私有记录，写清通过项、未验收项及回退点；有未完成项时保留“待验收”状态。
 
 下次可直接委托：“按本 SOP 更新 openseo.willship.dev，先核对目标提交、备份和资源计划；涉及数据库结构、资源替换或权限策略变化时，把方案交给我确认。”这句话是后续任务的委托模板，本文件本身不授权执行线上变更。
 
-## 1. 先确认 main 与线上之间的关系
+## 1. 先确认源码与线上之间的关系
+
+本机只维护一个 OpenSEO Git 工作目录：`~/Desktop/projects/open-seo-upstream-e2e`。不同任务用分支区分，默认不再另建 worktree 或第二份长期检出。需要隔离构建时，在临时目录展开不带凭据的源码快照，验收后按清单清理。
 
 GitHub 的 main 是源码分支；Cloudflare Worker version 是线上运行版本，两者不自动等同。
 
@@ -37,7 +41,7 @@ GitHub 的 main 是源码分支；Cloudflare Worker version 是线上运行版�
 
 **必须在合并 main 之前完成备份。** 自动部署已接通时，合并本身就是发布触发点。不要同时再从本机部署，避免两个发布过程互相覆盖。
 
-确认未关联自动部署后，合并 main 只更新源码，需要从本机使用下面的自托管部署命令构建、上传。Cloudflare 面板出现 “Automatic deployment on upload” 只表示上传后自动激活版本，不能证明关联了 Git。
+确认未关联自动部署后，合并 main 只更新源码；之后仍需从本机按已验收的方案发布。Cloudflare 面板出现 “Automatic deployment on upload” 只表示上传后自动激活版本，不能证明关联了 Git。
 
 参考：[Workers Builds 分支规则](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/)、[Builds API](https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/)。
 
@@ -69,7 +73,7 @@ DNS 的公开解析可用 DNS-over-HTTPS 查询并保存，避免本机代理的
 记录操作者、目标仓库/分支和准确 Git SHA，确认当前 Cloudflare 账号以及 Worker、D1、R2、KV 的实际 ID。不要把默认 Wrangler 配置中的 `DB` 当成已确认的生产数据库。
 
 ```sh
-cd /Users/apple/Desktop/projects/open-seo
+cd /Users/apple/Desktop/projects/open-seo-upstream-e2e
 git status -sb
 git remote get-url origin
 git fetch origin
@@ -82,7 +86,21 @@ pnpm exec wrangler whoami
 
 `wrangler whoami` 仅核对 Wrangler 的身份，不能证明 Alchemy 使用同一账号或具有全部权限。另核对 Alchemy 当前 profile/目标账号，并通过资源读取和第 4 节 `plan` 验证；授权不足时按第 1 节补齐，不每次重新登录。不输出 profile 的 token 或 resolved state 明文。
 
-保留原 `.env.selfhost`；不要用 `deploy/.env.selfhost.example` 覆盖，它默认是 `AUTH_MODE=password`，与本实例的 Access 登录方式不同。核对 `AUTH_MODE=cloudflare_access`、`CUSTOM_DOMAIN=openseo.willship.dev`（旧配置中的 `SELFHOST_DOMAIN` 仍有效），并在私有环境中比较原密钥、白名单及资源配置。部署预检查只检查部分缺项，不能替代这些核对。
+### 为本次发布准备私有环境文件
+
+旧 `.env.selfhost` 保留作历史证据。不要用它发布，也不要用示例文件覆盖。按本次线上回读结果准备独立文件，权限设为 `600`，不提交到 Git。
+
+| 必填项                                                                             | 值或核对方式                                                                                               |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `SELFHOST_PASSWORD_CUTOVER`                                                        | `direct`。当前实例不再跑 `protected`、`SELFHOST_PHASE1_RETRY=1` 或其他迁移阶段。                           |
+| `AUTH_MODE`、`DATABASE_PROVIDER`、`CUSTOM_DOMAIN`                                  | 分别是 `password`、`d1`、`openseo.willship.dev`。                                                          |
+| `SELFHOST_EXPECTED_ACCOUNT_ID`、`SELFHOST_EXPECTED_D1_ID`                          | 线上 Cloudflare 账号 ID 和两个 Worker 正在使用的 D1 UUID。                                                 |
+| `SELFHOST_INHERIT_SECRET_VERSION`                                                  | 主 Worker 的完整版本 UUID；这个版本必须同时是唯一承载 100% 流量的活动版本和最新上传版本。不要填 `latest`。 |
+| `SELFHOST_EXPECTED_AUDIT_ACTIVE_VERSION`、`SELFHOST_EXPECTED_AUDIT_LATEST_VERSION` | 分别读取审计 Worker 的唯一 100% 活动版本 UUID 和最新上传版本 UUID。`direct` 要求两者相同，否则停止。       |
+| `SELFHOST_EXPECTED_ACCESS_APP_ID`、`ACCESS_ALLOWED_EMAILS`                         | 原 Access 应用 ID 和原邮箱白名单。该应用只指向已停用的旧地址，保留它和策略供回退。                         |
+| `SELFHOST_RELEASE_WRITES_FROZEN`                                                   | `1`，仅在确认独占发布窗口后设置，见第 4 节。                                                               |
+
+保留原环境内其他必需设置。不要提供 `OPENSEO_OPERATOR_SECRET`、`BETTER_AUTH_SECRET` 或 `GOOGLE_CLIENT_SECRET`，也不要用 `TEAM_DOMAIN`、`POLICY_AUD` 绕过原 Access 检查。程序从现有主 Worker 严格继承后两项密钥，不生成替代值；临时管理入口、公开创建首个账号和备用地址保持关闭。
 
 对照待发布差异：
 
@@ -105,7 +123,7 @@ pnpm exec wrangler whoami
 | 两个 Worker    | 当前部署的全部 version/流量比例、版本详情、配置/绑定、可下载的部署代码、调度                        | 当前 100% 流量版本可在版本列表查到；不要误用列表中“最新上传但未部署”的版本                                                     |
 | Alchemy        | `open-seo/selfhost` 全部资源 state、stack output、原始 `.env.selfhost`、依赖锁文件、源码 Git bundle | 能对应线上资源 ID；核对 state 与线上变量；在私有发布记录中标注恢复依赖                                                         |
 | Access/OAuth   | 应用 ID/AUD、全部 destinations、关联策略及邮箱白名单、Managed OAuth/DCR/localhost 设置              | 发布前后逐项比较，而非只比应用名称                                                                                             |
-| 域名           | Worker custom-domain 绑定、zone ID、相关 DNS 记录、Access 对该域名的覆盖                            | 域名仍指向同一 Worker，两个入口都受原 Access 保护                                                                              |
+| 域名           | Worker custom-domain 绑定、zone ID、相关 DNS 记录、Access 对该域名的覆盖                            | 正式域名仍指向同一 Worker，备用地址关闭；Access 只保留历史回退对象                                                             |
 
 D1 常用命令如下。`D1_ID` 必须从线上 Worker 的实际绑定和本次发布记录取得；操作目录/账号也要核对。
 
@@ -141,7 +159,7 @@ D1 Time Travel 自动启用；当前文档的保留期为 Free 7 天、Paid 30 �
 
 ### 发布前预演
 
-在准备发布的确切提交上安装锁定依赖，使用原 `.env.selfhost`，构建并检查资源计划：
+在待发布的确切提交上安装锁定依赖，在不加载生产秘密的干净目录构建。本次源码合并只做本地验证和 Cloudflare 只读核对，不执行生产计划或部署。普通 Alchemy beta.61 `plan` 可能初始化状态存储或写入已发现资源；未经单独授权，不要在生产运行普通 `plan`、`deploy --dry-run` 或同义命令。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -149,19 +167,28 @@ pnpm ci:check
 pnpm test:ci
 pnpm build:report-widgets
 pnpm exec vite build --mode selfhost
-pnpm alchemy plan deploy/alchemy/alchemy.run.ts \
-  --env-file .env.selfhost --stage selfhost
 ```
 
-核对计划没有意外 create/delete/replace；D1、KV、R2、Access 与域名没有不在本次范围的变化。仅 UI 发布应继续使用原资源，不重新初始化数据库。
+未来获准发布后，先确认没有待执行的 Git/Workers Builds 发布，且所有操作者停止上传、回滚和修改变量、密钥、Access、路由或调度。窗口持续到发布后回读完成。`SELFHOST_RELEASE_WRITES_FROZEN=1` 是操作员确认，不是 Cloudflare 锁；无法排除并行写入就停止。刷新第 2 节的版本 UUID 和资源 ID，用新的私有环境文件运行受保护的 `direct` 计划：
 
-部署脚本会重新同步 Worker 的变量和密钥。只在控制台手动设置、却不在部署配置里的值可能被覆盖；发布前先查清差异。Access 由 Alchemy 管理时，不要临时改成“手工管理”来绕过检查：移除受管资源可能触发资源删除。
+```sh
+OPENSEO_RELEASE_ENV="<本次私有发布环境文件的绝对路径>"
+pnpm alchemy plan deploy/alchemy/alchemy.run.ts \
+  --env-file "$OPENSEO_RELEASE_ENV" --stage selfhost
+```
 
-在 `.env.selfhost` 中保留现有自有域名，可继续使用 `SELFHOST_DOMAIN`，或改用 `CUSTOM_DOMAIN` 并保留原值。两个变量同时非空且域名不同时，部署会报错停止。保留原 Access audience、workers.dev 与自有域名两个 destinations、邮箱策略和 Managed OAuth。
+- 计划只可更新已有主 Worker 或审计 Worker，也可以不变。D1、KV、R2、Workflow 等非 Worker 资源必须为 `noop`。不得创建、替换、采用或销毁资源，不得执行 D1 迁移、改变 DO 生命周期、重建状态存储或加入无关任务。状态不全或出现其他动作就停止，不使用 `--force`、`--adopt` 或手工覆写状态来通过检查。
+- 原 Access 应用和策略只读校验，计划必须为 `noop`：核对应用 ID、目标地址和原白名单，正式域名不能重新进入 Access 保护范围。复核线上路由、调度和备用 URL；不能只看 Alchemy 计划，或临时跳过 Access 检查。
+- 上传前再次读回两个 Worker 的版本。主 Worker 的预期 UUID 必须仍是唯一活动版本及最新上传版本，且原 Better Auth 和 Google Client Secret 仍为 `secret_text`。版本 UUID 用于比对；旧上传接口只接受 `version_id: latest`，并须开启 `bindings_inherit=strict`。审计 Worker 分别核对活动和最新上传版本。不自动重传失败或结果不明的上传，先读回实际部署。
+- 部署会同步 Worker 变量和绑定。只在控制台设置的值也要列入比对。自托管默认使用账户原生限制；只有确认 Workers Paid 且确实要提高上限时才设置 `OPENSEO_WORKERS_PLAN=paid`。
+
+### 历史：2026-11 的分阶段登录迁移（不可重跑）
+
+第一阶段曾保留 Access，在原身份上设置密码并确认原工作区和 GSC。第二阶段先停用临时账号管理入口，再让原 Access 应用只指向已停用的旧地址，随后验收正式站密码登录和 API Key MCP。`protected` 与 `SELFHOST_PHASE1_RETRY=1` 只供历史追溯，不是当前生产的发布或故障回滚入口。
 
 ### 合并与部署
 
-备份校验通过、自动部署状态确认后，再把已验收的开发分支按仓库规则合并 main。若源码此前已合并，也必须重新备份和检查线上实际版本。在已有明确发布授权的任务中，将本地 main 快进到已确认的目标提交：
+确认自动部署未连接后，将已验收的开发分支按仓库规则合入 `main`。源码合并与生产部署分别获批；即使源码已合并，发布前仍需重新核对线上版本并备份。核对待发布提交：
 
 ```sh
 git switch main
@@ -170,15 +197,16 @@ git rev-parse HEAD
 git status --short
 ```
 
-如果工作区改动阻止切换、分支已分叉，或拉取后 SHA 超出了已验收范围，先解决或重新验收，不使用 `reset --hard`、强推或清理文件。部署会使用当前目录内容，包括未提交源码；只允许已核对且不影响构建的无关改动留在工作区，不将它们纳入本次提交。必要时在独立 checkout 准备准确源码，并安全提供原环境和授权。
+如果工作区改动阻止切换、分支已分叉，或拉取后 SHA 超出了已验收范围，先解决或重新验收，不使用 `reset --hard`、强推或清理文件。部署会使用当前目录内容，包括未提交源码；只以已验收的确切源码构建。需要隔离构建时用临时源码快照，不再开长期工作目录。
 
-确认 HEAD 为本次已验收的准确 main SHA，且没有并行发布后，从本机执行：
+**本次合并没有获准或执行生产部署。** 以下命令只适用于未来发布：确认本地构建产物对应已验收的提交、第 4 节的线上计划通过、另获发布批准，且独占窗口仍有效后，用同一份私有环境文件部署：
 
 ```sh
-pnpm deploy:selfhost --yes
+pnpm alchemy deploy deploy/alchemy/alchemy.run.ts \
+  --env-file "$OPENSEO_RELEASE_ENV" --stage selfhost
 ```
 
-该命令会重新构建报告组件和自托管前端/服务端、检查类型，再由 Alchemy 同步资源、迁移并发布需要更新的 Worker。它不是在旧产物上点一次刷新。保留完整发布日志并核对最终 Worker version。
+不要跳过计划、凭据继承或状态检查。审阅实际应用的计划，保留私有发布日志，回读两个 Worker 的实际版本和非 Worker 资源。
 
 本实例不使用 `pnpm deploy`、`deploy:prod`、`deploy:preview`、`everyapp install` 或上游 `Deploy production` 来发布，也不执行 `alchemy destroy`。不要用部署按钮重新创建一套资源。
 
@@ -187,19 +215,19 @@ pnpm deploy:selfhost --yes
 记录 main SHA、部署时间、新旧两个 Worker version，以及资源计划/实际变化。
 
 1. 主 Worker 最新部署的 100% 流量指向预期新版本；审计 Worker 如未变更，记录保持原版本。
-2. 自有域名与 workers.dev 的未登录访问仍被原 Access 拦截；已授权用户能正常登录。受 Access 保护的 `/api/health`，未登录得到重定向或 401 不能算健康检查成功。
-3. 登录后 `/api/health` 的应用/数据库检查正常，原项目及已有数据可读。
+2. 正式站直接显示 OpenSEO 登录页；匿名虽然能进登录页，但不能通过实际项目数据接口读项目或 GSC。公开注册保持关闭；临时管理和导入入口不可用；`workers.dev` 与版本预览仍关闭。
+3. `/api/health` 的应用和数据库检查正常；用已有账号登录后可读原项目及 GSC，不重新授权。MCP 必须分别验证未带 Key／错误 Key 被拒绝，以及新客户端仅带有效 Key 就能连接并列出工具，不会触发 OAuth；不启动收费工具。
 4. 设置页切换简体中文/English、刷新及跨页后语言正确；关键词、排名、审计等主要界面无异常。查看既有数据即可，不为发布验收启动收费的关键词查询或审计任务。
 5. 发布前后比对 D1 UUID、R2 bucket、KV/DO namespace、workflow/service 目标、域名、Access AUD/策略/OAuth 设置。业务数据计数没有无法解释的减少。
 6. 检查主/审计 Worker 日志或 Observability，关注新出现的 5xx、异常、数据库错误和资源绑定错误；至少观察 15 分钟，并在下一次原有调度之后补查后台任务。
 
-任一核心入口不可用、数据不可读、Access 被放开或关键设置丢失，按下面对应路径处理，不反复盲目重建。
+任一核心入口不可用、数据不可读、匿名可读项目或关键设置丢失，按下面对应路径处理，不反复盲目重建。
 
 ## 6. 故障回滚
 
 ### A. 页面、语言或普通代码问题：只回退代码
 
-先停止后续部署/合并，确认没有并行自动构建会把坏版本再次覆盖回来。将流量恢复到本次发布前记录的正常版本：
+先停止后续部署/合并，确认没有并行自动构建会把坏版本再次覆盖回来。优先回退到已核对且没有临时管理员凭据的版本。若目标版本依赖外层门禁或包含临时管理员凭据，必须先恢复 Access 并验证拦截，再切回该版本。回退目标必须从本次备份确认：
 
 ```sh
 APP_GOOD_VERSION="<本次发布前主 Worker 的完整 version UUID>"
@@ -237,7 +265,7 @@ pnpm exec wrangler d1 time-travel restore "$D1_ID" \
 
 ### C. Access、OAuth、域名或配置丢失
 
-从本次备份对比并恢复受影响的具体配置。保留现有 Access 应用 ID/AUD、原邮箱白名单、策略顺序、两个 destinations、Managed OAuth 的 DCR 与 loopback 设置；不要新建替代应用使 audience 改变。
+按本次已核对的回退载荷恢复受影响的配置。恢复外层门禁时，只把现有 Access 应用的保护目标改回正式域名，保留应用 ID/AUD、邮箱白名单、策略顺序和 Managed OAuth；不重开旧网址。先回读应用和策略，再测试匿名访问确实被挡。
 
 密钥从原安全来源恢复，不在命令行参数、公开日志或文档中填写明文。若涉及泄漏，改走密钥轮换流程，而不是恢复已经泄漏的值。域名只恢复本实例受影响的绑定/记录，不覆盖整个 zone。
 
@@ -266,14 +294,16 @@ Alchemy 使用 Cloudflare state store，Git 和本地 `.alchemy/` 都不是全�
 
 以下事项仍需用户参与或另行确认：
 
-- 用户完成上次发布的线上登录验收：登录后健康接口、已有项目可读、语言切换及主要页面；维护 agent 只能在获得可用登录会话后代验收。
+- 下次发布先核对当前线上版本、回退用的 Access 应用和 D1，再核对 `direct` 计划。本次源码合并没有补写线上状态；不能把合并当成生产计划或部署已通过。若 Codex 新会话遇到 401，先查本次启动是否注入 API Key；不登录 OAuth，不把 Key 贴到聊天或仓库。
 - 数据库结构或 DO 生命周期迁移、资源替换/删除、Access/OAuth/域名策略变化，以及改接自动构建：先确认具体影响与恢复方案。
 - 数据恢复：确认恢复时间、停写窗口和可接受的发布后写入损失。
 - 长期备份：确定私有加密副本的存放位置、保留周期和隔离恢复演练时间。上次本机备份已有校验，尚无已验证的异地副本或完整恢复演练证据；普通故障不以生产恢复代替演练。
 
 ## 附录 A：已有发布记录的定位
 
-最近一次已知发布记录为 **2026-11-01 06:43（Asia/Taipei）**，源码 `7bb9245567bcc6a8349d6ae8481533f3de9ff529`。这是交接时的历史基线，本轮文档整理没有重新查询线上，也没有部署。
+当前验收记录是 **2026-11-28（Asia/Taipei）**：v0.1.32 已上线，主与审计 Worker 各自承载 100% 流量；原 D1 保留 75 项迁移、5 个项目和 2 条 Google 授权记录。用户实测邮箱密码登录、GSC 读取，及 Codex `openseo` 用 API Key 直连并加载 85 个工具。本机默认 CLI 当前只可核实同名连接指向正式站，无法从它的全局配置证明新进程如何取得 Key，不等同于刚才的实测失败。实际版本、备份及回退载荷仍以本机私有发布记录为准，不提交到 Git。
+
+以下 **2026-11-01 06:43（Asia/Taipei）** 的记录只作历史参考，不能作为当前回退目标。
 
 私有记录目录（仅本机路径，备份内容不入 Git）：
 
