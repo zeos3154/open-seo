@@ -75,7 +75,7 @@ export function pageColumns(
         if (row.title) return <span title={row.title}>{row.title}</span>;
         // Red only when flagged: a 200 that isn't HTML has no title.
         return row.missingTitle ? (
-          <span className="o-missing">Missing</span>
+          <span className="o-missing">{translateCurrent("Missing")}</span>
         ) : (
           <span className="o-nil">–</span>
         );

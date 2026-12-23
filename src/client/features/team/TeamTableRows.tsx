@@ -170,11 +170,11 @@ export function teamColumns(
       cell: (row) =>
         row.kind === "member" ? (
           <span className="o-ws-status" data-tone="ok">
-            Active
+            {translateCurrent("Active")}
           </span>
         ) : (
           <span className="o-ws-status" data-tone="warn">
-            Invited · expires{" "}
+            {translateCurrent("Invited · expires")}{" "}
             {new Date(row.invitation.expiresAt).toLocaleDateString()}
           </span>
         ),

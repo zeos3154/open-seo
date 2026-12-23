@@ -258,10 +258,10 @@ function providerColumns(
       cell: ({ provider }) =>
         active === provider ? (
           <span className="o-ws-status" data-tone="ok">
-            Active
+            {translateCurrent("Active")}
           </span>
         ) : (
-          <span className="o-ws-status">Connected</span>
+          <span className="o-ws-status">{translateCurrent("Connected")}</span>
         ),
     },
   ];
