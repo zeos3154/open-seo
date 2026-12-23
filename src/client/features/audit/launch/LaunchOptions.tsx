@@ -44,11 +44,6 @@ import { SUBSCRIBE_ROUTE } from "@/shared/billing";
 type Controller = ReturnType<typeof useAuditFields>;
 type LaunchForm = Controller["launchForm"];
 
-const SCOPE_ITEMS = AUDIT_CRAWL_SCOPES.map((scope) => ({
-  value: scope,
-  label: RESEARCH_SCOPE_LABELS[scope],
-}));
-
 const AUDIT_SCOPE_ICONS: Record<AuditCrawlScope, typeof GlobeIcon> = {
   domain: GlobeIcon,
   subfolder: FolderOpenIcon,
@@ -61,11 +56,15 @@ export function AuditScopePicker({ controller }: { controller: Controller }) {
   const t = useT();
   const { launchForm, setScope } = controller;
   const value = useStore(launchForm.store, (state) => state.values.scope);
+  const items = AUDIT_CRAWL_SCOPES.map((scope) => ({
+    value: scope,
+    label: t(RESEARCH_SCOPE_LABELS[scope]),
+  }));
   const Icon = AUDIT_SCOPE_ICONS[value];
 
   return (
     <SelectPrimitive.Root
-      items={SCOPE_ITEMS}
+      items={items}
       value={value}
       onValueChange={(scope) => {
         if (scope != null) setScope(scope);
@@ -74,12 +73,12 @@ export function AuditScopePicker({ controller }: { controller: Controller }) {
       <SelectPrimitive.Trigger
         className="o-btn o-btn-quiet o-audit-scope"
         aria-label={t("Crawl scope: {arg0}", {
-          arg0: RESEARCH_SCOPE_LABELS[value],
+          arg0: t(RESEARCH_SCOPE_LABELS[value]),
         })}
-        title={RESEARCH_SCOPE_DESCRIPTIONS[value]}
+        title={t(RESEARCH_SCOPE_DESCRIPTIONS[value])}
       >
         <Icon aria-hidden />
-        {RESEARCH_SCOPE_LABELS[value]}
+        {t(RESEARCH_SCOPE_LABELS[value])}
         <CaretDownIcon aria-hidden />
       </SelectPrimitive.Trigger>
       <SelectContent
@@ -94,8 +93,8 @@ export function AuditScopePicker({ controller }: { controller: Controller }) {
             <SelectItem key={scope} value={scope}>
               <ItemIcon aria-hidden />
               <span className="o-audit-scope-text">
-                <b>{RESEARCH_SCOPE_LABELS[scope]}</b>
-                <small>{RESEARCH_SCOPE_DESCRIPTIONS[scope]}</small>
+                <b>{t(RESEARCH_SCOPE_LABELS[scope])}</b>
+                <small>{t(RESEARCH_SCOPE_DESCRIPTIONS[scope])}</small>
                 <code>{RESEARCH_SCOPE_EXAMPLES[scope]}</code>
               </span>
             </SelectItem>
@@ -328,7 +327,7 @@ function RenderHelp({
         {t(
           "Not set up on your Every App gateway yet. An owner or admin sets it with",
         )}{" "}
-        <code>{t("pnpm everyapp secret set CONTEXT_API_KEY")}</code>.
+        <code>pnpm everyapp secret set CONTEXT_API_KEY</code>.
       </>
     );
   }
@@ -338,7 +337,8 @@ function RenderHelp({
         {t(
           "This deployment has no browser, so rendering needs a Context.dev API key. Set",
         )}{" "}
-        <code>CONTEXT_API_KEY</code>, restart OpenSEO, then reload.{" "}
+        <code>CONTEXT_API_KEY</code>
+        {t(", restart OpenSEO, then reload.")}{" "}
         <a
           href="https://github.com/every-app/open-seo/blob/main/docs/SELF_HOSTING_CLOUDFLARE_OPERATIONS.md#render-javascript-in-site-audits"
           target="_blank"

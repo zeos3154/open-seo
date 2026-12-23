@@ -52,7 +52,7 @@ export function Notices({
         icon={<WarningIcon />}
         title={t("This audit stopped early, after {arg0} {arg1}", {
           arg0: fmtInt(data.pageCount),
-          arg1: data.pageCount === 1 ? "page" : "pages",
+          arg1: t(data.pageCount === 1 ? "page" : "pages"),
         })}
       >
         {t(
@@ -90,7 +90,7 @@ export function Notices({
             ? t("This site's bot protection blocked our crawler")
             : t("Bot protection blocked our crawler on {arg0} {arg1}", {
                 arg0: fmtInt(blockedCount),
-                arg1: blockedCount === 1 ? "page" : "pages",
+                arg1: t(blockedCount === 1 ? "page" : "pages"),
               })
         }
       >
@@ -108,7 +108,7 @@ export function Notices({
             ? t("The crawl stopped early because of the site's rate limit")
             : t("The site rate limited us on {arg0} {arg1}", {
                 arg0: fmtInt(rateLimitedCount),
-                arg1: rateLimitedCount === 1 ? "page" : "pages",
+                arg1: t(rateLimitedCount === 1 ? "page" : "pages"),
               })
         }
       >
@@ -156,7 +156,7 @@ export function Notices({
         icon={<FileCodeIcon />}
         title={t("We couldn't read {arg0} {arg1}", {
           arg0: fmtInt(unreadCount),
-          arg1: unreadCount === 1 ? "page" : "pages",
+          arg1: t(unreadCount === 1 ? "page" : "pages"),
         })}
       >
         {t("To see them, open Pages and filter Crawl result by Failed.")}

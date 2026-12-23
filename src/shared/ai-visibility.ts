@@ -54,17 +54,7 @@ export const AI_PROMPT_LIMIT = 300;
  */
 export const AI_LIVE_ANSWERS_PER_STEP = 6;
 export const AI_SEARCH_ATTEMPTS = 3;
-/** A hosted live step usually takes 20-30 seconds (Nov 2026). */
-const AI_LIVE_STEP_SECONDS = 25;
 
-/** How long a Run now check takes, in words. Its steps run one at a time. */
-export function aiLiveRunDuration(answers: number) {
-  const minutes =
-    (Math.ceil(answers / AI_LIVE_ANSWERS_PER_STEP) * AI_LIVE_STEP_SECONDS) / 60;
-  if (minutes <= 5) return "a few minutes";
-  if (minutes < 90) return `about ${Math.ceil(minutes / 10) * 10} minutes`;
-  return `about ${Math.round(minutes / 60)} hours`;
-}
 export interface AiPrompt {
   id: string;
   text: string;

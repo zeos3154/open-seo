@@ -259,7 +259,7 @@ export function PagesTable({
                     arg1: fmtInt(Math.min(page * PAGE_SIZE, filteredCount)),
                     arg2: fmtInt(filteredCount),
                   })
-                : `${fmtInt(filteredCount)} ${filteredCount === 1 ? "page" : "pages"}`}
+                : `${fmtInt(filteredCount)} ${t(filteredCount === 1 ? "page" : "pages")}`}
             </span>
             <Pager page={page} pageCount={pageCount} onPage={setPage} />
           </footer>

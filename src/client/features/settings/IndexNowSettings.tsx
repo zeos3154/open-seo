@@ -81,7 +81,10 @@ const KEY_FILE_LABELS: Record<KeyFileHost["status"], string> = {
 const isUnused = (host: KeyFileHost) =>
   host.status === "moved" || host.status === "unreachable";
 
-const pluralUrls = (count: number) => `${count} URL${count === 1 ? "" : "s"}`;
+const pluralUrls = (count: number) =>
+  translateCurrent(count === 1 ? "{arg0} URL" : "{arg0} URLs", {
+    arg0: count,
+  });
 
 function downloadKeyFile(key: string) {
   const url = URL.createObjectURL(new Blob([key], { type: "text/plain" }));
@@ -308,7 +311,7 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
                 </p>
                 <p className="o-ws-faint">
                   {t(
-                    "If it can edit your site&rsquo;s code, it can add the key file too.",
+                    "If it can edit your site’s code, it can add the key file too.",
                   )}
                 </p>
               </div>
@@ -407,13 +410,13 @@ function KeyFileStep({
                 {t(
                   "Site built from code: put the file in the folder your site serves as-is, often called",
                 )}{" "}
-                <code>{t("public")}</code> {t("or")} <code>{t("static")}</code>.
+                <code>public</code> {t("or")} <code>static</code>.
               </li>
               <li>
                 {t(
                   "WordPress: upload it with your host's file manager or SFTP to the folder that holds",
                 )}{" "}
-                <code>{t("wp-config.php")}</code>
+                <code>wp-config.php</code>
                 {t(
                   ". SEO plugins like Rank Math can also submit to IndexNow for you.",
                 )}

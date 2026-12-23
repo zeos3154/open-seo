@@ -104,7 +104,10 @@ export function SearchPanel({
     );
   }
 
-  const vs = `vs the previous ${RANGES.find((range) => range.value === dateRange)?.label ?? "period"}`;
+  const vs = t("vs the previous {arg0}", {
+    arg0:
+      RANGES.find((range) => range.value === dateRange)?.label ?? t("period"),
+  });
 
   return (
     <DashPanel
@@ -135,7 +138,7 @@ export function SearchPanel({
         <div className="o-dash-main">
           {reportQuery.isError && !report ? (
             <PanelError
-              title="Couldn't load Search Console data"
+              title={t("Couldn't load Search Console data")}
               error={reportQuery.error}
               icon={WarningIcon}
               retrying={reportQuery.isFetching}
@@ -224,7 +227,7 @@ export function SearchPanel({
                 <TrendLines
                   series={SERIES}
                   data={report.trend}
-                  label="Daily clicks and impressions from Google Search"
+                  label={t("Daily clicks and impressions from Google Search")}
                 />
               ) : (
                 <div className="o-dash-chart-empty">

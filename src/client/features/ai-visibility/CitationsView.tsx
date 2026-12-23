@@ -166,7 +166,9 @@ export function CitationsView({
             <Th
               key={engine}
               end
-              help={`Answers from ${AI_ENGINE_LABELS[engine]}`}
+              help={t("Answers from {arg0}", {
+                arg0: AI_ENGINE_LABELS[engine],
+              })}
             >
               <EngineMark engine={engine} />
               <span className="o-sr">{AI_ENGINE_LABELS[engine]}</span>

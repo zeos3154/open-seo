@@ -1,4 +1,4 @@
-import { translateCurrent, useT } from "@/client/lib/i18n";
+import { translateCurrent, useT, currentLocale } from "@/client/lib/i18n";
 import {
   ArrowSquareOutIcon,
   MonitorIcon,
@@ -81,7 +81,7 @@ function metricText(
   value: LighthouseMetrics[keyof LighthouseMetrics],
 ) {
   if (key === "serverResponseTime" && value.numericValue != null)
-    return `${Math.round(value.numericValue).toLocaleString()} ms`;
+    return `${Math.round(value.numericValue).toLocaleString(currentLocale())} ms`;
   return value.displayValue;
 }
 

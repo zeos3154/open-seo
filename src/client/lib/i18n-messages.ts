@@ -2,6 +2,7 @@ import { researchMessages } from "@/client/lib/i18n/research";
 import { trackingMessages } from "@/client/lib/i18n/tracking";
 import { workbenchMessages } from "@/client/lib/i18n/workbench";
 import { dynamicMessages } from "@/client/lib/i18n/dynamic-messages";
+import { supplementalMessages } from "@/client/lib/i18n/supplemental-messages";
 
 /**
  * Simplified Chinese UI strings, keyed by their English source text. Keys are
@@ -18,6 +19,7 @@ export const zhCN: Record<string, string> = {
   ...trackingMessages,
   ...workbenchMessages,
   ...dynamicMessages,
+  ...supplementalMessages,
 
   // Sidebar navigation (src/client/navigation/items.ts)
   Dashboard: "仪表盘",

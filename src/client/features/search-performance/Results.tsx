@@ -155,17 +155,23 @@ export function Results({
           disabled={exportDisabled}
           label={
             tab === "striking"
-              ? t("Export {arg0}{arg1} {arg2}", {
-                  arg0: opportunitiesHasMore ? "top " : "",
-                  arg1: fmtInt(opportunities.length),
-                  arg2:
-                    opportunities.length === 1
-                      ? "opportunity"
-                      : "opportunities",
-                })
-              : t("Export {arg0}, up to 1,000", {
-                  arg0: tab === "queries" ? "queries" : "pages",
-                })
+              ? opportunities.length === 1
+                ? t(
+                    opportunitiesHasMore
+                      ? "Export top 1 opportunity"
+                      : "Export 1 opportunity",
+                  )
+                : t(
+                    opportunitiesHasMore
+                      ? "Export top {count} opportunities"
+                      : "Export {count} opportunities",
+                    { count: fmtInt(opportunities.length) },
+                  )
+              : t(
+                  tab === "queries"
+                    ? "Export queries, up to 1,000"
+                    : "Export pages, up to 1,000",
+                )
           }
           onExport={onExport}
         />

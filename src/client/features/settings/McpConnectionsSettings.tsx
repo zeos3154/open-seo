@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { useT, currentLocale } from "@/client/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TerminalWindowIcon, PlugsIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -83,7 +83,7 @@ export function McpConnectionsSettings() {
       width: "120px",
       cell: (connection) => (
         <span className="o-ws-muted">
-          {new Date(connection.createdAt).toLocaleDateString()}
+          {new Date(connection.createdAt).toLocaleDateString(currentLocale())}
         </span>
       ),
     },

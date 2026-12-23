@@ -177,10 +177,11 @@ export function KeywordDock({
     >
       <ExportMenu
         trigger="dock"
-        label={t("Export {arg0} selected {arg1}", {
-          arg0: count,
-          arg1: count === 1 ? "keyword" : "keywords",
-        })}
+        label={
+          count === 1
+            ? t("Export 1 selected keyword")
+            : t("Export {count} selected keywords", { count })
+        }
         formats={["csv", "sheets"]}
         onExport={(format) => {
           if (format !== "excel") onExport(format);

@@ -92,7 +92,7 @@ export function IssueDetail({
           <SeverityLabel severity={group.severity} />
           <span className="o-tnum">
             {fmtInt(group.count)} {t("of")} {fmtInt(pageCount)}{" "}
-            {pageCount === 1 ? "page" : t("pages")}
+            {t(pageCount === 1 ? "page" : "pages")}
           </span>
         </div>
         <h3 id="issue-title">{group.title}</h3>
@@ -139,7 +139,7 @@ export function IssueDetail({
             label={t("Copy URLs")}
             successMessage={t("Copied {arg0} {arg1}", {
               arg0: fmtInt(group.count),
-              arg1: group.count === 1 ? "URL" : t("URLs"),
+              arg1: group.count === 1 ? t("URL") : t("URLs"),
             })}
             loadFailed="Couldn't load the URLs. Try again."
             value={async () =>

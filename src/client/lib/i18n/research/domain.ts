@@ -112,12 +112,12 @@ export const domainOverviewMessages: Record<string, string> = {
   "Average monthly searches": "平均每月搜索量",
   "domain-overview-filter-defaults:": "域概述过滤器默认值：",
   "Estimated organic visits a month to this page": "预计每月此页面的自然访问量",
-  "Estimated visits a month from this keyword": "该关键字每月的预计访问量",
+  "Estimated visits a month from this keyword": "该关键词每月的预计访问量",
   "No pages match these filters": "没有页面与这些过滤器匹配",
   "No pages with organic traffic found": "未找到具有自然流量的页面",
   "Nothing to save for this lookup": "没有为此查找保存任何内容",
   "Organic ranking difficulty, 0–100. Higher means harder to reach Google's top 10.":
-    "有机排名难度，0–100。越高意味着进入谷歌前十名的难度越大。",
+    "自然排名难度，0–100。越高意味着进入Google前十名的难度越大。",
   "Ranking page": "排名页",
   "The page's share of the site's estimated organic traffic":
     "该页面在网站估计自然流量中所占的份额",

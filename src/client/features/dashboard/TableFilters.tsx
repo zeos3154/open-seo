@@ -154,7 +154,7 @@ export function FilterControls<T>({
       >
         <div className="o-pop-h">
           <b>
-            {t("Filter")} {noun.many}
+            {t("Filter")} {t(noun.many)}
           </b>
           <span>{t("Applies when you close")}</span>
         </div>

@@ -146,7 +146,7 @@ export function SearchOptions({
               <div className="o-pop-field">
                 <span className="o-pop-label" id={`${clickstreamId}-source`}>
                   {t("Keyword source")}
-                  {labs ? "" : ` · ${GOOGLE_ADS_ONLY_NOTE}`}
+                  {labs ? "" : ` · ${t(GOOGLE_ADS_ONLY_NOTE)}`}
                 </span>
                 <controlsForm.Field name="mode">
                   {(field) => (
@@ -190,7 +190,7 @@ export function SearchOptions({
                     label={t("Clickstream-refined volumes")}
                     help={
                       !labs
-                        ? GOOGLE_ADS_ONLY_NOTE
+                        ? t(GOOGLE_ADS_ONLY_NOTE)
                         : local
                           ? t("Not available for local results.")
                           : t(
@@ -212,7 +212,7 @@ export function SearchOptions({
                     ? t(
                         "Keywords that share one reported volume sit under the first of them.",
                       )
-                    : GOOGLE_ADS_ONLY_NOTE
+                    : t(GOOGLE_ADS_ONLY_NOTE)
                 }
                 checked={labs && groupKeywords}
                 disabled={!labs}

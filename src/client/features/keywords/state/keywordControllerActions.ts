@@ -14,19 +14,17 @@ import { formatLocationLabel } from "@/shared/keyword-locations";
 import { translateCurrent } from "@/client/lib/i18n";
 
 /** Local exports name the area the volume, CPC, and competition cover. */
-function keywordResearchHeaders(locationName?: string) {
+export function keywordResearchHeaders(locationName?: string) {
   const scope = locationName ? ` (${formatLocationLabel(locationName)})` : "";
   return [
-    "Keyword",
+    translateCurrent("Keyword"),
     translateCurrent("Volume{arg0}", { arg0: scope }),
     translateCurrent("CPC{arg0}", { arg0: scope }),
     translateCurrent("Competition{arg0}", { arg0: scope }),
-    "Score",
-    "Intent",
+    translateCurrent("Score"),
+    translateCurrent("Intent"),
   ];
 }
-
-export const KEYWORD_RESEARCH_HEADERS = keywordResearchHeaders();
 
 function keywordResearchExportRow(
   row: KeywordResearchRow,

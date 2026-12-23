@@ -209,7 +209,7 @@ export const integrationMessages: Record<string, string> = {
   "As it appears in your Plausible site list.":
     "与你的 Plausible 站点列表中的名称一致。",
   "Ask an organization owner or admin to": "请组织所有者或管理员",
-  "Ask an organization owner or admin to change this project&rsquo;s connection.":
+  "Ask an organization owner or admin to change this project’s connection.":
     "请组织所有者或管理员更改此项目的连接。",
   Back: "返回",
   "BETTER_AUTH_SECRET not set.": "未设置 BETTER_AUTH_SECRET。",
@@ -237,11 +237,6 @@ export const integrationMessages: Record<string, string> = {
   "Plausible address": "Plausible 地址",
   "Plausible Cloud": "Plausible Cloud",
   "Plausible instance": "Plausible 实例",
-  "pnpm everyapp secret set": "pnpm everyapp secret set",
-  "pnpm everyapp secret set CRAWLER_ACCESS_SECRET --app openseo":
-    "pnpm everyapp secret set CRAWLER_ACCESS_SECRET --app openseo",
-  "pnpm everyapp secret set GOOGLE_WORKSPACE_CLIENT_ID GOOGLE_WORKSPACE_CLIENT_SECRET":
-    "pnpm everyapp secret set GOOGLE_WORKSPACE_CLIENT_ID GOOGLE_WORKSPACE_CLIENT_SECRET",
   "PostHog address": "PostHog 地址",
   "PostHog project": "PostHog 项目",
   "PostHog region": "PostHog 地区",
@@ -264,10 +259,9 @@ export const integrationMessages: Record<string, string> = {
     "权限页面已关闭或被拒绝。准备好后请重试。",
   "This account is being deleted": "此账户正在被删除",
   "This email already has an account": "此邮箱已注册账户",
-  "This key can&rsquo;t see any PostHog projects.":
+  "This key can’t see any PostHog projects.":
     "此密钥无法查看任何 PostHog 项目。",
-  "This key can&rsquo;t see any Umami websites.":
-    "此密钥无法查看任何 Umami 网站。",
+  "This key can’t see any Umami websites.": "此密钥无法查看任何 Umami 网站。",
   "This project stops showing": "此项目将不再显示",
   "This removes the account’s": "这会移除此账户的",
   "This will also disconnect": "这还会断开连接",
@@ -330,7 +324,7 @@ export const integrationMessages: Record<string, string> = {
   "Change project": "改变项目",
   "Change site": "更改站点",
   "Change website": "更改网站",
-  "Google Search Console": "谷歌搜索控制台",
+  "Google Search Console": "Google搜索控制台",
   "one of these accounts": "这些账户之一",
   "OpenAI hasn't verified the email on your ChatGPT account, so we can't create an OpenSEO account from it. Verify it in ChatGPT, or sign up with Google or email.":
     "OpenAI 尚未验证你的 ChatGPT 账户上的电子邮件，因此我们无法从中创建 OpenSEO 账户。在 ChatGPT 中验证，或使用 Google 或电子邮件注册。",

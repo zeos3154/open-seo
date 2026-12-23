@@ -122,7 +122,7 @@ export function ResearchRow({
                 ))}
                 <span className="av-more">
                   {prompt.sources.length}{" "}
-                  {prompt.sources.length === 1 ? "page" : t("pages")}
+                  {t(prompt.sources.length === 1 ? "page" : "pages")}
                 </span>
               </span>
             ) : (

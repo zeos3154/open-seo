@@ -156,7 +156,7 @@ export function PromptResearchKeyword({
         current={Object.keys(researchSteps).indexOf(
           research.data?.stage ?? PromptResearchStage.Researching,
         )}
-        note="This can take up to a minute."
+        note={t("This can take up to a minute.")}
         steps={Object.values(researchSteps)}
       />
     );
@@ -210,7 +210,7 @@ export function PromptResearchKeyword({
             />
           </span>
           <Th>{t("Prompt")}</Th>
-          <Th help="Whether ChatGPT's answer names your brand">
+          <Th help={t("Whether ChatGPT's answer names your brand")}>
             {columns.sources ? (
               t("Brand")
             ) : (
@@ -218,7 +218,7 @@ export function PromptResearchKeyword({
             )}
           </Th>
           {columns.site ? (
-            <Th help="Whether ChatGPT's answer cites a page on your site">
+            <Th help={t("Whether ChatGPT's answer cites a page on your site")}>
               {t("Site")}
             </Th>
           ) : null}
@@ -305,7 +305,7 @@ export function PromptResearchKeyword({
                   formats={["csv", "excel"]}
                   label={t("Export {arg0} {arg1}", {
                     arg0: prompts.length,
-                    arg1: prompts.length === 1 ? "prompt" : "prompts",
+                    arg1: t(prompts.length === 1 ? "prompt" : "prompts"),
                   })}
                   onExport={(format) =>
                     void exportRows({

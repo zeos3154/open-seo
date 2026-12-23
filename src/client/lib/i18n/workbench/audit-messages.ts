@@ -366,8 +366,6 @@ export const auditMessages: Record<string, string> = {
   "per audit": "每次审计",
   "Performance score": "性能分数",
   "Pick the domain": "选择域名",
-  "pnpm everyapp secret set CONTEXT_API_KEY":
-    "pnpm everyapp secret set CONTEXT_API_KEY",
   "Reload schedule": "重新加载计划",
   Report: "报告",
   Response: "响应",
@@ -493,13 +491,12 @@ export const auditMessages: Record<string, string> = {
     "3. 然后，检查受影响页面的渲染 HTML（如果可以的话，在本地运行该站点）并确认问题已消失。",
   "4. Tell me what you changed, and anything you couldn't fix from here.":
     "4. 告诉我你更改了什么，以及你无法从此处修复的内容。",
-  "A scheduled audit is running.": "预定审核正在进行中。",
+  "A scheduled audit is running.": "预定审计正在进行中。",
   "Affected pages:": "受影响的页面：",
   "Another audit is running. We'll try again when it finishes.":
-    "另一项审核正在进行中。完成后我们会再试一次。",
+    "另一项审计正在进行中。完成后我们会再试一次。",
   "Before you change anything, ask me which severity levels to work on:":
     "在进行任何更改之前，请询问我要处理哪些严重级别：",
-  "button.o-irow": "按钮.o-irow",
   "Connect DataForSEO to run Lighthouse checks.":
     "连接 DataForSEO 以运行 Lighthouse 检查。",
   "Couldn't load the schedule.": "无法加载时间表。",
@@ -526,7 +523,7 @@ export const auditMessages: Record<string, string> = {
   "Orphan pages weren't checked": "未检查孤立页面",
   "page:": "页面：",
   "Pages that answered 429 Too Many Requests couldn't be audited.":
-    "无法审核回答 429 Too Many Requests 的页面。",
+    "无法检查响应 429 Too Many Requests 的页面。",
   "Pages:": "页数：",
   "Preparing your report": "准备你的报告",
   "Reading the start page and sitemap for links to follow.":
@@ -538,12 +535,12 @@ export const auditMessages: Record<string, string> = {
   "Review settings": "查看设置",
   "Run again with Render JavaScript": "使用渲染 JavaScript 再次运行",
   "Scheduled audits are paused. We'll catch up when scheduling resumes.":
-    "预定的审核已暂停。当日程安排恢复时我们会赶上。",
+    "预定的审计已暂停。当日程安排恢复时我们会赶上。",
   "Shopify lets a browser through where it limits a crawler, so rendering the pages usually gets them.":
     "Shopify 允许浏览器通过限制爬虫的位置，因此渲染页面通常会获取它们。",
   "Shopify limited this crawl": "Shopify 限制了此抓取",
   "Shopify refused our crawler, so this audit couldn't reach any pages":
-    "Shopify 拒绝了我们的抓取工具，因此本次审核无法到达任何页面",
+    "Shopify 拒绝了我们的抓取工具，因此本次审计无法到达任何页面",
   "Signatures can't be renewed: create a fresh one in Shopify admin and paste it below to replace the stored values.":
     "签名无法续订：在 Shopify 后台创建一个新签名并将其粘贴到下面以替换存储的值。",
   "Speed, accessibility and SEO scores for up to 10 pages on mobile and desktop.":
@@ -551,16 +548,16 @@ export const auditMessages: Record<string, string> = {
   Started: "开始",
   Starting: "开始",
   "The audit stopped before it finished, so this covers the pages it reached.":
-    "审核在完成之前就停止了，因此这涵盖了它到达的页面。",
+    "审计在完成之前就停止了，因此这涵盖了它到达的页面。",
   "The crawl stopped early because of the site's rate limit":
     "由于网站的速率限制，抓取提前停止",
   "The site kept refusing pages, so some URLs were left unvisited and this report is incomplete.":
     "该网站不断拒绝页面，因此某些 URL 未被访问，并且此报告不完整。",
   "Then, for each issue type I pick:": "然后，对于我选择的每个问题类型：",
   "There's no room for the next audit. Lower the page limit or ask an admin to delete old audits.":
-    "已经没有下次审核的空间了。降低页面限制或要求管理员删除旧审核。",
+    "已经没有下次审计的空间了。降低页面限制或要求管理员删除旧审计。",
   "This audit is waiting to start. We'll try again automatically.":
-    "此次审核正在等待开始。我们会自动重试。",
+    "此次审计正在等待开始。我们会自动重试。",
   "This site's bot protection blocked our crawler":
     "该网站的机器人防护阻止了我们的抓取工具",
   "Time to First Byte: how long the server took to start answering":
@@ -568,20 +565,20 @@ export const auditMessages: Record<string, string> = {
   URLs: "网址",
   Warnings: "警告",
   "We skipped the last scheduled audit because the workspace was on the free plan.":
-    "我们跳过了上次计划的审核，因为工作区属于免费计划。",
+    "我们跳过了上次计划的审计，因为工作区属于免费计划。",
   "We skipped the last scheduled audit because there weren't enough credits.":
-    "我们跳过了上次预定的审核，因为没有足够的学分。",
+    "我们跳过了上次预定的审计，因为没有足够的学分。",
   "We skipped the last scheduled audit because your workspace was full.":
-    "我们跳过了上次计划的审核，因为你的工作区已满。",
+    "我们跳过了上次计划的审计，因为你的工作区已满。",
   "What it means:": "这意味着什么：",
   "What to do:": "该怎么做：",
   "When you're done, tell me what you changed, and anything you skipped or couldn't fix.":
     "完成后，请告诉我你更改了哪些内容，以及你跳过或无法修复的内容。",
   "Whether the audit loaded pages in a browser to run their JavaScript":
-    "审核加载的页面是否在浏览器中运行其 JavaScript",
+    "审计加载的页面是否在浏览器中运行其 JavaScript",
   "Whether the audit ran Lighthouse checks": "审计是否运行 Lighthouse 检查",
   "Your schedule is saved. Automatic audits start on a paid plan.":
-    "你的日程安排已保存。自动审核从付费计划开始。",
+    "你的日程安排已保存。自动审计从付费计划开始。",
   "Your Shopify signature for this store has expired":
     "你对此商店的 Shopify 签名已过期",
 };

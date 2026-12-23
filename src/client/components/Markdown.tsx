@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { safeHttpUrl } from "@/shared/safe-url";
 
@@ -100,7 +101,7 @@ export const MARKDOWN_COMPONENTS = {
   ),
   img: ({ src, alt }: ComponentPropsWithoutRef<"img">) => (
     <SafeAnchor href={typeof src === "string" ? src : undefined}>
-      {alt || "image"}
+      {alt || translateCurrent("image")}
     </SafeAnchor>
   ),
 };

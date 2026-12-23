@@ -1,5 +1,4 @@
 import { useT } from "@/client/lib/i18n";
-import { plural } from "./positions";
 import {
   WarningIcon,
   PlusIcon,
@@ -49,10 +48,11 @@ export function CreditsSkipNotice({ count }: { count: number }) {
     <Notice
       tone="warn"
       icon={WarningIcon}
-      title={t("{arg0} {arg1} skipped", {
-        arg0: plural(count, t("scheduled check")),
-        arg1: count === 1 ? "was" : "were",
-      })}
+      title={
+        count === 1
+          ? t("1 scheduled check was skipped")
+          : t("{count} scheduled checks were skipped", { count })
+      }
       action={<GetCreditsButton />}
     >
       {t("because")} {reason}.
@@ -68,7 +68,7 @@ export function StartPanel({ onAddDomain }: { onAddDomain: () => void }) {
       <SectionMessage
         size="page"
         icon={TrendUpIcon}
-        title="Track where you rank on Google"
+        title={t("Track where you rank on Google")}
         titleId="rt-start-title"
         actions={
           <button

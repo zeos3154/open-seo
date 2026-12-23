@@ -110,7 +110,7 @@ export function DomainsTable({
               ? t("{arg0} broken links to {arg1} broken {arg2}", {
                   arg0: fmtInt(row.brokenBacklinks),
                   arg1: fmtInt(row.brokenPages),
-                  arg2: row.brokenPages === 1 ? "page" : "pages",
+                  arg2: t(row.brokenPages === 1 ? "page" : "pages"),
                 })
               : undefined
           }

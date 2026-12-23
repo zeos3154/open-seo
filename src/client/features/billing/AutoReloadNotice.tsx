@@ -1,4 +1,4 @@
-import { translateCurrent, useT } from "@/client/lib/i18n";
+import { translateCurrent, useT, currentLocale } from "@/client/lib/i18n";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Btn } from "@/client/components/optic";
@@ -44,7 +44,7 @@ const CARD_FAILURES: Record<string, string> = {
 };
 
 function formatDate(epochMs: number) {
-  return new Date(epochMs).toLocaleDateString(undefined, {
+  return new Date(epochMs).toLocaleDateString(currentLocale(), {
     month: "short",
     day: "numeric",
   });
@@ -87,7 +87,7 @@ export function AutoReloadNotice({
         ) : (
           <>
             {t(
-              "Auto-reload isn&rsquo;t working right now. Buy credits above and email",
+              "Auto-reload isn’t working right now. Buy credits above and email",
             )}{" "}
             {SUPPORT_EMAIL}.
           </>
@@ -114,7 +114,7 @@ export function AutoReloadNotice({
           ) : null
         }
       >
-        {t("You&rsquo;ve hit your $")}
+        {t("You’ve hit your $")}
         {saved.monthlyLimitUsd}{" "}
         {t("monthly budget, so top-up credits are paused")}
         {resetDate ? t("until {arg0}", { arg0: resetDate }) : ""}.

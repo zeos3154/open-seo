@@ -238,21 +238,20 @@ export const aiSearchMessages: Record<string, string> = {
   "We couldn't get answers for this prompt.": "我们无法获取此提示词的答案。",
 
   // Synced after upstream v0.1.37 (UI help and labels)
-  "All models": "所有型号",
+  "All models": "所有模型",
   "Ask a prompt the way your customers would, and see what each AI model answers and cites.":
     "以客户的方式提出提示，然后查看每个人工智能模型的回答和引用内容。",
   "Ask what your customers ask AI, like “which CRM suits a small agency?”":
     "询问你的客户对 AI 提出的问题，例如“哪种 CRM 适合小型机构？”",
   "Keep at least one model": "至少保留一个模型",
-  Model: "型号",
-  "No model": "无型号",
+  Model: "模型",
+  "No model": "无模型",
   "None of the chosen models can use this country":
-    "所选型号均不能使用该国家/地区",
+    "所选模型均不能使用该国家/地区",
   Searched: "已搜索",
   "Try a prompt": "尝试一下提示",
   "Web search": "网页搜索",
-  "What are the best tools to check backlinks?":
-    "检查反向链接的最佳工具是什么？",
+  "What are the best tools to check backlinks?": "检查外链的最佳工具是什么？",
   "What would a customer ask AI?": "客户会问人工智能什么？",
   "Which project management app is best for a small agency?":
     "哪种项目管理应用程序最适合小型机构？",

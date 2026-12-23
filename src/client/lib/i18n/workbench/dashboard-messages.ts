@@ -309,8 +309,6 @@ export const dashboardMessages: Record<string, string> = {
   "Waiting for the first check": "等待首次检查",
   "We show new linking sites first.": "我们会优先显示新的链接来源站点。",
   "What you see may be out of date.": "显示内容可能已过期。",
-  "When self-hosting on Cloudflare, there was a bug where each user had their own workspace. It was intended for all users to be in one workspace. Clicking the button below will migrate everyone&apos;s previous work into this shared workspace.":
-    "在 Cloudflare 上自托管时，曾出现每个用户拥有独立工作区的缺陷，而预期是所有用户共用一个工作区。点击下方按钮会将所有人的原工作迁移到此共享工作区。",
   "Which analytics do you use?": "你使用哪种分析服务？",
 
   // Synced after upstream v0.1.37
@@ -337,7 +335,7 @@ export const dashboardMessages: Record<string, string> = {
     "链接网站的强度，从 0 到 1,000。",
   Improved: "改进",
   "last 28 days": "过去 28 天",
-  "Loading backlinks": "加载反向链接",
+  "Loading backlinks": "加载外链",
   "my website": "我的网站",
   "Starting scan": "开始扫描",
   "The latest scan didn't finish. Review the results or try again.":

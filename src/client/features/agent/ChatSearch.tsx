@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { useT, currentLocale } from "@/client/lib/i18n";
 import { reverse } from "remeda";
 import { useState } from "react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
@@ -24,7 +24,7 @@ function Snippet({ turn, query }: { turn: Turn; query: string }) {
       <span className="agent-search-meta">
         <span>{question ? t("You") : t("Agent")}</span>
         <time dateTime={turn.updatedAt}>
-          {new Date(turn.updatedAt).toLocaleString(undefined, {
+          {new Date(turn.updatedAt).toLocaleString(currentLocale(), {
             month: "short",
             day: "numeric",
             year: "numeric",

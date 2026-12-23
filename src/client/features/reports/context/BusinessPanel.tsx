@@ -136,7 +136,7 @@ export function BusinessPanel({
             <div key={key} id={key} className="o-cx-field">
               <Field
                 id={`context-${key}`}
-                label={PROJECT_CONTEXT_SECTION_LABELS[key]}
+                label={t(PROJECT_CONTEXT_SECTION_LABELS[key])}
                 meta={
                   unsaved(key) ? (
                     <Unsaved />

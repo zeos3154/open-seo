@@ -43,7 +43,7 @@ export function PlanGate({
             </h2>
             <p>{description}</p>
             <p>
-              {t("It runs on costlier AI data, so it&apos;s part of the")}{" "}
+              {t("It runs on costlier AI data, so it's part of the")}{" "}
               {BASE_PLAN_OFFER.name}: ${BASE_PLAN_OFFER.priceUsd}{" "}
               {t("a month, with $")}
               {BASE_PLAN_OFFER.monthlyCreditsUsd}{" "}

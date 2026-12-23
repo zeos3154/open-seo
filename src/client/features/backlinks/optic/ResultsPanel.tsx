@@ -196,7 +196,7 @@ export function ResultsPanel({
       {tab === "backlinks" ? (
         <FilterControls
           key="backlinks"
-          noun="links"
+          noun={t("links")}
           groups={LINK_GROUPS}
           values={filters.backlinks.values}
           empty={EMPTY_BACKLINKS_FILTERS}
@@ -225,7 +225,7 @@ export function ResultsPanel({
       ) : (
         <FilterControls
           key="pages"
-          noun="top pages"
+          noun={t("top pages")}
           groups={PAGE_GROUPS}
           values={filters.pages.values}
           empty={EMPTY_TOP_PAGES_FILTERS}

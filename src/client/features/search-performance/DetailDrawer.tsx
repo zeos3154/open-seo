@@ -92,7 +92,9 @@ function DetailLoading() {
       </div>
       <div className="sp-chart-wrap">
         <div className="sp-chart-head" role="status">
-          <span className="o-sr">Loading from Search Console</span>
+          <span className="o-sr">
+            {translateCurrent("Loading from Search Console")}
+          </span>
           <span className="o-ghost" style={{ width: 176 }} aria-hidden />
         </div>
         <span className="o-ghost sp-chart-ghost" />
@@ -129,7 +131,9 @@ function DetailBody({
           <WarningIcon aria-hidden />
         </span>
         <h3>
-          {t("Couldn't load this")} {isQuery ? t("query") : "page"}
+          {isQuery
+            ? t("Couldn't load this query")
+            : t("Couldn't load this page")}
         </h3>
         <p>
           {getStandardErrorMessage(

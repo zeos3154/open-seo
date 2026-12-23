@@ -229,7 +229,7 @@ export const backlinksMessages: Record<string, string> = {
 
   // Synced after upstream v0.1.37 (UI help and labels)
   ", or turn off Hide likely spam": "，或关闭隐藏可能的垃圾邮件",
-  "backlinks-filters:": "反向链接过滤器：",
+  "backlinks-filters:": "外链过滤器：",
   "blog, .edu": "博客、.edu",
   "Broken links hidden": "已隐藏损坏的链接",
   "Copy domains": "复制域名",
@@ -258,7 +258,7 @@ export const backlinksMessages: Record<string, string> = {
   "Links to": "链接至",
   "Lost links hidden": "丢失的链接已隐藏",
   "No history for this site yet. Growth and links won and lost show once the crawler has tracked it for a month.":
-    "该网站还没有历史记录。一旦爬虫跟踪了一个月，就会显示增长和链接的赢得和失去。",
+    "该网站还没有历史记录。一旦爬虫追踪了一个月，就会显示增长和链接的赢得和失去。",
   "No page on this site has links from other sites yet.":
     "该网站上还没有页面有来自其他网站的链接。",
   "Nofollow links only": "仅不关注链接",

@@ -110,7 +110,7 @@ export function ScheduleField({
           {!showScheduleTime && (
             <>
               {" "}
-              &middot;{" "}
+              ·{" "}
               <button
                 type="button"
                 className="o-ws-link"

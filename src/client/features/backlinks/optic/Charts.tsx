@@ -2,21 +2,18 @@ import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cssVars, fmtCompact, fmtInt } from "@/client/components/optic";
+import { dateFormat } from "@/client/lib/intl";
 import type { BacklinksOverviewData } from "../backlinksPageTypes";
-
-const monthShort = new Intl.DateTimeFormat("en-US", { month: "short" });
-const monthLong = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  year: "numeric",
-});
 
 /** History dates are calendar dates ("2026-10-31"), read as local dates. */
 function toDate(value: string) {
   const [year, month, day] = value.slice(0, 10).split("-").map(Number);
   return new Date(year, (month ?? 1) - 1, day ?? 1);
 }
-export const monthOf = (value: string) => monthShort.format(toDate(value));
-export const monthYearOf = (value: string) => monthLong.format(toDate(value));
+export const monthOf = (value: string) =>
+  dateFormat({ month: "short" }).format(toDate(value));
+export const monthYearOf = (value: string) =>
+  dateFormat({ month: "short", year: "numeric" }).format(toDate(value));
 
 /** "Apr – Nov 2026" */
 export function monthRange(dates: string[]) {
@@ -254,7 +251,7 @@ export function NewLostChart({
   const total = Math.max(1, maxWon + maxLost);
   // Keep a sliver on each side, so a side with no bars still reads as zero.
   const wonShare = Math.min(0.9, Math.max(0.1, maxWon / total));
-  const noun = grain === "links" ? "links" : "domains";
+  const noun = translateCurrent(grain === "links" ? "Links" : "Domains");
   const point = active >= 0 ? points[active] : undefined;
 
   return (

@@ -1,3 +1,4 @@
+import { collator as makeCollator } from "@/client/lib/intl";
 import { useT } from "@/client/lib/i18n";
 import { sort as sortArray } from "remeda";
 import { ArrowSquareOutIcon, StarIcon } from "@phosphor-icons/react";
@@ -46,7 +47,7 @@ export function sortRows(
   field: SortField,
   dir: "asc" | "desc",
 ): RankTrackingRow[] {
-  const collator = new Intl.Collator("en", { numeric: true });
+  const collator = makeCollator({ numeric: true });
   const value = (row: RankTrackingRow): number | null => {
     switch (field) {
       case "desktopPosition":
@@ -278,7 +279,9 @@ export function KeywordTable({
             rel="noopener noreferrer"
             tabIndex={-1}
             aria-label={t("Search {arg0} on Google", { arg0: row.keyword })}
-            title="Search on Google with this tracker's country, city and language"
+            title={t(
+              "Search on Google with this tracker's country, city and language",
+            )}
           >
             <ArrowSquareOutIcon aria-hidden />
           </a>

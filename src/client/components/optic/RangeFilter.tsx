@@ -126,7 +126,7 @@ export function RangeFilter({
             <Slider.Thumb
               index={0}
               className="o-range-thumb"
-              getAriaLabel={() => `Minimum ${name}`}
+              getAriaLabel={() => t("Minimum {arg0}", { arg0: name })}
               getAriaValueText={(_, value) =>
                 value === 0 ? t("No minimum") : format(stops[value])
               }
@@ -134,7 +134,7 @@ export function RangeFilter({
             <Slider.Thumb
               index={1}
               className="o-range-thumb"
-              getAriaLabel={() => `Maximum ${name}`}
+              getAriaLabel={() => t("Maximum {arg0}", { arg0: name })}
               getAriaValueText={(_, value) =>
                 value === last && openEnded
                   ? t("No maximum")

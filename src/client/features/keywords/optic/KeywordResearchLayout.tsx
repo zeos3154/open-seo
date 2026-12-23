@@ -178,10 +178,11 @@ function SaveDialog({
   const count = controller.selectedKeywordRows.length;
   return (
     <ConfirmAction
-      title={t("Save {arg0} {arg1}", {
-        arg0: fmtInt(count),
-        arg1: count === 1 ? "keyword" : "keywords",
-      })}
+      title={
+        count === 1
+          ? t("Save 1 keyword")
+          : t("Save {count} keywords", { count: fmtInt(count) })
+      }
       confirmLabel={t("Save keywords")}
       tone="default"
       pending={controller.savePending}

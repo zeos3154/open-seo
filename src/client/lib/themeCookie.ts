@@ -1,4 +1,3 @@
-import { translateCurrent } from "@/client/lib/i18n";
 // The light/dark pick shared with the Every App launcher and every other app
 // behind the same gateway. Each app has its own host (`<app>.<gateway host>`),
 // so localStorage is per app; a cookie on the gateway host reaches all of
@@ -44,9 +43,9 @@ export function themeCookieString(
     `everyapp-theme=${themePreference}`,
     // `localhost` gets a host-only cookie, which reaches every port.
     ...(domain.includes(".") ? [`Domain=${domain}`] : []),
-    translateCurrent("Path=/"),
-    translateCurrent("Max-Age=31536000"),
-    translateCurrent("SameSite=Lax"),
-    ...(secure ? [translateCurrent("Secure")] : []),
+    "Path=/",
+    "Max-Age=31536000",
+    "SameSite=Lax",
+    ...(secure ? ["Secure"] : []),
   ].join("; ");
 }

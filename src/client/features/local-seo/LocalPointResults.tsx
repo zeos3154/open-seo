@@ -67,8 +67,9 @@ export function LocalPointResults({
     <PointColumn hint={searchedFrom(point, center, unit)}>
       {point.status === LocalPointStatus.Pending ? (
         <PointMessage title={t("Not searched yet")}>
-          Who Google Maps lists from this point appears here when its search
-          finishes.
+          {t(
+            "Who Google Maps lists from this point appears here when its search finishes.",
+          )}
         </PointMessage>
       ) : point.status === LocalPointStatus.Failed ? (
         <PointMessage title={t("This search failed")}>
@@ -83,7 +84,7 @@ export function LocalPointResults({
           data-more={more ? "" : undefined}
           onScroll={syncMore}
         >
-          <ol className="o-ls-results" aria-label="Google Maps results">
+          <ol className="o-ls-results" aria-label={t("Google Maps results")}>
             {results.map((result) => {
               const own = isOwn(result);
               return (

@@ -151,16 +151,14 @@ export function ApiKeyConnectionCard({
             })}
           >
             {t("An owner or admin adds a")} {name} {t("API key with")}{" "}
-            <code>
-              {t("pnpm everyapp secret set")} {gatewaySettings.join(" ")}
-            </code>
-            .
+            <code>pnpm everyapp secret set {gatewaySettings.join(" ")}</code>.
           </SetupWarning>
         ) : (
           <SetupWarning title={t("BETTER_AUTH_SECRET not set.")}>
-            Set BETTER_AUTH_SECRET to a random string of at least 32 characters
-            on this OpenSEO deployment. It encrypts saved {name}{" "}
-            {t("API keys.")}
+            {t(
+              "Set BETTER_AUTH_SECRET to a random string of at least 32 characters on this OpenSEO deployment. It encrypts saved",
+            )}{" "}
+            {name} {t("API keys.")}
           </SetupWarning>
         )
       ) : !canManage ? (
@@ -168,7 +166,7 @@ export function ApiKeyConnectionCard({
           {connected ? <ConnectedSummary connection={connection} /> : null}
           <p className="o-ws-gcard-hint">
             {t("Ask an organization owner or admin to")}{" "}
-            {connected ? t("change") : "connect"} {name}{" "}
+            {connected ? t("change") : t("connect")} {name}{" "}
             {t("for this project.")}
           </p>
         </>
@@ -242,7 +240,7 @@ export function ApiKeyConnectionCard({
         ) : null
       }
     >
-      OpenSEO stops reading {name} {t("for this project.")}
+      {t("OpenSEO stops reading")} {name} {t("for this project.")}
     </ConfirmAction>
   ) : null;
 

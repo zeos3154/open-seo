@@ -70,8 +70,8 @@ export function GoogleAccountRemovalDialog({
       title={t("Remove Google account?")}
       description={
         <>
-          {t("This removes the account’s")} {name} connection from OpenSEO. You
-          can reconnect it anytime.
+          {t("This removes the account’s")} {name}{" "}
+          {t("connection from OpenSEO. You can reconnect it anytime.")}
         </>
       }
       busy={removal.isPending}

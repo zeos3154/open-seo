@@ -1,4 +1,4 @@
-import { translateCurrent, useT } from "@/client/lib/i18n";
+import { translateCurrent, useT, currentLocale } from "@/client/lib/i18n";
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cssVars, fmtInt } from "@/client/components/optic";
@@ -61,7 +61,7 @@ function labelIndexes(count: number, width: number) {
 }
 
 function tick(ms: number) {
-  return new Date(ms).toLocaleDateString("en-US", {
+  return new Date(ms).toLocaleDateString(currentLocale(), {
     month: "short",
     day: "numeric",
   });

@@ -1,3 +1,4 @@
+import { relativeTimeFormat } from "@/client/lib/intl";
 import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -23,16 +24,13 @@ import { Favicon } from "@/client/components/optic";
 
 const MAX_COMPETITORS = 3;
 
-const relative = new Intl.RelativeTimeFormat("en", {
-  numeric: "auto",
-  style: "short",
-});
+const relative = () => relativeTimeFormat({ numeric: "auto", style: "short" });
 function ago(timestamp: number) {
   const minutes = Math.round((timestamp - Date.now()) / 60_000);
-  if (Math.abs(minutes) < 60) return relative.format(minutes, "minute");
+  if (Math.abs(minutes) < 60) return relative().format(minutes, "minute");
   const hours = Math.round(minutes / 60);
-  if (Math.abs(hours) < 24) return relative.format(hours, "hour");
-  return relative.format(Math.round(hours / 24), "day");
+  if (Math.abs(hours) < 24) return relative().format(hours, "hour");
+  return relative().format(Math.round(hours / 24), "day");
 }
 
 /** The project's own site and its saved competitors, as one-click lookups. */
@@ -156,7 +154,7 @@ export function StartPanels({
                   <Favicon domain={item.target.split("/")[0] ?? ""} />
                   <span className="o-tile-main">
                     <b>{item.target}</b>
-                    <small>{RESEARCH_SCOPE_LABELS[item.scope]}</small>
+                    <small>{t(RESEARCH_SCOPE_LABELS[item.scope])}</small>
                   </span>
                   <span className="o-note o-tnum">{ago(item.timestamp)}</span>
                 </button>

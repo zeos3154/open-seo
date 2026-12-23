@@ -79,18 +79,21 @@ export function ResultsView({
             options={[
               {
                 value: "issues",
-                label: <TabLabel name="Issues" count={data.issueCount} />,
+                label: <TabLabel name={t("Issues")} count={data.issueCount} />,
               },
               {
                 value: "pages",
-                label: <TabLabel name="Pages" count={data.pageCount} />,
+                label: <TabLabel name={t("Pages")} count={data.pageCount} />,
               },
               ...(hasPerformance
                 ? [
                     {
                       value: "performance" as const,
                       label: (
-                        <TabLabel name="Lighthouse" count={lighthouse.length} />
+                        <TabLabel
+                          name={t("Lighthouse")}
+                          count={lighthouse.length}
+                        />
                       ),
                     },
                   ]
@@ -158,12 +161,15 @@ function ResultsExport({
   data: AuditResultsData;
   onExport: (format: "csv" | "json" | "sheets") => void;
 }) {
+  const t = useT();
   const label =
     tab === "issues"
-      ? `All ${fmtInt(data.issueCount)} issues`
+      ? t("All {arg0} issues", { arg0: fmtInt(data.issueCount) })
       : tab === "pages"
-        ? `All ${fmtInt(data.pageCount)} pages`
-        : `${fmtInt(data.lighthouse.length)} Lighthouse checks`;
+        ? t("All {arg0} pages", { arg0: fmtInt(data.pageCount) })
+        : t("{arg0} Lighthouse checks", {
+            arg0: fmtInt(data.lighthouse.length),
+          });
   const empty =
     tab === "issues"
       ? data.issueCount === 0

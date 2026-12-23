@@ -25,10 +25,9 @@ export function useRemoveKeywords(
         queryKey: ["rankTrackingCostEstimate", projectId, configId],
       });
       toast.success(
-        t("{arg0} keyword{arg1} removed", {
-          arg0: result.removed,
-          arg1: result.removed !== 1 ? "s" : "",
-        }),
+        result.removed === 1
+          ? t("1 keyword removed")
+          : t("{count} keywords removed", { count: result.removed }),
       );
     },
   });
@@ -57,20 +56,21 @@ export function useKeywordsAdded(
     captureClientEvent("rank_tracking:keywords_add");
     if (result.added > 0 || !result.overLimit) {
       toast.success(
-        t("{arg0} keyword{arg1} added", {
-          arg0: result.added,
-          arg1: result.added !== 1 ? "s" : "",
-        }),
+        result.added === 1
+          ? t("1 keyword added")
+          : t("{count} keywords added", { count: result.added }),
       );
     }
     if (result.overLimit) {
       const { notAdded, limit } = result.overLimit;
+      const reason = keywordLimitMessage(limit);
       toast.warning(
-        t("{arg0} keyword{arg1} not added. {arg2}", {
-          arg0: notAdded,
-          arg1: notAdded !== 1 ? "s" : "",
-          arg2: keywordLimitMessage(limit),
-        }),
+        notAdded === 1
+          ? t("1 keyword not added. {reason}", { reason })
+          : t("{count} keywords not added. {reason}", {
+              count: notAdded,
+              reason,
+            }),
       );
     }
     if (result.checkScheduledSoon) {

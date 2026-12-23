@@ -1,4 +1,5 @@
 import { useT } from "@/client/lib/i18n";
+import { dateFormat } from "@/client/lib/intl";
 import { DEFAULT_BACKLINKS_SPAM_THRESHOLD } from "@/types/schemas/backlinks";
 import { fmtInt } from "@/client/components/optic";
 
@@ -61,16 +62,6 @@ export function Count({
   );
 }
 
-const dayFormat = new Intl.DateTimeFormat(undefined, {
-  month: "short",
-  day: "numeric",
-});
-const dayYearFormat = new Intl.DateTimeFormat(undefined, {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-});
-
 /**
  * The crawler's "2026-11-30 05:09:18 +00:00" as an instant. A bare calendar
  * date is built as a local date, so it never shows as the day before west of UTC.
@@ -94,10 +85,17 @@ export function SeenDate({
 }) {
   const date = value ? parseSeen(value) : null;
   if (!date) return <span className="o-nil">–</span>;
+  const dayYear = dateFormat({
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
   const format =
-    date.getFullYear() === new Date().getFullYear() ? dayFormat : dayYearFormat;
+    date.getFullYear() === new Date().getFullYear()
+      ? dateFormat({ month: "short", day: "numeric" })
+      : dayYear;
   return (
-    <span className="o-tnum" title={title ?? dayYearFormat.format(date)}>
+    <span className="o-tnum" title={title ?? dayYear.format(date)}>
       {format.format(date)}
     </span>
   );

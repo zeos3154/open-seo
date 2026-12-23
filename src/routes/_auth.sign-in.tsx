@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -27,8 +27,13 @@ import { z } from "zod";
 import { pageHead } from "@/client/lib/pageHead";
 
 const signInSchema = z.object({
-  email: z.string().trim().email("Enter a valid email address."),
-  password: z.string().min(1, "Enter your password."),
+  email: z
+    .string()
+    .trim()
+    .email({ error: () => translateCurrent("Enter a valid email address.") }),
+  password: z
+    .string()
+    .min(1, { error: () => translateCurrent("Enter your password.") }),
 });
 
 const CHATGPT_AUTO_STARTED_KEY = "chatgpt-sign-in-auto-started";
@@ -137,14 +142,14 @@ function SignInPage() {
 
         formApi.setErrorMap({
           onSubmit: {
-            form: result.error.message || "We couldn't sign you in.",
+            form: result.error.message || t("We couldn't sign you in."),
             fields: {},
           },
         });
       } catch {
         formApi.setErrorMap({
           onSubmit: {
-            form: "Unable to sign in right now. Please try again.",
+            form: t("Unable to sign in right now. Please try again."),
             fields: {},
           },
         });
@@ -158,8 +163,9 @@ function SignInPage() {
       footer={
         emailOnly ? (
           <p>
-            Need an account? Ask an administrator for an invitation. Forgot your
-            password? Ask your server administrator to reset it.
+            {t(
+              "Need an account? Ask an administrator for an invitation. Forgot your password? Ask your server administrator to reset it.",
+            )}
           </p>
         ) : isHostedMode ? (
           <div
@@ -171,7 +177,7 @@ function SignInPage() {
                 search={getSignInSearch(redirectTo)}
                 className="o-auth-link"
               >
-                Forgot password?
+                {t("Forgot password?")}
               </Link>
             ) : null}
             {showEmailForm ? (
@@ -180,18 +186,18 @@ function SignInPage() {
                 search={{ ...getSignInSearch(redirectTo), ...signupSource }}
                 className="o-auth-link"
               >
-                Create account
+                {t("Create account")}
               </Link>
             ) : (
               // Mirrors sign-up's "Already have an account? Sign in".
               <span>
-                New to OpenSEO?{" "}
+                {t("New to OpenSEO?")}{" "}
                 <Link
                   to="/sign-up"
                   search={{ ...getSignInSearch(redirectTo), ...signupSource }}
                   className="o-auth-link"
                 >
-                  Create an account
+                  {t("Create an account")}
                 </Link>
               </span>
             )}
@@ -202,7 +208,7 @@ function SignInPage() {
       {!emailFormVisible ? (
         <>
           <AuthMethodChooser
-            googleLabel="Continue with Google"
+            googleLabel={t("Continue with Google")}
             disabled={!isHostedMode}
             google={google}
             chatGpt={chatGptEnabled ? chatGpt : undefined}
@@ -216,8 +222,8 @@ function SignInPage() {
             <TermsAgreementNotice
               action={
                 chatGptEnabled
-                  ? "By continuing with Google or ChatGPT"
-                  : "By continuing with Google"
+                  ? t("By continuing with Google or ChatGPT")
+                  : t("By continuing with Google")
               }
             />
           ) : null}
@@ -272,7 +278,7 @@ function SignInPage() {
                       className="w-full"
                       pending={isSubmitting}
                     >
-                      {isSubmitting ? "Signing in..." : t("Sign in")}
+                      {isSubmitting ? t("Signing in...") : t("Sign in")}
                     </Btn>
                   </>
                 );

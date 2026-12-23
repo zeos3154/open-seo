@@ -1,4 +1,4 @@
-import { translateCurrent } from "@/client/lib/i18n";
+import { translateCurrent, currentLocale } from "@/client/lib/i18n";
 import { parseDbTimestamp } from "@/client/lib/db-timestamp";
 import type {
   RankCheckScheduleTime,
@@ -79,11 +79,11 @@ export function describeSchedule(
   ) => string,
 ): string {
   const date = nextLocalOccurrence(time);
-  const localTime = date.toLocaleTimeString([], {
+  const localTime = date.toLocaleTimeString(currentLocale(), {
     hour: "numeric",
     minute: "2-digit",
   });
-  const utcTime = date.toLocaleTimeString("en-GB", {
+  const utcTime = date.toLocaleTimeString(currentLocale(), {
     timeZone: "UTC",
     hour: "2-digit",
     minute: "2-digit",
@@ -96,8 +96,7 @@ export function describeSchedule(
   const vars = { time: localTime, utc: `${utcWeekday}${utcTime}` };
   if (interval === "daily") {
     return translate(
-      translateCurrent("Runs daily at {time} ({utc} UTC)"),
-      vars,
+      translateCurrent("Runs daily at {time} ({utc} UTC)", vars),
     );
   }
   if (interval === "weekly") {
@@ -112,13 +111,13 @@ export function describeSchedule(
   return translate(
     translateCurrent(
       "Runs on the last day of each month at {time} ({utc} UTC)",
+      vars,
     ),
-    vars,
   );
 }
 
 export function formatNextCheck(nextCheckAt: string): string {
-  return parseDbTimestamp(nextCheckAt).toLocaleString([], {
+  return parseDbTimestamp(nextCheckAt).toLocaleString(currentLocale(), {
     weekday: "short",
     month: "short",
     day: "numeric",

@@ -1,4 +1,4 @@
-import { translateCurrent, useT } from "@/client/lib/i18n";
+import { translateCurrent, useT, currentLocale } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -27,21 +27,28 @@ function headline(item: Item) {
   if (item.kind !== NotificationKind.Audit) {
     const direction = item.kind === NotificationKind.Win ? "grew" : "fell";
     return translateCurrent("Google clicks {arg0} {arg1}%", {
-      arg0: direction,
-      arg1: item.percent.toLocaleString(),
+      arg0: translateCurrent(direction),
+      arg1: item.percent.toLocaleString(currentLocale()),
     });
   }
   const count = item.affectedPages;
-  const pages = `${count.toLocaleString()} ${count === 1 ? "page" : "pages"}`;
+  const pages =
+    count === 1
+      ? translateCurrent("{count} page", {
+          count: count.toLocaleString(currentLocale()),
+        })
+      : translateCurrent("{count} pages", {
+          count: count.toLocaleString(currentLocale()),
+        });
   switch (item.issueType) {
     case "noindex-page":
       return translateCurrent("{arg0} now {arg1} noindex", {
         arg0: pages,
-        arg1: count === 1 ? "uses" : "use",
+        arg1: translateCurrent(count === 1 ? "uses" : "use"),
       });
     case "missing-title":
       return translateCurrent("Missing {arg0} on {arg1}", {
-        arg0: count === 1 ? "title" : "titles",
+        arg0: translateCurrent(count === 1 ? "title" : "titles"),
         arg1: pages,
       });
     case "server-error":

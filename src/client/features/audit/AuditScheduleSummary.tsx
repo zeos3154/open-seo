@@ -1,4 +1,4 @@
-import { translateCurrent, useT } from "@/client/lib/i18n";
+import { translateCurrent, useT, currentLocale } from "@/client/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import { CalendarBlankIcon, WarningIcon } from "@phosphor-icons/react";
 import { fmtInt } from "@/client/components/optic";
@@ -151,7 +151,7 @@ export function AuditScheduleSummary({
             {next && !overdue && !paused && tier !== "free" ? (
               <span>
                 {t("Next audit")}{" "}
-                {new Date(next).toLocaleString(undefined, {
+                {new Date(next).toLocaleString(currentLocale(), {
                   weekday: "short",
                   month: "short",
                   day: "numeric",

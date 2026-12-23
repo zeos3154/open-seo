@@ -40,7 +40,9 @@ function Working({
         {t("Working")}
       </span>
       <span className="agent-pending" role="timer">
-        {startedAt ? "Working for " + duration(elapsed) : t("Working")}
+        {startedAt
+          ? t("Working for {arg0}", { arg0: duration(elapsed) })
+          : t("Working")}
       </span>
     </>
   );

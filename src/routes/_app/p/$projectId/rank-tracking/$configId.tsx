@@ -89,7 +89,7 @@ function RankTrackingConfigRoute() {
             >
               {getStandardErrorMessage(
                 configsQuery.error,
-                "Something went wrong. Try again in a moment.",
+                t("Something went wrong. Try again in a moment."),
               )}
             </SectionMessage>
           ) : (
@@ -102,11 +102,11 @@ function RankTrackingConfigRoute() {
                   to="/p/$projectId/rank-tracking"
                   params={{ projectId }}
                 >
-                  Back to tracked domains
+                  {t("Back to tracked domains")}
                 </Link>
               }
             >
-              It was archived, or it belongs to another project.
+              {t("It was archived, or it belongs to another project.")}
             </SectionMessage>
           )}
         </Panel>

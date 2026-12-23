@@ -256,8 +256,9 @@ export function AgentWelcome({
                 {t("Set your SEO goal for")} <span>{site}</span>
               </h2>
               <p>
-                OpenSEO Agent will suggest what to do next to rank higher on
-                Google and get cited in AI answers.
+                {t(
+                  "OpenSEO Agent will suggest what to do next to rank higher on Google and get cited in AI answers.",
+                )}
               </p>
             </header>
             <div className="agent-goal-suggestions">

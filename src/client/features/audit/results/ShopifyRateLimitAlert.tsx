@@ -48,7 +48,7 @@ export function ShopifyRateLimitAlert({
             )
           : t("Shopify refused our crawler on {arg0} {arg1}", {
               arg0: rateLimitedCount,
-              arg1: rateLimitedCount === 1 ? "page" : "pages",
+              arg1: t(rateLimitedCount === 1 ? "page" : "pages"),
             })
       }
       actions={

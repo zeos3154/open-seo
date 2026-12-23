@@ -29,14 +29,16 @@ export function GoogleProjectEmptyState({
 }) {
   const t = useT();
   const description = hasGrant
-    ? `Choose a ${name} property to finish connecting this project.`
-    : `Connect ${name} to see this project’s data.`;
+    ? t("Choose a {arg0} property to finish connecting this project.", {
+        arg0: name,
+      })
+    : t("Connect {arg0} to see this project’s data.", { arg0: name });
   const label = disabled
     ? t("Opening Google…")
     : canManage
       ? hasGrant
         ? t("Choose property")
-        : "Connect"
+        : t("Connect")
       : t("Manage Google accounts");
   const canAct = canManage || hasGrant;
   const onClick = hasGrant ? onChoose : onLink;

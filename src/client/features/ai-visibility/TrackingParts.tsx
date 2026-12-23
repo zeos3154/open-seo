@@ -7,13 +7,17 @@ import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsE
 import { JobMeter, Notice, PageFrame } from "@/client/components/optic";
 import {
   AI_ENGINE_LABELS,
-  aiLiveRunDuration,
   type AiRun,
   type AiTrackerState,
 } from "@/shared/ai-visibility";
 import { scheduleLabel } from "@/shared/rank-tracking";
 
-import { AiQueryError, aiDate, isRunPending } from "./shared";
+import {
+  AiQueryError,
+  aiDate,
+  aiLiveRunDuration,
+  isRunPending,
+} from "./shared";
 
 export const DESCRIPTION =
   "See how often AI answers name and cite your business, and who they name instead.";
@@ -83,7 +87,7 @@ export function StatusLine({
         <span>{t("Collecting answers")}</span>
         {run.trigger === "manual" && isHostedClientAuthMode() ? (
           <span className="av-status-dim av-then">
-            {t("ready in")} {aiLiveRunDuration(left)}
+            {t("ready in")} {aiLiveRunDuration(left, t)}
           </span>
         ) : null}
       </span>
@@ -103,7 +107,7 @@ export function StatusLine({
       <span>
         {tracker?.enabled
           ? t("{arg0} tracking", {
-              arg0: scheduleLabel(tracker.scheduleInterval),
+              arg0: t(scheduleLabel(tracker.scheduleInterval)),
             })
           : t("Not scheduled")}
       </span>
@@ -127,7 +131,12 @@ export function StatusLine({
 export function TrackingSkeleton() {
   return (
     <PageFrame
-      head={<ToolPageHead tool={Tool.AiVisibility} description={DESCRIPTION} />}
+      head={
+        <ToolPageHead
+          tool={Tool.AiVisibility}
+          description={translateCurrent(DESCRIPTION)}
+        />
+      }
     >
       <section
         className="o-panel o-thick o-cast o-overview av-overview"

@@ -166,7 +166,7 @@ export function HistoryMatrix({
           <b className="rt-mx rt-mx-nil">–</b> {t("Outside tracked range")}
         </span>
         <span>
-          <ProhibitIcon aria-hidden /> No result from Google
+          <ProhibitIcon aria-hidden /> {t("No result from Google")}
         </span>
       </p>
       <DataGrid

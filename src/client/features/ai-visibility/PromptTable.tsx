@@ -383,7 +383,7 @@ export function PromptTable({
       )}
       {edit && archiving && (
         <ConfirmAction
-          title={t("Archive {arg0}?", { arg0: archiving.kind })}
+          title={t("Archive {arg0}?", { arg0: t(archiving.kind) })}
           confirmLabel={t("Archive")}
           onConfirm={() => {
             edit.onReduce({ archivePromptIds: archiving.promptIds });

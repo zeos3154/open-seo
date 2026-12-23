@@ -71,15 +71,14 @@ export function TrackRankingsMenu({
         queryKey: ["rankTrackingConfigSummaries", projectId],
       });
       const skipped = queries.length - result.added;
+      const addedLabel =
+        result.added === 1
+          ? t("Tracking 1 new keyword")
+          : t("Tracking {count} new keywords", { count: result.added });
       toast.success(
-        t("Tracking {arg0} new keyword{arg1}{arg2}", {
-          arg0: result.added,
-          arg1: result.added === 1 ? "" : "s",
-          arg2:
-            skipped > 0
-              ? ` (${skipped} already tracked, too long, or over the limit)`
-              : "",
-        }),
+        skipped > 0
+          ? `${addedLabel} ${t("({count} already tracked, too long, or over the limit)", { count: skipped })}`
+          : addedLabel,
       );
       if (result.checkScheduledSoon) {
         toast.info(

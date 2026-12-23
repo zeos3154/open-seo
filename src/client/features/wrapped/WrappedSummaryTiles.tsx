@@ -71,7 +71,7 @@ export function SummaryTiles({ deck }: { deck: WrappedDeckData }) {
     tiles.push(
       <Tile
         key="activity"
-        label="Actions in OpenSEO"
+        label={t("Actions in OpenSEO")}
         value={fmtInt(activityTotal(activity))}
         spark={weeklyActivity(activity, deck.period)}
       />,

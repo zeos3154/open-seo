@@ -1,4 +1,4 @@
-import { translateCurrent, useT } from "@/client/lib/i18n";
+import { translateCurrent, useT, currentLocale } from "@/client/lib/i18n";
 import { useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -177,7 +177,7 @@ export function scheduledEstimateNote(
   return translateCurrent(
     "Each {arg0} check: {arg1} (up to {arg2} · ~{arg3}/mo).",
     {
-      arg0: schedule,
+      arg0: translateCurrent(schedule),
       arg1: plural(searches, "search", "searches"),
       arg2: formatLocalCost(perCheckUsd),
       arg3: formatLocalCost(perCheckUsd * checksPerMonth),
@@ -299,8 +299,8 @@ export function LocalConfigureDialog({
             <div>
               <dt>{t("Searches")}</dt>
               <dd className="o-tnum">
-                {keywordCount} {keywordCount === 1 ? "keyword" : t("keywords")}{" "}
-                × {points} points = <b>{searches.toLocaleString()}</b>
+                {plural(keywordCount, "keyword")} × {plural(points, "point")} ={" "}
+                <b>{searches.toLocaleString(currentLocale())}</b>
               </dd>
             </div>
             <div>

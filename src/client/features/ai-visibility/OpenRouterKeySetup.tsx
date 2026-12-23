@@ -21,15 +21,14 @@ export function OpenRouterKeySetup({
           </span>
           <h3 id="openrouter-key-title">{t("Add an OpenRouter API key")}</h3>
           <p>
-            AI visibility uses OpenRouter to research your brand and suggest the
-            prompts worth tracking, so you don&apos;t have to write them
-            yourself. The tracking results, what ChatGPT and other AI engines
-            actually answer, come from your DataForSEO account.
+            {t(
+              "AI visibility uses OpenRouter to research your brand and suggest the prompts worth tracking, so you don't have to write them yourself. The tracking results, what ChatGPT and other AI engines actually answer, come from your DataForSEO account.",
+            )}
           </p>
           <p>
             {t("Create a key on OpenRouter, set it as")}{" "}
-            <code>OPENROUTER_API_KEY</code>, restart OpenSEO, then confirm here.
-            The{" "}
+            <code>OPENROUTER_API_KEY</code>
+            {t(", restart OpenSEO, then confirm here. The")}{" "}
             <Link to="/help/openrouter-api-key">
               {t("OpenRouter API key setup guide")}
             </Link>{" "}

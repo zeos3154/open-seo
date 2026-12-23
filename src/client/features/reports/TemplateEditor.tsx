@@ -277,7 +277,9 @@ export function TemplateEditor({
                   <Field
                     id={`${id}-description`}
                     label={t("When to use it")}
-                    hint="One line. This is what an agent reads to decide whether this template fits."
+                    hint={t(
+                      "One line. This is what an agent reads to decide whether this template fits.",
+                    )}
                     error={error}
                     count={{
                       value: field.state.value.length,

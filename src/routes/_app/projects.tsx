@@ -55,10 +55,11 @@ const FILTER_THRESHOLD = 8;
 
 function marketLabel(
   project: Pick<ProjectSummary, "locationCode" | "languageCode">,
+  t: ReturnType<typeof useT>,
 ) {
   const country =
     LOCATION_OPTIONS.find((option) => option.code === project.locationCode)
-      ?.label ?? "Unknown market";
+      ?.label ?? t("Unknown market");
   const language = getLanguageOptions(project.locationCode).find(
     (option) => option.code === project.languageCode,
   )?.label;
@@ -109,53 +110,57 @@ function ProjectsPage() {
   );
 }
 
-const COLUMNS: GridColumn<ProjectSummary & { current: boolean }>[] = [
-  {
-    id: "name",
-    header: "Project",
-    // The name column stops growing, so wide screens keep the site close.
-    width: "minmax(150px, 380px)",
-    cell: (project) => (
-      <span className="o-ws-proj">
-        <Link
-          to="/p/$projectId/settings"
-          params={{ projectId: project.id }}
-          className="o-ws-proj-link"
-          tabIndex={-1}
-          onClick={(event) => event.stopPropagation()}
-        >
-          {project.name}
-        </Link>
-        {project.current ? (
-          <span className="o-ws-tag o-ws-tag-accent">Current</span>
-        ) : null}
-      </span>
-    ),
-  },
-  {
-    id: "domain",
-    header: "Website",
-    width: "minmax(120px, 1fr)",
-    cell: (project) =>
-      project.domain ? (
-        <span className="o-ws-domain">
-          <DomainIcon domain={project.domain} name={project.name} />
-          <span>{project.domain}</span>
+function projectColumns(
+  t: ReturnType<typeof useT>,
+): GridColumn<ProjectSummary & { current: boolean }>[] {
+  return [
+    {
+      id: "name",
+      header: t("Project"),
+      // The name column stops growing, so wide screens keep the site close.
+      width: "minmax(150px, 380px)",
+      cell: (project) => (
+        <span className="o-ws-proj">
+          <Link
+            to="/p/$projectId/settings"
+            params={{ projectId: project.id }}
+            className="o-ws-proj-link"
+            tabIndex={-1}
+            onClick={(event) => event.stopPropagation()}
+          >
+            {project.name}
+          </Link>
+          {project.current ? (
+            <span className="o-ws-tag o-ws-tag-accent">{t("Current")}</span>
+          ) : null}
         </span>
-      ) : (
-        <span className="o-ws-faint">No website</span>
       ),
-  },
-  {
-    id: "market",
-    header: "Market",
-    width: "minmax(180px, 0.8fr)",
-    hideBelow: 640,
-    cell: (project) => (
-      <span className="o-ws-muted">{marketLabel(project)}</span>
-    ),
-  },
-];
+    },
+    {
+      id: "domain",
+      header: t("Website"),
+      width: "minmax(120px, 1fr)",
+      cell: (project) =>
+        project.domain ? (
+          <span className="o-ws-domain">
+            <DomainIcon domain={project.domain} name={project.name} />
+            <span>{project.domain}</span>
+          </span>
+        ) : (
+          <span className="o-ws-faint">{t("No website")}</span>
+        ),
+    },
+    {
+      id: "market",
+      header: t("Market"),
+      width: "minmax(180px, 0.8fr)",
+      hideBelow: 640,
+      cell: (project) => (
+        <span className="o-ws-muted">{marketLabel(project, t)}</span>
+      ),
+    },
+  ];
+}
 
 function ActiveProjects({
   query,
@@ -182,10 +187,11 @@ function ActiveProjects({
     }));
   const showFilter = projects.length > FILTER_THRESHOLD;
   // One market for every project says nothing per row.
+  const allColumns = projectColumns(t);
   const columns =
-    new Set(projects.map(marketLabel)).size > 1
-      ? COLUMNS
-      : COLUMNS.filter((column) => column.id !== "market");
+    new Set(projects.map((project) => marketLabel(project, t))).size > 1
+      ? allColumns
+      : allColumns.filter((column) => column.id !== "market");
 
   return (
     <Section
@@ -230,7 +236,7 @@ function ActiveProjects({
       ) : query.data === undefined ? (
         <LoadError
           error={query.error}
-          fallback="We couldn't load your projects."
+          fallback={t("We couldn't load your projects.")}
           onRetry={() => void query.refetch()}
           retrying={query.isFetching}
         />
@@ -239,7 +245,7 @@ function ActiveProjects({
           {query.isError ? (
             <LoadError
               error={query.error}
-              fallback="We couldn't refresh your projects."
+              fallback={t("We couldn't refresh your projects.")}
               onRetry={() => void query.refetch()}
               retrying={query.isFetching}
             />
@@ -262,7 +268,7 @@ function ActiveProjects({
                 icon={FolderOpenIcon}
                 title={t("No active projects")}
               >
-                Create one to start tracking a site.
+                {t("Create one to start tracking a site.")}
               </SectionMessage>
             )
           ) : (
@@ -288,29 +294,28 @@ function ActiveProjects({
 
 type ArchivedProject = Awaited<ReturnType<typeof getArchivedProjects>>[number];
 
-const ARCHIVED_COLUMNS: GridColumn<ArchivedProject>[] = [
-  {
-    id: "name",
-    header: "Project",
-    width: "minmax(150px, 380px)",
-    cell: (project) => <span className="o-ws-muted">{project.name}</span>,
-  },
-  {
-    id: "domain",
-    header: "Website",
-    width: "minmax(120px, 1fr)",
-    hideBelow: 520,
-    cell: (project) =>
-      project.domain ? (
-        <span className="o-ws-muted">{project.domain}</span>
-      ) : (
-        <span className="o-ws-faint">No website</span>
-      ),
-  },
-];
-
 function ArchivedProjects() {
   const t = useT();
+  const columns: GridColumn<ArchivedProject>[] = [
+    {
+      id: "name",
+      header: t("Project"),
+      width: "minmax(150px, 380px)",
+      cell: (project) => <span className="o-ws-muted">{project.name}</span>,
+    },
+    {
+      id: "domain",
+      header: t("Website"),
+      width: "minmax(120px, 1fr)",
+      hideBelow: 520,
+      cell: (project) =>
+        project.domain ? (
+          <span className="o-ws-muted">{project.domain}</span>
+        ) : (
+          <span className="o-ws-faint">{t("No website")}</span>
+        ),
+    },
+  ];
   const queryClient = useQueryClient();
   const archivedQuery = useQuery({
     queryKey: ["projects", "archived"],
@@ -326,7 +331,7 @@ function ArchivedProjects() {
       await queryClient.invalidateQueries({
         queryKey: projectsQueryOptions().queryKey,
       });
-      toast.success("Project restored");
+      toast.success(t("Project restored"));
     },
   });
 
@@ -342,7 +347,7 @@ function ArchivedProjects() {
       await queryClient.invalidateQueries({
         queryKey: ["projects", "archived"],
       });
-      toast.success("Project deleted");
+      toast.success(t("Project deleted"));
     },
   });
 
@@ -360,7 +365,7 @@ function ArchivedProjects() {
     >
       <DataGrid
         label={t("Archived projects")}
-        columns={ARCHIVED_COLUMNS}
+        columns={columns}
         rows={archived}
         getRowId={(project) => project.id}
         actionsWidth="200px"
@@ -392,14 +397,14 @@ function ArchivedProjects() {
       {deleting ? (
         <ConfirmAction
           title={t("Delete “{arg0}” for good?", { arg0: deleting.name })}
-          confirmLabel="Delete permanently"
+          confirmLabel={t("Delete permanently")}
           pending={deleteMutation.isPending}
           onClose={() => setDeleting(null)}
           onConfirm={() => deleteMutation.mutate(deleting.id)}
         >
-          This deletes the project and all its data, including audits, rank
-          tracking, saved keywords, reports, and AI visibility results. It
-          can&apos;t be undone.
+          {t(
+            "This deletes the project and all its data, including audits, rank tracking, saved keywords, reports, and AI visibility results. It can't be undone.",
+          )}
         </ConfirmAction>
       ) : null}
     </Section>

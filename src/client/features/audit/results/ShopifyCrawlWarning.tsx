@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { useT, currentLocale } from "@/client/lib/i18n";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
@@ -171,7 +171,9 @@ export function ShopifyCrawlWarning({
       {expiredCredential?.expiresAt ? (
         <p>
           {t("It ran out on")}{" "}
-          {new Date(expiredCredential.expiresAt).toLocaleDateString()}
+          {new Date(expiredCredential.expiresAt).toLocaleDateString(
+            currentLocale(),
+          )}
           {t(
             ", so requests after that went out unsigned and Shopify limited them.",
           )}

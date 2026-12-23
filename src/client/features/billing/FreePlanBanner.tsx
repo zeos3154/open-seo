@@ -130,7 +130,7 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
       <AppBanner variant="warning">
         {canManageBilling ? (
           <>
-            {t("You&rsquo;ve hit your $")}
+            {t("You’ve hit your $")}
             {autoReload.monthlyLimitUsd}{" "}
             {t("monthly auto-reload budget, so credits are paused")}
             {until}.{" "}
@@ -157,7 +157,7 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
   if (!isFreePlan && isOutOfCredits && autoReloadState === "on" && autoReload) {
     return (
       <AppBanner variant="info">
-        {t("You&rsquo;re out of credits. Auto-reload is adding $")}
+        {t("You’re out of credits. Auto-reload is adding $")}
         {autoReload.amountUsd} {t("now.")}
       </AppBanner>
     );
@@ -245,7 +245,7 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
         {autoReloadState === "card_failed" ? (
           <>
             {t(
-              "You&rsquo;re out of credits and auto-reload couldn&rsquo;t charge your card.",
+              "You’re out of credits and auto-reload couldn’t charge your card.",
             )}{" "}
             <Link to={BILLING_ROUTE} className="o-ws-link">
               {t("Update your card")}
@@ -254,15 +254,13 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
           </>
         ) : autoReloadState === "failed" ? (
           <>
-            {t(
-              "You&rsquo;re out of credits and auto-reload couldn&rsquo;t buy more.",
-            )}{" "}
+            {t("You’re out of credits and auto-reload couldn’t buy more.")}{" "}
             {creditsActionLink} {t("to keep going.")}
           </>
         ) : (
           <>
-            {t("You&rsquo;ve used this month&rsquo;s credits.")}{" "}
-            {creditsActionLink} {t("to keep going")}
+            {t("You’ve used this month’s credits.")} {creditsActionLink}{" "}
+            {t("to keep going")}
             {refillDate
               ? t(", or wait for them to refill on {arg0}", {
                   arg0: refillDate,
@@ -279,7 +277,7 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
     return (
       <AppBanner variant="warning">
         {agentWarning ?? t("You’re running low on credits.")}{" "}
-        {creditsActionLink} to keep using OpenSEO.
+        {creditsActionLink} {t("to keep using OpenSEO.")}
       </AppBanner>
     );
   }
@@ -287,7 +285,7 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
   if (isFreePlan) {
     return (
       <AppBanner variant="info">
-        We hope you&rsquo;re enjoying OpenSEO!{" "}
+        {t("We hope you’re enjoying OpenSEO!")}{" "}
         <Link
           to={SUBSCRIBE_ROUTE}
           search={{ upgrade: true }}

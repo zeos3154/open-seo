@@ -66,18 +66,18 @@ function StripeProjectsLoginPage() {
     return (
       <AuthPageShell>
         <AuthPageCard
-          title="This link has expired"
-          helperText="Sign-in links work once and last ten minutes."
+          title={t("This link has expired")}
+          helperText={t("Sign-in links work once and last ten minutes.")}
         >
           <Note>
-            {t("Run")} <code>stripe projects open openseo</code> again for a new
-            one.
+            {t("Run")} <code>{"stripe projects open openseo"}</code>{" "}
+            {t("again for a new one.")}
           </Note>
           <Link
             to="/sign-in"
             className={cn(btnClass("secondary", "lg"), "w-full")}
           >
-            Sign in another way
+            {t("Sign in another way")}
           </Link>
         </AuthPageCard>
       </AuthPageShell>
@@ -87,7 +87,7 @@ function StripeProjectsLoginPage() {
   return (
     <AuthPageShell>
       <AuthPageCard
-        title="Sign in to OpenSEO"
+        title={t("Sign in to OpenSEO")}
         helperText={t(
           "You opened this from Stripe Projects. You'll be signed in as {arg0}.",
           { arg0: account.email },
@@ -100,9 +100,9 @@ function StripeProjectsLoginPage() {
           disabled={pending}
           onClick={signIn}
         >
-          Continue as {account.email}
+          {t("Continue as {arg0}", { arg0: account.email })}
         </Btn>
-        <p className="o-auth-foot">Not your account? Close this page.</p>
+        <p className="o-auth-foot">{t("Not your account? Close this page.")}</p>
       </AuthPageCard>
     </AuthPageShell>
   );

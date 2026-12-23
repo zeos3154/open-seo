@@ -1,10 +1,11 @@
+import { currentLocale } from "@/client/lib/i18n";
 import type { MetricKey } from "./metrics";
 
 /* Dates, scales and paths for the performance chart. */
 
 /** "Nov 18" or "Tue, Nov 18", from a YYYY-MM-DD date in UTC. */
 export function formatDay(date: string, weekday = false) {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString(currentLocale(), {
     timeZone: "UTC",
     month: "short",
     day: "numeric",

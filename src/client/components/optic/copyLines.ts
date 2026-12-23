@@ -17,7 +17,7 @@ export async function copyLines(
         ? translateCurrent("Copied “{arg0}”", { arg0: lines[0] })
         : translateCurrent("Copied {arg0} {arg1}", {
             arg0: lines.length,
-            arg1: lines.length === 1 ? noun.one : noun.many,
+            arg1: translateCurrent(lines.length === 1 ? noun.one : noun.many),
           }),
     );
   } catch {

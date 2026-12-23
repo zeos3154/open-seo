@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -184,7 +184,11 @@ export function LocalKeywordMap({
           <div className="o-sub-head">
             <h3 className="o-sub-title">
               {preview && !selectedScan
-                ? plural(points.length, t("search point"))
+                ? plural(
+                    points.length,
+                    translateCurrent("search point"),
+                    translateCurrent("search points"),
+                  )
                 : t("Rank at each point")}
             </h3>
             {preview && !selectedScan ? null : (
@@ -244,8 +248,8 @@ export function LocalKeywordMap({
               ) : null
             }
           >
-            A check searches Google Maps from each of the {estimate.points}{" "}
-            {t("points, for every keyword:")}{" "}
+            {t("A check searches Google Maps from each of the")}{" "}
+            {estimate.points} {t("points, for every keyword:")}{" "}
             {plural(estimate.searches, "search", "searches")} {t("in all.")}
           </PointMessage>
         </PointColumn>

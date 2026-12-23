@@ -1,3 +1,4 @@
+import { currentLocale } from "@/client/lib/i18n";
 import { useT } from "@/client/lib/i18n";
 import { sort } from "remeda";
 import { useMemo, useRef, useState } from "react";
@@ -33,7 +34,7 @@ function ticksFor(max: number) {
 
 function dateTick(ms: number, spanDays: number) {
   return new Date(ms).toLocaleDateString(
-    "en-US",
+    currentLocale(),
     spanDays > 330
       ? { month: "short", year: "2-digit" }
       : { month: "short", day: "numeric" },
@@ -172,7 +173,7 @@ export function PositionChart({
             className="rt-pc-lane-label"
             style={{ top: H - (LANE - 12) / 2 }}
           >
-            {t("&gt;")}
+            {t(">")}
             {depth}
           </span>
         ) : null}

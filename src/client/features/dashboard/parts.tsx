@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { useT, currentLocale } from "@/client/lib/i18n";
 import { Fragment, type ComponentType, type ReactNode } from "react";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { Popover } from "@base-ui/react/popover";
@@ -261,14 +261,17 @@ export function pathOf(url: string | null | undefined) {
 export function formatDay(timestamp: string): string {
   const date = parseDbTimestamp(timestamp);
   if (Number.isNaN(date.getTime())) return timestamp;
-  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return date.toLocaleDateString(currentLocale(), {
+    month: "short",
+    day: "numeric",
+  });
 }
 
 /** "Nov 28" from a backlink date ("2026-11-28 08:00:00 +00:00"), read as a day. */
 export function formatSeenDay(value: string): string {
   const [year, month, day] = value.slice(0, 10).split("-").map(Number);
   if (!year || !month || !day) return value;
-  return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+  return new Date(year, month - 1, day).toLocaleDateString(currentLocale(), {
     month: "short",
     day: "numeric",
   });

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   readThemeCookie,
   themeCookieDomain,
@@ -34,12 +34,24 @@ describe("themeCookieDomain", () => {
 });
 
 describe("themeCookieString", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("sets the domain, a year, Lax and Secure on https", () => {
     expect(themeCookieString("light", "team.example.com", true)).toBe(
       "everyapp-theme=light; Domain=team.example.com; Path=/; Max-Age=31536000; SameSite=Lax; Secure",
     );
   });
 
+  it("keeps cookie attributes literal under zh-CN", () => {
+    vi.stubGlobal("window", {
+      localStorage: { getItem: () => "zh-CN" },
+    });
+    expect(themeCookieString("light", "team.example.com", true)).toBe(
+      "everyapp-theme=light; Domain=team.example.com; Path=/; Max-Age=31536000; SameSite=Lax; Secure",
+    );
+  });
   it("is host-only and not Secure on http://localhost", () => {
     expect(themeCookieString("system", "localhost", false)).toBe(
       "everyapp-theme=system; Path=/; Max-Age=31536000; SameSite=Lax",

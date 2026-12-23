@@ -56,11 +56,13 @@ export function GoogleMapsTiles({ projectId }: { projectId: string }) {
         ref={note}
         className="o-ls-map-note"
         role="status"
-        title="Google Maps tiles couldn't load. Check the map key's access and quota."
+        title={t(
+          "Google Maps tiles couldn't load. Check the map key's access and quota.",
+        )}
       >
         <MapPinIcon aria-hidden />
         <span>
-          <b>{t("Map unavailable")}</b> Google Maps tiles couldn't load.
+          <b>{t("Map unavailable")}</b> {t("Google Maps tiles couldn't load.")}
         </span>
         <button
           type="button"

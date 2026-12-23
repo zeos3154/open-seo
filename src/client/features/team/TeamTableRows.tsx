@@ -1,4 +1,4 @@
-import { translateCurrent, useT } from "@/client/lib/i18n";
+import { translateCurrent, useT, currentLocale } from "@/client/lib/i18n";
 import {
   CrownIcon,
   FolderLockIcon,
@@ -74,7 +74,9 @@ function pickedProjects(
   return names.length === 0
     ? translateCurrent("No projects")
     : names.slice(0, NAMED_PROJECTS).join(", ") +
-        (hidden > 0 ? ` +${hidden} more` : "");
+        (hidden > 0
+          ? ` ${translateCurrent("+{arg0} more", { arg0: hidden })}`
+          : "");
 }
 
 function Person({
@@ -139,7 +141,12 @@ export function teamColumns(
             name={
               <>
                 {member.user.name || member.user.email}
-                {isSelf ? <span className="o-ws-faint"> (you)</span> : null}
+                {isSelf ? (
+                  <span className="o-ws-faint">
+                    {" "}
+                    ({translateCurrent("you")})
+                  </span>
+                ) : null}
               </>
             }
             detail={member.user.name ? member.user.email : undefined}
@@ -175,7 +182,9 @@ export function teamColumns(
         ) : (
           <span className="o-ws-status" data-tone="warn">
             {translateCurrent("Invited · expires")}{" "}
-            {new Date(row.invitation.expiresAt).toLocaleDateString()}
+            {new Date(row.invitation.expiresAt).toLocaleDateString(
+              currentLocale(),
+            )}
           </span>
         ),
     },

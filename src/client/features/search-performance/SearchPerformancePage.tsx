@@ -223,7 +223,9 @@ export function SearchPerformancePage({
         head={
           <PageHead
             title={t("Search Console")}
-            description="See which searches bring people to your site and where your pages rank on Google."
+            description={t(
+              "See which searches bring people to your site and where your pages rank on Google.",
+            )}
             actions={
               property ? (
                 <PropertyLink
@@ -383,8 +385,10 @@ export function SearchPerformancePage({
         showPosition={showPosition}
         periodLabel={
           filterInput.through
-            ? `7 days ending ${filterInput.through}`
-            : `Last ${RANGE_LABELS[search.range ?? "last_28_days"]}`
+            ? t("7 days ending {arg0}", { arg0: filterInput.through })
+            : t("Last {arg0}", {
+                arg0: t(RANGE_LABELS[search.range ?? "last_28_days"]),
+              })
         }
         onClose={() => setDetail(null)}
       />

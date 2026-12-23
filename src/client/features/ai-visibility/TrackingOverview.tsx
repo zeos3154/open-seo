@@ -116,14 +116,16 @@ export function TrackingOverview<K extends readonly unknown[]>({
             <dl className="o-metrics">
               <Metric
                 label={t("Brand mentions")}
-                help="How often answers name your brand, averaged over prompts and AI models."
+                help={t(
+                  "How often answers name your brand, averaged over prompts and AI models.",
+                )}
                 value={trend ? rate(trend.mentions.current) : undefined}
                 change={trend?.mentions}
                 compared={compared}
               />
               <Metric
                 label={t("Owned citations")}
-                help="How often answers cite a page on your site."
+                help={t("How often answers cite a page on your site.")}
                 value={trend ? rate(trend.citations.current) : undefined}
                 change={trend?.citations}
                 compared={compared}

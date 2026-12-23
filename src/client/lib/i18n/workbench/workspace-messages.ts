@@ -332,11 +332,11 @@ export const workspaceMessages: Record<string, string> = {
   "(effective": "（生效日期",
   "(you)": "（你）",
   "). Please review and accept.": "）。请查看并接受。",
-  "/year. We&rsquo;ll credit the rest of your month toward it.":
+  "/year. We’ll credit the rest of your month toward it.":
     "/年。我们会将你本月剩余费用抵扣。",
-  "&middot; $": "· $",
-  "&middot; Adds $": "· 增加 $",
-  "A canceled plan doesn&apos;t renew, and you keep its credits until the deletion date.":
+  "· $": "· $",
+  "· Adds $": "· 增加 $",
+  "A canceled plan doesn't renew, and you keep its credits until the deletion date.":
     "已取消的套餐不会续订，你可在删除日期前保留其积分。",
   "a day": "每天",
   "a month, with $": "/月，包含 $",
@@ -361,7 +361,7 @@ export const workspaceMessages: Record<string, string> = {
   "All reports": "全部报告",
   "All skills": "全部技能",
   "and add a new secret named": "并添加一个名为以下名称的新密钥",
-  "and we&rsquo;ll move you to the": "，我们将把你切换到",
+  "and we’ll move you to the": "，我们将把你切换到",
   "Anyone with the link can read it": "任何拥有链接的人都可以阅读",
   "Archive this project": "归档此项目",
   "Ask about SEO or AI search visibility": "询问 SEO 或 AI 搜索可见度",
@@ -376,7 +376,7 @@ export const workspaceMessages: Record<string, string> = {
   "Authorization: Bearer": "Authorization: Bearer",
   "Auto-reload": "自动充值",
   "Auto-reload failed on": "自动充值失败于",
-  "Auto-reload isn&rsquo;t working right now. Buy credits above and email":
+  "Auto-reload isn’t working right now. Buy credits above and email":
     "自动充值目前不可用。请在上方购买积分并发送邮件至",
   "Back to reports": "返回报告",
   "becomes the owner of this organization and manages its billing. You become an Admin and keep full access to each project.":
@@ -397,7 +397,7 @@ export const workspaceMessages: Record<string, string> = {
   "Cancel invitation": "取消邀请",
   "Change plan": "更改套餐",
   "Checking…": "正在检查…",
-  "Choose default country &amp; language": "选择默认国家/地区和语言",
+  "Choose default country & language": "选择默认国家/地区和语言",
   "Clear filter": "清除筛选条件",
   "Clear tags": "清除标签",
   "Close notifications": "关闭通知",
@@ -430,8 +430,6 @@ export const workspaceMessages: Record<string, string> = {
     "积分不足。自动充值到账前，智能体可能会停止。",
   Currency: "货币",
   "Current plan": "当前套餐",
-  "DataForSEO isn&apos;t set up on your Every App gateway yet. An owner or admin sets it with":
-    "你的 Every App 网关尚未设置 DataForSEO。所有者或管理员可通过以下命令设置：",
   "Delete account": "删除账户",
   "Delete your account": "删除你的账户",
   "Delete your account?": "删除你的账户吗？",
@@ -468,7 +466,7 @@ export const workspaceMessages: Record<string, string> = {
   "Filter by title or type": "按标题或类型筛选",
   "Filter reports": "筛选报告",
   "For freelancers and growing teams.": "面向自由职业者和成长型团队。",
-  "For MCP clients where signing in with OAuth doesn&rsquo;t work, like remote agents such as Hermes.":
+  "For MCP clients where signing in with OAuth doesn’t work, like remote agents such as Hermes.":
     "适用于 OAuth 登录不可用的 MCP 客户端，例如 Hermes 等远程智能体。",
   "For reports you send often, a template tells the agent who it is for, which sections it has and how it sounds.":
     "对于你经常发送的报告，模板会告诉智能体报告面向谁、包含哪些章节以及语气如何。",
@@ -485,7 +483,7 @@ export const workspaceMessages: Record<string, string> = {
   "Go to": "前往",
   "Go to Billing": "前往账单",
   "How it’s counted": "统计方式",
-  "If it can edit your site&rsquo;s code, it can add the key file too.":
+  "If it can edit your site’s code, it can add the key file too.":
     "如果它能编辑你的网站代码，它也能添加密钥文件。",
   "In Cloudflare, go to": "在 Cloudflare 中，前往",
   IndexNow: "IndexNow",
@@ -498,11 +496,11 @@ export const workspaceMessages: Record<string, string> = {
     "它会离开你的工作区，定时排名追踪也会停止。数据会保留，你可以从“项目”页面恢复。",
   "It may have been archived or deleted. Pick another one on the Projects page.":
     "它可能已被归档或删除。请在“项目”页面选择另一个。",
-  "It runs on costlier AI data, so it&apos;s part of the":
+  "It runs on costlier AI data, so it's part of the":
     "它使用成本更高的 AI 数据，因此属于",
   "It was deleted, or it belongs to a project you can't open.":
     "它已被删除，或属于你无法打开的项目。",
-  "It won&rsquo;t be shown again. Send it as":
+  "It won’t be shown again. Send it as":
     "它不会再次显示。请将其作为以下内容发送：",
   "Jump to latest": "跳到最新",
   "Keep tracking “": "继续追踪“",
@@ -555,14 +553,13 @@ export const workspaceMessages: Record<string, string> = {
   "of $": "/ $",
   "of credits every month.": "积分/月。",
   "of usage credits included.": "个用量积分。",
-  "Off &middot; Buy more automatically when top-ups drop to $":
+  "Off · Buy more automatically when top-ups drop to $":
     "关闭 · 当充值余额降至 $ 时自动购买更多",
   On: "开启",
   "On this page": "此页面",
   "Onboarding steps": "入门步骤",
   "Open in": "打开方式",
   "Open in a new tab": "在新标签页中打开",
-  "openseo.so": "openseo.so",
   optional: "可选",
   "Or enter a new goal": "或输入新目标",
   "Or set the same secret from your terminal:": "或在终端中设置相同的密钥：",
@@ -574,8 +571,6 @@ export const workspaceMessages: Record<string, string> = {
   PDF: "PDF",
   Peak: "峰值",
   "plan +": "套餐 +",
-  "pnpm everyapp secret set DATAFORSEO_API_KEY":
-    "pnpm everyapp secret set DATAFORSEO_API_KEY",
   "Press Enter to use": "按 Enter 使用",
   "Press Return to use": "按 Return 使用",
   "Previous slide": "上一张幻灯片",
@@ -656,7 +651,7 @@ export const workspaceMessages: Record<string, string> = {
   "The business": "商家",
   "The report and any public link to it are gone for good. This cannot be undone.":
     "报告及其所有公开链接将永久消失。此操作无法撤销。",
-  "The security check couldn&rsquo;t load. Allow challenges.cloudflare.com in your browser or ad blocker, then reload the page.":
+  "The security check couldn’t load. Allow challenges.cloudflare.com in your browser or ad blocker, then reload the page.":
     "安全检查未能加载。请在浏览器或广告拦截器中允许 challenges.cloudflare.com，然后刷新页面。",
   "Their link stops working. You can invite them again any time.":
     "他们的链接将失效。你可以随时再次邀请。",
@@ -689,7 +684,7 @@ export const workspaceMessages: Record<string, string> = {
   "URLs, one per line": "网址，每行一个",
   "Usage credits until": "用量积分有效期至",
   USD: "USD",
-  "Variables &amp; Secrets": "变量和密钥",
+  "Variables & Secrets": "变量和密钥",
   "View plan": "查看套餐",
   "View your SEO Wrapped": "查看你的 SEO Wrapped",
   "We couldn't load your invoices. Please try again.":
@@ -706,7 +701,7 @@ export const workspaceMessages: Record<string, string> = {
   "We’ll start checking for “": "我们会开始检查“",
   "We’ll use the competitors already saved in your project context.":
     "我们会使用项目背景信息中已保存的竞争对手。",
-  "We&rsquo;ve updated our": "我们已更新我们的",
+  "We’ve updated our": "我们已更新我们的",
   Website: "网站",
   "Website URL": "网站网址",
   "What would you like to improve?": "你想改进什么？",
@@ -717,28 +712,27 @@ export const workspaceMessages: Record<string, string> = {
   "when top-ups drop to $": "当充值余额降至 $ 时",
   "Why they matter": "为什么重要",
   "Worked for": "工作耗时",
-  "Workers &amp; Pages": "Workers 和 Pages",
+  "Workers & Pages": "Workers 和 Pages",
   Working: "正在工作",
-  "wp-config.php": "wp-config.php",
   "You can change these anytime in Settings. See our":
     "你可以随时在设置中更改这些。查看我们的",
   "You can edit your": "你可以编辑你的",
   "You can't delete your account yet": "你暂时无法删除账户",
-  "You&apos;ll be signed out now, and any paid plan and auto-reload on the workspaces deleted with your account are canceled. This can&apos;t be undone after the deletion date.":
+  "You'll be signed out now, and any paid plan and auto-reload on the workspaces deleted with your account are canceled. This can't be undone after the deletion date.":
     "你现在将被退出登录，随账户删除的工作区上的付费套餐和自动充值将被取消。删除日期后无法撤销。",
-  "You&rsquo;re out of credits and auto-reload couldn&rsquo;t buy more.":
+  "You’re out of credits and auto-reload couldn’t buy more.":
     "你的积分已用完，自动充值也未能购买更多。",
-  "You&rsquo;re out of credits and auto-reload couldn&rsquo;t charge your card.":
+  "You’re out of credits and auto-reload couldn’t charge your card.":
     "你的积分已用完，自动充值也未能从你的银行卡扣款。",
-  "You&rsquo;re out of credits. Auto-reload is adding $":
+  "You’re out of credits. Auto-reload is adding $":
     "你的积分已用完。自动充值正在添加 $",
-  "You&rsquo;re running low on credits.": "你的积分快用完了。",
-  "You&rsquo;ve hit your $": "你已达到 $",
-  "You&rsquo;ve used this month&rsquo;s credits.": "你已用完本月积分。",
+  "You’re running low on credits.": "你的积分快用完了。",
+  "You’ve hit your $": "你已达到 $",
+  "You’ve used this month’s credits.": "你已用完本月积分。",
   Your: "你的",
   "Your agent follows a template when you name it, or ask for the kind of report it describes.":
     "当你说出模板名称，或要求生成该模板描述的某类报告时，智能体会遵循它。",
-  "Your free credits don&rsquo;t refill.": "你的免费积分不会补充。",
+  "Your free credits don’t refill.": "你的免费积分不会补充。",
   "Your organization hit its monthly auto-reload budget, so credits are paused":
     "你的组织已达到每月自动充值预算，因此积分已暂停",
   "Your plan starts over today. Credits you haven’t used carry over until it renews.":
@@ -841,7 +835,6 @@ export const workspaceMessages: Record<string, string> = {
     "你的积分已用完，自动充值也未能购买更多。请购买积分以继续。",
   "You're out of credits and auto-reload couldn't charge your card. Update your card to keep going.":
     "你的积分已用完，自动充值也未能从银行卡扣款。请更新银行卡以继续。",
-  "You’re running low on credits.": "你的积分即将用完。",
   "Your account can't be deleted yet. Click Delete account again to see why.":
     "你的账户暂时无法删除。请再次点击“删除账户”查看原因。",
   "Your account is already scheduled for deletion.": "你的账户已计划删除。",
@@ -926,7 +919,7 @@ export const workspaceMessages: Record<string, string> = {
   "Who gets cited": "谁被引用",
   "You don't have access to any projects in this organization. Ask an admin to add you to one.":
     "你无权访问此组织中的任何项目。请联系管理员将你添加到项目中。",
-  "You&rsquo;re invited": "你收到了邀请",
+  "You’re invited": "你收到了邀请",
 
   // Synced after upstream v0.1.37 (UI help and labels)
   "· Generative AI": "· 生成式人工智能",
@@ -937,7 +930,7 @@ export const workspaceMessages: Record<string, string> = {
   "Agent used": "使用代理",
   "AI enablement: hands-on help setting up agents and workflows for your team":
     "AI 支持：亲自帮助你的团队设置代理和工作流程",
-  "AI visibility, prompt research, and tracking": "AI 可见性、及时研究和跟踪",
+  "AI visibility, prompt research, and tracking": "AI 可见性、及时研究和追踪",
   "Anyone with the link can read it. No sign-in needed.":
     "知道链接的任何人都可以阅读它。无需登录。",
   ArrowLeft: "向左箭头",
@@ -946,8 +939,8 @@ export const workspaceMessages: Record<string, string> = {
     "向工作区管理员请求访问该项目的权限。",
   "Ask for a plan": "询问计划",
   "Attach the downloaded slide": "附上下载的幻灯片",
-  "Auto-reload is off": "自动重新加载已关闭",
-  "Auto-reload is on": "自动重新加载已开启",
+  "Auto-reload is off": "自动充值已关闭",
+  "Auto-reload is on": "自动充值已开启",
   "Base Plan": "基本计划",
   "Buy more credits below.": "在下面购买更多积分。",
   "Check connection": "检查连接",
@@ -968,7 +961,7 @@ export const workspaceMessages: Record<string, string> = {
   "Copying the slide…": "复制幻灯片...",
   "Could not read the OpenSEO result.": "无法读取 OpenSEO 结果。",
   "Could not refresh Search Console data.": "无法刷新 Search Console 数据。",
-  "Could not save keywords.": "无法保存关键字。",
+  "Could not save keywords.": "无法保存关键词。",
   "Couldn’t load projects": "无法加载项目",
   "Couldn’t load Search Console data": "无法加载 Search Console 数据",
   "Couldn’t load this report. Refresh to try again.":
@@ -984,13 +977,11 @@ export const workspaceMessages: Record<string, string> = {
   "Failed to remove the member": "删除会员失败",
   "Finding competitors": "寻找竞争对手",
   "Free Google Search Console data": "免费 Google Search Console 数据",
-  "Google started showing you": "谷歌开始向你展示",
+  "Google started showing you": "Google开始向你展示",
   "Help me research Google search results for this OpenSEO project. Ask me which keyword and market to use first.":
-    "帮助我研究此 OpenSEO 项目的 Google 搜索结果。问我首先使用哪个关键字和市场。",
+    "帮助我研究此 OpenSEO 项目的 Google 搜索结果。问我首先使用哪个关键词和市场。",
   Helpful: "有帮助",
   "Here’s where things stand": "事情是这样的",
-  "input, textarea, select, [contenteditable]":
-    "输入、文本区域、选择、[内容可编辑]",
   "Invitation canceled": "邀请已取消",
   "Invitation limit reached for today. Try again tomorrow.":
     "今天的邀请人数已达到上限。明天再试一次。",
@@ -999,14 +990,14 @@ export const workspaceMessages: Record<string, string> = {
   "Invitation resent": "邀请已重新发送",
   "Invitation sent": "邀请已发送",
   "Keyword research, backlinks, rank tracking, and site audits":
-    "关键词研究、反向链接、排名跟踪和网站审核",
+    "关键词研究、外链、排名追踪和网站审计",
   "Load earlier results": "加载较早的结果",
   "Matching messages": "匹配消息",
   "Max Plan": "最大计划",
   "Member removed": "会员已删除",
   "my site": "我的网站",
   "Newer messages": "较新的消息",
-  "No keywords match these tags": "没有关键字与这些标签匹配",
+  "No keywords match these tags": "没有关键词与这些标签匹配",
   "No matches so far": "目前还没有比赛",
   "No matching messages": "没有匹配的消息",
   "No messages yet": "还没有消息",
@@ -1017,13 +1008,13 @@ export const workspaceMessages: Record<string, string> = {
   "No rows match this filter.": "没有行与此过滤器匹配。",
   "No Search Console rows in this scope. Try another range or view.":
     "此范围内没有 Search Console 行。尝试另一个范围或视图。",
-  "No tracked prompts yet": "尚无跟踪提示",
+  "No tracked prompts yet": "尚无追踪提示",
   "Not an owner or admin? Send this page to one.":
     "不是所有者或管理员？将此页发送给其中之一。",
   "Not helpful": "没有帮助",
   "Notifications, unread updates": "通知、未读更新",
   "Opening ChatGPT...": "正在打开 ChatGPT...",
-  "Opening Google...": "打开谷歌...",
+  "Opening Google...": "打开Google...",
   "Opening Stripe...": "打开条纹...",
   "OpenSEO returned an invalid link.": "OpenSEO 返回了无效链接。",
   "Paste the slide into your post": "将幻灯片粘贴到你的帖子中",
@@ -1057,7 +1048,6 @@ export const workspaceMessages: Record<string, string> = {
   "Slide copied": "复制幻灯片",
   "Slide downloaded": "幻灯片已下载",
   "Slide shared": "幻灯片共享",
-  "slide.png": "幻灯片.png",
   "Tab is missing a research request": "选项卡缺少研究请求",
   "the agent": "代理人",
   "The agent isn’t available for this workspace right now.":
@@ -1079,7 +1069,7 @@ export const workspaceMessages: Record<string, string> = {
   "This self-hosted OpenSEO instance needs Google OAuth configuration before you can connect a property.":
     "此自托管 OpenSEO 实例需要 Google OAuth 配置，然后才能连接属性。",
   "Turn on": "打开",
-  "Turn on auto-reload": "开启自动重新加载",
+  "Turn on auto-reload": "开启自动充值",
   "two weeks": "两周",
   "Update your card so it works the next time you run low.":
     "更新你的卡，以便下次电量不足时可以使用。",
@@ -1089,7 +1079,7 @@ export const workspaceMessages: Record<string, string> = {
     "使用此 Search Console 选择来建议要改进的页面以及具体的后续步骤。在提出修改建议之前先阅读该页面；不要更改网站。",
   "We couldn't record your acceptance.": "我们无法记录你的接受情况。",
   "We couldn't save auto-reload. Please try again.":
-    "我们无法保存自动重新加载。请再试一次。",
+    "我们无法保存自动充值。请再试一次。",
   "We couldn't save your currency.": "我们无法保存你的货币。",
   "We couldn't save your distance unit.": "我们无法保存你的距离单位。",
   "We couldn't save your email choice. You can change it in Settings.":

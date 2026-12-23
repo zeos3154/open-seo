@@ -1,3 +1,5 @@
+import { translateCurrent } from "@/client/lib/i18n";
+import { dateFormat } from "@/client/lib/intl";
 import type { KeywordIntent } from "@/types/keywords";
 import type { GetSavedKeywordsInput } from "@/types/schemas/keywords";
 
@@ -33,21 +35,14 @@ export function toKeywordIntent(value: string | null): KeywordIntent {
   }
 }
 
-const dayFormat = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-});
-const dayYearFormat = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-});
-
 /** "Today", "Nov 3", or "Nov 3, 2025" outside this year. */
 export function formatFetchedDate(value: string, now = new Date()) {
   const date = new Date(value);
-  if (date.toDateString() === now.toDateString()) return "Today";
-  return date.getFullYear() === now.getFullYear()
-    ? dayFormat.format(date)
-    : dayYearFormat.format(date);
+  if (date.toDateString() === now.toDateString())
+    return translateCurrent("Today");
+  if (date.getFullYear() === now.getFullYear())
+    return dateFormat({ month: "short", day: "numeric" }).format(date);
+  return dateFormat({ month: "short", day: "numeric", year: "numeric" }).format(
+    date,
+  );
 }

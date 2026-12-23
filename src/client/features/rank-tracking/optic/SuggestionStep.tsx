@@ -1,3 +1,4 @@
+import { collator as makeCollator } from "@/client/lib/intl";
 import { useT } from "@/client/lib/i18n";
 import { sort as sortBy } from "remeda";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -33,7 +34,7 @@ const PRE_SELECT_COUNT = 20;
 
 function sortSuggestions(rows: Suggestion[], sort: GridSort) {
   const sign = sort.dir === "asc" ? 1 : -1;
-  const collator = new Intl.Collator("en", { numeric: true });
+  const collator = makeCollator({ numeric: true });
   const value = (row: Suggestion) =>
     sort.field === "position"
       ? row.position
@@ -270,7 +271,7 @@ export function SuggestionStep({
           {
             arg0: domain,
             arg1: fmtInt(data.length),
-            arg2: data.length === 1 ? "keyword" : "keywords",
+            arg2: t(data.length === 1 ? "keyword" : "keywords"),
             arg3: Math.min(PRE_SELECT_COUNT, data.length),
           },
         )}

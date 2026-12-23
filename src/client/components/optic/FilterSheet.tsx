@@ -170,11 +170,12 @@ export function FilterActions({
 }) {
   const t = useT();
   function resultLabel() {
-    const many = typeof noun === "string" ? noun : noun.many;
+    const many = typeof noun === "string" ? t(noun) : t(noun.many);
     if (shown == null) return pendingLabel ?? t("Show {arg0}", { arg0: many });
     if (shown === 0) return t("No {arg0} match", { arg0: many });
     if (shown === total) {
-      const label = shown === 1 && typeof noun !== "string" ? noun.one : many;
+      const label =
+        shown === 1 && typeof noun !== "string" ? t(noun.one) : many;
       return t("Show all {arg0} {arg1}", { arg0: fmtInt(shown), arg1: label });
     }
     return t("Show {arg0} of {arg1} {arg2}", {

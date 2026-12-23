@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { useT, currentLocale } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { getAuditCapabilities } from "@/serverFunctions/audit";
 import { parseDbTimestamp } from "@/client/lib/db-timestamp";
@@ -20,7 +20,7 @@ export function extractHostname(url: string): string {
 }
 
 export function formatStartedAt(dateStr: string): string {
-  return parseDbTimestamp(dateStr).toLocaleString("en-US", {
+  return parseDbTimestamp(dateStr).toLocaleString(currentLocale(), {
     month: "short",
     day: "numeric",
     hour: "numeric",

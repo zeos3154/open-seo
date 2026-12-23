@@ -1,4 +1,4 @@
-import { translateCurrent, useT } from "@/client/lib/i18n";
+import { translateCurrent, useT, currentLocale } from "@/client/lib/i18n";
 import { formatNextCheck } from "../scheduleTime";
 import { formatRankCheckCost, scheduleLabel } from "@/shared/rank-tracking";
 import { useMemo, useState, type ReactNode } from "react";
@@ -221,12 +221,14 @@ function TrackerMeta({
             )
       }
     >
-      {devicesLabel(config.devices)}
+      {t(devicesLabel(config.devices))}
     </span>,
     <span key="schedule">
       {config.scheduleInterval === "manual"
         ? t("Checked by hand")
-        : t("{arg0} checks", { arg0: scheduleLabel(config.scheduleInterval) })}
+        : t("{arg0} checks", {
+            arg0: t(scheduleLabel(config.scheduleInterval)),
+          })}
     </span>,
     <span key="depth">
       {t("Top")} {config.serpDepth} {t("results")}
@@ -316,12 +318,12 @@ function TrendSection({ trendOptions }: { trendOptions: TrendOptions }) {
             <span className="o-hint">
               {plural(points.length, "check")} ·{" "}
               <span className="whitespace-nowrap">
-                {new Date(first.checkedAt).toLocaleDateString("en-US", {
+                {new Date(first.checkedAt).toLocaleDateString(currentLocale(), {
                   month: "short",
                   day: "numeric",
                 })}{" "}
                 –{" "}
-                {new Date(last.checkedAt).toLocaleDateString("en-US", {
+                {new Date(last.checkedAt).toLocaleDateString(currentLocale(), {
                   month: "short",
                   day: "numeric",
                 })}

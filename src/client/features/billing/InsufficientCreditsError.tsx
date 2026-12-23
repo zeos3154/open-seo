@@ -80,7 +80,10 @@ function useCreditsOffer(surface: "card" | "button") {
       </Link>
     );
   } else if (isFreePlan) {
-    message = `You don't have enough credits for this. Upgrade to get $${BASE_PLAN_OFFER.monthlyCreditsUsd} of credits every month.`;
+    message = t(
+      "You don't have enough credits for this. Upgrade to get ${arg0} of credits every month.",
+      { arg0: BASE_PLAN_OFFER.monthlyCreditsUsd },
+    );
     action = (
       <Link
         to={SUBSCRIBE_ROUTE}
@@ -94,7 +97,10 @@ function useCreditsOffer(surface: "card" | "button") {
     // The refused call is what told Autumn to reload; the credits are coming.
     // A balance that is not out means this is an old refusal (a scheduled
     // run's stored skip reason), so it gets the general copy below.
-    message = `You're out of credits. Auto-reload is adding $${autoReload.amountUsd} now, so try again in a moment.`;
+    message = t(
+      "You're out of credits. Auto-reload is adding ${arg0} now, so try again in a moment.",
+      { arg0: autoReload.amountUsd },
+    );
     action = (
       <Link to={BILLING_ROUTE} className={CREDITS_BUTTON}>
         {t("Go to Billing")}
@@ -120,7 +126,15 @@ function useCreditsOffer(surface: "card" | "button") {
     );
   } else if (autoReloadState === "budget_spent" && autoReload) {
     // Buying credits would not help: the budget counts those too.
-    message = `You've hit your $${autoReload.monthlyLimitUsd} monthly auto-reload budget, so credits are paused${refillDate ? ` until ${refillDate}` : ""}. Raise it to keep going.`;
+    message = refillDate
+      ? t(
+          "You've hit your ${arg0} monthly auto-reload budget, so credits are paused until {arg1}. Raise it to keep going.",
+          { arg0: autoReload.monthlyLimitUsd, arg1: refillDate },
+        )
+      : t(
+          "You've hit your ${arg0} monthly auto-reload budget, so credits are paused. Raise it to keep going.",
+          { arg0: autoReload.monthlyLimitUsd },
+        );
     action = (
       <Link to={BILLING_ROUTE} className={CREDITS_BUTTON}>
         {t("Raise budget")}
@@ -128,7 +142,10 @@ function useCreditsOffer(surface: "card" | "button") {
     );
   } else {
     message = refillDate
-      ? `You don't have enough credits for this. Buy more, or wait for your monthly refill on ${refillDate}. Auto-reload can buy them for you next time.`
+      ? t(
+          "You don't have enough credits for this. Buy more, or wait for your monthly refill on {arg0}. Auto-reload can buy them for you next time.",
+          { arg0: refillDate },
+        )
       : t(
           "You don't have enough credits for this. Buy more to keep going. Auto-reload can buy them for you next time.",
         );

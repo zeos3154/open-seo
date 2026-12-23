@@ -53,7 +53,7 @@ export function SerpWidget({
   return (
     <section className="space-y-3">
       <div>
-        <h1 className="text-2xl font-semibold">Google Search Results</h1>
+        <h1 className="text-2xl font-semibold">{t("Google Search Results")}</h1>
         <p className="text-sm text-muted-foreground">
           {t("See who ranks and compare the pages behind a keyword.")}
         </p>
@@ -153,7 +153,9 @@ export function SerpWidget({
                       <TableCell>
                         <Checkbox
                           checked={selected.has(item.index)}
-                          aria-label={`Select ${item.title ?? item.type ?? "result"}`}
+                          aria-label={t("Select {arg0}", {
+                            arg0: item.title ?? item.type ?? t("result"),
+                          })}
                           onCheckedChange={(checked) =>
                             setSelected((current) => {
                               const next = new Set(current);
@@ -238,7 +240,9 @@ export function SerpWidget({
               >
                 <ChatCenteredIcon />
                 {host.conversation?.clientName
-                  ? `Compare in ${host.conversation.clientName}`
+                  ? t("Compare in {arg0}", {
+                      arg0: host.conversation.clientName,
+                    })
                   : t("Compare")}
               </Button>
             </div>

@@ -48,7 +48,7 @@ function WidgetBody({ host }: { host: WidgetHost }) {
       {!snapshot && !host.error ? (
         <div role="status" aria-busy="true" className="space-y-3">
           <span className="text-sm text-muted-foreground">
-            Loading OpenSEO results…
+            {t("Loading OpenSEO results…")}
           </span>
           <Skeleton className="h-10" />
           <Skeleton className="h-24" />
@@ -77,6 +77,7 @@ function WidgetBody({ host }: { host: WidgetHost }) {
 
 /** Inside an MCP client's conversation. */
 function McpWidget() {
+  const t = useT();
   const host = useMcpHost();
   const meta = mcpMetaOutputSchema.safeParse(host.snapshot?.data.meta);
   const appUrl = safeHttpUrl(meta.success ? meta.data.url : undefined);
@@ -90,7 +91,7 @@ function McpWidget() {
             disabled={!host.isConnected || host.busy}
             onClick={() => host.open(appUrl)}
           >
-            Open in OpenSEO
+            {t("Open in OpenSEO")}
             <ArrowSquareOutIcon />
           </Button>
         )}

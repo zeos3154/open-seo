@@ -271,7 +271,7 @@ function PromptTrackingContent({
                 >
                   {t("Use Run now to ask")} {engineList(state)} {t("your")}{" "}
                   {activePrompts.length}{" "}
-                  {activePrompts.length === 1 ? t("prompt") : "prompts"}{" "}
+                  {t(activePrompts.length === 1 ? "prompt" : "prompts")}{" "}
                   {t(
                     "and see which answers name or cite you. Tracking settings can run them on a schedule.",
                   )}

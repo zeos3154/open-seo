@@ -136,7 +136,7 @@ export function PromptsView({
           {shownCount < prompts.length
             ? t("{arg0} of", { arg0: shownCount })
             : ""}
-          {prompts.length} {prompts.length === 1 ? t("prompt") : "prompts"}
+          {prompts.length} {t(prompts.length === 1 ? "prompt" : "prompts")}
           {collecting
             ? t("· collecting the latest answers")
             : currentRun

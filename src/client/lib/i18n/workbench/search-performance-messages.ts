@@ -199,12 +199,12 @@ export const searchPerformanceMessages: Record<string, string> = {
     "glp:gp gmb:gm gnb:gw gnq:gq grc:gr grd:gd grl:gl gtm:gt guf:gf 口香糖:gu 家伙:gy hkg:hk hmd:hm hnd:hn hrv:hr hti:ht hun:hu",
   "Google hasn't reported clicks or impressions from Google AI search features for this property in these dates. Data starts May 18, 2026.":
     "Google 尚未报告这些日期内该资源的 Google AI 搜索功能的点击次数或展示次数。数据始于 2026 年 5 月 18 日。",
-  "Google News": "谷歌新闻",
+  "Google News": "Google新闻",
   "idn:id imn:im ind:in iot:io irl:ie irn:ir irq:iq isl:is isr:il ita:it jam:jm jey:je jor:jo jpn:jp kaz:kz ken:ke kgz:kg":
     "idn:id imn:im ind:in iot:io irl:ie irn:ir irq:iq isl:is isr:il ita:it jam:jm jey:je jor:jo jpn:jp kaz:kz ken:ke kgz:kg",
   "khm:kh kir:ki kna:kn kor:kr kwt:kw lao:la lbn:lb lbr:lr lby:ly lca:lc lie:li lka:lk lso:ls ltu:lt lux:lu lva:lv mac:mo":
     "khm:kh kir:ki kna:kn kor:kr kwt:kw lao:la lbn:lb lbr:lr lby:ly lca:lc lie:li lka:lk lso:ls ltu:lt lux:lu lva:lv mac:mo",
-  "Loading rank trackers…": "正在加载排名跟踪器...",
+  "Loading rank trackers…": "正在加载排名追踪器...",
   "Lost clicks": "点击次数丢失",
   "maf:mf mar:ma mco:mc mda:md mdg:mg mdv:mv mex:mx mhl:mh mkd:mk mli:ml mlt:mt mmr:mm mne:me mng:mn mnp:mp moz:mz mrt:mr":
     "maf:mf mar:ma mco:mc mda:md mdg:mg mdv:mv mex:mx mhl:mh mkd:mk mli:ml mlt:mt mmr:mm mne:me mng:mn mnp:mp moz:mz mrt:mr",
@@ -223,7 +223,7 @@ export const searchPerformanceMessages: Record<string, string> = {
   "reu:re rou:ro rus:ru rwa:rw sau:sa sdn:sd sen:sn sgp:sg sgs:gs shn:sh sjm:sj slb:sb sle:sl slv:sv smr:sm som:so spm:pm":
     "reu:re rou:ro rus:ru rwa:rw sau:sa sdn:sd sen:sn sgp:sg sgs:gs shn:sh sjm:sj slb:sb sle:sl slv:sv smr:sm som:so spm:pm",
   Same: "一样",
-  "Set up rank tracking first": "首先设置排名跟踪",
+  "Set up rank tracking first": "首先设置排名追踪",
   "srb:rs ssd:ss stp:st sur:sr svk:sk svn:si swe:se swz:sz sxm:sx syc:sc syr:sy tca:tc tcd:td tgo:tg tha:th tjk:tj tkl:tk":
     "srb:rs ssd:ss stp:st sur:sr svk:sk svn:si swe:se swz:sz sxm:sx syc:sc syr:sy tca:tc tcd:td tgo:tg tha:th tjk:tj tkl:tk",
   "tkm:tm tls:tl ton:to tto:tt tun:tn tur:tr tuv:tv twn:tw tza:tz uga:ug ukr:ua umi:um ury:uy usa:us uzb:uz vat:va vct:vc":

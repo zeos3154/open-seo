@@ -222,8 +222,9 @@ export function ListingLookup({
         <p className="o-notice o-ls-strip">
           <MagnifyingGlassMinusIcon aria-hidden />
           <span>
-            No Google Maps listing found. Check that the name matches the
-            listing and the city is right.
+            {t(
+              "No Google Maps listing found. Check that the name matches the listing and the city is right.",
+            )}
           </span>
         </p>
       ) : null}

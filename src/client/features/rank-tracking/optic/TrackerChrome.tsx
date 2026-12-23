@@ -247,8 +247,8 @@ export function ControlBar({
               {run.status === "pending"
                 ? t("Preparing the check")
                 : t("Checking {arg0} {arg1}", {
-                    arg0: run.keywordsTotal || "the",
-                    arg1: run.keywordsTotal === 1 ? "keyword" : "keywords",
+                    arg0: run.keywordsTotal || t("the"),
+                    arg1: t(run.keywordsTotal === 1 ? "keyword" : "keywords"),
                   })}
             </span>
             {run.status === "running" ? (
@@ -264,7 +264,7 @@ export function ControlBar({
             </span>
             {config.scheduleInterval !== "manual" && config.nextCheckAt ? (
               <span className="rt-run-next">
-                · {queued ? t("queued since") : "next"}{" "}
+                · {queued ? t("queued since") : t("next")}{" "}
                 {formatNextCheck(config.nextCheckAt)}
               </span>
             ) : null}

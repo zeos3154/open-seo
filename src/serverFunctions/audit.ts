@@ -24,6 +24,14 @@ import {
   saveAuditScheduleSchema,
 } from "@/types/schemas/audit";
 
+function shouldUseAuditE2eFixtures() {
+  return import.meta.env.VITE_E2E_AUDIT_FIXTURES === "1";
+}
+
+async function getAuditE2eFixtures() {
+  return import("../../tests/fixtures/audit-fixtures");
+}
+
 export const startAudit = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)
   .validator(startAuditSchema)
@@ -80,6 +88,10 @@ export const getAuditStatus = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)
   .validator(getAuditStatusSchema)
   .handler(async ({ data, context }) => {
+    if (shouldUseAuditE2eFixtures()) {
+      const fixtures = await getAuditE2eFixtures();
+      return fixtures.getFixtureAuditStatus();
+    }
     return AuditService.getStatus(data.auditId, context.projectId);
   });
 
@@ -87,6 +99,10 @@ export const getAuditSummary = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)
   .validator(getAuditSummarySchema)
   .handler(async ({ data, context }) => {
+    if (shouldUseAuditE2eFixtures()) {
+      const fixtures = await getAuditE2eFixtures();
+      return fixtures.getFixtureAuditSummary();
+    }
     return AuditResultsService.getSummary(data.auditId, context.projectId);
   });
 
@@ -95,6 +111,10 @@ export const getAuditPages = createServerFn({ method: "POST" })
   .validator(getAuditPagesSchema)
   .handler(async ({ data, context }) => {
     const { projectId: _projectId, ...input } = data;
+    if (shouldUseAuditE2eFixtures()) {
+      const fixtures = await getAuditE2eFixtures();
+      return fixtures.getFixtureAuditPages(input);
+    }
     return AuditResultsService.getPages(input, context.projectId);
   });
 
@@ -103,6 +123,10 @@ export const getAuditIssues = createServerFn({ method: "POST" })
   .validator(getAuditIssuesSchema)
   .handler(async ({ data, context }) => {
     const { projectId: _projectId, ...input } = data;
+    if (shouldUseAuditE2eFixtures()) {
+      const fixtures = await getAuditE2eFixtures();
+      return fixtures.getFixtureAuditIssues(input);
+    }
     return AuditResultsService.getIssues(input, context.projectId);
   });
 
@@ -110,6 +134,10 @@ export const getAuditHistory = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)
   .validator(getAuditHistorySchema)
   .handler(async ({ context }) => {
+    if (shouldUseAuditE2eFixtures()) {
+      const fixtures = await getAuditE2eFixtures();
+      return fixtures.getFixtureAuditHistory();
+    }
     return AuditService.getHistory(context.projectId);
   });
 
@@ -134,17 +162,28 @@ export const deleteAudit = createServerFn({ method: "POST" })
 export const getAuditCapabilities = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)
   .validator(getAuditHistorySchema)
-  .handler(async () => ({
-    canRenderJavaScript: await isAuditRenderingAllowed(),
-    // Saving and replaying Shopify crawler access needs the optional
-    // CRAWLER_ACCESS_SECRET.
-    canStoreCrawlerAccess: await CrawlerCredentialService.hasEncryptionKey(),
-  }));
+  .handler(async () => {
+    if (shouldUseAuditE2eFixtures()) {
+      return { canRenderJavaScript: false, canStoreCrawlerAccess: false };
+    }
+    return {
+      canRenderJavaScript: await isAuditRenderingAllowed(),
+      // Saving and replaying Shopify crawler access needs the optional
+      // CRAWLER_ACCESS_SECRET.
+      canStoreCrawlerAccess: await CrawlerCredentialService.hasEncryptionKey(),
+    };
+  });
 
 export const getAuditSchedule = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)
   .validator(getAuditHistorySchema)
-  .handler(({ context }) => getSchedule(context, context.project.domain));
+  .handler(async ({ context }) => {
+    if (shouldUseAuditE2eFixtures()) {
+      const fixtures = await getAuditE2eFixtures();
+      return fixtures.getFixtureAuditSchedule();
+    }
+    return getSchedule(context, context.project.domain);
+  });
 
 export const saveAuditSchedule = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)

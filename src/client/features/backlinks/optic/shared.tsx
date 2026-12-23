@@ -24,7 +24,14 @@ export const ROW_NOUN: Record<
       return translateCurrent("linking domains");
     },
   },
-  allLinks: { one: "link", many: "links" },
+  allLinks: {
+    get one() {
+      return translateCurrent("Link");
+    },
+    get many() {
+      return translateCurrent("Links");
+    },
+  },
   domains: {
     get one() {
       return translateCurrent("referring domain");
@@ -34,9 +41,11 @@ export const ROW_NOUN: Record<
     },
   },
   pages: {
-    one: "page",
+    get one() {
+      return translateCurrent("Page");
+    },
     get many() {
-      return translateCurrent("pages");
+      return translateCurrent("Pages");
     },
   },
 };

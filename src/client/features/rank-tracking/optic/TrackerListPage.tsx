@@ -2,7 +2,6 @@ import { useT } from "@/client/lib/i18n";
 import { Tool } from "@/client/navigation/items";
 import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { rankSummariesQueryOptions } from "@/client/features/rank-tracking/queries";
-import { plural } from "./positions";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -137,7 +136,9 @@ export function TrackerListPage({
       head={
         <ToolPageHead
           tool={Tool.RankTracking}
-          description="Where your site ranks on Google for the keywords you choose, checked on a schedule."
+          description={t(
+            "Where your site ranks on Google for the keywords you choose, checked on a schedule.",
+          )}
           actions={
             isEmpty ? null : (
               <button
@@ -164,10 +165,13 @@ export function TrackerListPage({
         <Notice
           tone="warn"
           icon={WarningIcon}
-          title={t("{arg0} {arg1} skipped.", {
-            arg0: plural(planSkips, t("scheduled check")),
-            arg1: planSkips === 1 ? "was" : "were",
-          })}
+          title={
+            planSkips === 1
+              ? t("1 scheduled check was skipped.")
+              : t("{count} scheduled checks were skipped.", {
+                  count: planSkips,
+                })
+          }
           action={
             <Link
               className="o-btn o-btn-secondary o-sm"

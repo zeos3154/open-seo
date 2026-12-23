@@ -262,7 +262,7 @@ export function ProjectPicker({
     return (
       <>
         <p className="o-ws-gcard-desc">
-          {t("This key can&rsquo;t see any PostHog projects.")}
+          {t("This key can’t see any PostHog projects.")}
         </p>
         <div className="o-an-form-actions">
           <Btn onClick={onBack}>{t("Back")}</Btn>

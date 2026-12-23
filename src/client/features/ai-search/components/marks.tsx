@@ -1,3 +1,4 @@
+import { relativeTimeFormat } from "@/client/lib/intl";
 import { translateCurrent } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { Switch } from "@/client/components/optic";
@@ -16,20 +17,17 @@ export function ModelIcon({ k }: { k: keyof typeof ENGINES }) {
   return <EngineIcon engine={ENGINES[k]} className="pe-model-ic" aria-hidden />;
 }
 
-const relative = new Intl.RelativeTimeFormat("en", {
-  numeric: "auto",
-  style: "short",
-});
+const relative = () => relativeTimeFormat({ numeric: "auto", style: "short" });
 
 /** "5 min. ago", "3 hr. ago", "yesterday". */
 export function ago(timestamp: number) {
   if (Number.isNaN(timestamp)) return "";
   const minutes = Math.round((timestamp - Date.now()) / 60_000);
   if (Math.abs(minutes) < 1) return translateCurrent("just now");
-  if (Math.abs(minutes) < 60) return relative.format(minutes, "minute");
+  if (Math.abs(minutes) < 60) return relative().format(minutes, "minute");
   const hours = Math.round(minutes / 60);
-  if (Math.abs(hours) < 24) return relative.format(hours, "hour");
-  return relative.format(Math.round(hours / 24), "day");
+  if (Math.abs(hours) < 24) return relative().format(hours, "hour");
+  return relative().format(Math.round(hours / 24), "day");
 }
 
 /** A setting with its explanation on the left and a switch on the right. */

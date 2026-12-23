@@ -30,7 +30,7 @@ export function CrawlerAccessSetupHint() {
       <>
         {t("An admin sets")} <code>CRAWLER_ACCESS_SECRET</code> {t("with")}{" "}
         <code>
-          {t("pnpm everyapp secret set CRAWLER_ACCESS_SECRET --app openseo")}
+          pnpm everyapp secret set CRAWLER_ACCESS_SECRET --app openseo
         </code>
         .
       </>
@@ -114,8 +114,17 @@ export function CrawlerAccessForm({
             fields: {
               signatureInput:
                 problem.reason === "wrong_domain"
-                  ? `This signature was created for ${problem.signedHost}, not ${problem.host}. In Shopify admin, create a signature for ${problem.host}.`
-                  : `Shopify won't accept this signature for ${problem.host}. Check that you created it for ${problem.host} and copied both values in full.`,
+                  ? t(
+                      "This signature was created for {arg0}, not {arg1}. In Shopify admin, create a signature for {arg1}.",
+                      {
+                        arg0: problem.signedHost,
+                        arg1: problem.host,
+                      },
+                    )
+                  : t(
+                      "Shopify won't accept this signature for {arg0}. Check that you created it for {arg0} and copied both values in full.",
+                      { arg0: problem.host },
+                    ),
             },
           },
         });

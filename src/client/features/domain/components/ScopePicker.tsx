@@ -16,11 +16,6 @@ import {
   type ResearchScope,
 } from "@/shared/researchScope";
 
-const ITEMS = RESEARCH_SCOPES.map((scope) => ({
-  value: scope,
-  label: RESEARCH_SCOPE_LABELS[scope],
-}));
-
 /** One icon per scope, from the widest (every subdomain) to one page. */
 export const SCOPE_ICONS: Record<ResearchScope, typeof GlobeIcon> = {
   subdomains: StackIcon,
@@ -41,10 +36,14 @@ export function ScopePicker({
   onChange: (scope: ResearchScope) => void;
 }) {
   const t = useT();
+  const items = RESEARCH_SCOPES.map((scope) => ({
+    value: scope,
+    label: t(RESEARCH_SCOPE_LABELS[scope]),
+  }));
   const Icon = SCOPE_ICONS[value];
   return (
     <SelectPrimitive.Root
-      items={ITEMS}
+      items={items}
       value={value}
       onValueChange={(scope) => {
         if (scope != null) onChange(scope);
@@ -52,11 +51,13 @@ export function ScopePicker({
     >
       <SelectPrimitive.Trigger
         className="o-btn o-btn-quiet o-dom-scope"
-        aria-label={t("Scope: {arg0}", { arg0: RESEARCH_SCOPE_LABELS[value] })}
-        title={RESEARCH_SCOPE_DESCRIPTIONS[value]}
+        aria-label={t("Scope: {arg0}", {
+          arg0: t(RESEARCH_SCOPE_LABELS[value]),
+        })}
+        title={t(RESEARCH_SCOPE_DESCRIPTIONS[value])}
       >
         <Icon aria-hidden />
-        {RESEARCH_SCOPE_LABELS[value]}
+        {t(RESEARCH_SCOPE_LABELS[value])}
         <CaretDownIcon aria-hidden />
       </SelectPrimitive.Trigger>
       <SelectContent
@@ -71,8 +72,8 @@ export function ScopePicker({
             <SelectItem key={scope} value={scope}>
               <ItemIcon aria-hidden />
               <span className="o-dom-scope-text">
-                <b>{RESEARCH_SCOPE_LABELS[scope]}</b>
-                <small>{RESEARCH_SCOPE_DESCRIPTIONS[scope]}</small>
+                <b>{t(RESEARCH_SCOPE_LABELS[scope])}</b>
+                <small>{t(RESEARCH_SCOPE_DESCRIPTIONS[scope])}</small>
                 <code>{RESEARCH_SCOPE_EXAMPLES[scope]}</code>
               </span>
             </SelectItem>

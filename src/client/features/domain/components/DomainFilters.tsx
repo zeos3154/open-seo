@@ -296,7 +296,7 @@ function FilterSheet<T extends FilterValues>({
         {unapplied > 0 ? (
           <span className="o-dom-unapplied" aria-live="polite">
             {fmtInt(unapplied)} {t("unapplied")}{" "}
-            {unapplied === 1 ? t("change") : "changes"}
+            {unapplied === 1 ? t("change") : t("changes")}
           </span>
         ) : null}
         <button

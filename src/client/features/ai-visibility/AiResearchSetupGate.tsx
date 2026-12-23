@@ -179,7 +179,7 @@ export function AiResearchSetupGate({
         <WebsiteResearchProgress
           missingOverview={data.missingOverview}
           missingCompetitors={data.missingCompetitors}
-          note="You can leave the page."
+          note={t("You can leave the page.")}
         />
       </GateFrame>
     );

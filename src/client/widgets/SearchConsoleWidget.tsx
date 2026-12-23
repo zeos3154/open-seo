@@ -337,7 +337,7 @@ export function SearchConsoleWidget({
       )}
       {saved && (
         <p role="status" className="text-sm">
-          Keywords saved to OpenSEO.
+          {t("Keywords saved to OpenSEO.")}
         </p>
       )}
       {rows.length > 0 && conversation && (
@@ -362,7 +362,9 @@ export function SearchConsoleWidget({
         >
           <ChatCenteredIcon />
           {conversation.clientName
-            ? `Ask ${conversation.clientName} for a plan`
+            ? t("Ask {arg0} for a plan", {
+                arg0: conversation.clientName,
+              })
             : t("Ask for a plan")}
         </Button>
       )}

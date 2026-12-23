@@ -130,7 +130,7 @@ export const keywordResearchMessages: Record<string, string> = {
   "”. These are the closest related keywords.": "”。这些是最相关的关键词。",
   "Apply to your next search": "应用到下一次搜索",
   "Couldn't load suggestions": "无法加载建议",
-  "Export top results": "导出热门结果",
+  "Export top results": "导出前 10 名结果",
   "Filter keyword ideas": "筛选关键词创意",
   "Find keyword ideas, how often people search for them, and who ranks today.":
     "查找关键词创意、搜索频率以及当前排名者。",
@@ -170,7 +170,7 @@ export const keywordResearchMessages: Record<string, string> = {
   "Suggested for your site": "为你的网站推荐",
   "They go to Saved keywords in this project.":
     "它们会保存到此项目的“已保存关键词”中。",
-  "Top results": "热门结果",
+  "Top results": "前 10 名结果",
   "We couldn't find keyword ideas for “": "我们无法找到以下内容的关键词创意：“",
 
   // Synced after upstream v0.1.37
@@ -187,7 +187,7 @@ export const keywordResearchMessages: Record<string, string> = {
   "Keywords that contain your words": "包含你的词的关键词",
   "Phrase matches and category ideas, blended": "短语匹配和类别创意混合",
   "Searches Google shows as related": "Google 显示为相关搜索的搜索词",
-  "Show top results": "显示热门结果",
+  "Show top results": "显示前 10 名结果",
   "We couldn't generate suggestions. Check that your website loads, then try again.":
     "我们无法生成建议。请检查网站能否正常加载，然后重试。",
   "We read your site and suggest topics to research.":
@@ -198,24 +198,24 @@ export const keywordResearchMessages: Record<string, string> = {
 
   // Synced after upstream v0.1.37 (UI help and labels)
   "A keyword, or a pattern like best * tools":
-    "关键字或模式（例如 best * tools）",
-  "Checking local volume…": "检查本地音量...",
+    "关键词或模式（例如 best * tools）",
+  "Checking local volume…": "检查本地搜索量...",
   "Clear selection on this page": "清除此页面上的选择",
   "Fetching live search results. This can take up to a minute.":
     "获取实时搜索结果。这可能最多需要一分钟。",
   "Finding more ideas…": "寻找更多想法...",
   "Google reports one combined volume for similar keywords. This estimates each keyword's own. Uses 2× the credits.":
-    "谷歌报告了相似关键词的一份合并量。这会估计每个关键字自己的关键字。使用 2× 积分。",
+    "Google报告了相似关键词的一份合并量。这会估计每个关键词自己的关键词。使用 2× 积分。",
   "Google returned no organic results for this keyword.":
-    "Google 没有返回该关键字的有机结果。",
+    "Google 没有返回该关键词的自然结果。",
   "Keywords that share one reported volume sit under the first of them.":
     "共享一个报告量的关键词位于第一个关键词下方。",
-  "Missing keyword results": "缺少关键字结果",
-  "Monthly volume": "每月交易量",
+  "Missing keyword results": "缺少关键词结果",
+  "Monthly volume": "每月搜索量",
   "Not available for local results.": "不适用于本地结果。",
   "Paid-search competition from Google Ads, 0–1. Higher means more advertisers bidding.":
     "来自 Google Ads 的付费搜索竞争，0-1。越高意味着出价的广告商越多。",
-  "Pick a keyword to see who ranks for it.": "选择一个关键字来查看谁为其排名。",
+  "Pick a keyword to see who ranks for it.": "选择一个关键词来查看谁为其排名。",
   "Select all keywords on this page": "选择本页所有关键词",
   "SHA-256": "SHA-256",
   "This search didn't go through": "这次搜索没有通过",

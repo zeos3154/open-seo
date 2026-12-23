@@ -27,7 +27,7 @@ export async function renderSlidePng(slide: HTMLElement) {
  *  Safari). */
 export function canShareFiles() {
   if (typeof navigator === "undefined" || !navigator.canShare) return false;
-  const probe = new File([""], translateCurrent("slide.png"), {
+  const probe = new File([""], "slide.png", {
     type: "image/png",
   });
   return navigator.canShare({ files: [probe] });

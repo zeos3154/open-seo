@@ -287,7 +287,7 @@ export function GoogleConnectionCard({
       {connectionQuery.isSuccess && !needsGoogleOAuthSetup && !canManage ? (
         <p className="o-ws-gcard-hint">
           {t(
-            "Ask an organization owner or admin to change this project&rsquo;s connection.",
+            "Ask an organization owner or admin to change this project’s connection.",
           )}
         </p>
       ) : null}
@@ -301,8 +301,10 @@ export function GoogleConnectionCard({
       onClose={() => setConfirmingDisconnect(false)}
       onConfirm={() => disconnectMutation.mutate()}
     >
-      {t("This project stops showing")} {config.name} data. Your Google account
-      stays linked, so you can choose the property again any time.
+      {t("This project stops showing")} {config.name}{" "}
+      {t(
+        "data. Your Google account stays linked, so you can choose the property again any time.",
+      )}
     </ConfirmAction>
   ) : null;
   if (bare)

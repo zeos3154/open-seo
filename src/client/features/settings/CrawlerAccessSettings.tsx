@@ -1,4 +1,4 @@
-import { translateCurrent, useT } from "@/client/lib/i18n";
+import { translateCurrent, useT, currentLocale } from "@/client/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -20,7 +20,8 @@ import {
 import { isCrawlerAccessExpired } from "@/shared/crawler-access";
 import { LoadError, Section } from "./optic/layout";
 
-const formatDate = (value: string) => new Date(value).toLocaleDateString();
+const formatDate = (value: string) =>
+  new Date(value).toLocaleDateString(currentLocale());
 
 type Credential = Awaited<ReturnType<typeof listCrawlerCredentials>>[number];
 
@@ -40,7 +41,11 @@ const COLUMNS: GridColumn<Credential>[] = [
     },
     width: "150px",
     hideBelow: 560,
-    cell: () => <span className="o-ws-muted">Shopify signature</span>,
+    cell: () => (
+      <span className="o-ws-muted">
+        {translateCurrent("Shopify signature")}
+      </span>
+    ),
   },
   {
     id: "added",
@@ -62,7 +67,7 @@ const COLUMNS: GridColumn<Credential>[] = [
     cell: (credential) =>
       isCrawlerAccessExpired(credential.expiresAt) ? (
         <span className="o-ws-status" data-tone="bad">
-          Expired
+          {translateCurrent("Expired")}
           {credential.expiresAt ? ` ${formatDate(credential.expiresAt)}` : ""}
         </span>
       ) : (

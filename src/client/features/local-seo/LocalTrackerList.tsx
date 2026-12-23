@@ -70,7 +70,7 @@ export function LocalTrackerList({
       head={
         <ToolPageHead
           tool={Tool.RankTracking}
-          description={DESCRIPTION}
+          description={t(DESCRIPTION)}
           actions={
             firstVisit ? null : (
               <button
@@ -271,7 +271,7 @@ function StartPanel({ onAdd }: { onAdd: () => void }) {
       <SectionMessage
         size="page"
         icon={MapPinIcon}
-        title="Track where you rank on Google Maps"
+        title={t("Track where you rank on Google Maps")}
         titleId="ls-start-title"
         actions={
           <button type="button" className="o-btn o-btn-primary" onClick={onAdd}>

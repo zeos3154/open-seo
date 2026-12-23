@@ -18,16 +18,18 @@ export function GscPropertySetupHelp({
           .map(
             (account) =>
               account.email ??
-              `Google account · ${account.accountId.slice(-6)}`,
+              t("Google account · {arg0}", {
+                arg0: account.accountId.slice(-6),
+              }),
           )
           .join(", ")}
         .
       </p>
       <p>
-        Add your site to Search Console, or ask whoever manages it to give
-        {accounts.length === 1
-          ? t("this account")
-          : t("one of these accounts")}{" "}
+        {t(
+          "Add your site to Search Console, or ask whoever manages it to give",
+        )}
+        {accounts.length === 1 ? t("this account") : t("one of these accounts")}{" "}
         {t("access.")}
       </p>
       <div className="flex flex-wrap gap-x-4 gap-y-2">
@@ -86,7 +88,7 @@ export function GscSetupActions({
           rel="noopener noreferrer"
           className={btnClass("quiet", "sm")}
         >
-          Use a different Google account ↗
+          {t("Use a different Google account ↗")}
         </a>
       ) : (
         <Btn

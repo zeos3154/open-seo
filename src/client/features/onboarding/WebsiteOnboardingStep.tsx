@@ -160,7 +160,7 @@ function WebsiteForm({
         <Collapsible>
           <CollapsibleTrigger className="o-ob-disclosure">
             <CaretDownIcon aria-hidden />
-            {t("Choose default country &amp; language")}
+            {t("Choose default country & language")}
           </CollapsibleTrigger>
           <CollapsibleContent keepMounted className="pt-4">
             <form.Field name="market">

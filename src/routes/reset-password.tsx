@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { cn } from "cn";
@@ -24,7 +24,7 @@ const resetPasswordSchema = z
     confirmPassword: z.string(),
   })
   .refine((value) => value.password === value.confirmPassword, {
-    message: "Passwords do not match.",
+    error: () => translateCurrent("Passwords do not match."),
     path: ["confirmPassword"],
   });
 
@@ -60,39 +60,44 @@ function getResetPasswordPageCopy({
   isComplete,
   routeError,
   hasToken,
+  t,
 }: {
   isHostedMode: boolean;
   isComplete: boolean;
   routeError: string | null;
   hasToken: boolean;
+  t: ReturnType<typeof useT>;
 }) {
   if (!isHostedMode) {
     return {
-      title: "Reset password",
-      helperText: "Password reset isn't available right now.",
+      title: t("Reset password"),
+      helperText: t("Password reset isn't available right now."),
     };
   }
 
   if (isComplete) {
     return {
-      title: "Password updated",
-      helperText:
+      title: t("Password updated"),
+      helperText: t(
         "Your password has been updated. Sign in with your new password.",
+      ),
     };
   }
 
   if (routeError || !hasToken) {
     return {
-      title: "Reset link expired",
+      title: t("Reset link expired"),
       helperText:
-        routeError ||
-        "This reset link is no longer valid. Request a new one to keep going.",
+        (routeError && t(routeError)) ||
+        t(
+          "This reset link is no longer valid. Request a new one to keep going.",
+        ),
     };
   }
 
   return {
-    title: "Reset password",
-    helperText: "Choose a new password for your account.",
+    title: t("Reset password"),
+    helperText: t("Choose a new password for your account."),
   };
 }
 
@@ -124,7 +129,9 @@ function ResetPasswordPage() {
             onSubmit: {
               form:
                 result.error.code === "INVALID_TOKEN" || !result.error.message
-                  ? "This reset link is no longer valid. Request a new one and try again."
+                  ? t(
+                      "This reset link is no longer valid. Request a new one and try again.",
+                    )
                   : result.error.message,
               fields: {},
             },
@@ -134,7 +141,9 @@ function ResetPasswordPage() {
       } catch {
         formApi.setErrorMap({
           onSubmit: {
-            form: "We couldn't update your password right now. Please try again.",
+            form: t(
+              "We couldn't update your password right now. Please try again.",
+            ),
             fields: {},
           },
         });
@@ -158,6 +167,7 @@ function ResetPasswordPage() {
             isComplete,
             routeError,
             hasToken: !!token,
+            t,
           });
 
           return (
@@ -184,7 +194,7 @@ function ResetPasswordPage() {
                   search={getSignInSearch(redirectTo)}
                   className={cn(btnClass("secondary", "lg"), "w-full")}
                 >
-                  Continue to sign in
+                  {t("Continue to sign in")}
                 </Link>
               ) : routeError || !token ? (
                 <Link
@@ -192,7 +202,7 @@ function ResetPasswordPage() {
                   search={getSignInSearch(redirectTo)}
                   className={cn(btnClass("secondary", "lg"), "w-full")}
                 >
-                  Request a new reset link
+                  {t("Request a new reset link")}
                 </Link>
               ) : (
                 <form.AppForm>
@@ -200,9 +210,9 @@ function ResetPasswordPage() {
                     <form.AppField name="password">
                       {(field) => (
                         <field.TextField
-                          label="New password"
+                          label={t("New password")}
                           type="password"
-                          placeholder="New password..."
+                          placeholder={t("New password...")}
                           autoComplete="new-password"
                           required
                         />
@@ -211,9 +221,9 @@ function ResetPasswordPage() {
                     <form.AppField name="confirmPassword">
                       {(field) => (
                         <field.TextField
-                          label="Confirm new password"
+                          label={t("Confirm new password")}
                           type="password"
-                          placeholder="Confirm new password..."
+                          placeholder={t("Confirm new password...")}
                           autoComplete="new-password"
                           required
                         />
@@ -230,8 +240,8 @@ function ResetPasswordPage() {
                       pending={isSubmitting}
                     >
                       {isSubmitting
-                        ? "Updating password..."
-                        : "Update password"}
+                        ? t("Updating password...")
+                        : t("Update password")}
                     </Btn>
                   </form.Form>
                 </form.AppForm>

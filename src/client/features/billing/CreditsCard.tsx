@@ -38,7 +38,9 @@ export function CreditsCard() {
                 "You’ve used this month’s credits. Buy more below to keep going{arg0}.",
                 {
                   arg0: refillDate
-                    ? `, or wait for them to refill on ${refillDate}`
+                    ? t(", or wait for them to refill on {arg0}", {
+                        arg0: refillDate,
+                      })
                     : "",
                 },
               )}
@@ -47,7 +49,7 @@ export function CreditsCard() {
         <p className="o-ws-sum-alert" data-tone="warn">
           <WarningIcon aria-hidden />
           <span>
-            {t("You&rsquo;re running low on credits.")}{" "}
+            {t("You’re running low on credits.")}{" "}
             {isFreePlan
               ? t("Upgrade to get ${arg0}/month.", {
                   arg0: BASE_PLAN_OFFER.monthlyCreditsUsd,
@@ -56,9 +58,7 @@ export function CreditsCard() {
           </span>
         </p>
       ) : isFreePlan ? (
-        <p className="o-ws-sum-line">
-          {t("Your free credits don&rsquo;t refill.")}
-        </p>
+        <p className="o-ws-sum-line">{t("Your free credits don’t refill.")}</p>
       ) : null}
 
       {isFreePlan ? null : (

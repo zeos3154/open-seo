@@ -27,7 +27,9 @@ export function EmbedDashboard({ page }: { page: EmbedPage }) {
                 <span className="truncate">{page.domain}</span>
               ) : undefined
             }
-            title={single ? EMBED_LABELS[single] : (page.domain ?? "OpenSEO")}
+            title={
+              single ? t(EMBED_LABELS[single]) : (page.domain ?? "OpenSEO")
+            }
             actions={
               <button
                 type="button"
@@ -45,11 +47,11 @@ export function EmbedDashboard({ page }: { page: EmbedPage }) {
           return (
             <section
               key={widget}
-              aria-label={EMBED_LABELS[widget]}
+              aria-label={t(EMBED_LABELS[widget])}
               className="o-content"
             >
               {!single && (
-                <h2 className="o-panel-title">{EMBED_LABELS[widget]}</h2>
+                <h2 className="o-panel-title">{t(EMBED_LABELS[widget])}</h2>
               )}
               <Report token={page.token} />
             </section>

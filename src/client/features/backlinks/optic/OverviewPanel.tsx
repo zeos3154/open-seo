@@ -72,8 +72,11 @@ export function OverviewPanel({
             <h2 id="bl-ov-title" title={data.displayTarget}>
               {data.displayTarget}
             </h2>
-            <span className="o-tag" title={RESEARCH_SCOPE_DESCRIPTIONS[scope]}>
-              {RESEARCH_SCOPE_LABELS[scope]}
+            <span
+              className="o-tag"
+              title={t(RESEARCH_SCOPE_DESCRIPTIONS[scope])}
+            >
+              {t(RESEARCH_SCOPE_LABELS[scope])}
             </span>
             <span className="o-grow" />
             <span className="o-hint bl-updated">
@@ -105,7 +108,9 @@ export function OverviewPanel({
             </Metric>
             <Metric
               label={t("Link spam score")}
-              help="How spammy the links pointing here look, 0–100. Lower is better."
+              help={t(
+                "How spammy the links pointing here look, 0–100. Lower is better.",
+              )}
             >
               <Score value={summary.backlinksSpamScore} />
             </Metric>

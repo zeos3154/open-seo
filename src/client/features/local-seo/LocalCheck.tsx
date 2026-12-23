@@ -1,4 +1,4 @@
-import { translateCurrent, useT } from "@/client/lib/i18n";
+import { translateCurrent, useT, currentLocale } from "@/client/lib/i18n";
 import { useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -22,12 +22,11 @@ type TrackerData = Awaited<ReturnType<typeof getLocalTracker>>;
 // wave ~3-5 s, so a check takes about five seconds per wave.
 function checkDurationLabel(keywords: number, points: number) {
   const seconds = keywords * Math.ceil(points / 6) * 5;
-  return seconds < 60
-    ? translateCurrent("under a minute")
-    : translateCurrent("about {arg0} minute{arg1}", {
-        arg0: Math.ceil(seconds / 60),
-        arg1: seconds > 60 ? "s" : "",
-      });
+  if (seconds < 60) return translateCurrent("under a minute");
+  const minutes = Math.ceil(seconds / 60);
+  return minutes === 1
+    ? translateCurrent("about 1 minute")
+    : translateCurrent("about {count} minutes", { count: minutes });
 }
 
 /** A check in progress, where "Check rankings" was. */
@@ -153,8 +152,9 @@ export function CheckDialog({
         <div>
           <dt>{t("Searches")}</dt>
           <dd className="o-tnum">
-            {estimate.keywords} {t("keywords ×")} {estimate.points} points ={" "}
-            <b>{estimate.searches.toLocaleString()}</b>
+            {estimate.keywords} {t("keywords ×")} {estimate.points}{" "}
+            {t("points")} ={" "}
+            <b>{estimate.searches.toLocaleString(currentLocale())}</b>
           </dd>
         </div>
         <div>

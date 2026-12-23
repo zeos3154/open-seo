@@ -7,7 +7,6 @@ import { useHostedPlanGate } from "@/client/features/billing/HostedPlanGate";
 import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsError";
 import { getScheduledLocalChecksPaused } from "@/serverFunctions/local-seo";
 import { SUBSCRIBE_ROUTE } from "@/shared/billing";
-import { plural } from "./LocalParts";
 
 function LocalNotice({
   tone = "warn",
@@ -146,24 +145,31 @@ export function LocalListSkipNotices({
         <LocalNotice
           tone="bad"
           icon={CreditCardIcon}
-          title={t("{arg0} {arg1} skipped.", {
-            arg0: plural(creditSkips, t("scheduled check")),
-            arg1: creditSkips === 1 ? "was" : "were",
-          })}
+          title={
+            creditSkips === 1
+              ? t("1 scheduled check was skipped.")
+              : t("{count} scheduled checks were skipped.", {
+                  count: creditSkips,
+                })
+          }
           action={<GetCreditsButton />}
         >
-          {t("There weren't enough credits for")}{" "}
-          {creditSkips === 1 ? "it" : "them"}.
+          {creditSkips === 1
+            ? t("There weren't enough credits for it.")
+            : t("There weren't enough credits for them.")}
         </LocalNotice>
       ) : null}
       {planSkips > 0 ? (
         <LocalNotice
           tone="warn"
           icon={LockIcon}
-          title={t("{arg0} {arg1} skipped.", {
-            arg0: plural(planSkips, t("scheduled check")),
-            arg1: planSkips === 1 ? "was" : "were",
-          })}
+          title={
+            planSkips === 1
+              ? t("1 scheduled check was skipped.")
+              : t("{count} scheduled checks were skipped.", {
+                  count: planSkips,
+                })
+          }
           action={
             <Link
               className="o-btn o-btn-secondary o-sm"

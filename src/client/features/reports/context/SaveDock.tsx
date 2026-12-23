@@ -37,7 +37,7 @@ export function SaveDock({
             ) : (
               <>
                 <b>{count}</b> {t("unsaved")}{" "}
-                {count === 1 ? t("change") : "changes"}
+                {count === 1 ? t("change") : t("changes")}
               </>
             )}
           </span>

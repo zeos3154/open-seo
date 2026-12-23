@@ -76,14 +76,14 @@ export function SecretHelpPage({
           <ol className="o-ws-steps o-ws-help-steps">
             <li>
               {t("In Cloudflare, go to")} <code>{t("Compute")}</code> →{" "}
-              <code>{t("Workers &amp; Pages")}</code> and open your OpenSEO
-              Worker.
+              <code>{t("Workers & Pages")}</code>{" "}
+              {t("and open your OpenSEO Worker.")}
             </li>
             <li>
               {t("Open")} <code>{t("Settings")}</code>.
             </li>
             <li>
-              {t("Go to")} <code>{t("Variables &amp; Secrets")}</code>{" "}
+              {t("Go to")} <code>{t("Variables & Secrets")}</code>{" "}
               {t("and add a new secret named")} <code>{secretName}</code>.
             </li>
             <li>{dashboardPasteStep}</li>

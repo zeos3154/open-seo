@@ -1,5 +1,6 @@
 import { translateCurrent } from "@/client/lib/i18n";
 import type { ReportListItem } from "@/serverFunctions/reports";
+import { dateFormat } from "@/client/lib/intl";
 
 const ACRONYMS: Record<string, string> = {
   ai: "AI",
@@ -36,13 +37,10 @@ export function reportKind(
   return null;
 }
 
-const dateTime = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
-
 /** "Nov 28, 2026, 3:04 PM", for a tooltip beside a relative time. */
 export function fullDate(iso: string): string {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? "" : dateTime.format(date);
+  return Number.isNaN(date.getTime())
+    ? ""
+    : dateFormat({ dateStyle: "medium", timeStyle: "short" }).format(date);
 }

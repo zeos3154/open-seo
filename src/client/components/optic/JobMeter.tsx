@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { useT, currentLocale } from "@/client/lib/i18n";
 import { cssVars } from "./format";
 
 /**
@@ -34,8 +34,8 @@ export function JobMeter({
       aria-valuemax={total}
       aria-valuenow={done}
       aria-valuetext={t("{arg0} of {arg1} {arg2} done", {
-        arg0: done.toLocaleString(),
-        arg1: total.toLocaleString(),
+        arg0: done.toLocaleString(currentLocale()),
+        arg1: total.toLocaleString(currentLocale()),
         arg2: unit,
       })}
       title={title}
@@ -44,7 +44,8 @@ export function JobMeter({
       <span className="o-meter-label">
         {label}
         <span className="o-meter-count o-tnum">
-          {done.toLocaleString()} {t("of")} {total.toLocaleString()}
+          {done.toLocaleString(currentLocale())} {t("of")}{" "}
+          {total.toLocaleString(currentLocale())}
         </span>
       </span>
     </div>

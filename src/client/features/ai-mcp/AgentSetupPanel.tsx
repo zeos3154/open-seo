@@ -36,7 +36,7 @@ export function AgentSetupPanel({ prompt }: { prompt: string }) {
       <Collapsible>
         <CollapsibleTrigger className="o-ob-disclosure min-h-6 text-left text-balance pointer-coarse:min-h-11">
           <CaretDownIcon aria-hidden className="shrink-0" />
-          Other agents (Claude Code, Codex, Grok Bot, etc.)
+          {t("Other agents (Claude Code, Codex, Grok Bot, etc.)")}
         </CollapsibleTrigger>
         <CollapsibleContent className="pt-3">
           <p className="o-auth-text">

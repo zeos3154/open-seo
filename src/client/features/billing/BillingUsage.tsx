@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { useT, currentLocale } from "@/client/lib/i18n";
 import { useState } from "react";
 import { ChartBarIcon } from "@phosphor-icons/react";
 import type { BillingUsage as BillingUsageData } from "@/server/billing/usage";
@@ -204,7 +204,7 @@ function UsageSkeleton() {
 }
 
 function formatShortDate(timestamp: number) {
-  return new Date(timestamp).toLocaleDateString("en-US", {
+  return new Date(timestamp).toLocaleDateString(currentLocale(), {
     month: "short",
     day: "numeric",
   });

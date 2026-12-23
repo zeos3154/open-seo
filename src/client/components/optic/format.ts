@@ -1,18 +1,17 @@
 import type { CSSProperties } from "react";
-
-const intFormat = new Intl.NumberFormat("en-US");
-const compactFormat = new Intl.NumberFormat("en-US", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
+import { numberFormat } from "@/client/lib/intl";
 
 export function fmtInt(value: number | null | undefined) {
-  return value == null ? "–" : intFormat.format(value);
+  return value == null ? "–" : numberFormat().format(value);
 }
 
 /** Compact counts for tight places: 8.1K, 1.2M. */
 export function fmtCompact(value: number | null | undefined) {
-  return value == null ? "–" : compactFormat.format(value);
+  return value == null
+    ? "–"
+    : numberFormat({ notation: "compact", maximumFractionDigits: 1 }).format(
+        value,
+      );
 }
 
 export function fmtDecimal(value: number | null | undefined) {

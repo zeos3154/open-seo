@@ -108,7 +108,7 @@ export function SiteTable<T>({
   const current = Math.min(page, pageCount);
   const pageRows = sorted.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const active = filters.filter((filter) => isActive(filter, values));
-  const plural = (count: number) => (count === 1 ? noun.one : noun.many);
+  const plural = (count: number) => t(count === 1 ? noun.one : noun.many);
 
   const onSort = (field: string) => {
     setPage(1);
@@ -192,9 +192,7 @@ export function SiteTable<T>({
           <span className="o-ic">
             <MagnifyingGlassMinusIcon aria-hidden />
           </span>
-          <h3>
-            {t("No")} {noun.many} {t("match these filters")}
-          </h3>
+          <h3>{t("No {arg0} match these filters", { arg0: t(noun.many) })}</h3>
           <p>{t("Try a wider range, or fewer filters.")}</p>
           <div className="o-actions">
             {active.map((filter) => (

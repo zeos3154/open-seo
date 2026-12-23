@@ -167,7 +167,9 @@ function HistoryBody({
           })}
           target="_blank"
           rel="noopener noreferrer"
-          title="Search this keyword on Google with the tracked language, country and city"
+          title={t(
+            "Search this keyword on Google with the tracked language, country and city",
+          )}
         >
           <ArrowSquareOutIcon aria-hidden />
           {t("Open on Google")}

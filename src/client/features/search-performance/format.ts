@@ -1,7 +1,7 @@
-const numberFormat = new Intl.NumberFormat("en-US");
+import { numberFormat } from "@/client/lib/intl";
 
 export function formatCount(value: number): string {
-  return numberFormat.format(Math.round(value));
+  return numberFormat().format(Math.round(value));
 }
 
 export function formatCtr(value: number): string {

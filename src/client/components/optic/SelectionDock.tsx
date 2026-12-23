@@ -37,7 +37,7 @@ export function SelectionDock({
         aria-hidden={selecting ? undefined : true}
       >
         <span className="o-count" aria-live="polite">
-          <b>{fmtInt(count)}</b> {count === 1 ? noun.one : noun.many}
+          <b>{fmtInt(count)}</b> {t(count === 1 ? noun.one : noun.many)}
         </span>
         {onSelectAll && count < total ? (
           <button type="button" className="o-link" onClick={onSelectAll}>

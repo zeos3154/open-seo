@@ -1,4 +1,5 @@
 import { translateCurrent, useT } from "@/client/lib/i18n";
+import { dateFormat } from "@/client/lib/intl";
 import { Fragment, memo } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -59,12 +60,6 @@ const Answer = memo(function Answer({ text }: { text: string }) {
   );
 });
 
-const reportDate = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-});
-
 function savedReports(turn: Turn) {
   const reports = new Map<string, NonNullable<Activity["report"]>>();
   for (const item of turn.activity) {
@@ -98,7 +93,13 @@ function Reports({ turn }: { turn: Turn }) {
             <FileTextIcon aria-hidden />
             <span>
               {report.title}
-              <time>{reportDate.format(report.savedAt)}</time>
+              <time>
+                {dateFormat({
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                }).format(report.savedAt)}
+              </time>
             </span>
             <ArrowUpRightIcon aria-hidden />
           </a>
@@ -141,21 +142,12 @@ function calendarDay(date: Date) {
   );
 }
 
-const clock = new Intl.DateTimeFormat("en-US", {
-  hour: "numeric",
-  minute: "2-digit",
-});
-const weekday = new Intl.DateTimeFormat("en-US", { weekday: "long" });
-const monthDay = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-});
-
 function dayLabel(date: Date, daysAgo: number) {
-  if (daysAgo === 0) return "Today";
+  if (daysAgo === 0) return translateCurrent("Today");
   if (daysAgo === 1) return translateCurrent("Yesterday");
-  if (daysAgo > 1 && daysAgo < 7) return weekday.format(date);
-  return monthDay.format(date);
+  if (daysAgo > 1 && daysAgo < 7)
+    return dateFormat({ weekday: "long" }).format(date);
+  return dateFormat({ month: "short", day: "numeric" }).format(date);
 }
 
 export type Retry = (request: ChatRequest | "continue") => void;
@@ -182,7 +174,8 @@ export function Conversation({
       <Fragment key={turn.id}>
         {firstOfDay && (
           <time className="agent-date" dateTime={turn.updatedAt}>
-            {dayLabel(date, today - day)} {clock.format(date)}
+            {dayLabel(date, today - day)}{" "}
+            {dateFormat({ hour: "numeric", minute: "2-digit" }).format(date)}
           </time>
         )}
         <Exchange

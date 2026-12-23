@@ -188,7 +188,7 @@ function RunLine({ run }: { run: AiRun }) {
   return (
     <span className="av-status" role="status">
       <span className="av-status-dim">
-        {t("Run")} {run.status === "failed" ? t("failed") : "finished"} ·{" "}
+        {t("Run")} {run.status === "failed" ? t("failed") : t("finished")} ·{" "}
         {run.completed} {t("of")} {run.expected} {t("answers collected")}
         {run.failed ? t(", {arg0} failed", { arg0: run.failed }) : ""}
       </span>

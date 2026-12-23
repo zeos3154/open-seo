@@ -22,20 +22,19 @@ export function GoogleOAuthSetupWarning({
         <InfoIcon aria-hidden />
         <div className="o-ws-note-text">
           <p>
-            <b>Add Google to Every App first.</b>{" "}
+            <b>{t("Add Google to Every App first.")}</b>{" "}
             {t(
               "An owner or admin does this once: create a Google OAuth client with the redirect URI",
             )}{" "}
             <code>
-              https://&lt;your gateway&gt;/connect/google-workspace/callback
+              {"https://<your gateway>/connect/google-workspace/callback"}
             </code>
             {t(
               ", then paste its client ID and secret in Every App under Manage workspace → Providers, or run",
             )}{" "}
             <code>
-              {t(
-                "pnpm everyapp secret set GOOGLE_WORKSPACE_CLIENT_ID GOOGLE_WORKSPACE_CLIENT_SECRET",
-              )}
+              pnpm everyapp secret set GOOGLE_WORKSPACE_CLIENT_ID
+              GOOGLE_WORKSPACE_CLIENT_SECRET
             </code>
             {t(". Then connect")} {integrationName} {t("here.")}
           </p>
@@ -55,8 +54,10 @@ export function GoogleOAuthSetupWarning({
       <WarningIcon aria-hidden />
       <div className="o-ws-note-text">
         <p>
-          <b>Google OAuth client not configured.</b> Add your Google client ID
-          and secret to this OpenSEO deployment before connecting{" "}
+          <b>{t("Google OAuth client not configured.")}</b>{" "}
+          {t(
+            "Add your Google client ID and secret to this OpenSEO deployment before connecting",
+          )}{" "}
           {integrationName}.
         </p>
         <p>

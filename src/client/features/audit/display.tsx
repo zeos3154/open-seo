@@ -88,12 +88,12 @@ export function AuditStatusLabel({ status }: { status: AuditStatus }) {
   // a word with a dot like the other states.
   const [tone, label] =
     status === AuditStatus.Running
-      ? ["run", "Running"]
+      ? ["run", translateCurrent("Running")]
       : status === AuditStatus.Completed
-        ? ["ok", "Done"]
+        ? ["ok", translateCurrent("Done")]
         : status === AuditStatus.Refused
-          ? ["warn", "Blocked"]
-          : ["bad", "Failed"];
+          ? ["warn", translateCurrent("Blocked")]
+          : ["bad", translateCurrent("Failed")];
   return (
     <span className="o-audit-status" data-tone={tone}>
       <i className="o-dot" aria-hidden />

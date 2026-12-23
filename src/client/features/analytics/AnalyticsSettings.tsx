@@ -404,7 +404,10 @@ function ConnectDialog({
 
 function disconnectNotice(provider: AnalyticsProvider, sources: Sources) {
   const next = sources.connected.find((s) => s.provider !== provider);
-  const stops = `OpenSEO stops reading ${ANALYTICS_PROVIDERS[provider].name} for this project.`;
+  const stops = translateCurrent(
+    "OpenSEO stops reading {arg0} for this project.",
+    { arg0: ANALYTICS_PROVIDERS[provider].name },
+  );
   if (sources.active !== provider) return stops;
   return next
     ? translateCurrent("{arg0} {arg1} becomes the active provider.", {

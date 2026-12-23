@@ -70,7 +70,6 @@ export function WrappedSlide({
   total: number;
   slideRef?: Ref<HTMLDivElement>;
 }) {
-  const t = useT();
   const sheet = SHEETS[kind];
   const shade = DARK_TONES.has(sheet.tone) ? "white" : "black";
   return (
@@ -102,7 +101,7 @@ export function WrappedSlide({
             {deck.project.domain ?? deck.project.name} ·{" "}
             {periodLabel(deck.period)}
           </span>
-          <span>{t("openseo.so")}</span>
+          <span>openseo.so</span>
         </footer>
       </div>
     </div>
@@ -138,7 +137,7 @@ function SlideBody({
         <>
           <div className="wr-lead">
             <p className="wr-big">{fmtInt(search.clicks)}</p>
-            <p className="wr-label">clicks from Google</p>
+            <p className="wr-label">{t("clicks from Google")}</p>
             <Change
               current={search.clicks}
               previous={search.prevClicks}
@@ -153,11 +152,15 @@ function SlideBody({
             />
             <Legend
               items={[
-                ["before", "Before"],
+                ["before", t("Before")],
                 ["now", periodName(period)],
                 [
                   "peak",
-                  `Best week ${fmtInt(Math.max(...fullWeeks(search.weeklyClicks, period)))}`,
+                  t("Best week {arg0}", {
+                    arg0: fmtInt(
+                      Math.max(...fullWeeks(search.weeklyClicks, period)),
+                    ),
+                  }),
                 ],
               ]}
             />
@@ -178,7 +181,7 @@ function SlideBody({
         <>
           <div className="wr-lead">
             <p className="wr-big">{fmtCompact(search.impressions)}</p>
-            <p className="wr-label">times you showed up in Google</p>
+            <p className="wr-label">{t("times you showed up in Google")}</p>
             <Change
               current={search.impressions}
               previous={search.prevImpressions}
@@ -265,7 +268,7 @@ function SlideBody({
             <ArrowRightIcon aria-hidden className="wr-big-arrow" />
             {rankings.top10Now}
           </p>
-          <p className="wr-label">keywords in Google’s top 10</p>
+          <p className="wr-label">{t("keywords in Google’s top 10")}</p>
           {trend.length > 1 ? (
             <figure className="wr-figure">
               <AreaTrend values={trend} height={104} />
@@ -294,7 +297,7 @@ function SlideBody({
       return (
         <>
           <p className="wr-big">{fmtInt(activityTotal(activity))}</p>
-          <p className="wr-label">actions you took in OpenSEO</p>
+          <p className="wr-label">{t("actions you took in OpenSEO")}</p>
           <figure className="wr-figure">
             <ActivityCalendar
               days={activity.days}
@@ -355,7 +358,7 @@ function Change({
       {change.direction === "flat"
         ? t("Level with {arg0}", { arg0: baselineLabel(period) })
         : t("{arg0} {arg1} on {arg2}", {
-            arg0: change.direction === "up" ? "Up" : "Down",
+            arg0: t(change.direction === "up" ? "Up" : "Down"),
             arg1: change.amount,
             arg2: baselineLabel(period),
           })}

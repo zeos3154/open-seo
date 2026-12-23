@@ -154,7 +154,7 @@ function SourceCell({
           className="bl-chev"
           aria-expanded={item.expanded}
           aria-label={t("{arg0} all links from {arg1}", {
-            arg0: item.expanded ? "Hide" : "Show",
+            arg0: item.expanded ? t("Hide") : t("Show"),
             arg1: domain,
           })}
           tabIndex={-1}
@@ -334,7 +334,7 @@ export function LinksTable({
           value={row.firstSeen}
           title={
             row.lastSeen
-              ? `${row.isLost ? "Lost" : t("Last seen")} ${row.lastSeen.slice(0, 10)}`
+              ? `${row.isLost ? t("Lost") : t("Last seen")} ${row.lastSeen.slice(0, 10)}`
               : undefined
           }
         />

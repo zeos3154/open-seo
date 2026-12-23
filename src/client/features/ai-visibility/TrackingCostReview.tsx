@@ -21,7 +21,6 @@ import {
 } from "@/serverFunctions/ai-visibility";
 import {
   aiMoney,
-  aiLiveRunDuration,
   type AiRun,
   type AiScheduleInterval,
   type AiTracker,
@@ -32,7 +31,12 @@ import {
   randomScheduleDate,
   withBrowserTimeZone,
 } from "@/client/features/rank-tracking/scheduleTime";
-import { AiLoading, AiQueryError, aiVisibilityKey } from "./shared";
+import {
+  AiLoading,
+  AiQueryError,
+  aiLiveRunDuration,
+  aiVisibilityKey,
+} from "./shared";
 
 const costEstimateQueryOptions = ({
   projectId,
@@ -240,11 +244,11 @@ export function TrackingCostReview({
                   ? t("· about {arg0} a month for {arg1} {arg2}", {
                       arg0: aiMoney(cost.monthlyCostUsd),
                       arg1: cost.checksPerMonth,
-                      arg2: cost.checksPerMonth === 1 ? "check" : "checks",
+                      arg2: t(cost.checksPerMonth === 1 ? "check" : "checks"),
                     })
                   : isHostedClientAuthMode() &&
                     t("· ready in {arg0}", {
-                      arg0: aiLiveRunDuration(cost.observations),
+                      arg0: aiLiveRunDuration(cost.observations, t),
                     })}
               </FieldDescription>
               {mode === "schedule" && cost.baselineCostUsd != null && (

@@ -1,4 +1,3 @@
-import { translateCurrent } from "@/client/lib/i18n";
 import { isErrorCode } from "@/shared/error-codes";
 
 // Query params that never carry customer content. Every other param is
@@ -108,7 +107,7 @@ export function sanitizePostHogEvent<T extends PostHogEvent>(event: T): T {
       if (typeof entry !== "object" || entry === null) return;
       const value: unknown = Reflect.get(entry, "value");
       if (typeof value !== "string" || !isErrorCode(value)) {
-        Reflect.set(entry, "value", translateCurrent("message redacted"));
+        Reflect.set(entry, "value", "message redacted");
       }
     });
   }

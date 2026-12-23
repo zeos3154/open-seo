@@ -59,7 +59,7 @@ export default function LocalCenterMap({
       scrollWheelZoom={false}
       attributionControl={false}
       className="o-ls-leaflet o-ls-leaflet-edit"
-      aria-label="Grid center on a Google Maps basemap"
+      aria-label={t("Grid center on a Google Maps basemap")}
     >
       <GoogleMapsTiles projectId={projectId} />
       <MoveOnClick onMove={onCenterChange} />

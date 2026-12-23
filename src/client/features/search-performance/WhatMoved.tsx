@@ -191,7 +191,6 @@ export function ChangesGrid({
   onOpen?: (selection: DetailSelection) => void;
 }) {
   const t = useT();
-  const noun = dimension === "query" ? "queries" : "pages";
   const side = (kind: "gained" | "lost", rows: ChangeRow[] | null) => (
     <div className="sp-moved-side" data-kind={kind}>
       <h3 className="sp-moved-title">
@@ -204,15 +203,25 @@ export function ChangesGrid({
       </h3>
       {rows?.length === 0 ? (
         <p className="sp-moved-empty">
-          {t("No")} {noun} {kind === "gained" ? "gained" : t("lost")}{" "}
-          {t("clicks.")}
+          {dimension === "query"
+            ? kind === "gained"
+              ? t("No queries that gained clicks.")
+              : t("No queries that lost clicks.")
+            : kind === "gained"
+              ? t("No pages that gained clicks.")
+              : t("No pages that lost clicks.")}
         </p>
       ) : (
         <DataGrid
-          label={t("{arg0} that {arg1} clicks", {
-            arg0: noun,
-            arg1: kind === "gained" ? "gained" : "lost",
-          })}
+          label={
+            dimension === "query"
+              ? kind === "gained"
+                ? t("Queries that gained clicks")
+                : t("Queries that lost clicks")
+              : kind === "gained"
+                ? t("Pages that gained clicks")
+                : t("Pages that lost clicks")
+          }
           columns={columns(dimension, showPosition)}
           rows={rows ?? []}
           loading={rows === null ? 5 : false}

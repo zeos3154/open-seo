@@ -151,7 +151,7 @@ function AddKeywordsForm({
             : lines.length > 0
               ? t("{arg0} {arg1}, one per line.", {
                   arg0: lines.length,
-                  arg1: lines.length === 1 ? "keyword" : "keywords",
+                  arg1: t(lines.length === 1 ? "keyword" : "keywords"),
                 })
               : t("One per line.")}
         </p>
@@ -159,7 +159,9 @@ function AddKeywordsForm({
       {/* The checkbox stops its own clicks, so the row toggles only once. */}
       <div
         className="rt-check-row"
-        title="Google can return different results for a capitalized brand name"
+        title={t(
+          "Google can return different results for a capitalized brand name",
+        )}
         onClick={() => setMatchCase((current) => !current)}
       >
         <Checkbox

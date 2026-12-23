@@ -1,3 +1,4 @@
+import { useT, translateCurrent } from "@/client/lib/i18n";
 import { useEffect, useMemo, useRef } from "react";
 import {
   divIcon,
@@ -5,7 +6,7 @@ import {
   type Marker as LeafletMarker,
 } from "leaflet";
 import { MapContainer, Marker, useMap, useMapEvents } from "react-leaflet";
-import { LocalPointStatus, localPointLabel } from "@/shared/local-seo";
+import { LOCAL_RANK_DEPTH, LocalPointStatus } from "@/shared/local-seo";
 import { GoogleMapsTiles } from "./GoogleMapsTiles";
 import { rankBand } from "./LocalParts";
 import type { LocalGridDisplayPoint } from "./LocalRankGrid";
@@ -29,6 +30,19 @@ function FitGridOnResize({ bounds }: { bounds: LatLngBoundsExpression }) {
  * where the business ranked there. The view is fixed to the grid. Pins take
  * keyboard focus; Enter picks one.
  */
+function pointLabel(point: LocalGridDisplayPoint) {
+  if (point.status === LocalPointStatus.Pending)
+    return translateCurrent("Pending");
+  if (point.status === LocalPointStatus.Failed)
+    return translateCurrent("Search failed");
+  if (point.rank != null) return `#${point.rank}`;
+  return (point.resultsCount ?? 0) >= LOCAL_RANK_DEPTH
+    ? translateCurrent("Not in returned top 20")
+    : translateCurrent("Not found · {arg0} listings returned", {
+        arg0: point.resultsCount ?? 0,
+      });
+}
+
 export default function LocalRankMap({
   projectId,
   points,
@@ -44,6 +58,7 @@ export default function LocalRankMap({
   preview: boolean;
   live: boolean;
 }) {
+  const t = useT();
   const bounds = useMemo<LatLngBoundsExpression>(
     () => points.map((point) => [point.latitude, point.longitude]),
     [points],
@@ -64,7 +79,7 @@ export default function LocalRankMap({
       keyboard={false}
       attributionControl={false}
       className="o-ls-leaflet"
-      aria-label="Ranking at each search point, on a Google Maps basemap"
+      aria-label={t("Ranking at each search point, on a Google Maps basemap")}
     >
       <FitGridOnResize bounds={bounds} />
       <GoogleMapsTiles projectId={projectId} />
@@ -116,7 +131,11 @@ function RankPin({
   const band = rankBand(point.rank);
   const name = preview
     ? ""
-    : `Row ${point.row + 1}, column ${point.col + 1}: ${localPointLabel(point)}`;
+    : translateCurrent("Row {arg0}, column {arg1}: {arg2}", {
+        arg0: point.row + 1,
+        arg1: point.col + 1,
+        arg2: pointLabel(point),
+      });
   // A new icon replaces the pin's element and drops keyboard focus, so it is
   // rebuilt only when what the pin says changes, not when it is picked. While
   // a check runs, a pin that just got its rank pops in: the map fills in as
@@ -144,7 +163,7 @@ function RankPin({
       icon={icon}
       keyboard={!preview}
       interactive={!preview}
-      title={preview ? undefined : localPointLabel(point)}
+      title={preview ? undefined : pointLabel(point)}
       zIndexOffset={on ? 1000 : 0}
       eventHandlers={{ click: () => onSelect(point.id) }}
     />

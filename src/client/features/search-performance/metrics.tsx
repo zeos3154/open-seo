@@ -47,7 +47,9 @@ export const METRICS: Metric[] = [
     get short() {
       return translateCurrent("Impressions");
     },
-    noun: "impressions",
+    get noun() {
+      return translateCurrent("impressions");
+    },
     color: "var(--sp-impressions)",
     format: formatCount,
     axis: (value) => fmtCompact(value),
@@ -75,7 +77,9 @@ export const METRICS: Metric[] = [
     get short() {
       return translateCurrent("Position");
     },
-    noun: "position",
+    get noun() {
+      return translateCurrent("position");
+    },
     color: "var(--sp-position)",
     format: formatPosition,
     axis: (value) => String(Math.round(value)),
@@ -124,7 +128,12 @@ export function metricChange(
     return {
       better: places > 0,
       text: rounded,
-      title: `${places > 0 ? "Up" : "Down"} ${rounded} places from ${formatPosition(previous)}. Lower positions rank higher.`,
+      title: translateCurrent(
+        places > 0
+          ? "Up {arg0} places from {arg1}. Lower positions rank higher."
+          : "Down {arg0} places from {arg1}. Lower positions rank higher.",
+        { arg0: rounded, arg1: formatPosition(previous) },
+      ),
     };
   }
   const percent = ((current - previous) / previous) * 100;
@@ -141,7 +150,12 @@ export function metricChange(
   return {
     better: percent > 0,
     text: `${rounded}%`,
-    title: `${percent > 0 ? "Up" : "Down"} ${rounded}% from ${was} in the previous period`,
+    title: translateCurrent(
+      percent > 0
+        ? "Up {arg0}% from {arg1} in the previous period"
+        : "Down {arg0}% from {arg1} in the previous period",
+      { arg0: rounded, arg1: was ?? "" },
+    ),
   };
 }
 
@@ -207,16 +221,30 @@ export function PositionMove({
   const tone = better === null ? "flat" : better ? "good" : "bad";
   const title =
     from === null
-      ? `New: now at ${formatPosition(to ?? 0)}`
+      ? translateCurrent("New: now at {arg0}", {
+          arg0: formatPosition(to ?? 0),
+        })
       : to === null
-        ? `Was at ${formatPosition(from)}, no impressions now`
+        ? translateCurrent("Was at {arg0}, no impressions now", {
+            arg0: formatPosition(from),
+          })
         : better === null
-          ? `Steady at ${formatPosition(to)}`
-          : `${better ? "Up" : "Down"} from ${formatPosition(from)} to ${formatPosition(to)}`;
+          ? translateCurrent("Steady at {arg0}", {
+              arg0: formatPosition(to),
+            })
+          : translateCurrent(
+              better
+                ? "Up from {arg0} to {arg1}"
+                : "Down from {arg0} to {arg1}",
+              {
+                arg0: formatPosition(from),
+                arg1: formatPosition(to),
+              },
+            );
   return (
     <span className="sp-move" data-tone={tone} title={title}>
       <span className="sp-was">
-        {from === null ? "new" : formatPosition(from)}
+        {from === null ? translateCurrent("new") : formatPosition(from)}
       </span>
       <ArrowRightIcon aria-hidden />
       <span className="sp-now">{to === null ? "–" : formatPosition(to)}</span>

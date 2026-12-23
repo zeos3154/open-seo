@@ -1,4 +1,5 @@
 import { useT } from "@/client/lib/i18n";
+import { dateFormat } from "@/client/lib/intl";
 import { useId, useState } from "react";
 import {
   ClockCounterClockwiseIcon,
@@ -25,15 +26,12 @@ type CustomSection = ProjectContextData["customSections"][number];
 /** Research log entries shown before "Show all". */
 const LOG_PREVIEW = 8;
 
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeZone: "UTC",
-});
-
 /** "2026-11-28" reads as "Nov 28, 2026". */
 function formatEntryDate(date: string) {
   const parsed = new Date(`${date}T00:00:00Z`);
-  return Number.isNaN(parsed.getTime()) ? date : dateFormat.format(parsed);
+  return Number.isNaN(parsed.getTime())
+    ? date
+    : dateFormat({ dateStyle: "medium", timeZone: "UTC" }).format(parsed);
 }
 
 /** Notes an agent wrote that fit none of the sections above. */

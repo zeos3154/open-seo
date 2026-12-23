@@ -125,9 +125,11 @@ export function AutoReloadSettings() {
   };
 
   const saveLabel = chargesNow
-    ? `${on ? "Retry" : t("Turn on")} and buy $${values.amountUsd} now`
+    ? t(on ? "Retry and buy ${arg0} now" : "Turn on and buy ${arg0} now", {
+        arg0: values.amountUsd,
+      })
     : on
-      ? "Save"
+      ? t("Save")
       : t("Turn on auto-reload");
 
   const notice = saved ? (
@@ -155,16 +157,16 @@ export function AutoReloadSettings() {
         on ? (
           <>
             <span className="font-medium text-foreground">{t("On")}</span>{" "}
-            {t("&middot; Adds $")}
+            {t("· Adds $")}
             {on.amountUsd} {t("when top-ups drop to $")}
-            {AUTO_RELOAD_THRESHOLD_USD} {t("&middot; $")}
+            {AUTO_RELOAD_THRESHOLD_USD} {t("· $")}
             {on.spentUsd.toFixed(2)} {t("of $")}
             {on.monthlyLimitUsd} {t("monthly budget used")}
             {refillDate ? t(", resets {arg0}", { arg0: refillDate }) : ""}
           </>
         ) : (
           <>
-            {t("Off &middot; Buy more automatically when top-ups drop to $")}
+            {t("Off · Buy more automatically when top-ups drop to $")}
             {AUTO_RELOAD_THRESHOLD_USD}
           </>
         )
@@ -188,7 +190,10 @@ export function AutoReloadSettings() {
               error={
                 amount.isValid
                   ? undefined
-                  : `Enter between $${TOP_UP_MIN_USD}–$${TOP_UP_MAX_USD}.`
+                  : t("Enter between ${arg0}–${arg1}.", {
+                      arg0: TOP_UP_MIN_USD,
+                      arg1: TOP_UP_MAX_USD,
+                    })
               }
               onChange={(value) =>
                 setFields((prev) => ({ ...prev, amountUsd: value }))
@@ -201,7 +206,10 @@ export function AutoReloadSettings() {
               error={
                 budget.isValid
                   ? undefined
-                  : `Enter between $${amount.parsed}–$${AUTO_RELOAD_MAX_MONTHLY_USD}.`
+                  : t("Enter between ${arg0}–${arg1}.", {
+                      arg0: amount.parsed,
+                      arg1: AUTO_RELOAD_MAX_MONTHLY_USD,
+                    })
               }
               onChange={(value) =>
                 setFields((prev) => ({ ...prev, monthlyLimitUsd: value }))

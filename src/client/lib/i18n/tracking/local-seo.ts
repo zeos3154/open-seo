@@ -278,7 +278,7 @@ export const localSeoMessages: Record<string, string> = {
   "Search area": "搜索范围",
   "search point": "搜索点",
   "The check couldn't start. Please try again.": "检查无法启动。请再试一次。",
-  "This business isn't tracked in this project": "此项目中未跟踪此业务",
+  "This business isn't tracked in this project": "此项目中未追踪此业务",
   Town: "镇",
   "Wait for the current check to finish before saving your area changes.":
     "等待当前检查完成，然后再保存区域更改。",

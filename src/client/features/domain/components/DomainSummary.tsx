@@ -57,10 +57,10 @@ export function DomainSummary({
         <span className="o-dom-tags">
           <span
             className="o-tag"
-            title={RESEARCH_SCOPE_DESCRIPTIONS[overview.scope]}
+            title={t(RESEARCH_SCOPE_DESCRIPTIONS[overview.scope])}
           >
             <ScopeIcon aria-hidden />
-            {RESEARCH_SCOPE_LABELS[overview.scope]}
+            {t(RESEARCH_SCOPE_LABELS[overview.scope])}
           </span>
           {country ? (
             <span className="o-tag">

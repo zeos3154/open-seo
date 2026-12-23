@@ -159,7 +159,7 @@ function AddAccountButton({
           rel="noopener noreferrer"
           className={cn(btnClass("quiet", "sm"), "-ml-2.5")}
         >
-          Change Google account ↗
+          {t("Change Google account ↗")}
         </a>
       </div>
     );

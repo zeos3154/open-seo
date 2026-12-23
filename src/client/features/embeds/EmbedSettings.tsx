@@ -162,8 +162,8 @@ function EmbedLinkPicker({
             target="_blank"
             rel="noreferrer"
             className="o-btn o-btn-quiet o-sm o-icon-btn"
-            aria-label={"Preview " + view.label}
-            title={"Preview " + view.label}
+            aria-label={t("Preview {arg0}", { arg0: view.label })}
+            title={t("Preview {arg0}", { arg0: view.label })}
           >
             <ArrowSquareOutIcon aria-hidden />
           </a>

@@ -1,4 +1,4 @@
-import { translateCurrent, useT } from "@/client/lib/i18n";
+import { translateCurrent, useT, currentLocale } from "@/client/lib/i18n";
 import { queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import { useId } from "react";
 import { DownloadSimpleIcon, ReceiptIcon } from "@phosphor-icons/react";
@@ -29,11 +29,11 @@ const dateFormat: Intl.DateTimeFormatOptions = {
 };
 
 function formatDate(epochMs: number) {
-  return new Date(epochMs).toLocaleDateString(undefined, dateFormat);
+  return new Date(epochMs).toLocaleDateString(currentLocale(), dateFormat);
 }
 
 function formatAmount(total: number, currency: string) {
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(currentLocale(), {
     style: "currency",
     currency: currency.toUpperCase(),
   }).format(total);
@@ -228,7 +228,7 @@ function InvoiceTable() {
               rel="noreferrer"
               className={btnClass("quiet", "sm")}
               aria-label={t("Download {arg0} PDF", {
-                arg0: invoice.number ?? "invoice",
+                arg0: invoice.number ?? t("Invoice"),
               })}
             >
               <DownloadSimpleIcon aria-hidden />

@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { useT, currentLocale } from "@/client/lib/i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CheckIcon } from "@phosphor-icons/react";
@@ -194,11 +194,14 @@ export function RunningView({
             feed[0] ? (
               <span className="o-hint o-tnum">
                 {t("Updated")}{" "}
-                {new Date(feed[0].crawledAt).toLocaleTimeString("en-US", {
-                  hour: "numeric",
-                  minute: "2-digit",
-                  second: "2-digit",
-                })}
+                {new Date(feed[0].crawledAt).toLocaleTimeString(
+                  currentLocale(),
+                  {
+                    hour: "numeric",
+                    minute: "2-digit",
+                    second: "2-digit",
+                  },
+                )}
               </span>
             ) : null
           }

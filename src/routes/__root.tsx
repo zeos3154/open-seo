@@ -20,7 +20,8 @@ import {
   themePreferenceInitScript,
   useThemePreference,
 } from "@/client/lib/theme";
-import { useT, localeInitScript } from "@/client/lib/i18n";
+import { useT, localeInitScript, useLocale } from "@/client/lib/i18n";
+import { currentPageTitle } from "@/client/lib/pageHead";
 import { runtimeAuthModeScript } from "@/lib/auth-mode";
 import { btnClass } from "@/client/components/optic";
 import { AuthPageCard, AuthPageShell } from "@/client/features/auth/AuthPage";
@@ -146,6 +147,10 @@ function AppLayout() {
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const locale = useLocale();
+  React.useEffect(() => {
+    document.title = currentPageTitle();
+  }, [locale]);
   const showDevtools =
     import.meta.env.DEV && import.meta.env.VITE_SHOW_DEVTOOLS !== "false";
 

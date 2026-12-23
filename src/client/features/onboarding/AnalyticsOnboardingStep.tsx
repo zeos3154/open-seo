@@ -64,7 +64,7 @@ export function AnalyticsOnboardingStep({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="o-ob-title">Help make OpenSEO better</h1>
+        <h1 className="o-ob-title">{t("Help make OpenSEO better")}</h1>
         <p className="o-ob-lede">
           {t("You can change these anytime in Settings. See our")}{" "}
           <a href={PRIVACY_URL} target="_blank" rel="noreferrer">

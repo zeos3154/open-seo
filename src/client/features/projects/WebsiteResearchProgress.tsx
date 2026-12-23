@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useEffect, useState } from "react";
 import { CircleIcon, CheckCircleIcon } from "@phosphor-icons/react";
 import { Spinner } from "@/client/components/optic";
@@ -34,7 +34,7 @@ export function WebsiteResearchProgress({
     <ResearchProgress
       current={current}
       steps={steps}
-      note={`This can take a few minutes.${note ? ` ${note}` : ""}`}
+      note={`${translateCurrent("This can take a few minutes.")}${note ? ` ${note}` : ""}`}
     />
   );
 }

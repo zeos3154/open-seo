@@ -117,7 +117,9 @@ export function PromptExplorerPage(props: Props) {
     <PlanGate
       projectId={props.projectId}
       feature={t("Prompt Explorer")}
-      description="Ask one prompt across ChatGPT, Claude, Gemini, and Perplexity at the same time and compare their answers, including which sources each model cites."
+      description={t(
+        "Ask one prompt across ChatGPT, Claude, Gemini, and Perplexity at the same time and compare their answers, including which sources each model cites.",
+      )}
       features={GATE_FEATURES}
     >
       <PromptExplorer {...props} />

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useT } from "@/client/lib/i18n";
+import { useT, currentLocale } from "@/client/lib/i18n";
 import { CheckIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import {
@@ -39,7 +39,7 @@ export function PlanOfferCard({
         {/* The credits are what sets the plans apart, so they sit with
             the price instead of at the end of the list. */}
         <p className="o-plan-price">
-          <b>${priceUsd.toLocaleString()}</b>
+          <b>${priceUsd.toLocaleString(currentLocale())}</b>
           <span>/{period}</span>
         </p>
         <p className="o-plan-credits">{monthlyCreditsFeature(offer)}</p>

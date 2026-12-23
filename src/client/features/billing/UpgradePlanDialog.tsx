@@ -1,4 +1,4 @@
-import { translateCurrent, useT } from "@/client/lib/i18n";
+import { translateCurrent, useT, currentLocale } from "@/client/lib/i18n";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -163,7 +163,7 @@ export function UpgradePlanDialog({
 
 // e.g. "Dec 21", like the refill date on the Billing page.
 function renewalDate(at: number) {
-  return new Date(at).toLocaleDateString(undefined, {
+  return new Date(at).toLocaleDateString(currentLocale(), {
     month: "short",
     day: "numeric",
   });

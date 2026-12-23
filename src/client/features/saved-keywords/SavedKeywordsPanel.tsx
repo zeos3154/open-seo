@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- UI copy wrappers push this saved-keywords panel over the stock line limit. */
 import { useT } from "@/client/lib/i18n";
 import { useEffect, useMemo, useRef } from "react";
 import { useWidth } from "@/client/hooks/useWidth";
@@ -158,11 +159,17 @@ export function SavedKeywordsPanel(props: Props) {
         {hasData ? (
           <ExportMenu
             disabled={shown === 0 || props.exporting}
-            label={t("Export {arg0} {arg1}{arg2}", {
-              arg0: fmtInt(shown),
-              arg1: filtered ? "filtered " : "",
-              arg2: shown === 1 ? "keyword" : "keywords",
-            })}
+            label={
+              filtered
+                ? shown === 1
+                  ? t("Export 1 filtered keyword")
+                  : t("Export {count} filtered keywords", {
+                      count: fmtInt(shown),
+                    })
+                : shown === 1
+                  ? t("Export 1 keyword")
+                  : t("Export {count} keywords", { count: fmtInt(shown) })
+            }
             onExport={props.onExport}
           />
         ) : null}
@@ -241,7 +248,7 @@ export function SavedKeywordsPanel(props: Props) {
                         arg1: fmtInt(range.end),
                         arg2: fmtInt(shown),
                       })
-                    : `${fmtInt(shown)} ${shown === 1 ? "keyword" : "keywords"}`}
+                    : `${fmtInt(shown)} ${t(shown === 1 ? "keyword" : "keywords")}`}
                 </span>
                 <div className="o-right">
                   {shown > SAVED_KEYWORD_PAGE_SIZES[0] ? (
@@ -415,7 +422,7 @@ function NoMatches(props: Props) {
         ? t("Removing {arg0} brings back {arg1} {arg2}.", {
             arg0: best.label,
             arg1: fmtInt(best.gain),
-            arg2: best.gain === 1 ? "keyword" : "keywords",
+            arg2: t(best.gain === 1 ? "keyword" : "keywords"),
           })
         : t("Try a wider range, fewer words, or another tag.")}
     </SectionMessage>

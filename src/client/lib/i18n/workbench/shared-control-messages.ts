@@ -159,7 +159,6 @@ export const sharedControlMessages: Record<string, string> = {
   "Organic #": "自然排名 #",
   "Other queries in this batch are still available. Retrying research may use credits.":
     "此批次中的其他查询仍可用。重试研究可能会消耗积分。",
-  "pnpm everyapp install": "pnpm everyapp install",
   "Research a keyword instead": "改为研究关键词",
   "returned rows": "返回行",
   row: "行",
@@ -176,7 +175,7 @@ export const sharedControlMessages: Record<string, string> = {
   "set on the deployment, with an Access application protecting this hostname.":
     "，并使用 Access 应用保护此主机名。",
   "Sidebar update": "侧边栏更新",
-  "so it gets the gateway&apos;s identity keys, and open it through the gateway.":
+  "so it gets the gateway's identity keys, and open it through the gateway.":
     "，以获取网关的身份密钥，然后通过网关打开它。",
   "to your clipboard": "到剪贴板",
   "Under 1K": "低于 1K",
@@ -189,10 +188,6 @@ export const sharedControlMessages: Record<string, string> = {
 
   // Synced after upstream v0.1.37 (UI help and labels)
   "@tanstack/query-core": "@tanstack/查询核心",
-  "&amp;": "&",
-  "&gt;": ">",
-  "&lt;": "<",
-  "&quot;": "”",
   $exception: "$异常",
   $exception_list: "$异常列表",
   CancelledError: "取消错误",
@@ -202,31 +197,23 @@ export const sharedControlMessages: Record<string, string> = {
   "Couldn't load the text to copy. Try again.":
     "无法加载要复制的文本。再试一次。",
   "Exclude words": "排除单词",
-  "Google Maps": "谷歌地图",
+  "Google Maps": "Google 地图",
   High: "高",
   "Include words": "包含单词",
   "jobs, free": "工作，免费",
   "Keywords → Saved Keywords": "关键词 → 已保存的关键词",
   "Loading the overview…": "正在加载概述...",
   Low: "低",
-  "Max-Age=31536000": "最大年龄=31536000",
-  "message redacted": "消息已编辑",
   "No maximum": "无上限",
   "No minimum": "没有最低限度",
-  "Object Not Found Matching Id": "未找到匹配 ID 的对象",
   "openseo:lastProjectId": "openseo:lastProjectId",
   "Partial results": "部分结果",
-  "Path=/": "路径=/",
-  "posthog client init failed": "posthog 客户端初始化失败",
-  "PostHog request timed out": "PostHog 请求超时",
   "Project settings → Context": "项目设置 → 上下文",
-  "Rank Tracking → Google Maps": "排名追踪 → 谷歌地图",
-  "ResizeObserver loop": "调整观察者循环的大小",
-  "SameSite=Lax": "SameSite=宽松",
+  "Rank Tracking → Google Maps": "排名追踪 → Google 地图",
   "Script error.": "脚本错误。",
-  Secure: "安全",
   "Settings → Agent setup": "设置 → 代理设置",
-  "signal is aborted without reason": "信号无故中止",
-  "Unknown backlinks scope": "未知的反向链接范围",
+  "Unknown backlinks scope": "未知的外链范围",
   "We couldn't save your analytics setting.": "我们无法保存你的分析设置。",
+
+  ">": ">",
 };

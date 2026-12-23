@@ -123,8 +123,9 @@ export function RunNotice({
   if (run.status === "pending" || run.status === "running") {
     return (
       <Notice icon={ClockIcon} title={t("This check takes about an hour")}>
-        because Google's results have been unreliable lately. You can leave this
-        page while it runs.{" "}
+        {t(
+          "because Google's results have been unreliable lately. You can leave this page while it runs.",
+        )}{" "}
         <ExternalTextLink href={WHAT_CHANGED_URL}>
           {t("Read what changed")}
         </ExternalTextLink>

@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { useT, currentLocale } from "@/client/lib/i18n";
 import { useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cssVars, fmtInt } from "@/client/components/optic";
@@ -19,11 +19,14 @@ function day(date: string, withYear = false) {
   // Local time: "2026-08-01" parsed as a date-only string is UTC midnight,
   // which would print as the previous day west of Greenwich.
   const [year, month, dayOfMonth] = date.split("-").map(Number);
-  return new Date(year, month - 1, dayOfMonth).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: withYear ? "numeric" : undefined,
-  });
+  return new Date(year, month - 1, dayOfMonth).toLocaleDateString(
+    currentLocale(),
+    {
+      month: "short",
+      day: "numeric",
+      year: withYear ? "numeric" : undefined,
+    },
+  );
 }
 
 function value(point: Point | undefined, key: string) {

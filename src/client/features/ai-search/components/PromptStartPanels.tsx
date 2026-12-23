@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { useT, translateCurrent } from "@/client/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -66,7 +66,9 @@ export function PromptStartPanels({
   const examples = [
     t("What are the best tools to check backlinks?"),
     t("Which project management app is best for a small agency?"),
-    ...(ownBrand ? [`Is ${ownBrand} worth it?`] : []),
+    ...(ownBrand
+      ? [translateCurrent("Is {arg0} worth it?", { arg0: ownBrand })]
+      : []),
   ];
 
   return (

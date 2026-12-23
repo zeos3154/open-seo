@@ -139,7 +139,7 @@ export function TurnstileWidget({
     return (
       <p role="alert" className="text-sm text-destructive">
         {t(
-          "The security check couldn&rsquo;t load. Allow challenges.cloudflare.com in your browser or ad blocker, then reload the page.",
+          "The security check couldn’t load. Allow challenges.cloudflare.com in your browser or ad blocker, then reload the page.",
         )}
       </p>
     );

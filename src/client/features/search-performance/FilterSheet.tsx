@@ -281,7 +281,7 @@ export function FilterSheet({
             />
             {!supportsAi ? (
               <p className="sp-fhint">
-                Google doesn&rsquo;t report AI search data for Google News.
+                {t("Google doesn’t report AI search data for Google News.")}
               </p>
             ) : null}
           </div>
@@ -355,8 +355,9 @@ export function FilterSheet({
               />
               {hasQuery ? (
                 <p className="sp-fhint">
-                  Google can't split a query filter by brand, so this is off
-                  while the query filter below is set.
+                  {t(
+                    "Google can't split a query filter by brand, so this is off while the query filter below is set.",
+                  )}
                 </p>
               ) : null}
             </div>

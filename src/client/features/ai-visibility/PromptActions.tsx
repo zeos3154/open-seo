@@ -35,6 +35,7 @@ export function PromptActionsMenu({
   onArchive: () => void;
 }) {
   const t = useT();
+  const kindLabel = t(kind);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -61,8 +62,8 @@ export function PromptActionsMenu({
         >
           {paused ? <PlayIcon /> : <PauseIcon />}
           {paused
-            ? t("Resume {arg0}", { arg0: kind })
-            : t("Pause {arg0}", { arg0: kind })}
+            ? t("Resume {arg0}", { arg0: kindLabel })
+            : t("Pause {arg0}", { arg0: kindLabel })}
         </DropdownMenuItem>
         <DropdownMenuItem
           variant="destructive"
@@ -70,7 +71,7 @@ export function PromptActionsMenu({
           onClick={onArchive}
         >
           <ArchiveIcon />
-          {t("Archive")} {kind}
+          {t("Archive")} {kindLabel}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

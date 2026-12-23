@@ -75,4 +75,15 @@ describe("copyTableToClipboard", () => {
     expect(written[0].html).not.toContain("<script>");
     expect(written[0].html).toContain("&lt;script&gt;");
   });
+
+  it("keeps HTML escaping literal under zh-CN", async () => {
+    vi.stubGlobal("window", {
+      localStorage: { getItem: () => "zh-CN" },
+    });
+    const { written } = mockClipboard();
+    await copyTableToClipboard(["Title"], [['<script>alert("x")</script>']]);
+    expect(written[0].html).not.toContain("<script>");
+    expect(written[0].html).toContain("&lt;script&gt;");
+    expect(written[0].html).toContain("&quot;x&quot;");
+  });
 });

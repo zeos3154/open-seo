@@ -18,7 +18,7 @@ function OpenrouterApiKeyHelpPage() {
   const t = useT();
   const accountStep = (
     <li>
-      Create an account at{" "}
+      {t("Create an account at")}{" "}
       <a
         className={helpLinkClassName}
         href="https://openrouter.ai"
@@ -27,7 +27,7 @@ function OpenrouterApiKeyHelpPage() {
       >
         openrouter.ai
       </a>{" "}
-      and add credits (pay-as-you-go, like DataForSEO).
+      {t("and add credits (pay-as-you-go, like DataForSEO).")}
     </li>
   );
   const keyStep = (
@@ -41,39 +41,42 @@ function OpenrouterApiKeyHelpPage() {
       >
         OpenRouter API Keys
       </a>{" "}
-      and click "Create API Key".
+      {t('and click "Create API Key".')}
     </li>
   );
   return (
     <SecretHelpPage
-      title="Set up your OpenRouter API key"
+      title={t("Set up your OpenRouter API key")}
       intro={
         <>
-          Set <code>OPENROUTER_API_KEY</code> to let OpenSEO research your
-          website and suggest prompts for AI visibility. Other features work
-          without it.
+          {t("Set")} <code>OPENROUTER_API_KEY</code>{" "}
+          {t(
+            "to let OpenSEO research your website and suggest prompts for AI visibility. Other features work without it.",
+          )}
         </>
       }
-      everyAppIntro="Prompt suggestions and website research run on OpenRouter. On Every App the gateway holds the key once, for every app."
+      everyAppIntro={t(
+        "Prompt suggestions and website research run on OpenRouter. On Every App the gateway holds the key once, for every app.",
+      )}
       secretName="OPENROUTER_API_KEY"
       steps={
         <>
           {accountStep}
           {keyStep}
           <li>
-            Save the key as the <code>OPENROUTER_API_KEY</code> secret in your
-            environment:
+            {t("Save the key as the")} <code>OPENROUTER_API_KEY</code>{" "}
+            {t("secret in your environment:")}
             <ul className="mt-2 list-disc space-y-1 pl-5">
               <li>
-                Docker self-hosting: <code>.env</code>
+                {t("Docker self-hosting:")} <code>.env</code>
               </li>
-              <li>Cloudflare: set it in the Workers UI (see below)</li>
+              <li>{t("Cloudflare: set it in the Workers UI (see below)")}</li>
               <li>
-                Local development: <code>.env.local</code>
+                {t("Local development:")} <code>.env.local</code>
               </li>
             </ul>
           </li>
-          <li>Restart OpenSEO.</li>
+          <li>{t("Restart OpenSEO.")}</li>
         </>
       }
       everyAppSteps={
@@ -81,15 +84,16 @@ function OpenrouterApiKeyHelpPage() {
           {accountStep}
           {keyStep}
           <li>
-            An owner or admin runs this from the Every App checkout and pastes
-            the key:
+            {t(
+              "An owner or admin runs this from the Every App checkout and pastes the key:",
+            )}
             <CommandBlock command="pnpm everyapp secret set OPENROUTER_API_KEY" />
           </li>
-          <li>Reload OpenSEO.</li>
+          <li>{t("Reload OpenSEO.")}</li>
         </>
       }
-      dashboardPasteStep="Paste your OpenRouter API key and save."
-      terminalPromptHint="Paste your OpenRouter API key when prompted."
+      dashboardPasteStep={t("Paste your OpenRouter API key and save.")}
+      terminalPromptHint={t("Paste your OpenRouter API key when prompted.")}
     />
   );
 }

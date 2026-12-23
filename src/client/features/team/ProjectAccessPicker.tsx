@@ -152,7 +152,7 @@ export function ProjectAccessPicker({
               >
                 <span className="o-ws-pick-all">
                   {t("Select all")}
-                  {query ? " shown" : ""}
+                  {query ? t("shown") : ""}
                 </span>
               </PickBox>
             )}

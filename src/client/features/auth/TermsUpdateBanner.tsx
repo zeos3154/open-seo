@@ -33,7 +33,7 @@ export function TermsUpdateBanner() {
     <AppBanner variant="info">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span>
-          {t("We&rsquo;ve updated our")}{" "}
+          {t("We’ve updated our")}{" "}
           <a href={TERMS_URL} target="_blank" rel="noreferrer">
             {t("Terms")}
           </a>{" "}

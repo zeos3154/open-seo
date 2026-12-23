@@ -86,10 +86,9 @@ export function ImportKeywordsDialog({
     onSuccess: (count) => {
       onClose();
       toast.success(
-        t("Imported {arg0} keyword{arg1}", {
-          arg0: count,
-          arg1: count === 1 ? "" : "s",
-        }),
+        count === 1
+          ? t("Imported 1 keyword")
+          : t("Imported {count} keywords", { count }),
       );
     },
     // Saved chunks stay saved when a later step fails, so refresh either way.
@@ -101,7 +100,7 @@ export function ImportKeywordsDialog({
   const keywords = parseKeywordList(text);
   const tooMany = keywords.length > MAX_IMPORT_KEYWORDS;
   const canImport = !pending && keywords.length > 0 && !tooMany;
-  const noun = keywords.length === 1 ? "keyword" : "keywords";
+  const noun = t(keywords.length === 1 ? "keyword" : "keywords");
 
   return (
     <Dialog

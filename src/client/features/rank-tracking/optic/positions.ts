@@ -1,4 +1,4 @@
-import { translateCurrent } from "@/client/lib/i18n";
+import { translateCurrent, currentLocale } from "@/client/lib/i18n";
 import { sort } from "remeda";
 import type {
   RankTrackingConfig,
@@ -173,7 +173,7 @@ export function biggestMoves(
 
 /** "Nov 30" */
 export function shortDate(value: string) {
-  return parseDbTimestamp(value).toLocaleDateString("en-US", {
+  return parseDbTimestamp(value).toLocaleDateString(currentLocale(), {
     month: "short",
     day: "numeric",
   });
@@ -183,7 +183,7 @@ export function shortDate(value: string) {
 export function longDate(value: string | number | Date) {
   const date =
     typeof value === "string" ? parseDbTimestamp(value) : new Date(value);
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString(currentLocale(), {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -198,11 +198,12 @@ export function signed(value: number) {
 }
 
 export function plural(count: number, one: string, many = `${one}s`) {
-  return `${count} ${count === 1 ? one : many}`;
+  const noun = count === 1 ? one : many;
+  return `${count} ${translateCurrent(noun)}`;
 }
 
 export function deviceLabel(device: Device) {
-  return device === "desktop" ? "Desktop" : "Mobile";
+  return translateCurrent(device === "desktop" ? "Desktop" : "Mobile");
 }
 
 /** "United States", or the tracked city and region: "Austin, Texas". */

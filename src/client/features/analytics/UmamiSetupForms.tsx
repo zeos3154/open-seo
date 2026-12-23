@@ -245,7 +245,7 @@ export function UmamiWebsitePicker({
     return (
       <>
         <p className="o-ws-gcard-desc">
-          {t("This key can&rsquo;t see any Umami websites.")}
+          {t("This key can’t see any Umami websites.")}
         </p>
         <div className="o-an-form-actions">
           <Btn onClick={onBack}>{t("Back")}</Btn>

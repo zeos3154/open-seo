@@ -87,8 +87,10 @@ function IndexRedirect() {
   if (data?.length === 0 && !lastProjectId) {
     return (
       <StatusScreen
-        title="No projects yet"
-        description="You don't have access to any projects in this organization. Ask an admin to add you to one."
+        title={t("No projects yet")}
+        description={t(
+          "You don't have access to any projects in this organization. Ask an admin to add you to one.",
+        )}
       />
     );
   }

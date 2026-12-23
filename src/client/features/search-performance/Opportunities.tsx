@@ -157,9 +157,9 @@ export function Opportunities({
             icon={TargetIcon}
             title={t("No opportunities in these dates")}
           >
-            Opportunities are queries whose best page ranks 5 to 20, where a
-            better page could reach the top results. They appear here once
-            Search Console reports some.
+            {t(
+              "Opportunities are queries whose best page ranks 5 to 20, where a better page could reach the top results. They appear here once Search Console reports some.",
+            )}
           </Message>
         )}
       </>
@@ -216,8 +216,10 @@ export function Opportunities({
           pageCount > 1
             ? `${fmtInt(start + 1)}–${fmtInt(start + pageRows.length)} of ${totalLabel} opportunities`
             : hasMore
-              ? `Top ${fmtInt(rows.length)} opportunities`
-              : `${fmtInt(rows.length)} ${rows.length === 1 ? "opportunity" : "opportunities"}`
+              ? t("Top {arg0} opportunities", { arg0: fmtInt(rows.length) })
+              : `${fmtInt(rows.length)} ${t(
+                  rows.length === 1 ? "opportunity" : "opportunities",
+                )}`
         }
         pageSize={pageSize}
         onPageSize={onPageSize}

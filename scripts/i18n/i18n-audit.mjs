@@ -6,7 +6,7 @@ import { parseSync } from "oxc-parser";
 
 const root = process.cwd();
 
-const SOURCE_DIRECTORY = "src/client";
+const SOURCE_DIRECTORIES = ["src/client", "src/routes"];
 const DICTIONARY_ENTRY = "src/client/lib/i18n-messages.ts";
 const PLACEHOLDER = /\{(\w+)\}/g;
 
@@ -19,7 +19,8 @@ const DYNAMIC_SOURCES = [
   {
     file: "src/client/navigation/items.ts",
     fields: ["label"],
-    reason: "sidebar renders t(item.label)",
+    enums: ["Tool"],
+    reason: "sidebar and ToolPageHead render t(item.label) and t(Tool value)",
   },
   {
     file: "src/shared/rank-tracking.ts",
@@ -27,24 +28,100 @@ const DYNAMIC_SOURCES = [
     reason:
       "rank-tracking list calls t(devicesLabel(...)) or t(scheduleLabel(...))",
   },
+  {
+    file: "src/shared/researchScope.ts",
+    objects: ["RESEARCH_SCOPE_LABELS", "RESEARCH_SCOPE_DESCRIPTIONS"],
+    reason: "scope controls render t(RESEARCH_SCOPE_LABELS/DESCRIPTIONS[...])",
+  },
+  {
+    file: "src/types/schemas/projectContext.ts",
+    objects: ["PROJECT_CONTEXT_SECTION_LABELS"],
+    reason: "context panels render t(PROJECT_CONTEXT_SECTION_LABELS[...])",
+  },
+  {
+    file: "src/routes/_app/p/$projectId/ai-visibility/research.tsx",
+    fields: ["title", "body"],
+    reason: "PlanGate renders t(feature.title) and t(feature.body)",
+  },
+  {
+    file: "src/routes/_app/settings/index.tsx",
+    fields: ["label"],
+    reason: "ThemeSeg renders t(label)",
+  },
+  {
+    file: "src/shared/embeds.ts",
+    objects: ["EMBED_LABELS"],
+    reason: "EmbedDashboard renders t(EMBED_LABELS[...])",
+  },
 ];
 
 const UNMARKED_PROPERTIES = new Set([
+  "actionLabel",
   "alt",
+  "aria-description",
   "aria-label",
+  "aria-placeholder",
+  "aria-roledescription",
+  "aria-valuetext",
+  "cancelLabel",
+  "caption",
+  "confirmLabel",
+  "cta",
   "description",
   "emptyMessage",
   "errorMessage",
+  "eyebrow",
   "fallback",
+  "heading",
+  "help",
+  "helperText",
+  "hint",
   "label",
+  "loadingMessage",
+  "noResultsMessage",
+  "note",
+  "noun",
   "placeholder",
+  "subtitle",
+  "submitLabel",
   "successMessage",
   "title",
+  "tooltip",
 ]);
 
 const KEEP_ENGLISH_KEYS = new Set(["Google Maps"]);
-const PRODUCT_WORDS =
-  /\b(OpenSEO|Google|ChatGPT|Claude|Search Console|Google Maps|GitHub)\b/;
+// A string made only of product names is a brand term and usually stays
+// verbatim; a full sentence that happens to mention a product still needs
+// translation and remains a candidate.
+const BRAND_ONLY_PATTERN =
+  /^(?:(?:OpenSEO(?: Agent)?|Google Maps|Google|ChatGPT|Claude Code|Claude|Codex|GitHub|Search Console|DataForSEO|OpenRouter)(?:\s+|$))+$/;
+
+const NON_DISPLAY_KEY_RULES = [
+  { label: "HTML entity", pattern: /^&(?:[a-z]+|#\d+|#x[\da-f]+);$/i },
+  {
+    label: "CSS selector",
+    pattern:
+      /^(?:\.|#)[\w-]+$|^(?:button|input|textarea|select|a|div|span|label|form|table|tr|td|th)\.[\w-]+$|^(?:input|textarea|select|button|a|div|span)(?:\s*,\s*(?:input|textarea|select|button|a|div|span|\[[^\]]+\]|[.#][\w-]+))+$/i,
+  },
+  {
+    label: "bracketed attribute selector",
+    pattern: /\[(?:contenteditable|data-[\w-]+|aria-[\w-]+)[^\]]*\]/i,
+  },
+  {
+    label: "cookie attribute",
+    pattern:
+      /^(?:Path|Max-Age|SameSite|Expires|Domain)=|^(?:Secure|HttpOnly)$/i,
+  },
+  { label: "URL", pattern: /^[a-z][a-z\d+.-]*:\/\//i },
+  { label: "PostHog property", pattern: /^\$[a-zA-Z_][\w]*$/ },
+  { label: "snake_case constant", pattern: /^[a-z][a-z\d]*_[a-z\d_]+$/ },
+  { label: "storage key", pattern: /^openseo:/i },
+  { label: "CLI command", pattern: /^(?:pnpm|npm|npx|git|wrangler)\s/ },
+];
+
+function nonDisplayReason(key) {
+  return NON_DISPLAY_KEY_RULES.find((rule) => rule.pattern.test(key))?.label;
+}
 
 function walkFiles(directory, ignored) {
   const files = [];
@@ -79,7 +156,9 @@ function sourceFiles() {
       ),
     ),
   );
-  return walkFiles(SOURCE_DIRECTORY, ignored).sort();
+  return SOURCE_DIRECTORIES.flatMap((directory) =>
+    walkFiles(directory, ignored),
+  ).sort();
 }
 
 function lineNumber(source, node) {
@@ -281,9 +360,16 @@ function extractMarked(source, path) {
   const directImport = [...imports.entries()].find(
     ([, value]) => value.imported === "translateCurrent",
   );
+  const pageHeadImport = [...imports.entries()].find(
+    ([, value]) =>
+      value.imported === "pageHead" &&
+      value.moduleSpecifier === "@/client/lib/pageHead",
+  );
   const translateNames = new Set(directImport ? [directImport[0]] : []);
   const staticEntries = [];
   const dynamicCalls = [];
+  const variableMismatches = [];
+  const unsafeVariableLiterals = [];
 
   eachChild(source, (node) => {
     if (
@@ -310,7 +396,9 @@ function extractMarked(source, path) {
     const isBoundUseT =
       translateNames.has(node.callee.name) &&
       node.callee.name !== directImport?.[0];
-    if (!isDirect && !isBoundUseT) return;
+    const isPageHead =
+      pageHeadImport?.[0] === node.callee.name && node.arguments.length > 0;
+    if (!isDirect && !isBoundUseT && !isPageHead) return;
 
     const argument = node.arguments[0];
     const keys = staticKeys(argument, source);
@@ -330,12 +418,63 @@ function extractMarked(source, path) {
           origin: "marked",
         });
       }
+      const vars = unwrapExpression(node.arguments[1]);
+      const provided = new Set();
+      if (vars?.type === "ObjectExpression") {
+        for (const property of vars.properties) {
+          if (property.type !== "Property") continue;
+          const name = propertyName(property.key);
+          if (name) provided.add(name);
+          const literalValue =
+            property.value?.type === "Literal" &&
+            typeof property.value.value === "string"
+              ? property.value.value
+              : null;
+          if (
+            literalValue &&
+            /[A-Za-z]/.test(literalValue) &&
+            !BRAND_ONLY_PATTERN.test(literalValue)
+          ) {
+            unsafeVariableLiterals.push({
+              file: location.file,
+              line: location.line,
+              key: keys[0],
+              variable: name,
+              value: literalValue,
+            });
+          }
+        }
+      }
+      if (
+        !isPageHead &&
+        (vars?.type === "ObjectExpression" || node.arguments.length < 2)
+      ) {
+        for (const key of keys) {
+          const expected = new Set(placeholders(key));
+          const missing = [...expected].filter((name) => !provided.has(name));
+          const extra = [...provided].filter((name) => !expected.has(name));
+          if (missing.length || extra.length) {
+            variableMismatches.push({
+              file: location.file,
+              line: location.line,
+              key,
+              missing,
+              extra,
+            });
+          }
+        }
+      }
     } else {
       dynamicCalls.push(location);
     }
   });
 
-  return { staticEntries, dynamicCalls };
+  return {
+    staticEntries,
+    dynamicCalls,
+    variableMismatches,
+    unsafeVariableLiterals,
+  };
 }
 
 function dynamicSourceKeys(fileContents = new Map()) {
@@ -363,6 +502,44 @@ function dynamicSourceKeys(fileContents = new Map()) {
           });
         }
       });
+    }
+    if (sourceConfig.enums) {
+      eachChild(source, (node) => {
+        if (node.type !== "TSEnumDeclaration") return;
+        const name = node.id?.name;
+        if (!name || !sourceConfig.enums.includes(name)) return;
+        for (const member of node.members ?? node.body?.members ?? []) {
+          const key = stringKey(member.initializer);
+          if (key === null) continue;
+          found.push({
+            key,
+            value: key,
+            file: sourceConfig.file,
+            line: lineNumber(source, member),
+            origin: "dynamic-source",
+            reason: sourceConfig.reason,
+          });
+        }
+      });
+    }
+    if (sourceConfig.objects) {
+      for (const exportName of sourceConfig.objects) {
+        const objectLiteral = exportedObjectProperty(source, exportName);
+        for (const property of objectLiteral?.properties ?? []) {
+          if (property.type !== "Property") continue;
+          const key = stringKey(property.value);
+          if (key !== null) {
+            found.push({
+              key,
+              value: key,
+              file: sourceConfig.file,
+              line: lineNumber(source, property),
+              origin: "dynamic-source",
+              reason: sourceConfig.reason,
+            });
+          }
+        }
+      }
     }
     if (sourceConfig.functions) {
       eachChild(source, (node) => {
@@ -476,6 +653,40 @@ function uniqueBy(items, selector) {
   });
 }
 
+function collectExpressionStrings(expression, source, add) {
+  const current = unwrapExpression(expression);
+  if (!current) return;
+  if (current.type === "Literal" && typeof current.value === "string") {
+    add(current.value, lineNumber(source, current), "jsx-expression");
+    return;
+  }
+  if (current.type === "TemplateLiteral") {
+    for (const quasi of current.quasis ?? []) {
+      const text = quasi.value?.cooked ?? quasi.value?.raw ?? "";
+      if (text.trim()) add(text, lineNumber(source, quasi), "jsx-expression");
+    }
+    return;
+  }
+  if (current.type === "ConditionalExpression") {
+    collectExpressionStrings(current.consequent, source, add);
+    collectExpressionStrings(current.alternate, source, add);
+    return;
+  }
+  if (current.type === "LogicalExpression") {
+    collectExpressionStrings(current.right, source, add);
+    return;
+  }
+  if (current.type === "BinaryExpression" && current.operator === "+") {
+    collectExpressionStrings(current.left, source, add);
+    collectExpressionStrings(current.right, source, add);
+    return;
+  }
+  if (current.type === "ArrayExpression") {
+    for (const element of current.elements ?? [])
+      collectExpressionStrings(element, source, add);
+  }
+}
+
 function extractUnmarked(source, path) {
   const candidates = [];
   const relativePath = relative(root, path).replaceAll("\\", "/");
@@ -493,11 +704,21 @@ function extractUnmarked(source, path) {
       category:
         kind === "dynamic-expression"
           ? "data"
-          : PRODUCT_WORDS.test(normalized)
+          : BRAND_ONLY_PATTERN.test(normalized)
             ? "product-brand"
             : (category ?? "candidate"),
     });
   };
+
+  const attributeContainers = new Set();
+  eachChild(source, (node) => {
+    if (
+      node.type === "JSXAttribute" &&
+      node.value?.type === "JSXExpressionContainer"
+    ) {
+      attributeContainers.add(node.value);
+    }
+  });
 
   eachChild(source, (node) => {
     if (node.type === "JSXText") {
@@ -505,6 +726,17 @@ function extractUnmarked(source, path) {
         .replaceAll(/\s+/g, " ")
         .trim();
       if (text) add(text, lineNumber(source, node), "jsx-text");
+      return;
+    }
+    if (
+      node.type === "JSXExpressionContainer" &&
+      !attributeContainers.has(node)
+    ) {
+      if (node.expression && node.expression.type !== "JSXEmptyExpression") {
+        collectExpressionStrings(node.expression, source, (text, line) =>
+          add(text, line, "jsx-expression"),
+        );
+      }
       return;
     }
     if (
@@ -522,6 +754,14 @@ function extractUnmarked(source, path) {
         const key = stringKey(expression);
         if (key !== null) {
           add(key, lineNumber(source, expression), "jsx-attribute");
+        } else if (
+          expression.type === "ConditionalExpression" ||
+          expression.type === "TemplateLiteral" ||
+          expression.type === "BinaryExpression"
+        ) {
+          collectExpressionStrings(expression, source, (text, line) =>
+            add(text, line, "jsx-attribute"),
+          );
         } else if (expression.type !== "CallExpression") {
           add(
             nodeText(expression, source),
@@ -549,6 +789,8 @@ function scanWorkspace(files = sourceFiles()) {
   const marked = [];
   const dynamic = [];
   const unmarked = [];
+  const variableMismatches = [];
+  const unsafeVariableLiterals = [];
   const normalizedFiles = files.map((file) =>
     typeof file === "string" ? { path: file } : file,
   );
@@ -557,10 +799,18 @@ function scanWorkspace(files = sourceFiles()) {
     const markedResult = extractMarked(source, path);
     marked.push(...markedResult.staticEntries);
     dynamic.push(...markedResult.dynamicCalls);
+    variableMismatches.push(...markedResult.variableMismatches);
+    unsafeVariableLiterals.push(...markedResult.unsafeVariableLiterals);
     unmarked.push(...extractUnmarked(source, path));
   }
   return {
     marked,
+    nonDisplayMarked: uniqueBy(
+      marked
+        .map((entry) => ({ ...entry, reason: nonDisplayReason(entry.key) }))
+        .filter((entry) => entry.reason),
+      (entry) => `${entry.file}:${entry.line}:${entry.key}`,
+    ),
     dynamicCalls: uniqueBy(
       dynamic,
       (item) => `${item.file}:${item.line}:${item.expression}`,
@@ -568,6 +818,15 @@ function scanWorkspace(files = sourceFiles()) {
     unmarked: uniqueBy(
       unmarked,
       (item) => `${item.file}:${item.line}:${item.text}`,
+    ),
+    variableMismatches: uniqueBy(
+      variableMismatches,
+      (item) => `${item.file}:${item.line}:${item.key}`,
+    ),
+    unsafeVariableLiterals: uniqueBy(
+      unsafeVariableLiterals,
+      (item) =>
+        `${item.file}:${item.line}:${item.key}:${item.variable}:${item.value}`,
     ),
   };
 }
@@ -659,7 +918,7 @@ function changedFiles(base, onlyPaths = []) {
       "--diff-filter=ACMRD",
       base,
       "--",
-      SOURCE_DIRECTORY,
+      ...SOURCE_DIRECTORIES,
       "src/shared",
     ],
     {
@@ -673,7 +932,7 @@ function changedFiles(base, onlyPaths = []) {
       "ls-files",
       "--others",
       "--exclude-standard",
-      SOURCE_DIRECTORY,
+      ...SOURCE_DIRECTORIES,
       "src/shared",
     ],
     {
@@ -752,6 +1011,9 @@ function compareChanges(base, onlyPaths = []) {
     missing: current.missing,
     placeholderMismatches: current.placeholderMismatches,
     conflicts: current.conflicts,
+    nonDisplayMarked: current.nonDisplayMarked,
+    variableMismatches: current.variableMismatches,
+    unsafeVariableLiterals: current.unsafeVariableLiterals,
     dynamicCalls: current.dynamicCalls,
   };
 }
@@ -799,6 +1061,38 @@ function runCheck() {
     }
   }
 
+  if (report.nonDisplayMarked.length) {
+    console.log(
+      `\nNon-display translation candidates (${report.nonDisplayMarked.length})`,
+    );
+    for (const item of report.nonDisplayMarked) {
+      console.log(
+        `  ${item.file}:${item.line} — ${JSON.stringify(item.key)} (${item.reason})`,
+      );
+    }
+  }
+
+  if (report.variableMismatches.length) {
+    console.log(
+      `\nTranslation variable mismatches (${report.variableMismatches.length})`,
+    );
+    for (const item of report.variableMismatches) {
+      console.log(
+        `  ${item.file}:${item.line} — ${JSON.stringify(item.key)} missing: ${item.missing.join(", ") || "none"}; extra: ${item.extra.join(", ") || "none"}`,
+      );
+    }
+  }
+  if (report.unsafeVariableLiterals.length) {
+    console.log(
+      `\nRaw translation variable literals (${report.unsafeVariableLiterals.length})`,
+    );
+    for (const item of report.unsafeVariableLiterals) {
+      console.log(
+        `  ${item.file}:${item.line} — ${item.variable}=${JSON.stringify(item.value)} for ${JSON.stringify(item.key)}`,
+      );
+    }
+  }
+
   console.log(
     `\nManual dynamic boundary: ${report.dynamicCalls.length} marked calls had a non-literal key; explicit sources cover ${report.dynamicSource.length} literals.`,
   );
@@ -808,7 +1102,10 @@ function runCheck() {
   if (
     report.missing.length ||
     report.placeholderMismatches.length ||
-    report.conflicts.length
+    report.conflicts.length ||
+    report.nonDisplayMarked.length ||
+    report.variableMismatches.length ||
+    report.unsafeVariableLiterals.length
   )
     process.exitCode = 1;
 }
@@ -867,13 +1164,48 @@ function runChanges(base) {
     ),
   );
 
+  if (report.nonDisplayMarked.length) {
+    console.log(
+      `\nNon-display translation candidates (${report.nonDisplayMarked.length})`,
+    );
+    report.nonDisplayMarked.forEach((item) =>
+      console.log(
+        `  ${item.file}:${item.line} — ${JSON.stringify(item.key)} (${item.reason})`,
+      ),
+    );
+  }
+
+  if (report.variableMismatches.length) {
+    console.log(
+      `\nTranslation variable mismatches (${report.variableMismatches.length})`,
+    );
+    report.variableMismatches.forEach((item) =>
+      console.log(
+        `  ${item.file}:${item.line} — ${JSON.stringify(item.key)} missing: ${item.missing.join(", ") || "none"}; extra: ${item.extra.join(", ") || "none"}`,
+      ),
+    );
+  }
+  if (report.unsafeVariableLiterals.length) {
+    console.log(
+      `\nRaw translation variable literals (${report.unsafeVariableLiterals.length})`,
+    );
+    report.unsafeVariableLiterals.forEach((item) =>
+      console.log(
+        `  ${item.file}:${item.line} — ${item.variable}=${JSON.stringify(item.value)} for ${JSON.stringify(item.key)}`,
+      ),
+    );
+  }
+
   if (
     report.missing.length ||
     report.placeholderMismatches.length ||
-    report.conflicts.length
+    report.conflicts.length ||
+    report.nonDisplayMarked.length ||
+    report.variableMismatches.length ||
+    report.unsafeVariableLiterals.length
   ) {
     console.log(
-      "\nCurrent translations have missing keys, placeholder mismatches, or conflicts. Run `pnpm i18n:check` for details.",
+      "\nCurrent translations have missing keys, placeholder mismatches, conflicts, or non-display keys. Run `pnpm i18n:check` for details.",
     );
     process.exitCode = 1;
   }

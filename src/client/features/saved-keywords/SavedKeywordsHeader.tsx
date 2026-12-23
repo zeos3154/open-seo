@@ -67,7 +67,7 @@ export function SavedKeywordsHeadActions({
           <div className="o-sk-dialog-head">
             <DialogTitle className="o-sk-dialog-title">
               {t("Update stats for")} {fmtInt(total ?? 0)}{" "}
-              {total === 1 ? "keyword" : t("keywords")}?
+              {t(total === 1 ? "keyword" : "keywords")}?
             </DialogTitle>
             <DialogDescription className="o-dialog-body">
               {t(

@@ -1,3 +1,4 @@
+import { currentLocale } from "@/client/lib/i18n";
 import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -165,7 +166,7 @@ function PageDetail({
           <span>{t("Page")}</span>
           <span className="o-tnum">
             {fmtInt(page.issues.length)}{" "}
-            {page.issues.length === 1 ? "issue" : "issues"}
+            {page.issues.length === 1 ? t("issue") : t("issues")}
           </span>
         </div>
         <h3 id="page-title" className="o-page-title" title={page.url}>
@@ -255,12 +256,14 @@ function PageDetail({
                       variant="quiet"
                       className="o-pissue-copy"
                       build={buildPrompt(group)}
-                      ariaLabel={`Copy prompt: ${group.title}`}
+                      ariaLabel={t("Copy prompt: {arg0}", {
+                        arg0: group.title,
+                      })}
                       title={t(
                         "Copy a prompt for your AI coding agent to fix this issue on all {arg0} affected {arg1}",
                         {
-                          arg0: group.count.toLocaleString("en-US"),
-                          arg1: group.count === 1 ? "page" : "pages",
+                          arg0: group.count.toLocaleString(currentLocale()),
+                          arg1: t(group.count === 1 ? "page" : "pages"),
                         },
                       )}
                     />

@@ -259,8 +259,9 @@ export function TeamSettings() {
             removeMemberMutation.mutate(removeTarget.id);
           }}
         >
-          They lose access immediately. Search Console and Google Analytics
-          connections made with their Google account are disconnected.
+          {t(
+            "They lose access immediately. Search Console and Google Analytics connections made with their Google account are disconnected.",
+          )}
         </ConfirmAction>
       ) : null}
 

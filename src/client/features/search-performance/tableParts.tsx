@@ -199,7 +199,7 @@ export function LoadingTable({
       <>
         <p className="sp-tab-note" role="status">
           <span className="o-sr">
-            Loading opportunities from Search Console
+            {t("Loading opportunities from Search Console")}
           </span>
           <span className="o-ghost" style={{ width: 320, marginBlock: 4 }} />
         </p>
@@ -217,7 +217,9 @@ export function LoadingTable({
   return (
     <>
       <p className="o-sr" role="status">
-        {t("Loading")} {tab} from Search Console
+        {t("Loading {arg0} from Search Console", {
+          arg0: t(tab === "queries" ? "Queries" : "Pages"),
+        })}
       </p>
       <DataGrid
         label={tab === "queries" ? t("Queries") : t("Pages")}

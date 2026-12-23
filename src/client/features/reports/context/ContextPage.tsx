@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { currentLocale, useT } from "@/client/lib/i18n";
 import { ProjectSettingsPage } from "@/client/features/projects/ProjectPage";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -206,7 +206,7 @@ function ContextForm({
         label:
           key === "brand"
             ? t("Brand name")
-            : PROJECT_CONTEXT_SECTION_LABELS[key],
+            : t(PROJECT_CONTEXT_SECTION_LABELS[key]),
         state: filled(key),
       })),
     },
@@ -276,7 +276,7 @@ function ContextForm({
             arg0:
               changed.length === 1
                 ? t("this change")
-                : `${changed.length} changes`,
+                : t("{arg0} changes", { arg0: changed.length }),
           })}
           confirmLabel={t("Discard")}
           onClose={() => setConfirmDiscard(false)}
@@ -287,11 +287,13 @@ function ContextForm({
         >
           {changed.length > 1
             ? t("{arg0} go back to what is saved.", {
-                arg0: new Intl.ListFormat("en", { type: "conjunction" }).format(
+                arg0: new Intl.ListFormat(currentLocale(), {
+                  type: "conjunction",
+                }).format(
                   changed.map((key) =>
                     key === "brand"
                       ? t("Brand name")
-                      : PROJECT_CONTEXT_SECTION_LABELS[key],
+                      : t(PROJECT_CONTEXT_SECTION_LABELS[key]),
                   ),
                 ),
               })

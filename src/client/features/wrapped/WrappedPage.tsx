@@ -128,7 +128,7 @@ function WrappedContent({
             </Link>
           }
         >
-          Search Console has no clicks for this site yet.
+          {t("Search Console has no clicks for this site yet.")}
         </SectionMessage>
       </Panel>
     );

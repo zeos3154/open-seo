@@ -1,3 +1,4 @@
+import { numberFormat } from "@/client/lib/intl";
 import { useT } from "@/client/lib/i18n";
 import type { Dispatch, SetStateAction } from "react";
 import { Checkbox } from "@/client/components/ui/checkbox";
@@ -36,7 +37,7 @@ export function SearchConsoleTable({
   const queryIndex = dimensions.indexOf("query");
   const showSelection = selectable && queryIndex >= 0;
   const pageIndex = dimensions.indexOf("page");
-  const number = new Intl.NumberFormat("en-US");
+  const number = numberFormat();
   return (
     <Table>
       <TableHeader>
@@ -59,7 +60,9 @@ export function SearchConsoleTable({
               <TableCell>
                 <Checkbox
                   checked={selected.has(row.index)}
-                  aria-label={`Select ${row.keys?.[queryIndex]}`}
+                  aria-label={t("Select {arg0}", {
+                    arg0: row.keys?.[queryIndex],
+                  })}
                   onCheckedChange={(checked) =>
                     setSelected((current) => {
                       const next = new Set(current);

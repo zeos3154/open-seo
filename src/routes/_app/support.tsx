@@ -40,7 +40,7 @@ function SupportPage() {
             <CopyButton
               value={SUPPORT_EMAIL}
               label={SUPPORT_EMAIL}
-              successMessage="Email copied to clipboard"
+              successMessage={t("Email copied to clipboard")}
               size="md"
             />
           }
@@ -52,14 +52,14 @@ function SupportPage() {
             "Ask for help, share ideas and learn from the community.",
           )}
           href={DISCORD_URL}
-          cta="Join the Discord"
+          cta={t("Join the Discord")}
         />
         <Channel
           icon={<GithubLogoIcon aria-hidden />}
           title={t("GitHub Issues")}
           description={t("Report bugs or request features on GitHub.")}
           href={`${GITHUB_URL}/issues`}
-          cta="Open an issue"
+          cta={t("Open an issue")}
         />
       </div>
     </WorkspacePage>

@@ -77,12 +77,12 @@ export function TableFoot({
         {totalCount == null
           ? t("Page {arg0}", { arg0: fmtInt(current) })
           : pageCount === 1
-            ? `${fmtInt(totalCount)} ${totalCount === 1 ? noun.one : noun.many}`
+            ? `${fmtInt(totalCount)} ${t(totalCount === 1 ? noun.one : noun.many)}`
             : t("{arg0}–{arg1} of {arg2} {arg3}", {
                 arg0: fmtInt(start),
                 arg1: fmtInt(end),
                 arg2: fmtInt(totalCount),
-                arg3: noun.many,
+                arg3: t(noun.many),
               })}
       </span>
       <div className="o-right">

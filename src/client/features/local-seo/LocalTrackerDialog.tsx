@@ -133,7 +133,14 @@ function TrackerSettings({
             keywords
               ? schedule !== "manual"
                 ? scheduledEstimateNote(schedule, keywords * points)
-                : `Each check runs ${plural(keywords, "keyword")} × ${points} points = ${plural(keywords * points, "search", "searches")}.`
+                : t(
+                    "Each check runs {keywords} × {points} points = {searches}.",
+                    {
+                      keywords: plural(keywords, "keyword"),
+                      points,
+                      searches: plural(keywords * points, "search", "searches"),
+                    },
+                  )
               : t(
                   "Add keywords now or later. Nothing is checked until you run a check.",
                 )

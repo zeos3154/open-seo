@@ -148,7 +148,9 @@ function BillingPage() {
       ) : !account ? (
         <LoadError
           error={accountQuery.error}
-          fallback="We couldn't load your billing details right now. Please try again."
+          fallback={t(
+            "We couldn't load your billing details right now. Please try again.",
+          )}
           onRetry={() => void accountQuery.refetch()}
           retrying={accountQuery.isFetching}
         />
@@ -157,7 +159,7 @@ function BillingPage() {
           {accountQuery.isError ? (
             <LoadError
               error={accountQuery.error}
-              fallback="Failed to refresh billing details."
+              fallback={t("Failed to refresh billing details.")}
               onRetry={() => void accountQuery.refetch()}
               retrying={accountQuery.isFetching}
             />
@@ -167,24 +169,29 @@ function BillingPage() {
           <div className="o-ws-pair">
             <Panel className="o-ws-sum" labelledBy="billing-plan-title">
               <h2 className="o-ws-sum-label" id="billing-plan-title">
-                Plan
+                {t("Plan")}
               </h2>
               <p className="o-ws-sum-value o-ws-sum-plan">
-                {account.paidPlanId ? account.paidPlanName : "Free Plan"}
+                {account.paidPlanId ? account.paidPlanName : t("Free Plan")}
               </p>
               {account.paidPlanId ? (
                 <p className="o-ws-sum-line">
-                  ${account.monthlyCreditsUsd.toFixed(2)} of credits each month
+                  {t("${arg0} of credits each month", {
+                    arg0: account.monthlyCreditsUsd.toFixed(2),
+                  })}
                 </p>
               ) : canManageBilling ? (
                 <p className="o-ws-sum-line">
-                  Upgrade to access every feature and more credits each month.
+                  {t(
+                    "Upgrade to access every feature and more credits each month.",
+                  )}
                 </p>
               ) : null}
               {!canManageBilling ? (
                 <p className="o-ws-sum-line">
-                  Only the organization owner can change the plan or buy
-                  credits. Ask them if you need more.
+                  {t(
+                    "Only the organization owner can change the plan or buy credits. Ask them if you need more.",
+                  )}
                 </p>
               ) : (
                 <div className="o-ws-sum-actions">
@@ -213,8 +220,8 @@ function BillingPage() {
                         }
                       >
                         {pendingAction === "plan"
-                          ? "Redirecting to Stripe…"
-                          : "Manage subscription"}
+                          ? t("Redirecting to Stripe…")
+                          : t("Manage subscription")}
                       </Btn>
                     </>
                   )}
@@ -233,8 +240,10 @@ function BillingPage() {
                 label={t("Top-up credits")}
                 summary={
                   isFreePlan
-                    ? "Need more than your monthly credits? On a paid plan, buy as many as you need. They never expire."
-                    : "Never expire and are used after your monthly credits."
+                    ? t(
+                        "Need more than your monthly credits? On a paid plan, buy as many as you need. They never expire.",
+                      )
+                    : t("Never expire and are used after your monthly credits.")
                 }
                 action={
                   isFreePlan || buyingCredits ? null : (
@@ -275,12 +284,14 @@ function BillingPage() {
                           void runAction(
                             "topUp",
                             startTopUpCheckout,
-                            "We couldn't start the checkout. Please try again.",
+                            t(
+                              "We couldn't start the checkout. Please try again.",
+                            ),
                           )
                         }
                       >
                         {pendingAction === "topUp"
-                          ? "Redirecting to Stripe…"
+                          ? t("Redirecting to Stripe…")
                           : t("Buy ${arg0} of credits", {
                               arg0: parsedTopUpAmount,
                             })}
@@ -299,12 +310,16 @@ function BillingPage() {
                     </div>
                     {showTopUpError ? (
                       <p className="o-ws-hint o-ws-error">
-                        Enter between ${TOP_UP_MIN_USD}–${TOP_UP_MAX_USD}.
+                        {t("Enter between ${arg0}–${arg1}.", {
+                          arg0: TOP_UP_MIN_USD,
+                          arg1: TOP_UP_MAX_USD,
+                        })}
                       </p>
                     ) : budgetSpent ? (
                       <p className="o-ws-hint">
-                        You&rsquo;ve hit your monthly auto-reload budget. Raise
-                        it below to buy more.
+                        {t(
+                          "You’ve hit your monthly auto-reload budget. Raise it below to buy more.",
+                        )}
                       </p>
                     ) : null}
                     {actionError("topUp")}
@@ -320,7 +335,9 @@ function BillingPage() {
               ) : (
                 <BillingRow
                   label={t("Auto-reload")}
-                  summary="On a paid plan, buy more automatically when you run low, up to a monthly budget you set."
+                  summary={t(
+                    "On a paid plan, buy more automatically when you run low, up to a monthly budget you set.",
+                  )}
                 />
               )}
             </Section>

@@ -82,7 +82,9 @@ export function CompetitorsView({
           {competitors.length
             ? t("{arg0} {arg1} saved", {
                 arg0: competitors.length,
-                arg1: competitors.length === 1 ? "competitor" : "competitors",
+                arg1: t(
+                  competitors.length === 1 ? "competitor" : "competitors",
+                ),
               })
             : t("No competitors saved yet")}
         </h3>
@@ -131,20 +133,20 @@ export function CompetitorsView({
       >
         <div className="o-thead" role="row">
           <Th>{t("Brand")}</Th>
-          <Th help="This brand's share of every tracked brand's mentions">
+          <Th help={t("This brand's share of every tracked brand's mentions")}>
             {t("Share of voice")}
           </Th>
-          <Th end help="Answers that name the brand">
+          <Th end help={t("Answers that name the brand")}>
             {t("Mentioned")}
           </Th>
           {columns.detail ? (
             <>
-              <Th end help="Answers that cite the brand's site">
+              <Th end help={t("Answers that cite the brand's site")}>
                 {t("Cited")}
               </Th>
               <Th
                 end
-                help="Where answers name the brand, on average (1 = first)"
+                help={t("Where answers name the brand, on average (1 = first)")}
               >
                 {t("Avg. position")}
               </Th>
@@ -154,7 +156,9 @@ export function CompetitorsView({
             <Th
               key={engine}
               end
-              help={`Mentioned in ${AI_ENGINE_LABELS[engine]}`}
+              help={t("Mentioned in {arg0}", {
+                arg0: AI_ENGINE_LABELS[engine],
+              })}
             >
               <EngineMark engine={engine} />
               <span className="o-sr">{AI_ENGINE_LABELS[engine]}</span>

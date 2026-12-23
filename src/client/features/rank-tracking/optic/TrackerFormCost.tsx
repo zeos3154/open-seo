@@ -137,7 +137,10 @@ export function CopyKeywordsRow({
   onChange: (checked: boolean) => void;
 }) {
   const t = useT();
-  const label = `Copy ${plural(keywordCount, "keyword")} from ${marketLabel(sourceConfig)}`;
+  const label = t("Copy {arg0} from {arg1}", {
+    arg0: plural(keywordCount, "keyword"),
+    arg1: marketLabel(sourceConfig),
+  });
   return (
     <div className="rt-check-row" onClick={() => onChange(!checked)}>
       <Checkbox label={label} checked={checked} onChange={onChange} />

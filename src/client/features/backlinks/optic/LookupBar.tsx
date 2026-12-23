@@ -171,13 +171,13 @@ function ScopeMenu({
             type="button"
             className="o-btn o-btn-quiet bl-scope-btn"
             aria-label={t("Scope: {arg0}", {
-              arg0: RESEARCH_SCOPE_LABELS[value],
+              arg0: t(RESEARCH_SCOPE_LABELS[value]),
             })}
           />
         }
       >
         <Icon aria-hidden />
-        {RESEARCH_SCOPE_LABELS[value]}
+        {t(RESEARCH_SCOPE_LABELS[value])}
         <CaretDownIcon aria-hidden />
       </PopoverTrigger>
       <PopoverContent
@@ -206,9 +206,9 @@ function ScopeMenu({
               >
                 <ItemIcon className="bl-scope-ic" aria-hidden />
                 <span>
-                  <b>{RESEARCH_SCOPE_LABELS[scope]}</b>
+                  <b>{t(RESEARCH_SCOPE_LABELS[scope])}</b>
                   <small>
-                    {RESEARCH_SCOPE_DESCRIPTIONS[scope]}
+                    {t(RESEARCH_SCOPE_DESCRIPTIONS[scope])}
                     <span className="bl-example">
                       {RESEARCH_SCOPE_EXAMPLES[scope]}
                     </span>

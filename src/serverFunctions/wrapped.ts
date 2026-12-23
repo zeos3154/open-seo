@@ -6,12 +6,24 @@ import { FeatureFlag, isFeatureFlagOn } from "@/server/lib/featureFlags";
 import { requireProjectContext } from "@/serverFunctions/middleware";
 import { dashboardProjectInputSchema } from "@/types/schemas/dashboard";
 
+function shouldUseWrappedE2eFixtures() {
+  return import.meta.env.VITE_E2E_WRAPPED_FIXTURES === "1";
+}
+
+async function getWrappedE2eFixtures() {
+  return import("../../tests/fixtures/wrapped-fixtures");
+}
+
 // The project's SEO Wrapped deck, whatever its numbers. Opening it counts as
 // seeing it, so the one-time popup never follows.
 export const getSeoWrapped = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)
   .validator(dashboardProjectInputSchema)
   .handler(async ({ context }) => {
+    if (shouldUseWrappedE2eFixtures()) {
+      const fixtures = await getWrappedE2eFixtures();
+      return fixtures.getFixtureWrappedDeck();
+    }
     if (!(await isFeatureFlagOn(FeatureFlag.SeoWrapped)))
       throw new AppError("NOT_FOUND");
     const [deck] = await Promise.all([

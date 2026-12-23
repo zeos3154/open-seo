@@ -40,8 +40,9 @@ export function ExportToSheetsModal() {
           <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
             <CheckIcon className="size-4" aria-hidden />
           </span>
-          {t("Copied")} {rowCount} {t("row")}
-          {rowCount === 1 ? "" : "s"} {t("to your clipboard")}
+          {rowCount === 1
+            ? t("Copied {count} row to your clipboard", { count: rowCount })
+            : t("Copied {count} rows to your clipboard", { count: rowCount })}
         </span>
       }
       description={t("Open a new Google Sheet and paste to fill it.")}

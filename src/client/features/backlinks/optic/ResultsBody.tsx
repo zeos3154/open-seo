@@ -78,7 +78,7 @@ export function ResultsBody({
     return (
       <>
         <span role="status" className="o-sr">
-          {t("Loading")} {noun.many}
+          {t("Loading")} {t(noun.many)}
         </span>
         {children}
       </>
@@ -100,7 +100,7 @@ export function ResultsBody({
         title={
           outOfCredits
             ? t("You're out of credits")
-            : t("Couldn't load the {arg0}", { arg0: noun.many })
+            : t("Couldn't load the {arg0}", { arg0: t(noun.many) })
         }
         text={status.errorMessage}
         actions={actions}
@@ -111,7 +111,7 @@ export function ResultsBody({
     return filtered ? (
       <Message
         icon={MagnifyingGlassMinusIcon}
-        title={t("No {arg0} match these filters", { arg0: noun.many })}
+        title={t("No {arg0} match these filters", { arg0: t(noun.many) })}
         text="Try a wider range or fewer words."
         actions={
           <>
@@ -135,8 +135,10 @@ export function ResultsBody({
     ) : spamHidden ? (
       <Message
         icon={MagnifyingGlassMinusIcon}
-        title={t("No {arg0} without likely spam", { arg0: noun.many })}
-        text={`Links with a spam score of ${DEFAULT_BACKLINKS_SPAM_THRESHOLD} or more are hidden.`}
+        title={t("No {arg0} without likely spam", { arg0: t(noun.many) })}
+        text={t("Links with a spam score of {arg0} or more are hidden.", {
+          arg0: DEFAULT_BACKLINKS_SPAM_THRESHOLD,
+        })}
         actions={
           <button
             type="button"
@@ -150,7 +152,7 @@ export function ResultsBody({
     ) : (
       <Message
         icon={MagnifyingGlassMinusIcon}
-        title={t("No {arg0} found", { arg0: noun.many })}
+        title={t("No {arg0} found", { arg0: t(noun.many) })}
         text={
           tab === "pages"
             ? t("No page on this site has links from other sites yet.")
@@ -256,10 +258,10 @@ export function ResultsFooter({
                 arg0: fmtInt(start),
                 arg1: fmtInt(end),
                 arg2: fmtInt(totalCount),
-                arg3: noun.many,
+                arg3: t(noun.many),
               })
             : totalCount == null && (hasMore || page > 1)
-              ? `${fmtInt(start)}–${fmtInt(end)} ${noun.many}`
+              ? `${fmtInt(start)}–${fmtInt(end)} ${t(noun.many)}`
               : `${fmtInt(shown)} ${plural(shown, noun)}`}
       </span>
       <div className="o-right">

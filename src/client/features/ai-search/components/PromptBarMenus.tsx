@@ -114,7 +114,7 @@ export function ModelsMenu({
             type="button"
             className="o-btn o-btn-quiet pe-chip"
             aria-label={t("Models: {arg0}", {
-              arg0: runnable.map(formatModelLabel).join(", ") || "none",
+              arg0: runnable.map(formatModelLabel).join(", ") || t("None"),
             })}
           />
         }
@@ -339,7 +339,7 @@ export function AskOptions({
         <ToggleRow
           id={webId}
           label={t("Let models search the web")}
-          help="Answers can then cite their sources."
+          help={t("Answers can then cite their sources.")}
           checked={form.webSearch}
           onChange={(checked) => update("webSearch", checked)}
         />

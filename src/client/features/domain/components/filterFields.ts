@@ -1,4 +1,5 @@
 import { translateCurrent } from "@/client/lib/i18n";
+import { numberFormat } from "@/client/lib/intl";
 import type {
   KeywordsFilterValues,
   PagesFilterValues,
@@ -7,11 +8,6 @@ import { cpcRangeFormat, type Money } from "@/client/lib/money";
 import type { RangeFilterDef, TextFilter } from "./DomainFilters";
 
 /* The filters each table offers, in sheet order. */
-
-const compact = new Intl.NumberFormat("en-US", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
 
 // Top keywords
 export const KEYWORD_TEXT_FILTERS: TextFilter<KeywordsFilterValues>[] = [
@@ -52,7 +48,8 @@ export const keywordRangeFilters = (
     chip: translateCurrent("Traffic"),
     min: "minTraffic",
     max: "maxTraffic",
-    format: (n) => compact.format(n),
+    format: (n) =>
+      numberFormat({ notation: "compact", maximumFractionDigits: 1 }).format(n),
     presets: [
       { label: "10+", min: "10", max: "" },
       { label: "100+", min: "100", max: "" },
@@ -64,7 +61,8 @@ export const keywordRangeFilters = (
     chip: translateCurrent("Volume"),
     min: "minVol",
     max: "maxVol",
-    format: (n) => compact.format(n),
+    format: (n) =>
+      numberFormat({ notation: "compact", maximumFractionDigits: 1 }).format(n),
     presets: [
       { label: translateCurrent("Under 1K"), min: "", max: "999" },
       { label: "100+", min: "100", max: "" },
@@ -147,7 +145,8 @@ export const PAGE_RANGE_FILTERS: RangeFilterDef<PagesFilterValues>[] = [
     },
     min: "minTraffic",
     max: "maxTraffic",
-    format: (n) => compact.format(n),
+    format: (n) =>
+      numberFormat({ notation: "compact", maximumFractionDigits: 1 }).format(n),
     presets: [
       { label: "10+", min: "10", max: "" },
       { label: "100+", min: "100", max: "" },
@@ -169,7 +168,8 @@ export const PAGE_RANGE_FILTERS: RangeFilterDef<PagesFilterValues>[] = [
     },
     min: "minVol",
     max: "maxVol",
-    format: (n) => compact.format(n),
+    format: (n) =>
+      numberFormat({ notation: "compact", maximumFractionDigits: 1 }).format(n),
     presets: [
       { label: "5+", min: "5", max: "" },
       { label: "20+", min: "20", max: "" },

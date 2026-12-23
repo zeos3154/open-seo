@@ -47,7 +47,7 @@ export function SearchConsoleOnboardingStep(props: NavigationProps) {
       <div>
         <h1 className="o-ob-title">{t("Connect Google Search Console")}</h1>
         <p className="o-ob-lede">
-          See which Google searches bring people to your site.
+          {t("See which Google searches bring people to your site.")}
         </p>
       </div>
 
@@ -165,7 +165,7 @@ function GscConnect({
         <OnboardingWait />
       ) : connectionQuery.isError && !connection ? (
         <LoadError
-          fallback="Couldn't check your Google connection."
+          fallback={t("Couldn't check your Google connection.")}
           onRetry={() => void connectionQuery.refetch()}
           retrying={connectionQuery.isFetching}
         />

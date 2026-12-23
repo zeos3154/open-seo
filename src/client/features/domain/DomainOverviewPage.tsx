@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { translateCurrent, useT } from "@/client/lib/i18n";
 /* eslint-disable max-lines -- Domain Overview keeps page-only orchestration colocated to avoid fake indirection. */
 import {
   useCallback,
@@ -510,7 +510,7 @@ export function DomainOverviewPage({
         // A scope other than the input's own (Exact URL for a path) is named,
         // so two lookups of one URL don't share a label.
         const scopeSuffix = toScopeSearchParam(input.domain, input.scope)
-          ? ` · ${RESEARCH_SCOPE_LABELS[input.scope]}`
+          ? ` · ${translateCurrent(RESEARCH_SCOPE_LABELS[input.scope])}`
           : "";
         return `${input.domain}${scopeSuffix}${locationSuffix}`;
       },

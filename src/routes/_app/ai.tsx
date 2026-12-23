@@ -23,6 +23,7 @@ import {
 import { pageHead } from "@/client/lib/pageHead";
 
 const DOCS_URL = "https://openseo.so/docs/agent-setup";
+const EVERY_APP_SKILLS_COMMAND = "npx skills add every-app/open-seo";
 
 const COACH_DOCS_URL = "https://openseo.so/docs/skills/seo-coach";
 const SKILLS = [
@@ -128,7 +129,7 @@ function CoachTip() {
         rel="noreferrer"
         className="o-ws-link"
       >
-        SEO Coach
+        {t("SEO Coach")}
       </a>{" "}
       {t("to help you choose what to do next.")}
     </p>
@@ -216,10 +217,9 @@ function AgentSetup() {
         {getClientAuthMode() === "cloudflare_access" ? (
           <div className="o-ws-row-note">
             <Note>
-              This instance is behind Cloudflare Access, so MCP clients connect
-              through Managed OAuth on your Access application. If a client gets
-              a login page instead of connecting, check that Managed OAuth is
-              on.{" "}
+              {t(
+                "This instance is behind Cloudflare Access, so MCP clients connect through Managed OAuth on your Access application. If a client gets a login page instead of connecting, check that Managed OAuth is on.",
+              )}{" "}
               <a
                 href="https://github.com/every-app/open-seo/blob/main/docs/SELF_HOSTING_CLOUDFLARE_OPERATIONS.md#through-cloudflare-access"
                 target="_blank"
@@ -245,7 +245,7 @@ function SkillsList() {
         <>
           {everyApp ? (
             <>
-              Install them with <code>npx skills add every-app/open-seo</code>.
+              {t("Install them with")} <code>{EVERY_APP_SKILLS_COMMAND}</code>.
             </>
           ) : (
             t("The setup prompt installs these.")
@@ -266,7 +266,7 @@ function SkillsList() {
               rel="noreferrer"
             >
               <code>/{name}</code>
-              <span>{blurb}</span>
+              <span>{t(blurb)}</span>
               <ArrowUpRightIcon aria-hidden />
             </a>
           </li>
@@ -275,8 +275,6 @@ function SkillsList() {
     </Section>
   );
 }
-
-const EVERY_APP_SKILLS_COMMAND = "npx skills add every-app/open-seo";
 
 /**
  * Behind Every App the agent connects to the gateway's MCP address, which
@@ -297,7 +295,7 @@ function EveryAppAgentSetup() {
         {gatewayUrl ? (
           <Row label={t("MCP server URL")}>
             <div className="o-ws-url">
-              <code>{gatewayUrl}/mcp</code>
+              <code>{`${gatewayUrl}/mcp`}</code>
               <CopyButton
                 value={`${gatewayUrl}/mcp`}
                 successMessage={t("MCP URL copied")}

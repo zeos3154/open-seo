@@ -21,7 +21,9 @@ function blockerText(blocker: Status["blockers"][number]) {
   const others =
     blocker.otherMemberCount === 1
       ? translateCurrent("1 other member")
-      : `${blocker.otherMemberCount} other members`;
+      : translateCurrent("{arg0} other members", {
+          arg0: blocker.otherMemberCount,
+        });
   return translateCurrent(
     "You own “{arg0}”, which has {arg1}. Deleting your account would leave them without an owner. Remove them in Organization settings, or email support@openseo.so to hand the workspace to one of them.",
     { arg0: blocker.organizationName, arg1: others },
@@ -34,7 +36,7 @@ function billingText(charge: Status["billingToStop"][number]) {
     charge.autoReload ? translateCurrent("turn off auto-reload") : null,
   ]
     .filter(Boolean)
-    .join(" and ");
+    .join(translateCurrent(" and "));
   return translateCurrent("“{arg0}”: we'll {arg1}.", {
     arg0: charge.organizationName,
     arg1: stops,
@@ -198,7 +200,7 @@ function DeleteAccountDialog({
             </ul>
             <p>
               {t(
-                "A canceled plan doesn&apos;t renew, and you keep its credits until the deletion date.",
+                "A canceled plan doesn't renew, and you keep its credits until the deletion date.",
               )}
             </p>
           </Note>
@@ -206,7 +208,7 @@ function DeleteAccountDialog({
       }
     >
       {t(
-        "You&apos;ll be signed out now, and any paid plan and auto-reload on the workspaces deleted with your account are canceled. This can&apos;t be undone after the deletion date.",
+        "You'll be signed out now, and any paid plan and auto-reload on the workspaces deleted with your account are canceled. This can't be undone after the deletion date.",
       )}
     </ConfirmAction>
   );

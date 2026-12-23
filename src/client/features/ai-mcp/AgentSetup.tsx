@@ -43,7 +43,9 @@ export function AgentSetup({
         <>
           <h1 className="o-ob-title">{t("Connect your agent")}</h1>
           <p className="o-ob-lede">
-            When connected to OpenSEO, your agent can perform complex SEO tasks.
+            {t(
+              "When connected to OpenSEO, your agent can perform complex SEO tasks.",
+            )}
           </p>
           <AgentSetupPanel
             prompt={getAgentSetupPrompt(window.location.origin)}

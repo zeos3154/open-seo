@@ -113,10 +113,11 @@ function ResultsExport({
   return (
     <ExportMenu
       disabled={count === 0}
-      label={t("Export {arg0} {arg1}keywords", {
-        arg0: fmtInt(count),
-        arg1: controller.activeFilterCount > 0 ? "filtered " : "",
-      })}
+      label={
+        controller.activeFilterCount > 0
+          ? t("Export {count} filtered keywords", { count: fmtInt(count) })
+          : t("Export {count} keywords", { count: fmtInt(count) })
+      }
       onExport={controller.exportAll}
       onCopy={() =>
         void copyLines(controller.filteredRows.map((row) => row.keyword))
@@ -149,7 +150,7 @@ function NoMatches({
           ? t("Removing “{arg0}” brings back {arg1} {arg2}.", {
               arg0: best.label,
               arg1: fmtInt(best.gain),
-              arg2: best.gain === 1 ? "keyword" : "keywords",
+              arg2: t(best.gain === 1 ? "keyword" : "keywords"),
             })
           : t("Try a wider range, or fewer words to include.")}
       </p>

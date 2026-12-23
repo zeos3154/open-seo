@@ -1,3 +1,4 @@
+import { currentLocale } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { billingAccountQueryOptions } from "@/client/features/billing/billingAccountQuery";
 import {
@@ -58,7 +59,7 @@ export function useCreditBalance(enabled = true) {
     autoReloadPrimesOnEnable: account?.autoReloadPrimesOnEnable ?? false,
     // When monthly credits refill, e.g. "Oct 12".
     refillDate: account?.monthlyRefillsAt
-      ? new Date(account.monthlyRefillsAt).toLocaleDateString(undefined, {
+      ? new Date(account.monthlyRefillsAt).toLocaleDateString(currentLocale(), {
           month: "short",
           day: "numeric",
         })

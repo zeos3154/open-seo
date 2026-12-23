@@ -173,7 +173,7 @@ export async function copyQueries(queries: string[]) {
     toast.success(
       translateCurrent("Copied {arg0} {arg1}", {
         arg0: queries.length,
-        arg1: queries.length === 1 ? "keyword" : "keywords",
+        arg1: translateCurrent(queries.length === 1 ? "keyword" : "keywords"),
       }),
     );
   } catch {
@@ -202,7 +202,7 @@ export function useSaveQueriesAsKeywords(
       toast.success(
         t("Saved {arg0} {arg1}", {
           arg0: keywords.length,
-          arg1: keywords.length === 1 ? "keyword" : "keywords",
+          arg1: t(keywords.length === 1 ? "keyword" : "keywords"),
         }),
       );
       onSaved?.();

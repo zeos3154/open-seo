@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { useT, translateCurrent } from "@/client/lib/i18n";
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MapPinIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
@@ -61,7 +61,9 @@ function useSerpLocationSearch(countryCode: string) {
       ? t("Searching...")
       : searchQuery.isError
         ? t("Unable to load locations")
-        : `No locations found for "${trimmed}"`;
+        : translateCurrent("No locations found for “{arg0}”", {
+            arg0: trimmed,
+          });
 
   return { setQuery, searching, results, emptyMessage };
 }

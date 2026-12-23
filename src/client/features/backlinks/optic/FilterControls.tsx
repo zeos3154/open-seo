@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { useT, translateCurrent } from "@/client/lib/i18n";
 import { useId, useState, type ReactNode } from "react";
 import { MinusIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import {
@@ -136,10 +136,10 @@ export function FilterControls<T extends Record<string, string>>({
       <>
         {spamHidden ? (
           <FilterChip
-            value={SPAM_CHIP}
+            value={t(SPAM_CHIP)}
             onEdit={openSheet}
             onRemove={() => onApply(values, false)}
-            removeLabel="Show likely spam too"
+            removeLabel={t("Show likely spam too")}
           />
         ) : null}
         {chips.map((chip) => (
@@ -148,7 +148,9 @@ export function FilterControls<T extends Record<string, string>>({
             name={chip.name}
             value={chip.value}
             onEdit={openSheet}
-            removeLabel={`Remove ${(chip.name || chip.value).toLowerCase()} filter`}
+            removeLabel={translateCurrent("Remove {arg0} filter", {
+              arg0: (chip.name || chip.value).toLowerCase(),
+            })}
             onRemove={() =>
               onApply(
                 {
@@ -175,7 +177,7 @@ function BudgetNote({ used, max }: { used: number; max: number }) {
   if (over > 0) {
     return (
       <span className="bl-budget bl-bad" role="status">
-        {over} {over === 1 ? "condition" : t("conditions")}{" "}
+        {over} {over === 1 ? t("condition") : t("conditions")}{" "}
         {t("too many. Each word and each range counts as one;")} {max}{" "}
         {t("fit.")}
       </span>
@@ -294,7 +296,9 @@ function Group<T extends Record<string, string>>({
           <ToggleRow
             id={`${id}-spam`}
             label={t("Hide likely spam")}
-            help={`Spam score ${DEFAULT_BACKLINKS_SPAM_THRESHOLD} or higher`}
+            help={t("Spam score {arg0} or higher", {
+              arg0: DEFAULT_BACKLINKS_SPAM_THRESHOLD,
+            })}
             checked={spam.hidden}
             onChange={spam.onChange}
           />
@@ -302,7 +306,7 @@ function Group<T extends Record<string, string>>({
         <ToggleRow
           id={`${id}-lost`}
           label={t("Hide lost links")}
-          help="Links the crawler no longer finds"
+          help={t("Links the crawler no longer finds")}
           checked={draft[group.hideLost] === "true"}
           onChange={(checked) =>
             patch({ [group.hideLost]: checked ? "true" : "" })
@@ -311,7 +315,7 @@ function Group<T extends Record<string, string>>({
         <ToggleRow
           id={`${id}-broken`}
           label={t("Hide broken links")}
-          help="Links that point to a page that no longer loads"
+          help={t("Links that point to a page that no longer loads")}
           checked={draft[group.hideBroken] === "true"}
           onChange={(checked) =>
             patch({ [group.hideBroken]: checked ? "true" : "" })

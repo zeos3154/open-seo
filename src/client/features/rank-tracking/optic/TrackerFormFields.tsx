@@ -33,11 +33,13 @@ export const DEPTH_ITEMS = Array.from(
   (_, i) => i + 1,
 ).map((pages) => ({
   value: pagesToDepth(pages),
-  label: translateCurrent("Top {arg0} results · {arg1} {arg2}", {
-    arg0: pages * 10,
-    arg1: pages,
-    arg2: pages === 1 ? "page" : "pages",
-  }),
+  get label() {
+    return translateCurrent("Top {arg0} results · {arg1} {arg2}", {
+      arg0: pages * 10,
+      arg1: pages,
+      arg2: translateCurrent(pages === 1 ? "page" : "pages"),
+    });
+  },
 }));
 
 export function validate(values: FormValues) {
@@ -327,7 +329,7 @@ export function DomainInputRow({
       label={t("Domain")}
       htmlFor={id}
       error={error}
-      hint="Subdomains count separately."
+      hint={t("Subdomains count separately.")}
     >
       <span className="o-field" data-invalid={error ? "" : undefined}>
         <GlobeIcon aria-hidden />

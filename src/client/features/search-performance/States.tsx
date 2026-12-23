@@ -23,12 +23,13 @@ export function LoadingPanels({
   tab: SearchPerformanceTab;
   hasQueries: boolean;
 }) {
+  const t = useT();
   return (
     <>
       <section className="o-panel o-thick o-cast sp-summary">
         {!preview && (
           <p className="o-sr" role="status">
-            Loading your Search Console data
+            {t("Loading your Search Console data")}
           </p>
         )}
         <PreviewSlot preview={preview}>
@@ -132,7 +133,7 @@ export function ReportError({
         <span className="o-ic o-bad">
           <WarningIcon aria-hidden />
         </span>
-        <h3>Couldn't load your Search Console data</h3>
+        <h3>{t("Couldn't load your Search Console data")}</h3>
         <p>{message}</p>
         <div className="o-actions">{retry}</div>
       </div>

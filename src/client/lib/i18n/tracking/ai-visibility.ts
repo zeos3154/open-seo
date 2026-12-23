@@ -528,7 +528,7 @@ export const aiVisibilityMessages: Record<string, string> = {
   "No prompt and AI model has answers for the same market and brand in both periods. The tracked scope changed, so the periods can't be compared.":
     "两个时间段内没有提示词和 AI 模型在同一市场和品牌下都有回答。追踪范围已变化，因此无法比较这两个时间段。",
   "Researching prompts for your topic": "正在研究你的主题相关提示词",
-  "Reviewing citations": "正在审核引用来源",
+  "Reviewing citations": "正在检查引用来源",
   "Site cited": "站点被引用",
   "We’ll research your brand, suggest the questions your customers ask AI, and track which answers mention or cite you.":
     "我们将研究你的品牌、推荐你的客户会向 AI 提出的问题，并追踪哪些回答提及或引用了你。",
@@ -563,7 +563,7 @@ export const aiVisibilityMessages: Record<string, string> = {
   "Daily mention and citation rates": "每日提及率和引用率",
   "Doesn't mention you": "没有提到你",
   "Keep tracking paused or collect fresh answers every week.":
-    "继续暂停跟踪或每周收集新的答案。",
+    "继续暂停追踪或每周收集新的答案。",
   "Last check": "最后检查",
   "Loading…": "加载中...",
   "M19.785 0v7.272H22.5V17.62h-2.935V24l-7.037-6.194v6.145h-1.091v-6.152L4.392 24v-6.465H1.5V7.188h2.884V0l7.053 6.494V.19h1.09v6.49L19.786 0zm-7.257 9.044v7.319l5.946 5.234V14.44l-5.946-5.397zm-1.099-.08l-5.946 5.398v7.235l5.946-5.234V8.965zm8.136 7.58h1.844V8.349H13.46l6.105 5.54v2.655zm-8.982-8.28H2.59v8.195h1.8v-2.576l6.192-5.62zM5.475 2.476v4.71h5.115l-5.115-4.71zm13.219 0l-5.115 4.71h5.115v-4.71z":
@@ -578,7 +578,7 @@ export const aiVisibilityMessages: Record<string, string> = {
   "No citations match": "没有匹配的引文",
   "No competitors saved yet": "尚未保存任何竞争对手",
   "No non-branded answers": "没有非品牌答案",
-  "No tracked prompts match this filter.": "没有跟踪的提示与此过滤器匹配。",
+  "No tracked prompts match this filter.": "没有追踪的提示与此过滤器匹配。",
   "Non-branded prompts only": "仅非品牌提示",
   "Not collected": "未收集",
   "Not named": "未命名",
@@ -591,16 +591,16 @@ export const aiVisibilityMessages: Record<string, string> = {
   "Review the estimate before starting.": "在开始之前检查估计。",
   "Run due": "到期运行",
   "See how often AI answers name and cite your business, and who they name instead.":
-    "了解 AI 回答名称和引用你的企业的频率，以及他们的名字。",
+    "了解 AI 回答提及并引用你的企业的频率，以及具体提到了哪些名称。",
   "See what people are asking about your market, and which sites are cited in the responses.":
     "查看人们对你的市场提出了哪些问题，以及回复中引用了哪些网站。",
-  "Select all prompts you don't track": "选择你不跟踪的所有提示",
+  "Select all prompts you don't track": "选择你不追踪的所有提示",
   "Setup needs more outgoing requests than Cloudflare Workers Free allows (50). Upgrade to Workers Paid or run the Docker edition, then try again.":
     "安装程序需要的传出请求多于 Cloudflare Workers Free 允许的数量 (50)。升级到 Workers Paid 或运行 Docker 版本，然后重试。",
   "Share of answers in the latest run that cite your site":
-    "最新运行中引用你网站的答案的分享",
+    "最新运行中引用你网站的答案占比",
   "Share of answers in the latest run that name your brand":
-    "最新运行中为你的品牌命名的答案分享",
+    "最新运行中提及你品牌的答案占比",
   "Share of voice (%)": "话语权份额（%）",
   "Show fewer": "显示较少",
   "The first points appear when this run finishes.":
@@ -611,7 +611,7 @@ export const aiVisibilityMessages: Record<string, string> = {
   "This prompt has no answers. Resume it to collect them on the next run.":
     "此提示没有答案。恢复它以在下次运行时收集它们。",
   "Top cited pages": "被引用最多的页面",
-  "Tracked brand": "跟踪品牌",
+  "Tracked brand": "追踪品牌",
   "Try another owner or more AI models.": "尝试其他所有者或更多 AI 模型。",
   "Use Run now to collect what each AI model answers, who it names and what it cites.":
     "使用“立即运行”来收集每个 AI 模型的答案、其名称和引用内容。",

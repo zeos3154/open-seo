@@ -148,9 +148,9 @@ function FixPaymentPage() {
 
   if (accountQuery.isPending) {
     return (
-      <Page title="Fix your payment">
-        <Section title="Payment">
-          <GhostRows rows={1} label="Loading your billing details" />
+      <Page title={t("Fix your payment")}>
+        <Section title={t("Payment")}>
+          <GhostRows rows={1} label={t("Loading your billing details")} />
         </Section>
       </Page>
     );
@@ -159,10 +159,12 @@ function FixPaymentPage() {
   // A failed refetch keeps the loaded page; only a failed first read stops.
   if (!isLoaded) {
     return (
-      <Page title="Billing unavailable">
+      <Page title={t("Billing unavailable")}>
         <LoadError
           error={accountQuery.error}
-          fallback="We couldn't load your billing details right now. Please try again."
+          fallback={t(
+            "We couldn't load your billing details right now. Please try again.",
+          )}
           onRetry={() => void accountQuery.refetch()}
           retrying={accountQuery.isFetching}
         />
@@ -173,11 +175,13 @@ function FixPaymentPage() {
   if (isChecking) {
     return (
       <Page
-        title="Checking your payment…"
-        description="Stripe is retrying the charge with your updated card. This usually takes a few seconds."
+        title={t("Checking your payment…")}
+        description={t(
+          "Stripe is retrying the charge with your updated card. This usually takes a few seconds.",
+        )}
       >
         <div className="o-ws-checking">
-          <Spinner label="Waiting for Stripe" />
+          <Spinner label={t("Waiting for Stripe")} />
         </div>
       </Page>
     );
@@ -186,22 +190,26 @@ function FixPaymentPage() {
   // The page keeps its name; the outcome is the message in its panel.
   if (!isPastDue) {
     return (
-      <Page title="Fix your payment">
+      <Page title={t("Fix your payment")}>
         <Panel>
           <SectionMessage
             size="page"
             tone="ok"
             icon={CheckCircleIcon}
-            title={returned ? "You're all set" : "Your billing is up to date"}
+            title={
+              returned ? t("You're all set") : t("Your billing is up to date")
+            }
             actions={
               <Link to={BILLING_ROUTE} className={btnClass("secondary")}>
-                Back to billing
+                {t("Back to billing")}
               </Link>
             }
           >
             {returned
-              ? "The payment went through and your subscription is active again."
-              : "There's nothing outstanding on your account."}
+              ? t(
+                  "The payment went through and your subscription is active again.",
+                )
+              : t("There's nothing outstanding on your account.")}
           </SectionMessage>
         </Panel>
       </Page>
@@ -211,32 +219,40 @@ function FixPaymentPage() {
   if (!canManageBilling) {
     return (
       <Page
-        title="Fix your payment"
-        description="A payment for this organization didn’t go through. Only the organization owner can update the card, so please ask them to visit this page."
+        title={t("Fix your payment")}
+        description={t(
+          "A payment for this organization didn’t go through. Only the organization owner can update the card, so please ask them to visit this page.",
+        )}
       />
     );
   }
 
   return (
     <Page
-      title={returned ? "Still showing as unpaid" : "Fix your payment"}
+      title={returned ? t("Still showing as unpaid") : t("Fix your payment")}
       description={
         returned
-          ? "Your subscription is still marked past due. Stripe can take a few minutes to retry the charge. If you added a new card but the invoice is still listed as open in the portal, you can pay it there directly."
-          : "Your last payment didn't go through. This usually means the card expired or the bank declined the charge. Nothing has been turned off yet."
+          ? t(
+              "Your subscription is still marked past due. Stripe can take a few minutes to retry the charge. If you added a new card but the invoice is still listed as open in the portal, you can pay it there directly.",
+            )
+          : t(
+              "Your last payment didn't go through. This usually means the card expired or the bank declined the charge. Nothing has been turned off yet.",
+            )
       }
     >
-      <Section title="Payment method">
+      <Section title={t("Payment method")}>
         <Row
-          label="Card on file"
-          description="Add a working card in the billing portal. It becomes your default for future renewals, and the open invoice can be paid on the same screen."
+          label={t("Card on file")}
+          description={t(
+            "Add a working card in the billing portal. It becomes your default for future renewals, and the open invoice can be paid on the same screen.",
+          )}
         >
           <Btn
             variant="primary"
             pending={isOpeningPortal}
             onClick={() => void openPortal()}
           >
-            {isOpeningPortal ? "Opening Stripe…" : "Open billing portal"}
+            {isOpeningPortal ? t("Opening Stripe…") : t("Open billing portal")}
           </Btn>
         </Row>
         {error ? (
@@ -258,11 +274,12 @@ function Page({
   description?: string;
   children?: ReactNode;
 }) {
+  const t = useT();
   return (
     <WorkspacePage title={title} description={description}>
       {children}
       <p className="o-ws-page-foot">
-        Something look wrong? Email {SUPPORT_EMAIL}.
+        {t("Something look wrong? Email")} {SUPPORT_EMAIL}.
       </p>
     </WorkspacePage>
   );

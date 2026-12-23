@@ -58,17 +58,19 @@ function getVerifyEmailPageCopy({
   isPending,
   isRedirecting,
   email,
+  t,
 }: {
   isHostedMode: boolean;
   errorMessage: string | null;
   isPending: boolean;
   isRedirecting: boolean;
   email: string | undefined;
+  t: ReturnType<typeof useT>;
 }) {
   if (!isHostedMode) {
     return {
-      title: "Verify email",
-      helperText: "Email confirmation isn't available right now.",
+      title: t("Verify email"),
+      helperText: t("Email confirmation isn't available right now."),
     };
   }
 
@@ -76,22 +78,22 @@ function getVerifyEmailPageCopy({
   // reset link; the card below offers the way out.
   if (errorMessage) {
     return {
-      title: "We couldn't confirm your email",
-      helperText: errorMessage,
+      title: t("We couldn't confirm your email"),
+      helperText: t(errorMessage),
     };
   }
 
   if (isRedirecting) {
     return {
-      title: "Email confirmed",
-      helperText: "You're all set. Taking you to your account now.",
+      title: t("Email confirmed"),
+      helperText: t("You're all set. Taking you to your account now."),
     };
   }
 
   if (isPending) {
     return {
-      title: "Verify email",
-      helperText: "Checking your email confirmation.",
+      title: t("Verify email"),
+      helperText: t("Checking your email confirmation."),
     };
   }
 
@@ -100,10 +102,12 @@ function getVerifyEmailPageCopy({
   // unverified hosted user would be bounced straight back by the verification
   // gate.
   return {
-    title: "Verify your email",
+    title: t("Verify your email"),
     helperText: email
-      ? `Click the link we sent to ${email} to verify your email.`
-      : "Check your inbox for the link to verify your email.",
+      ? t("Click the link we sent to {arg0} to verify your email.", {
+          arg0: email,
+        })
+      : t("Check your inbox for the link to verify your email."),
   };
 }
 
@@ -136,6 +140,7 @@ function VerifyEmailPage() {
     isPending,
     isRedirecting,
     email,
+    t,
   });
 
   useEffect(() => {
@@ -188,14 +193,16 @@ function VerifyEmailPage() {
         callbackURL: callbackURL.toString(),
       });
       if (result.error) {
-        toast.error(result.error.message || "We couldn't send another email.");
+        toast.error(
+          result.error.message || t("We couldn't send another email."),
+        );
         return;
       }
       captureClientEvent("auth:verification_resend");
-      toast.success("A new email is on the way.");
+      toast.success(t("A new email is on the way."));
     } catch {
       toast.error(
-        "We couldn't send another email right now. Please try again.",
+        t("We couldn't send another email right now. Please try again."),
       );
     } finally {
       setIsResending(false);
@@ -214,7 +221,7 @@ function VerifyEmailPage() {
               search={getSignInSearch(redirectTo)}
               className="o-auth-link o-auth-link-quiet"
             >
-              Back to sign in
+              {t("Back to sign in")}
             </Link>
           </p>
         }
@@ -230,7 +237,7 @@ function VerifyEmailPage() {
             pending={isResending}
             onClick={() => void handleResend()}
           >
-            {isResending ? "Sending email..." : "Resend email"}
+            {isResending ? t("Sending email...") : t("Resend email")}
           </Btn>
         ) : null}
       </AuthPageCard>

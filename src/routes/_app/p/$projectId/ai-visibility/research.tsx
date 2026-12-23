@@ -39,11 +39,15 @@ function AiResearchRoute() {
   return (
     <PlanGate
       projectId={projectId}
-      feature="Prompt Research"
+      feature={t("Prompt Research")}
       description={t(
         "Generate prompts about your market and see which sites ChatGPT cites.",
       )}
-      features={PROMPT_RESEARCH_FEATURES}
+      features={PROMPT_RESEARCH_FEATURES.map((feature) => ({
+        ...feature,
+        title: t(feature.title),
+        body: t(feature.body),
+      }))}
     >
       <PromptResearchPage key={projectId} projectId={projectId} keyword={q} />
     </PlanGate>

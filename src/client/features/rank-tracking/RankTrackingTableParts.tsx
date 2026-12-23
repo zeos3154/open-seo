@@ -92,11 +92,13 @@ function buildRankTrackingExport({
   locationName,
 }: RankExportOptions): { headers: string[]; rows: (string | number)[][] } {
   const headers = [
-    "Keyword",
+    translateCurrent("Keyword"),
     // Exports lack the table's tooltip, so name the city inline.
     locationName
-      ? `Local volume (${formatLocationLabel(locationName, 2)})`
-      : "Volume",
+      ? translateCurrent("Local volume ({arg0})", {
+          arg0: formatLocationLabel(locationName, 2),
+        })
+      : translateCurrent("Volume"),
     "KD",
     "CPC",
     ...(showDesktop

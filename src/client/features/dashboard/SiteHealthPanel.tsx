@@ -206,14 +206,16 @@ export function SiteHealthPanel({
           ) : null}
           <p className="o-dash-quiet o-tnum">
             {isLighthouse
-              ? t("{arg0} of {arg1} checks{arg2}", {
-                  arg0: fmtInt(checked),
-                  arg1: fmtInt(total),
-                  arg2:
-                    audit.lighthouseFailed > 0
-                      ? ` (${fmtInt(audit.lighthouseFailed)} failed)`
-                      : "",
-                })
+              ? audit.lighthouseFailed > 0
+                ? t("{arg0} of {arg1} checks ({arg2} failed)", {
+                    arg0: fmtInt(checked),
+                    arg1: fmtInt(total),
+                    arg2: fmtInt(audit.lighthouseFailed),
+                  })
+                : t("{arg0} of {arg1} checks", {
+                    arg0: fmtInt(checked),
+                    arg1: fmtInt(total),
+                  })
               : isFinalizing
                 ? t("{arg0} pages crawled. Finishing your report.", {
                     arg0: fmtInt(audit.pagesCrawled),
@@ -239,7 +241,7 @@ export function SiteHealthPanel({
       meta={
         <MetaParts
           parts={[
-            `${fmtInt(audit.pagesCrawled)} ${audit.pagesCrawled === 1 ? "page" : "pages"}`,
+            t("{count} pages", { count: fmtInt(audit.pagesCrawled) }),
             `scanned ${formatDay(audit.startedAt)}`,
           ]}
         />

@@ -1,4 +1,5 @@
-import { useT } from "@/client/lib/i18n";
+/* eslint-disable max-lines-per-function -- UI copy wrappers push this auth page over the stock function line limit. */
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -35,12 +36,15 @@ import { signupSourceSchema } from "@/shared/signup-source";
 
 const signUpSchema = z
   .object({
-    email: z.string().trim().email("Enter a valid email address."),
+    email: z
+      .string()
+      .trim()
+      .email({ error: () => translateCurrent("Enter a valid email address.") }),
     password: passwordSchema,
     confirmPassword: z.string(),
   })
   .refine((value) => value.password === value.confirmPassword, {
-    message: "Passwords do not match.",
+    error: () => translateCurrent("Passwords do not match."),
     path: ["confirmPassword"],
   });
 
@@ -175,7 +179,7 @@ function SignUpPage() {
           if (isTurnstileEnabled) captcha.reset();
           formApi.setErrorMap({
             onSubmit: {
-              form: result.error.message || "Unable to create account.",
+              form: result.error.message || t("Unable to create account."),
               fields: {},
             },
           });
@@ -199,7 +203,7 @@ function SignUpPage() {
               onSubmit: {
                 form:
                   signedIn.error.message ||
-                  "Account created. Sign in to continue.",
+                  t("Account created. Sign in to continue."),
                 fields: {},
               },
             });
@@ -215,7 +219,7 @@ function SignUpPage() {
         if (isTurnstileEnabled) captcha.reset();
         formApi.setErrorMap({
           onSubmit: {
-            form: "Unable to create account right now. Please try again.",
+            form: t("Unable to create account right now. Please try again."),
             fields: {},
           },
         });
@@ -228,7 +232,7 @@ function SignUpPage() {
     return (
       <AuthPageCard
         title={t("Registration is closed")}
-        helperText="Ask an administrator for an invitation."
+        helperText={t("Ask an administrator for an invitation.")}
         footer={
           <p>
             <Link
@@ -236,7 +240,7 @@ function SignUpPage() {
               search={getSignInSearch(redirectTo)}
               className="o-auth-link o-auth-link-quiet"
             >
-              Back to sign in
+              {t("Back to sign in")}
             </Link>
           </p>
         }
@@ -248,21 +252,27 @@ function SignUpPage() {
 
   return (
     <AuthPageCard
-      title={firstAccount ? "Create the admin account" : "Create your account"}
+      title={
+        firstAccount ? t("Create the admin account") : t("Create your account")
+      }
       helperText={
         firstAccount
-          ? "This installation has no accounts yet. The first one becomes the administrator."
+          ? t(
+              "This installation has no accounts yet. The first one becomes the administrator.",
+            )
           : invited
-            ? "Use the email address that received the invitation."
+            ? t("Use the email address that received the invitation.")
             : isHostedMode
-              ? "Keyword research, rank tracking, site audits and AI visibility, all in one tool."
+              ? t(
+                  "Keyword research, rank tracking, site audits and AI visibility, all in one tool.",
+                )
               : undefined
       }
       footer={
         standalone ? (
           firstAccount ? null : (
             <p>
-              Already have an account?{" "}
+              {t("Already have an account?")}{" "}
               <Link
                 to="/sign-in"
                 search={getSignInSearch(redirectTo)}
@@ -282,11 +292,11 @@ function SignUpPage() {
                 google.clearError();
               }}
             >
-              Back to signup
+              {t("Back to signup")}
             </button>
           ) : (
             <p>
-              Already have an account?{" "}
+              {t("Already have an account?")}{" "}
               <Link
                 to="/sign-in"
                 search={{ ...getSignInSearch(redirectTo), ...signupSource }}
@@ -302,7 +312,7 @@ function SignUpPage() {
       {!emailFormVisible ? (
         <>
           <AuthMethodChooser
-            googleLabel="Continue with Google"
+            googleLabel={t("Continue with Google")}
             disabled={!isHostedMode}
             google={google}
             chatGpt={chatGptEnabled ? chatGpt : undefined}
@@ -313,7 +323,7 @@ function SignUpPage() {
             }}
           />
           {isHostedMode ? (
-            <TermsAgreementNotice action="By continuing" />
+            <TermsAgreementNotice action={t("By continuing")} />
           ) : null}
           {(google.error ?? chatGpt.error) ? (
             <p className="o-auth-error">{google.error ?? chatGpt.error}</p>
@@ -386,10 +396,14 @@ function SignUpPage() {
                       pending={isSubmitting}
                       disabled={isTurnstileEnabled && !captcha.hasToken}
                     >
-                      {isSubmitting ? "Creating account..." : "Create account"}
+                      {isSubmitting
+                        ? t("Creating account...")
+                        : t("Create account")}
                     </Btn>
                     {isHostedMode ? (
-                      <TermsAgreementNotice action="By creating an account" />
+                      <TermsAgreementNotice
+                        action={t("By creating an account")}
+                      />
                     ) : null}
                   </>
                 );

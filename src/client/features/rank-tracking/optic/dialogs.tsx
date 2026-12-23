@@ -30,7 +30,7 @@ export function RemoveDialog({
 }) {
   const t = useT();
   if (!open) return null;
-  const noun = count === 1 ? "keyword" : "keywords";
+  const noun = t(count === 1 ? "keyword" : "keywords");
   return (
     <ConfirmAction
       title={t("Stop tracking {arg0} {arg1}?", { arg0: count, arg1: noun })}
@@ -72,7 +72,7 @@ export function CheckDialog({
       );
     cost = `~${formatRankCheckCost(fallback.costUsd)}`;
   }
-  const noun = keywordCount === 1 ? "keyword" : "keywords";
+  const noun = t(keywordCount === 1 ? "keyword" : "keywords");
   return (
     <ConfirmAction
       className="o-area-rank-tracking"
@@ -88,7 +88,7 @@ export function CheckDialog({
           <div>
             <dt>{t("Checks")}</dt>
             <dd>
-              {keywordCount} {noun} × {dc} {dc === 1 ? "device" : "devices"}
+              {keywordCount} {noun} × {dc} {t(dc === 1 ? "device" : "devices")}
             </dd>
           </div>
           <div>
@@ -127,7 +127,7 @@ export function RefreshStatsDialog({
     >
       {t("This fetches new volume, difficulty and CPC for all")}{" "}
       {fmtInt(keywordCount)} {t("tracked")}{" "}
-      {keywordCount === 1 ? "keyword" : t("keywords")}
+      {t(keywordCount === 1 ? "keyword" : "keywords")}
       {t(". Each keyword uses credits. Positions don't change.")}
     </ConfirmAction>
   );

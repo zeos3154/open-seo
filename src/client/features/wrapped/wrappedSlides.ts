@@ -1,4 +1,5 @@
 import { translateCurrent } from "@/client/lib/i18n";
+import { dateFormat, numberFormat } from "@/client/lib/intl";
 import type { getSeoWrapped } from "@/serverFunctions/wrapped";
 import { WRAPPED_LINK } from "@/client/features/wrapped/wrappedLinks";
 import { WrappedPeriodMode, WrappedWin } from "@/shared/seo-wrapped";
@@ -101,8 +102,6 @@ export function introSeries(deck: WrappedDeckData): {
   };
 }
 
-const countFormat = new Intl.NumberFormat("en-US");
-
 /** Which way a number moved and by how much: "82%", or "10,400×" from ten
  *  times up, where a percentage stops reading as a number. Null when there
  *  was nothing before. */
@@ -114,27 +113,18 @@ export function describeChange(current: number, previous: number) {
     direction: percent > 0 ? "up" : percent < 0 ? "down" : "flat",
     amount:
       ratio >= 10
-        ? `${countFormat.format(Math.round(ratio))}×`
-        : `${countFormat.format(Math.abs(percent))}%`,
+        ? `${numberFormat().format(Math.round(ratio))}×`
+        : `${numberFormat().format(Math.abs(percent))}%`,
   } as const;
 }
 
-const dayFormat = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const shortDayFormat = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
 function formatDay(date: string, short = false) {
-  return (short ? shortDayFormat : dayFormat).format(
-    new Date(`${date}T00:00:00Z`),
-  );
+  return dateFormat({
+    month: "short",
+    day: "numeric",
+    year: short ? undefined : "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
 }
 
 export function periodLabel(period: WrappedDeckData["period"]) {
@@ -176,16 +166,18 @@ export function headline(deck: WrappedDeckData): string {
   }
   if (rankings && wins.includes(WrappedWin.Top10)) {
     const gained = rankings.top10Now - rankings.top10Before;
-    return translateCurrent("{arg0} more keyword{arg1} in the top 10", {
-      arg0: gained,
-      arg1: gained === 1 ? "" : "s",
-    });
+    return gained === 1
+      ? translateCurrent("1 more keyword in the top 10")
+      : translateCurrent("{count} more keywords in the top 10", {
+          count: gained,
+        });
   }
   if (rankings && wins.includes(WrappedWin.Climbers))
-    return translateCurrent("{arg0} keyword{arg1} climbed", {
-      arg0: rankings.improved,
-      arg1: rankings.improved === 1 ? "" : "s",
-    });
+    return rankings.improved === 1
+      ? translateCurrent("1 keyword climbed")
+      : translateCurrent("{count} keywords climbed", {
+          count: rankings.improved,
+        });
   return translateCurrent("Here’s where things stand");
 }
 
@@ -208,7 +200,10 @@ function pageName(url: string) {
     : `${host}${pathname}`;
 }
 
-const shareSuffix = `Get your SEO Wrapped: https://app.openseo.so${WRAPPED_LINK}`;
+const shareSuffix = () =>
+  translateCurrent("Get your SEO Wrapped: {arg0}", {
+    arg0: `https://app.openseo.so${WRAPPED_LINK}`,
+  });
 
 /** ", up 82%" when a number grew; posts only celebrate. */
 function upBy(current: number, previous: number) {
@@ -246,10 +241,15 @@ function winCaption(deck: WrappedDeckData, site: string) {
   }
   if (rankings && wins.includes(WrappedWin.Top10)) {
     const gained = rankings.top10Now - rankings.top10Before;
-    return translateCurrent(
-      "{arg0} got {arg1} more keyword{arg2} into Google’s top 10 this year.",
-      { arg0: site, arg1: gained, arg2: gained === 1 ? "" : "s" },
-    );
+    return gained === 1
+      ? translateCurrent(
+          "{arg0} got 1 more keyword into Google’s top 10 this year.",
+          { arg0: site },
+        )
+      : translateCurrent(
+          "{arg0} got {count} more keywords into Google’s top 10 this year.",
+          { arg0: site, count: gained },
+        );
   }
   if (rankings && wins.includes(WrappedWin.Climbers))
     return translateCurrent(
@@ -263,7 +263,7 @@ function winCaption(deck: WrappedDeckData, site: string) {
 export function shareCaption(kind: WrappedSlideKind, deck: WrappedDeckData) {
   const { search, rankings, activity } = deck;
   const site = deck.project.domain ?? deck.project.name;
-  const count = countFormat;
+  const count = numberFormat();
   const line = (() => {
     switch (kind) {
       case WrappedSlideKind.Clicks:
@@ -331,5 +331,5 @@ export function shareCaption(kind: WrappedSlideKind, deck: WrappedDeckData) {
         return null;
     }
   })();
-  return `${line ?? winCaption(deck, site)} ${shareSuffix}`;
+  return `${line ?? winCaption(deck, site)} ${shareSuffix()}`;
 }

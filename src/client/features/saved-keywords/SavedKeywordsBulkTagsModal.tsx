@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useMemo, useState } from "react";
 import { PlusIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import {
@@ -26,7 +26,8 @@ function nextChange(coverage: Coverage, change: Change | undefined) {
 }
 
 function plural(count: number, noun: string) {
-  return `${fmtInt(count)} ${noun}${count === 1 ? "" : "s"}`;
+  const word = translateCurrent(count === 1 ? noun : `${noun}s`);
+  return `${fmtInt(count)} ${word}`;
 }
 
 /**
@@ -92,11 +93,18 @@ export function SavedKeywordsBulkTagsModal({
   const addCount = adds + newNames.length;
   const summary =
     addCount > 0 && removes > 0
-      ? `Adds ${plural(addCount, "tag")}, removes ${fmtInt(removes)}`
+      ? t("Adds {adds}, removes {removes}", {
+          adds: translateCurrent(plural(addCount, "tag")),
+          removes: fmtInt(removes),
+        })
       : addCount > 0
-        ? `Adds ${plural(addCount, "tag")}`
+        ? t("Adds {adds}", {
+            adds: translateCurrent(plural(addCount, "tag")),
+          })
         : removes > 0
-          ? `Removes ${plural(removes, "tag")}`
+          ? t("Removes {removes}", {
+              removes: translateCurrent(plural(removes, "tag")),
+            })
           : t("No changes yet");
 
   const apply = () => {

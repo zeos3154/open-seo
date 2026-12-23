@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- UI copy wrappers push this results view over the stock line limit. */
 import { translateCurrent, useT } from "@/client/lib/i18n";
 import { Fragment, useRef, useState, type KeyboardEvent } from "react";
 import {
@@ -211,7 +210,7 @@ function PageCount({
   if (!pages) return <span className="o-list-count">{t("Pages")}</span>;
   return (
     <span className="o-list-count o-tnum">
-      {fmtInt(pages.length)} {pages.length === 1 ? "page" : t("pages")}{" "}
+      {fmtInt(pages.length)} {t(pages.length === 1 ? "page" : "pages")}{" "}
       {t("with issues")}
     </span>
   );
@@ -219,13 +218,12 @@ function PageCount({
 
 /** Up and down move through a list of row buttons, and open the row. */
 function useRowKeys() {
-  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const onKeyDown = (event: KeyboardEvent) => {
     const step = { ArrowDown: 1, ArrowUp: -1, j: 1, k: -1 }[event.key];
     if (!step || !ref.current) return;
     const rows = [
-      ...ref.current.querySelectorAll<HTMLButtonElement>(t("button.o-irow")),
+      ...ref.current.querySelectorAll<HTMLButtonElement>("button.o-irow"),
     ];
     const index = rows.findIndex((row) => row === document.activeElement);
     const next = rows[Math.max(0, Math.min(rows.length - 1, index + step))];
@@ -280,7 +278,7 @@ function IssueTypeList({
             </SeverityLabel>
             <span className="o-isec-n o-tnum">
               {fmtInt(section.groups.length)}{" "}
-              {section.groups.length === 1 ? "type" : "types"}
+              {section.groups.length === 1 ? t("type") : t("types")}
             </span>
           </h3>
           {section.groups.map((group) => {

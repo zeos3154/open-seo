@@ -1,3 +1,4 @@
+import { currentLocale } from "@/client/lib/i18n";
 import { translateCurrent } from "@/client/lib/i18n";
 import { useMemo } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -199,7 +200,7 @@ function parseDetails(detailsJson: string | null): Record<string, unknown> {
 }
 
 const num = (value: unknown) =>
-  typeof value === "number" ? value.toLocaleString("en-US") : null;
+  typeof value === "number" ? value.toLocaleString(currentLocale()) : null;
 const str = (value: unknown) => (typeof value === "string" ? value : null);
 const plain = (value: unknown) =>
   typeof value === "string" || typeof value === "number" ? String(value) : "";
@@ -211,11 +212,19 @@ type Describe = (
 
 const textLength: Describe = (d) => {
   const text = str(d.title) ?? str(d.description);
-  const rule = d.max != null ? `max ${num(d.max)}` : `min ${num(d.min)}`;
+  const rule =
+    d.max != null
+      ? translateCurrent("max {arg0}", { arg0: num(d.max) })
+      : translateCurrent("min {arg0}", { arg0: num(d.min) });
   return (
     [
       text ? `“${text}”` : null,
-      d.length != null ? `${num(d.length)} characters, ${rule}` : null,
+      d.length != null
+        ? translateCurrent("{arg0} characters, {arg1}", {
+            arg0: num(d.length),
+            arg1: rule,
+          })
+        : null,
     ]
       .filter(Boolean)
       .join("\u2002·\u2002") || null
@@ -231,7 +240,7 @@ const duplicates: Describe = (d, path) => {
   const more = count - others.length;
   return translateCurrent("Same as {arg0}{arg1}", {
     arg0: others.join(", "),
-    arg1: more > 0 ? ` and ${more} more` : "",
+    arg1: more > 0 ? translateCurrent(" and {arg0} more", { arg0: more }) : "",
   });
 };
 
@@ -239,14 +248,19 @@ const hops: Describe = (d, path) =>
   Array.isArray(d.hops) ? d.hops.map(path).filter(Boolean).join(" → ") : null;
 
 const words: Describe = (d) =>
-  d.wordCount != null ? `${num(d.wordCount)} words` : null;
+  d.wordCount != null
+    ? translateCurrent("{arg0} words", { arg0: num(d.wordCount) })
+    : null;
 
 const httpStatus: Describe = (d) =>
   d.statusCode != null ? `HTTP ${plain(d.statusCode)}` : null;
 
 const crawlStop: Describe = (d) =>
   d.urlsNotCrawled != null
-    ? `${num(d.pagesCrawled)} pages crawled, ${num(d.urlsNotCrawled)} found but not crawled`
+    ? translateCurrent("{arg0} pages crawled, {arg1} found but not crawled", {
+        arg0: num(d.pagesCrawled),
+        arg1: num(d.urlsNotCrawled),
+      })
     : null;
 
 const DESCRIBE: Record<string, Describe> = {
@@ -270,23 +284,44 @@ const DESCRIBE: Record<string, Describe> = {
   "crawl-time-limit": crawlStop,
   "crawl-credits-exhausted": crawlStop,
   "broken-internal-link": (d, path) =>
-    `Links to ${path(d.targetUrl) ?? translateCurrent("a page")}${d.targetStatus ? ` (${plain(d.targetStatus)})` : ""}`,
+    translateCurrent("Links to {arg0}{arg1}", {
+      arg0: path(d.targetUrl) ?? translateCurrent("a page"),
+      arg1: d.targetStatus ? ` (${plain(d.targetStatus)})` : "",
+    }),
   "slow-response": (d) =>
-    d.responseTimeMs != null ? `Answered in ${num(d.responseTimeMs)} ms` : null,
+    d.responseTimeMs != null
+      ? translateCurrent("Answered in {arg0} ms", {
+          arg0: num(d.responseTimeMs),
+        })
+      : null,
   "images-missing-alt": (d) =>
     d.imagesMissingAlt != null
-      ? `${num(d.imagesMissingAlt)} of ${num(d.imagesTotal)} images have no alt text`
+      ? translateCurrent("{arg0} of {arg1} images have no alt text", {
+          arg0: num(d.imagesMissingAlt),
+          arg1: num(d.imagesTotal),
+        })
       : null,
   "multiple-h1": (d) =>
-    d.h1Count != null ? `${num(d.h1Count)} H1 headings` : null,
+    d.h1Count != null
+      ? translateCurrent("{arg0} H1 headings", { arg0: num(d.h1Count) })
+      : null,
   "deep-page": (d) =>
     d.crawlDepth != null
-      ? `${num(d.crawlDepth)} clicks from the start page`
+      ? translateCurrent("{arg0} clicks from the start page", {
+          arg0: num(d.crawlDepth),
+        })
       : null,
   "canonicalized-page": (d, path) =>
-    d.canonicalUrl ? `Canonical: ${path(d.canonicalUrl)}` : null,
+    d.canonicalUrl
+      ? translateCurrent("Canonical: {arg0}", {
+          arg0: path(d.canonicalUrl) ?? "",
+        })
+      : null,
   "canonical-conflict": (d, path) =>
-    `HTML says ${path(d.htmlCanonical)}, the header says ${path(d.headerCanonical)}`,
+    translateCurrent("HTML says {arg0}, the header says {arg1}", {
+      arg0: path(d.htmlCanonical),
+      arg1: path(d.headerCanonical),
+    }),
   "noindex-page": (d) =>
     [
       str(d.robotsMeta) ? `robots meta: ${str(d.robotsMeta)}` : null,

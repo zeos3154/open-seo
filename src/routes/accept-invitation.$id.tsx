@@ -52,11 +52,11 @@ function SignedOutInvitationCard({ invitationId }: { invitationId: string }) {
   const redirect = `/accept-invitation/${invitationId}`;
 
   return (
-    <AuthPageCard title={t("You&rsquo;re invited")}>
+    <AuthPageCard title={t("You’re invited")}>
       <p className="o-auth-text">
-        You&rsquo;ve been invited to join an organization on OpenSEO. Sign in
-        with the email address that received the invitation, or create an
-        account with it, to accept.
+        {t(
+          "You’ve been invited to join an organization on OpenSEO. Sign in with the email address that received the invitation, or create an account with it, to accept.",
+        )}
       </p>
       <div className="flex flex-col gap-2">
         <Link
@@ -64,7 +64,7 @@ function SignedOutInvitationCard({ invitationId }: { invitationId: string }) {
           search={{ redirect }}
           className={cn(btnClass("secondary", "lg"), "w-full")}
         >
-          Create account
+          {t("Create account")}
         </Link>
         <Link
           to="/sign-in"
@@ -115,7 +115,7 @@ function InvitationCard({
       });
       if (accepted.error) {
         setActionError(
-          accepted.error.message || "We couldn't accept the invitation.",
+          accepted.error.message || t("We couldn't accept the invitation."),
         );
         setPendingAction(null);
         return;
@@ -136,7 +136,7 @@ function InvitationCard({
       clearLastProjectId();
       window.location.assign("/");
     } catch {
-      setActionError("We couldn't accept the invitation. Please try again.");
+      setActionError(t("We couldn't accept the invitation. Please try again."));
       setPendingAction(null);
     }
   }
@@ -150,7 +150,7 @@ function InvitationCard({
       });
       if (result.error) {
         setActionError(
-          result.error.message || "We couldn't decline the invitation.",
+          result.error.message || t("We couldn't decline the invitation."),
         );
         setPendingAction(null);
         return;
@@ -158,7 +158,9 @@ function InvitationCard({
       captureClientEvent("team:invitation_decline");
       setDeclined(true);
     } catch {
-      setActionError("We couldn't decline the invitation. Please try again.");
+      setActionError(
+        t("We couldn't decline the invitation. Please try again."),
+      );
       setPendingAction(null);
     }
   }
@@ -177,13 +179,15 @@ function InvitationCard({
     return (
       <AuthPageCard title={t("Invitation unavailable")}>
         <p className="o-auth-text">
-          This invitation may have expired, been canceled, or belong to a
-          different email address. You&rsquo;re signed in as{" "}
+          {t(
+            "This invitation may have expired, been canceled, or belong to a different email address. You’re signed in as",
+          )}{" "}
           <b data-ph-mask>{userEmail}</b>.
         </p>
         <p className="o-auth-text">
-          If the invitation was sent to another address, sign out and sign back
-          in with that email. Otherwise ask your teammate to send a new invite.
+          {t(
+            "If the invitation was sent to another address, sign out and sign back in with that email. Otherwise ask your teammate to send a new invite.",
+          )}
         </p>
         <div className="flex flex-col gap-2">
           <Btn
@@ -195,7 +199,7 @@ function InvitationCard({
               signOutAndRedirect();
             }}
           >
-            Use a different account
+            {t("Use a different account")}
           </Btn>
           <Link to="/" className={cn(btnClass("quiet", "lg"), "w-full")}>
             {t("Go to dashboard")}
@@ -209,7 +213,7 @@ function InvitationCard({
     return (
       <AuthPageCard title={t("Invitation declined")}>
         <p className="o-auth-text">
-          You declined the invitation to join{" "}
+          {t("You declined the invitation to join")}{" "}
           <b>{invitationQuery.data.organizationName}</b>.
         </p>
         <Link to="/" className={cn(btnClass("quiet", "lg"), "w-full")}>
@@ -222,8 +226,9 @@ function InvitationCard({
   return (
     <AuthPageCard title={t("Join organization")}>
       <p className="o-auth-text">
-        <b data-ph-mask>{invitationQuery.data.inviterEmail}</b> invited you to
-        join <b>{invitationQuery.data.organizationName}</b> on OpenSEO.
+        <b data-ph-mask>{invitationQuery.data.inviterEmail}</b>{" "}
+        {t("invited you to join")}{" "}
+        <b>{invitationQuery.data.organizationName}</b> {t("on OpenSEO.")}
       </p>
       {actionError ? <Note tone="bad">{actionError}</Note> : null}
       <div className="flex flex-col gap-2">
@@ -234,7 +239,9 @@ function InvitationCard({
           disabled={pendingAction !== null}
           onClick={() => void handleAccept()}
         >
-          {pendingAction === "accept" ? "Joining..." : t("Accept invitation")}
+          {pendingAction === "accept"
+            ? t("Joining...")
+            : t("Accept invitation")}
         </Btn>
         <Btn
           variant="quiet"
@@ -244,7 +251,7 @@ function InvitationCard({
           disabled={pendingAction !== null}
           onClick={() => void handleDecline()}
         >
-          {pendingAction === "decline" ? "Declining..." : "Decline"}
+          {pendingAction === "decline" ? t("Declining...") : t("Decline")}
         </Btn>
       </div>
     </AuthPageCard>

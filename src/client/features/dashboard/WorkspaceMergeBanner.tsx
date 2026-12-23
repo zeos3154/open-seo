@@ -27,10 +27,11 @@ export function WorkspaceMergeBanner() {
     mutationFn: () => mergeLegacyWorkspaces(),
     onSuccess: ({ mergedWorkspaces }) => {
       toast.success(
-        t("Migrated {arg0} organization{arg1} into the shared organization.", {
-          arg0: mergedWorkspaces,
-          arg1: mergedWorkspaces === 1 ? "" : "s",
-        }),
+        mergedWorkspaces === 1
+          ? t("Migrated 1 organization into the shared organization.")
+          : t("Migrated {count} organizations into the shared organization.", {
+              count: mergedWorkspaces,
+            }),
       );
       // The merge changes projects, connections, and the banner's own status —
       // refetch everything rather than enumerating keys.
@@ -54,7 +55,7 @@ export function WorkspaceMergeBanner() {
       <div>
         <p>
           {t(
-            "When self-hosting on Cloudflare, there was a bug where each user had their own workspace. It was intended for all users to be in one workspace. Clicking the button below will migrate everyone&apos;s previous work into this shared workspace.",
+            "When self-hosting on Cloudflare, there was a bug where each user had their own workspace. It was intended for all users to be in one workspace. Clicking the button below will migrate everyone's previous work into this shared workspace.",
           )}
         </p>
         <button

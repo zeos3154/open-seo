@@ -107,8 +107,9 @@ export function SearchBar({ controller, inputRef }: Props) {
           isLabsLocationCode(locationCode) ? null : (
             <p className="o-search-note" role="status">
               <InfoIcon aria-hidden />
-              Keyword data for this country comes from Google Ads. Volume, CPC
-              and trends are available. Difficulty and intent are not.
+              {t(
+                "Keyword data for this country comes from Google Ads. Volume, CPC and trends are available. Difficulty and intent are not.",
+              )}
             </p>
           )
         }

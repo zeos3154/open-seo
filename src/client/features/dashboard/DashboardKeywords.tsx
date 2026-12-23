@@ -250,7 +250,7 @@ export function DashboardKeywords({
 
   return (
     <SiteTable
-      label="Search Console keywords"
+      label={t("Search Console keywords")}
       noun={{ one: "keyword", many: "keywords" }}
       resetKey={source}
       views={

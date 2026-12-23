@@ -228,12 +228,12 @@ function SubscribePage() {
       <StatusScreen
         logo
         size="sm"
-        title="Finalizing your subscription…"
+        title={t("Finalizing your subscription…")}
         pending
-        description="This usually takes a few seconds."
+        description={t("This usually takes a few seconds.")}
         footer={
           <>
-            Taking longer?{" "}
+            {t("Taking longer?")}{" "}
             <a
               className="underline underline-offset-2 hover:text-foreground"
               href={`mailto:${SUPPORT_EMAIL}`}
@@ -249,9 +249,11 @@ function SubscribePage() {
 
   if (subscribeRouteState === "error") {
     return (
-      <StatusScreen logo title="Billing unavailable" size="sm">
+      <StatusScreen logo title={t("Billing unavailable")} size="sm">
         <LoadError
-          fallback="We couldn't verify your billing status right now. Please try again."
+          fallback={t(
+            "We couldn't verify your billing status right now. Please try again.",
+          )}
           onRetry={() => void accountQuery.refetch()}
           retrying={accountQuery.isFetching}
         />
@@ -269,7 +271,7 @@ function SubscribePage() {
       setError(
         getStandardErrorMessage(
           err,
-          "We couldn't start the checkout. Please try again.",
+          t("We couldn't start the checkout. Please try again."),
         ),
       );
       setAttachingPlan(null);
@@ -296,7 +298,7 @@ function SubscribePage() {
             icon={<CaretLeftIcon aria-hidden />}
             onClick={() => void navigate({ to: "/", replace: true })}
           >
-            Back to app
+            {t("Back to app")}
           </Btn>
         </div>
       ) : null}
@@ -307,15 +309,17 @@ function SubscribePage() {
           <Wordmark className="o-auth-logo" />
           <h1>
             {isChangingPlan
-              ? "Change your plan"
+              ? t("Change your plan")
               : isUpgradeFlow
-                ? "Upgrade your plan"
+                ? t("Upgrade your plan")
                 : firstName
                   ? t("Welcome to OpenSEO, {arg0}!", { arg0: firstName })
-                  : "Welcome to OpenSEO!"}
+                  : t("Welcome to OpenSEO!")}
           </h1>
           <p>
-            SEO on your terms. All your SEO tools in one place at a fair price.
+            {t(
+              "SEO on your terms. All your SEO tools in one place at a fair price.",
+            )}
           </p>
         </div>
 
@@ -329,9 +333,9 @@ function SubscribePage() {
               value: "yearly",
               label: (
                 <span className="o-plan-period">
-                  Yearly
+                  {t("Yearly")}
                   <span className="o-ws-tag o-ws-tag-accent">
-                    2 months free
+                    {t("2 months free")}
                   </span>
                 </span>
               ),
@@ -352,7 +356,7 @@ function SubscribePage() {
                 description={description}
                 priceUsd={yearly ? annual.priceUsd : offer.priceUsd}
                 period={yearly ? "year" : "month"}
-                features={features}
+                features={features.map((feature) => t(feature))}
                 highlighted={tier === highlightedPlan}
               >
                 {!canManageBilling ? null : isChangingPlan ? (
@@ -374,7 +378,9 @@ function SubscribePage() {
                     disabled={attachingPlan !== null}
                     onClick={() => void handleSubscribe(tier)}
                   >
-                    {attachingPlan === tier ? "Redirecting..." : "Subscribe"}
+                    {attachingPlan === tier
+                      ? t("Redirecting...")
+                      : t("Subscribe")}
                   </Btn>
                 )}
               </PlanOfferCard>
@@ -392,8 +398,12 @@ function SubscribePage() {
           {canManageBilling ? null : (
             <p className="o-auth-text">
               {isChangingPlan
-                ? "Only the organization owner can change the plan. Ask them if you need a bigger one."
-                : "Only the organization owner can subscribe. Ask them to upgrade this organization."}
+                ? t(
+                    "Only the organization owner can change the plan. Ask them if you need a bigger one.",
+                  )
+                : t(
+                    "Only the organization owner can subscribe. Ask them to upgrade this organization.",
+                  )}
             </p>
           )}
         </div>
@@ -406,15 +416,17 @@ function SubscribePage() {
           rel="noreferrer"
           onClick={() => captureClientEvent("billing:pricing_estimator_click")}
         >
-          How far do usage credits go? <span aria-hidden="true">&#8599;</span>
+          {t("How far do usage credits go?")}{" "}
+          <span aria-hidden="true">&#8599;</span>
         </a>
-        <span aria-hidden="true">&middot;</span>
-        <span>30-day money-back guarantee</span>
-        <span aria-hidden="true">&middot;</span>
-        <span>Cancel anytime</span>
-        <span aria-hidden="true">&middot;</span>
+        <span aria-hidden="true">·</span>
+        <span>{t("30-day money-back guarantee")}</span>
+        <span aria-hidden="true">·</span>
+        <span>{t("Cancel anytime")}</span>
+        <span aria-hidden="true">·</span>
         <span>
-          Questions? <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+          {t("Questions?")}{" "}
+          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
         </span>
       </p>
 

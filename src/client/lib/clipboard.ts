@@ -82,8 +82,8 @@ function escapeHtmlCell(value: ExportValue): string {
 
 function escapeHtml(value: string): string {
   return value
-    .replace(/&/g, translateCurrent("&amp;"))
-    .replace(/</g, translateCurrent("&lt;"))
-    .replace(/>/g, translateCurrent("&gt;"))
-    .replace(/"/g, translateCurrent("&quot;"));
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }

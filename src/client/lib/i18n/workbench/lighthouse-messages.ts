@@ -81,6 +81,6 @@ export const lighthouseMessages: Record<string, string> = {
   "Back to the audit": "回到审计",
   "Couldn't load this Lighthouse check": "无法加载此灯塔检查",
   "Its audit may have been deleted, or the check didn't finish.":
-    "其审核可能已被删除，或者检查未完成。",
+    "其审计可能已被删除，或者检查未完成。",
   "This Lighthouse check isn't available": "此灯塔检查不可用",
 };

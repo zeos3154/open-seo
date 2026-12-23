@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { useT, currentLocale } from "@/client/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import { CopyIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import {
@@ -134,7 +134,7 @@ export function SavedKeywordsTable({
         ) : (
           <span
             className="o-sk-date"
-            title={new Date(row.fetchedAt).toLocaleString()}
+            title={new Date(row.fetchedAt).toLocaleString(currentLocale())}
           >
             {formatFetchedDate(row.fetchedAt)}
           </span>

@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { useT, currentLocale } from "@/client/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowUpRightIcon,
@@ -164,7 +164,9 @@ export function ApiKeySettings() {
       width: "110px",
       hideBelow: 560,
       cell: (key) => (
-        <span className="o-ws-muted">{key.createdAt.toLocaleDateString()}</span>
+        <span className="o-ws-muted">
+          {key.createdAt.toLocaleDateString(currentLocale())}
+        </span>
       ),
     },
     {
@@ -173,7 +175,9 @@ export function ApiKeySettings() {
       width: "110px",
       cell: (key) => (
         <span className="o-ws-muted">
-          {key.lastRequest ? key.lastRequest.toLocaleDateString() : t("Never")}
+          {key.lastRequest
+            ? key.lastRequest.toLocaleDateString(currentLocale())
+            : t("Never")}
         </span>
       ),
     },
@@ -186,7 +190,7 @@ export function ApiKeySettings() {
       description={
         <>
           {t(
-            "For MCP clients where signing in with OAuth doesn&rsquo;t work, like remote agents such as Hermes.",
+            "For MCP clients where signing in with OAuth doesn’t work, like remote agents such as Hermes.",
           )}{" "}
           <a
             className="o-ws-link"
@@ -267,7 +271,7 @@ export function ApiKeySettings() {
             onClose={closeCreateModal}
             description={
               <>
-                {t("It won&rsquo;t be shown again. Send it as")}{" "}
+                {t("It won’t be shown again. Send it as")}{" "}
                 <code>{t("Authorization: Bearer")}</code> {t("to")}{" "}
                 <code className="o-ws-break">{mcpUrl}</code>.
               </>

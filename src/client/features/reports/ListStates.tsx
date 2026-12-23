@@ -94,8 +94,9 @@ export function ReportsStart({ projectId }: { projectId: string }) {
           </h2>
         </div>
         <p className="o-rp-lede">
-          Reports come from the agent you already use, like Claude Code, Codex
-          or ChatGPT, once it is connected to OpenSEO.
+          {t(
+            "Reports come from the agent you already use, like Claude Code, Codex or ChatGPT, once it is connected to OpenSEO.",
+          )}
         </p>
         <div className="o-rp-actions">
           <Link className="o-btn o-btn-primary" to="/ai">

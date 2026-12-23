@@ -26,16 +26,18 @@ export type TableQuery = UseQueryResult<
 const NOUN = {
   query: {
     get one() {
-      return translateCurrent("query");
+      return translateCurrent("Query");
     },
     get many() {
-      return translateCurrent("queries");
+      return translateCurrent("Queries");
     },
   },
   page: {
-    one: "page",
+    get one() {
+      return translateCurrent("Page");
+    },
     get many() {
-      return translateCurrent("pages");
+      return translateCurrent("Pages");
     },
   },
 };
@@ -131,7 +133,7 @@ export function DimensionTable({
         ) : filtered ? (
           <Message
             icon={MagnifyingGlassMinusIcon}
-            title={t("No {arg0} match these filters", { arg0: noun.many })}
+            title={t("No {arg0} match these filters", { arg0: t(noun.many) })}
             actions={
               <button
                 type="button"
@@ -145,9 +147,11 @@ export function DimensionTable({
         ) : (
           <Message
             icon={MagnifyingGlassMinusIcon}
-            title={t("No {arg0} for these dates", { arg0: noun.many })}
+            title={t("No {arg0} for these dates", { arg0: t(noun.many) })}
           >
-            Search Console data can take a few days to appear for a new site.
+            {t(
+              "Search Console data can take a few days to appear for a new site.",
+            )}
           </Message>
         )}
       </>
@@ -181,10 +185,17 @@ export function DimensionTable({
       <Footer
         range={`${
           data.totalCount === null
-            ? `${fmtInt(start)}–${fmtInt(end)} ${noun.many}`
+            ? `${fmtInt(start)}–${fmtInt(end)} ${t(noun.many)}`
             : data.totalCount > rows.length
-              ? `${fmtInt(start)}–${fmtInt(end)} of ${fmtInt(data.totalCount)} ${noun.many}`
-              : `${fmtInt(data.totalCount)} ${data.totalCount === 1 ? noun.one : noun.many}`
+              ? t("{arg0}–{arg1} of {arg2} {arg3}", {
+                  arg0: fmtInt(start),
+                  arg1: fmtInt(end),
+                  arg2: fmtInt(data.totalCount),
+                  arg3: t(noun.many),
+                })
+              : `${fmtInt(data.totalCount)} ${t(
+                  data.totalCount === 1 ? noun.one : noun.many,
+                )}`
         }${resorted ? t("· sorted within this page") : ""}`}
         pageSize={pageSize}
         onPageSize={onPageSize}

@@ -110,8 +110,10 @@ export function Overview({
         {t("Subfolder")} <code>{pathPrefix}/</code>
       </span>
     ) : null,
-    `${fmtInt(audit.config.maxPages)}-page limit`,
-    took != null && took > 0 ? `took ${fmtDuration(took)}` : null,
+    t("{arg0}-page limit", { arg0: fmtInt(audit.config.maxPages) }),
+    took != null && took > 0
+      ? t("took {arg0}", { arg0: fmtDuration(took) })
+      : null,
     audit.config.renderJavaScript ? t("JavaScript rendered") : null,
     lighthouse.checks > 0 ? (
       <span key="lh">
@@ -152,7 +154,7 @@ export function Overview({
               <span className="o-v">{fmtInt(data.issueCount)}</span>
               <span className="o-u">
                 {t("on")} {fmtInt(data.pageCount)}{" "}
-                {data.pageCount === 1 ? "page" : t("pages")} {t("crawled")}
+                {t(data.pageCount === 1 ? "page" : "pages")} {t("crawled")}
               </span>
             </dd>
           </div>

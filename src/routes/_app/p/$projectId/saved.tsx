@@ -234,10 +234,9 @@ function SavedKeywordsPage() {
         count: result.deletedCount,
       });
       toast.success(
-        t("{arg0} keyword{arg1} deleted", {
-          arg0: result.deletedCount,
-          arg1: result.deletedCount !== 1 ? "s" : "",
-        }),
+        result.deletedCount === 1
+          ? t("1 keyword deleted")
+          : t("{count} keywords deleted", { count: result.deletedCount }),
       );
     },
     onError: (error) => {
@@ -256,10 +255,11 @@ function SavedKeywordsPage() {
       setDialog(null);
       void invalidateSavedKeywords();
       toast.success(
-        t("Updated tags for {arg0} keyword{arg1}", {
-          arg0: result.taggedCount,
-          arg1: result.taggedCount !== 1 ? "s" : "",
-        }),
+        result.taggedCount === 1
+          ? t("Updated tags for 1 keyword")
+          : t("Updated tags for {count} keywords", {
+              count: result.taggedCount,
+            }),
       );
     },
   });
@@ -269,10 +269,11 @@ function SavedKeywordsPage() {
     onSuccess: (result) => {
       void invalidateSavedKeywords();
       toast.success(
-        t("Updated stats for {arg0} keyword{arg1}", {
-          arg0: result.updated,
-          arg1: result.updated !== 1 ? "s" : "",
-        }),
+        result.updated === 1
+          ? t("Updated stats for 1 keyword")
+          : t("Updated stats for {count} keywords", {
+              count: result.updated,
+            }),
       );
     },
   });

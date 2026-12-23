@@ -64,10 +64,11 @@ export function useSaveConfigMutations(input: {
       const copiedFromSource = Boolean(fields.copyKeywordsFromConfigId);
       if (copiedFromSource && result.copiedKeywords > 0) {
         toast.success(
-          t("Location added with {arg0} keyword{arg1}", {
-            arg0: result.copiedKeywords,
-            arg1: result.copiedKeywords === 1 ? "" : "s",
-          }),
+          result.copiedKeywords === 1
+            ? t("Location added with 1 keyword")
+            : t("Location added with {count} keywords", {
+                count: result.copiedKeywords,
+              }),
         );
       } else if (isAddLocation) {
         toast.success(t("Location added"));
@@ -76,12 +77,14 @@ export function useSaveConfigMutations(input: {
       }
       if (result.overLimit) {
         const { notAdded, limit } = result.overLimit;
+        const reason = keywordLimitMessage(limit);
         toast.warning(
-          t("{arg0} keyword{arg1} not copied. {arg2}", {
-            arg0: notAdded,
-            arg1: notAdded === 1 ? "" : "s",
-            arg2: keywordLimitMessage(limit),
-          }),
+          notAdded === 1
+            ? t("1 keyword not copied. {reason}", { reason })
+            : t("{count} keywords not copied. {reason}", {
+                count: notAdded,
+                reason,
+              }),
         );
       }
       if (result.checkScheduledSoon) {

@@ -32,7 +32,9 @@ export function DistanceUnitSetting() {
       queryClient.setQueryData(distanceUnitQueryOptions().queryKey, unit);
       toast.success(
         t("Distances now show in {arg0}", {
-          arg0: unit === DistanceUnit.Mi ? "miles" : "kilometers",
+          arg0: translateCurrent(
+            unit === DistanceUnit.Mi ? "miles" : "kilometers",
+          ),
         }),
       );
     },

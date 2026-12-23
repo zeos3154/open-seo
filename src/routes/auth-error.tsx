@@ -47,7 +47,7 @@ function AuthErrorPage() {
         }
       >
         <Link to="/" className={cn(btnClass("secondary", "lg"), "w-full")}>
-          Back to OpenSEO
+          {t("Back to OpenSEO")}
         </Link>
       </AuthPageCard>
     </AuthPageShell>

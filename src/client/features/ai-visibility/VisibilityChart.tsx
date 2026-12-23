@@ -158,9 +158,13 @@ export function VisibilityChart({ points }: { points: Point[] }) {
         "Brand mention and owned citation rate, {arg0} {arg1}{arg2}",
         {
           arg0: points.length,
-          arg1: points.length === 1 ? "run" : "runs",
+          arg1: t(points.length === 1 ? "run" : "runs"),
           arg2: point
-            ? `. ${aiDay(point.time)}: mentions ${point.mention ?? "–"}%, citations ${point.citation ?? "–"}%`
+            ? t(". {date}: mentions {mention}%, citations {citation}%", {
+                date: aiDay(point.time),
+                mention: point.mention ?? "–",
+                citation: point.citation ?? "–",
+              })
             : "",
         },
       )}

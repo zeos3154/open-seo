@@ -145,9 +145,9 @@ export const savedKeywordsMessages: Record<string, string> = {
   // Synced after upstream v0.1.37 (UI help and labels)
   "1 word": "1 个字",
   "Duplicates and a “keyword” header row are skipped.":
-    "重复项和“关键字”标题行将被跳过。",
+    "重复项和“关键词”标题行将被跳过。",
   "Fetch new volume, difficulty and CPC for every saved keyword":
-    "为每个保存的关键字获取新的数量、难度和每次点击费用",
+    "为每个保存的关键词获取新的数量、难度和每次点击费用",
   Importing: "导入",
   "It leaves": "它离开",
   "No changes yet": "还没有任何变化",
@@ -159,7 +159,7 @@ export const savedKeywordsMessages: Record<string, string> = {
   "They’re saved without numbers until you update stats.":
     "在你更新统计数据之前，它们会保存为没有数字。",
   "Updating stats…": "正在更新统计数据...",
-  "Uses credits for each keyword.": "对每个关键字使用积分。",
+  "Uses credits for each keyword.": "对每个关键词使用积分。",
   "When volume, difficulty and CPC were last fetched":
     "上次获取数量、难度和每次点击费用的时间",
 };

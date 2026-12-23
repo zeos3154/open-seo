@@ -93,7 +93,7 @@ export function WrappedDeck({
     function onKey(event: KeyboardEvent) {
       if (
         event.target instanceof HTMLElement &&
-        event.target.closest(t("input, textarea, select, [contenteditable]"))
+        event.target.closest("input, textarea, select, [contenteditable]")
       )
         return;
       if (event.key === "ArrowLeft") go(-1);
@@ -103,7 +103,7 @@ export function WrappedDeck({
     window.addEventListener("keydown", onKey, { capture: true });
     return () =>
       window.removeEventListener("keydown", onKey, { capture: true });
-  }, [go, t]);
+  }, [go]);
 
   // The slide's PNG, drawn once and kept for every share of it.
   const slideImage = useCallback(

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import {
-  KEYWORD_RESEARCH_HEADERS,
   formatCentsForCsv,
+  keywordResearchHeaders,
 } from "@/client/features/keywords/state/keywordControllerActions";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { translateCurrent } from "@/client/lib/i18n";
@@ -13,11 +13,13 @@ import { useMoney } from "@/client/lib/useMoney";
 import { exportSavedKeywords } from "@/serverFunctions/keywords";
 import type { SavedKeywordRow } from "@/types/keywords";
 import type { ExportSavedKeywordsInput } from "@/types/schemas/keywords";
-const SAVED_KEYWORD_EXPORT_HEADERS = [
-  ...KEYWORD_RESEARCH_HEADERS,
-  "Tags",
-  "Fetched At",
-];
+function savedKeywordExportHeaders() {
+  return [
+    ...keywordResearchHeaders(),
+    translateCurrent("Tags"),
+    translateCurrent("Fetched At"),
+  ];
+}
 
 function savedKeywordExportRow(row: SavedKeywordRow, money: Money): CsvValue[] {
   return [
@@ -44,7 +46,7 @@ async function runExport(
   await exportRows({
     format,
     feature: "saved_keywords",
-    headers: SAVED_KEYWORD_EXPORT_HEADERS,
+    headers: savedKeywordExportHeaders(),
     // CSV and the Excel copy of it show cents; Sheets keeps raw numbers.
     rows: format === "sheets" ? tableRows : formatCentsForCsv(tableRows),
     filename: "saved-keywords",

@@ -91,16 +91,18 @@ function AuthConfigErrorCard({ message, onRetry }: CardProps) {
       {clientAuthMode === "hosted" ? (
         <p>
           {t("Hosted mode requires")} <code>BETTER_AUTH_SECRET</code>{" "}
-          {t("(32+ characters),")} <code>BETTER_AUTH_URL</code>, and Google
-          OAuth credentials on the deployment.
+          {t("(32+ characters),")} <code>BETTER_AUTH_URL</code>
+          {t(", and Google OAuth credentials on the deployment.")}
         </p>
       ) : null}
       {clientAuthMode === "everyapp" ? (
         <p>
-          OpenSEO runs behind an Every App gateway, which signs people in.
-          Install it with <code>{t("pnpm everyapp install")}</code>{" "}
           {t(
-            "so it gets the gateway&apos;s identity keys, and open it through the gateway.",
+            "OpenSEO runs behind an Every App gateway, which signs people in. Install it with",
+          )}{" "}
+          <code>pnpm everyapp install</code>{" "}
+          {t(
+            "so it gets the gateway's identity keys, and open it through the gateway.",
           )}
         </p>
       ) : null}

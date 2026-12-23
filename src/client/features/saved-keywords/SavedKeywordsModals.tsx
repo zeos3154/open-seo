@@ -17,7 +17,7 @@ export function DeleteSavedKeywordsModal({
   onConfirm: () => void;
 }) {
   const t = useT();
-  const noun = selectedCount === 1 ? "keyword" : "keywords";
+  const noun = t(selectedCount === 1 ? "keyword" : "keywords");
   return (
     <ConfirmAction
       title={t("Delete {arg0} {arg1}?", {
@@ -42,8 +42,9 @@ export function DeleteSavedKeywordsModal({
     >
       {selectedCount === 1 ? t("It leaves") : t("They leave")}{" "}
       {t("this project’s saved keywords, along with")}{" "}
-      {selectedCount === 1 ? "its" : "their"} {t("tags. You can save")}{" "}
-      {selectedCount === 1 ? "it" : "them"} {t("again from Keyword Research.")}
+      {t(selectedCount === 1 ? "its" : "their")} {t("tags. You can save")}{" "}
+      {t(selectedCount === 1 ? "it" : "them")}{" "}
+      {t("again from Keyword Research.")}
     </ConfirmAction>
   );
 }

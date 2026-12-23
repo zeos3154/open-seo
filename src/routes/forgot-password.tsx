@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { Btn } from "@/client/components/optic";
@@ -17,7 +17,10 @@ import { wordmarkPreloadLinks } from "@/client/components/Wordmark";
 import { pageHead } from "@/client/lib/pageHead";
 
 const forgotPasswordSchema = z.object({
-  email: z.string().trim().email("Enter a valid email address."),
+  email: z
+    .string()
+    .trim()
+    .email({ error: () => translateCurrent("Enter a valid email address.") }),
 });
 
 export const Route = createFileRoute("/forgot-password")({
@@ -58,7 +61,8 @@ function ForgotPasswordPage() {
         if (result.error) {
           formApi.setErrorMap({
             onSubmit: {
-              form: result.error.message || "We couldn't send the reset email.",
+              form:
+                result.error.message || t("We couldn't send the reset email."),
               fields: {},
             },
           });
@@ -67,7 +71,9 @@ function ForgotPasswordPage() {
       } catch {
         formApi.setErrorMap({
           onSubmit: {
-            form: "We couldn't send the reset email right now. Please try again.",
+            form: t(
+              "We couldn't send the reset email right now. Please try again.",
+            ),
             fields: {},
           },
         });
@@ -90,15 +96,19 @@ function ForgotPasswordPage() {
 
           return (
             <AuthPageCard
-              title={isSuccess ? "Check your email" : "Forgot password"}
+              title={isSuccess ? t("Check your email") : t("Forgot password")}
               helperText={
                 isSuccess
                   ? undefined
                   : isHostedMode
-                    ? "Enter your email and we'll send you a password reset link."
+                    ? t(
+                        "Enter your email and we'll send you a password reset link.",
+                      )
                     : isOperatorReset
-                      ? "Ask your server administrator to reset your password."
-                      : "Password reset isn't available right now."
+                      ? t(
+                          "Ask your server administrator to reset your password.",
+                        )
+                      : t("Password reset isn't available right now.")
               }
               footer={
                 <p>
@@ -107,16 +117,17 @@ function ForgotPasswordPage() {
                     search={getSignInSearch(redirectTo)}
                     className="o-auth-link o-auth-link-quiet"
                   >
-                    Back to sign in
+                    {t("Back to sign in")}
                   </Link>
                 </p>
               }
             >
               {isSuccess ? (
                 <Note tone="ok">
-                  If an account exists for {submittedEmail}, you'll receive
-                  password reset instructions shortly. Don't see it? Check your
-                  spam folder.
+                  {t(
+                    "If an account exists for {arg0}, you'll receive password reset instructions shortly. Don't see it? Check your spam folder.",
+                    { arg0: submittedEmail },
+                  )}
                 </Note>
               ) : (
                 <form.AppForm>
@@ -145,8 +156,8 @@ function ForgotPasswordPage() {
                       disabled={!isHostedMode}
                     >
                       {isSubmitting
-                        ? "Sending reset link..."
-                        : "Send reset link"}
+                        ? t("Sending reset link...")
+                        : t("Send reset link")}
                     </Btn>
                   </form.Form>
                 </form.AppForm>

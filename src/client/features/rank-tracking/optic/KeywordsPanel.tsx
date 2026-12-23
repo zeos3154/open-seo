@@ -148,10 +148,15 @@ export function KeywordsPanel({
           <>
             <ExportMenu
               disabled={rows.length === 0}
-              label={t("Export {arg0} {arg1}keywords", {
-                arg0: fmtInt(rows.length),
-                arg1: filtered ? "filtered " : "",
-              })}
+              label={
+                filtered
+                  ? t("Export {count} filtered keywords", {
+                      count: fmtInt(rows.length),
+                    })
+                  : t("Export {count} keywords", {
+                      count: fmtInt(rows.length),
+                    })
+              }
               formats={["csv", "sheets"]}
               onExport={(format) => {
                 if (format !== "excel") onExport(format);
@@ -300,7 +305,7 @@ function NoMatches({
         ? t("Removing “{arg0}” brings back {arg1} {arg2}.", {
             arg0: best.label,
             arg1: fmtInt(best.gain),
-            arg2: best.gain === 1 ? "keyword" : "keywords",
+            arg2: t(best.gain === 1 ? "keyword" : "keywords"),
           })
         : t("Try a wider range, or fewer words to include.")}
     </SectionMessage>

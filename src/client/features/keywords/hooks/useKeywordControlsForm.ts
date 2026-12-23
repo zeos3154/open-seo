@@ -52,7 +52,10 @@ function getKeywordSearchValidationErrors(
   if (keywords.length > MAX_KEYWORDS_PER_SUBMIT) {
     return createFormValidationErrors({
       fields: {
-        keyword: `Please enter no more than ${MAX_KEYWORDS_PER_SUBMIT} keywords (one per line).`,
+        keyword: translateCurrent(
+          "Please enter no more than {arg0} keywords (one per line).",
+          { arg0: MAX_KEYWORDS_PER_SUBMIT },
+        ),
       },
     });
   }

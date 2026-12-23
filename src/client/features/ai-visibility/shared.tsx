@@ -1,4 +1,4 @@
-import { useT } from "@/client/lib/i18n";
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useEffect, useRef } from "react";
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { WarningIcon, ArrowClockwiseIcon } from "@phosphor-icons/react";
@@ -301,7 +301,7 @@ export function ScheduledCheckCost({
         {t("The monthly estimate of")}{" "}
         <strong>{aiMoney(estimate.monthlyCostUsd)}</strong> {t("assumes")}{" "}
         {estimate.checksPerMonth} {estimate.scheduleInterval}{" "}
-        {estimate.checksPerMonth === 1 ? "check" : t("checks")}.
+        {t(estimate.checksPerMonth === 1 ? "check" : "checks")}.
       </p>
       {startWeekly && estimate.baselineCostUsd != null && (
         <p>
@@ -311,4 +311,23 @@ export function ScheduledCheckCost({
       )}
     </div>
   );
+}
+
+/** How long a live run takes, in the current UI language. */
+export function aiLiveRunDuration(
+  answers: number,
+  translate: (
+    key: string,
+    vars?: Record<string, string | number | null | undefined>,
+  ) => string = translateCurrent,
+) {
+  const minutes = (Math.ceil(answers / 6) * 25) / 60;
+  if (minutes <= 5) return translate("a few minutes");
+  if (minutes < 90)
+    return translate("about {arg0} minutes", {
+      arg0: Math.ceil(minutes / 10) * 10,
+    });
+  return translate("about {arg0} hours", {
+    arg0: Math.round(minutes / 60),
+  });
 }

@@ -1,4 +1,4 @@
-import { translateCurrent } from "@/client/lib/i18n";
+import { translateCurrent, currentLocale } from "@/client/lib/i18n";
 import { cn } from "cn";
 
 /** Where a Maps rank falls: the same three bands on the map, table and history. */
@@ -24,12 +24,13 @@ export const RANK_BANDS: { band: RankBand; label: string }[] = [
 ];
 
 export function plural(count: number, one: string, many = `${one}s`) {
-  return `${count.toLocaleString()} ${count === 1 ? one : many}`;
+  const noun = count === 1 ? one : many;
+  return `${count.toLocaleString(currentLocale())} ${translateCurrent(noun)}`;
 }
 
 /** "Nov 30, 2:41 PM" */
 export function checkTime(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
+  return new Date(iso).toLocaleString(currentLocale(), {
     month: "short",
     day: "numeric",
     hour: "numeric",
@@ -39,7 +40,7 @@ export function checkTime(iso: string) {
 
 /** "Nov 30" */
 export function checkDay(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, {
+  return new Date(iso).toLocaleDateString(currentLocale(), {
     month: "short",
     day: "numeric",
   });
@@ -47,7 +48,7 @@ export function checkDay(iso: string) {
 
 /** Credits are $0.001, so three decimals show the exact maximum without noise. */
 export function formatLocalCost(usd: number) {
-  return usd.toLocaleString("en-US", {
+  return usd.toLocaleString(currentLocale(), {
     style: "currency",
     currency: "USD",
     minimumFractionDigits: 2,

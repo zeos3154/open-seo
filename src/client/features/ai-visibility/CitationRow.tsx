@@ -150,7 +150,7 @@ export function SourceRow({
           <span role="cell">
             <span className="av-cited-h">
               {t("Cited in answers to")} {prompts.length}{" "}
-              {prompts.length === 1 ? t("prompt") : "prompts"}
+              {t(prompts.length === 1 ? "prompt" : "prompts")}
             </span>
             <ul>
               {prompts.map((prompt) => (

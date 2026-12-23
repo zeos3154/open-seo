@@ -66,7 +66,7 @@ function OAuthConsentPage() {
     <div className="flex w-full max-w-md flex-col items-center">
       <QueryState
         query={requestQuery}
-        errorFallback="We couldn't load this request."
+        errorFallback={t("We couldn't load this request.")}
         loading={<Spinner label={t("Loading")} />}
       >
         {(request) => <ConsentRequest query={query} request={request} />}
@@ -153,7 +153,7 @@ function ConsentRequest({
       } = await response.json();
 
       if (!response.ok) {
-        setError(data.error ?? "Unable to complete authorization.");
+        setError(data.error ?? t("Unable to complete authorization."));
       } else if (data.redirectTo) {
         window.location.assign(data.redirectTo);
         // An app link like claude:// hands off to the desktop app and leaves
@@ -161,10 +161,10 @@ function ConsentRequest({
         if (/^https?:/i.test(data.redirectTo)) return;
         setAppRedirectUrl(data.redirectTo);
       } else {
-        setError("Authorization response did not include a redirect URL.");
+        setError(t("Authorization response did not include a redirect URL."));
       }
     } catch {
-      setError("We couldn't reach OpenSEO. Please try again.");
+      setError(t("We couldn't reach OpenSEO. Please try again."));
     }
     setPendingAction(null);
   }
@@ -172,7 +172,7 @@ function ConsentRequest({
   return (
     <AuthPageCard
       title={t("Allow {arg0} to access your OpenSEO account?", {
-        arg0: request.clientName ?? "this app",
+        arg0: request.clientName ?? t("this app"),
       })}
       footer={showPrompt ? <ConsentStarterPrompt /> : null}
     >
@@ -191,13 +191,13 @@ function ConsentRequest({
           disabled={pendingAction !== null}
           onClick={() => signOutAndRedirect()}
         >
-          Switch account
+          {t("Switch account")}
         </button>
       </div>
 
       <dl className="o-auth-facts space-y-3">
         <div className="flex items-center justify-between gap-4">
-          <dt className="o-auth-text shrink-0">Redirects to</dt>
+          <dt className="o-auth-text shrink-0">{t("Redirects to")}</dt>
           <dd className="truncate font-medium" title={request.redirectUri}>
             {redirectTarget(request.redirectUri)}
           </dd>
@@ -207,7 +207,7 @@ function ConsentRequest({
             menu switcher and the Settings organization columns. */}
         {organizations.length > 1 ? (
           <div className="flex items-center justify-between gap-4">
-            <dt className="o-auth-text shrink-0">Workspace</dt>
+            <dt className="o-auth-text shrink-0">{t("Workspace")}</dt>
             <dd className="min-w-0">
               <Select
                 items={organizations.map((organization) => ({
@@ -227,7 +227,7 @@ function ConsentRequest({
               >
                 <SelectTrigger
                   size="sm"
-                  aria-label="Workspace"
+                  aria-label={t("Workspace")}
                   className="max-w-full font-medium"
                 >
                   <SelectValue />
@@ -254,7 +254,7 @@ function ConsentRequest({
         {PERMISSIONS.map((permission) => (
           <li key={permission} className="flex gap-2.5">
             <CheckIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-            {permission}
+            {t(permission)}
           </li>
         ))}
       </ul>
@@ -263,12 +263,12 @@ function ConsentRequest({
 
       {appRedirectUrl ? (
         <div className="space-y-3 text-center">
-          <p className="o-auth-text">Opening your app... Didn't open?</p>
+          <p className="o-auth-text">{t("Opening your app... Didn't open?")}</p>
           <a
             href={appRedirectUrl}
             className={cn(btnClass("primary", "lg"), "w-full")}
           >
-            Open app
+            {t("Open app")}
           </a>
         </div>
       ) : (
@@ -281,7 +281,7 @@ function ConsentRequest({
             disabled={pendingAction !== null || switchWorkspace.isPending}
             onClick={() => void respond(true)}
           >
-            Allow
+            {t("Allow")}
           </Btn>
           <Btn
             size="lg"
@@ -290,7 +290,7 @@ function ConsentRequest({
             disabled={pendingAction !== null}
             onClick={() => void respond(false)}
           >
-            Deny
+            {t("Deny")}
           </Btn>
         </div>
       )}
@@ -304,7 +304,7 @@ function ConsentStarterPrompt() {
   return (
     <div className="o-consent-prompt">
       <div className="flex flex-wrap items-center justify-between gap-x-1">
-        After connecting, try asking
+        {t("After connecting, try asking")}
         <CopyButton
           variant="quiet"
           value={`${prompt} If you don’t know which site I mean, ask me for the domain first.`}

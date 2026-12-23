@@ -66,7 +66,10 @@ export function PromptSearchBar({
   const error =
     validationError ??
     (overLimit
-      ? `Prompts can be up to ${PROMPT_EXPLORER_MAX_PROMPT_LENGTH} characters. This one is ${length}.`
+      ? t("Prompts can be up to {arg0} characters. This one is {arg1}.", {
+          arg0: PROMPT_EXPLORER_MAX_PROMPT_LENGTH,
+          arg1: length,
+        })
       : null);
 
   return (

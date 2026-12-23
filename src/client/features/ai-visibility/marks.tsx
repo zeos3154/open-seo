@@ -160,7 +160,11 @@ export function Delta({
     <span
       className="av-delta"
       data-dir={dir}
-      title={`${dir === "down" ? "Down" : dir === "up" ? "Up" : t("No change")} ${Math.abs(rounded).toFixed(1)} percentage points on the period before`}
+      title={t("{arg0} {arg1} percentage points on the period before", {
+        arg0:
+          dir === "down" ? t("Down") : dir === "up" ? t("Up") : t("No change"),
+        arg1: Math.abs(rounded).toFixed(1),
+      })}
     >
       {dir === "up" ? "+" : dir === "down" ? "−" : "±"}
       {Math.abs(rounded).toFixed(1)}
