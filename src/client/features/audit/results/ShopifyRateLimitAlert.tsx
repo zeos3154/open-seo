@@ -6,7 +6,7 @@ import { useRerunAudit } from "@/client/features/audit/results/useRerunAudit";
 import { useAuditCapabilities } from "@/client/features/audit/shared";
 import { Notice } from "@/client/features/audit/display";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
-import { renderingCostText } from "@/shared/audit-rendering";
+import { renderingCostUsd } from "@/shared/audit-rendering";
 import { AuditStatus } from "@/shared/audit-status";
 
 /**
@@ -71,7 +71,9 @@ export function ShopifyRateLimitAlert({
           {/* Only hosted plans pay for rendering, so only they see a price. */}
           {renderOnRerun && isHostedClientAuthMode() ? (
             <span className="o-note-meta">
-              {renderingCostText(audit.config.maxPages)}
+              {t("Costs up to {cost}.", {
+                cost: renderingCostUsd(audit.config.maxPages),
+              })}
             </span>
           ) : null}
         </>

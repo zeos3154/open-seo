@@ -1,4 +1,4 @@
-import { translateCurrent, useT } from "@/client/lib/i18n";
+import { currentLocale, translateCurrent, useT } from "@/client/lib/i18n";
 import { useAuditSchedule, scheduleRefresh } from "../useAuditSchedule";
 import { AuditStatus } from "@/shared/audit-status";
 import { useRef, useState } from "react";
@@ -24,7 +24,10 @@ import {
   getErrorCode,
   getStandardErrorMessage,
 } from "@/client/lib/error-messages";
-import { renderingCreditsNeededText } from "@/shared/audit-rendering";
+import {
+  formatRenderingUsd,
+  renderingHoldCredits,
+} from "@/shared/audit-rendering";
 import { useAuditCapabilities } from "@/client/features/audit/shared";
 import {
   excludePathsSchema,
@@ -161,7 +164,15 @@ export function useLaunchController({
           getErrorCode(error) === "INSUFFICIENT_CREDITS";
         setOutOfCredits(creditsShort);
         const message = creditsShort
-          ? renderingCreditsNeededText(effectiveMaxPages)
+          ? t(
+              "Rendering up to {arg0} pages needs {arg1} of credits available. Lower the page limit or add credits.",
+              {
+                arg0: effectiveMaxPages.toLocaleString(currentLocale()),
+                arg1: formatRenderingUsd(
+                  renderingHoldCredits(effectiveMaxPages),
+                ),
+              },
+            )
           : getStandardErrorMessage(error, t("Failed to start audit"));
         return message;
       }

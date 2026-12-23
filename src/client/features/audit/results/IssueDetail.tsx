@@ -91,11 +91,17 @@ export function IssueDetail({
         <div className="o-idetail-meta">
           <SeverityLabel severity={group.severity} />
           <span className="o-tnum">
-            {fmtInt(group.count)} {t("of")} {fmtInt(pageCount)}{" "}
-            {t(pageCount === 1 ? "page" : "pages")}
+            {group.count === 1
+              ? pageCount === 1
+                ? t("1 of 1 page")
+                : t("1 of {arg0} pages", { arg0: fmtInt(pageCount) })
+              : t("{arg0} of {arg1} pages", {
+                  arg0: fmtInt(group.count),
+                  arg1: fmtInt(pageCount),
+                })}
           </span>
         </div>
-        <h3 id="issue-title">{group.title}</h3>
+        <h3 id="issue-title">{t(group.title)}</h3>
         {/* A stopped crawl is about the audit, not the site: nothing to hand
             to a coding agent. */}
         {isCrawlStop(group.issueType) ? null : (
@@ -117,13 +123,13 @@ export function IssueDetail({
         />
       </header>
       {group.explanation ? (
-        <p className="o-explain">{group.explanation}</p>
+        <p className="o-explain">{t(group.explanation)}</p>
       ) : null}
       {group.howToFix ? (
         <div className="o-fix">
           <b>{t("How to fix")}</b>
           <p>
-            <Linked text={group.howToFix} />
+            <Linked text={t(group.howToFix)} />
           </p>
         </div>
       ) : null}

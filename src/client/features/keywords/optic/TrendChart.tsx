@@ -1,21 +1,26 @@
 import { useT } from "@/client/lib/i18n";
-import { useMemo, useRef, useState } from "react";
+import { dateFormat } from "@/client/lib/intl";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { MonthlySearch } from "@/types/keywords";
-import {
-  lastTwelveMonths,
-  MONTH_SHORT_LABELS,
-} from "@/client/features/keywords/utils";
+import { lastTwelveMonths } from "@/client/features/keywords/utils";
 import { fmtCompact, fmtInt } from "@/client/components/optic";
 
 type Point = { label: string; month: string; value: number };
 
 function toPoints(trend: MonthlySearch[]): Point[] {
-  return lastTwelveMonths(trend).map((entry) => ({
-    label: MONTH_SHORT_LABELS[entry.month - 1] ?? `M${entry.month}`,
-    month: `${MONTH_SHORT_LABELS[entry.month - 1] ?? ""} ${entry.year}`,
-    value: entry.searchVolume,
-  }));
+  return lastTwelveMonths(trend).map((entry) => {
+    const date = new Date(Date.UTC(entry.year, entry.month - 1, 1));
+    return {
+      label: dateFormat({ month: "short", timeZone: "UTC" }).format(date),
+      month: dateFormat({
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(date),
+      value: entry.searchVolume,
+    };
+  });
 }
 
 /** "Nov 2025 – Oct 2026" */
@@ -41,7 +46,7 @@ export function TrendChart({
   label: string;
 }) {
   const t = useT();
-  const points = useMemo(() => toPoints(trend), [trend]);
+  const points = toPoints(trend);
   const [active, setActive] = useState(-1);
   const [tipAt, setTipAt] = useState<{ x: number; y: number } | null>(null);
   const plotRef = useRef<HTMLDivElement>(null);

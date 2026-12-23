@@ -558,7 +558,7 @@ export const aiVisibilityMessages: Record<string, string> = {
   "Cites you without mentioning you": "引用你而不提及你",
   Collecting: "收藏",
   "Collection failed": "采集失败",
-  "Competitors the latest answers name": "参赛者最新答案姓名",
+  "Competitors the latest answers name": "最新回答中提及的竞争对手",
   "Cost per scheduled check": "每次定期检查的费用",
   "Daily mention and citation rates": "每日提及率和引用率",
   "Doesn't mention you": "没有提到你",

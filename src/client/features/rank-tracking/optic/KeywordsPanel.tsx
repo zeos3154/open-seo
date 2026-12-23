@@ -233,7 +233,9 @@ export function KeywordsPanel({
                     arg1: fmtInt(end),
                     arg2: fmtInt(rows.length),
                   })
-                : `${fmtInt(rows.length)} ${rows.length === 1 ? "keyword" : "keywords"}`}
+                : rows.length === 1
+                  ? t("1 keyword")
+                  : t("{arg0} keywords", { arg0: fmtInt(rows.length) })}
             </span>
             <div className="o-right">
               {rows.length > PAGE_SIZES[0] ? (

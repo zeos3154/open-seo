@@ -95,7 +95,7 @@ export function WebsiteCompetitorRow({
               arg0:
                 competitor.name ||
                 competitor.domain ||
-                `competitor ${index + 1}`,
+                t("competitor {arg0}", { arg0: index + 1 }),
             })}
             onClick={onRemove}
           >

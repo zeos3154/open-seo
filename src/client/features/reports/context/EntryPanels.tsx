@@ -59,7 +59,9 @@ export function CompetitorsPanel({
       addLabel={t("Add competitor")}
       emptyIcon={SwordIcon}
       emptyTitle={t("No competitors yet")}
-      emptyText="Add the sites you compete with, or ask your agent to find them from your rankings."
+      emptyText={t(
+        "Add the sites you compete with, or ask your agent to find them from your rankings.",
+      )}
       items={competitors}
       getId={(item) => item.id}
       getLabel={(item) => item.domain}

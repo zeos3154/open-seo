@@ -63,7 +63,10 @@ export function useSocialAuth(
     setIsStarting(false);
   }
 
-  const fallbackMessage = `${PROVIDER_LABELS[provider]} ${isSignUp ? t("sign up") : t("sign in")} is not available right now.`;
+  const fallbackMessage = t("{arg0} {arg1} is not available right now.", {
+    arg0: PROVIDER_LABELS[provider],
+    arg1: t(isSignUp ? "sign up" : "sign in"),
+  });
 
   return { isStarting, error, start, clearError: () => setError(null) };
 }

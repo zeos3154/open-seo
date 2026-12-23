@@ -143,11 +143,17 @@ function AddKeywordsForm({
           data-tone={tooLong.length > 0 ? "bad" : undefined}
         >
           {tooLong.length > 0
-            ? t("Keywords can be {arg0} characters at most. {arg1} longer.", {
-                arg0: MAX_TRACKED_KEYWORD_LENGTH,
-                arg1:
-                  tooLong.length === 1 ? t("One is") : `${tooLong.length} are`,
-              })
+            ? tooLong.length === 1
+              ? t("Keywords can be {arg0} characters at most. One is longer.", {
+                  arg0: MAX_TRACKED_KEYWORD_LENGTH,
+                })
+              : t(
+                  "Keywords can be {arg0} characters at most. {arg1} are longer.",
+                  {
+                    arg0: MAX_TRACKED_KEYWORD_LENGTH,
+                    arg1: tooLong.length,
+                  },
+                )
             : lines.length > 0
               ? t("{arg0} {arg1}, one per line.", {
                   arg0: lines.length,

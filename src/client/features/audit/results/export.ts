@@ -6,6 +6,7 @@ import type {
   AuditPageRow,
 } from "@/client/features/audit/results/types";
 import { getIssueDescriptor } from "@/shared/audit-issues";
+import { SEVERITY_META } from "@/client/features/audit/display";
 import type { CsvValue } from "@/client/lib/csv";
 import { exportRows } from "@/client/lib/exportRows";
 import { getAuditIssues, getAuditPages } from "@/serverFunctions/audit";
@@ -40,17 +41,25 @@ async function withExportToast(run: () => Promise<void>) {
   }
 }
 
-const ISSUES_HEADERS = ["Severity", "Issue", "URL", "Details", "How To Fix"];
+function issuesHeaders() {
+  return [
+    translateCurrent("Severity"),
+    translateCurrent("Issue"),
+    translateCurrent("URL"),
+    translateCurrent("Details"),
+    translateCurrent("How To Fix"),
+  ];
+}
 
 function issuesRows(issues: AuditIssueRow[]): CsvValue[][] {
   return issues.map((issue) => {
     const descriptor = getIssueDescriptor(issue.issueType);
     return [
-      issue.severity,
-      descriptor?.title ?? issue.issueType,
+      translateCurrent(SEVERITY_META[issue.severity].label),
+      descriptor ? translateCurrent(descriptor.title) : issue.issueType,
       issue.pageUrl,
       issue.detailsJson ?? "",
-      descriptor?.howToFix ?? "",
+      descriptor ? translateCurrent(descriptor.howToFix) : "",
     ];
   });
 }
@@ -65,7 +74,7 @@ export function exportIssues(ref: AuditRef, format: AuditExportFormat) {
     await exportRows({
       format,
       feature: "audit_issues",
-      headers: ISSUES_HEADERS,
+      headers: issuesHeaders(),
       rows: issuesRows(issues),
       filename: "audit-issues",
       records:
@@ -75,12 +84,16 @@ export function exportIssues(ref: AuditRef, format: AuditExportFormat) {
               return {
                 severity: issue.severity,
                 issueType: issue.issueType,
-                issue: descriptor?.title ?? issue.issueType,
+                issue: descriptor
+                  ? translateCurrent(descriptor.title)
+                  : issue.issueType,
                 url: issue.pageUrl,
                 details: issue.detailsJson
                   ? (JSON.parse(issue.detailsJson) as unknown)
                   : null,
-                howToFix: descriptor?.howToFix ?? null,
+                howToFix: descriptor
+                  ? translateCurrent(descriptor.howToFix)
+                  : null,
               };
             })
           : undefined,

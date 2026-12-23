@@ -77,7 +77,10 @@ export function TableFoot({
         {totalCount == null
           ? t("Page {arg0}", { arg0: fmtInt(current) })
           : pageCount === 1
-            ? `${fmtInt(totalCount)} ${t(totalCount === 1 ? noun.one : noun.many)}`
+            ? t("{arg0} {arg1}", {
+                arg0: fmtInt(totalCount),
+                arg1: t(totalCount === 1 ? noun.one : noun.many),
+              })
             : t("{arg0}–{arg1} of {arg2} {arg3}", {
                 arg0: fmtInt(start),
                 arg1: fmtInt(end),

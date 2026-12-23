@@ -57,7 +57,7 @@ export function ExportMenu({
   formats = ["csv", "excel", "sheets"],
   onJson,
   onCopy,
-  copyLabel = "Copy",
+  copyLabel,
   trigger = "button",
   disabled = false,
 }: {
@@ -75,6 +75,7 @@ export function ExportMenu({
   disabled?: boolean;
 }) {
   const t = useT();
+  const resolvedCopyLabel = copyLabel ?? t("Copy");
   const triggerEl =
     trigger === "button" ? (
       <button
@@ -131,7 +132,7 @@ export function ExportMenu({
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={onCopy}>
                 <CopyIcon aria-hidden />
-                {copyLabel}
+                {resolvedCopyLabel}
               </DropdownMenuItem>
             </>
           ) : null}

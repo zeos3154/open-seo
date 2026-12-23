@@ -31,7 +31,7 @@ import {
   FREE_MAX_AUDIT_PAGES,
   PAID_MAX_AUDIT_PAGES,
 } from "@/shared/audit-limits";
-import { renderingEstimateText } from "@/shared/audit-rendering";
+import { renderingCostUsd } from "@/shared/audit-rendering";
 import { splitExcludePathsInput } from "@/shared/audit-exclude-paths";
 import { AUDIT_CRAWL_SCOPES, type AuditCrawlScope } from "@/shared/audit-scope";
 import {
@@ -354,9 +354,19 @@ function RenderHelp({
       {t(
         "Loads each page in a browser before checking it, for sites that build their pages with JavaScript. Slower.",
       )}
-      {renderJavaScript && isHostedClientAuthMode()
-        ? ` ${renderingEstimateText(clampMaxPagesInput(maxPagesInput, maxPagesLimit))}`
-        : null}
+      {renderJavaScript && isHostedClientAuthMode() ? (
+        <>
+          {" "}
+          {t("Costs up to {cost}.", {
+            cost: renderingCostUsd(
+              clampMaxPagesInput(maxPagesInput, maxPagesLimit),
+            ),
+          })}{" "}
+          {t(
+            "Sites that block our browser need an advanced renderer. If the cost is higher than expected, it will stop.",
+          )}
+        </>
+      ) : null}
     </>
   );
 }

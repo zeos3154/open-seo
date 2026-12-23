@@ -26,6 +26,10 @@ beforeAll(async () => {
     'export enum Tool { Keywords = "Keywords" }',
   );
   await writeFile(
+    join(workspace, "src/shared/audit-issues.ts"),
+    'export const AUDIT_ISSUE_TYPES = { "missing-title": { title: "Fixture issue title", explanation: "Fixture issue explanation", howToFix: "Fixture issue fix" } };',
+  );
+  await writeFile(
     join(workspace, "src/shared/researchScope.ts"),
     'export const RESEARCH_SCOPE_LABELS = { exact_url: "Exact URL" };',
   );
@@ -37,6 +41,8 @@ beforeAll(async () => {
     join(workspace, "src/client/Value.tsx"),
     `
       import { translateCurrent } from "@/client/lib/i18n";
+      const flag = true;
+      const days = 3;
       export const values = [
         translateCurrent("button.o-irow"),
         translateCurrent("Path=/"),
@@ -44,6 +50,9 @@ beforeAll(async () => {
         translateCurrent("$exception_list"),
         translateCurrent("Line {arg0}", { wrong: 1 }),
         translateCurrent("Hello {arg0}", { arg0: "world" }),
+        translateCurrent("Mode {arg0}", { arg0: flag ? "one" : "two" }),
+        translateCurrent("Window {arg0}", { arg0: \`\${days} days\` }),
+        translateCurrent("Link {arg0}", { arg0: "https://example.com" }),
       ];
     `,
   );
@@ -55,11 +64,19 @@ beforeAll(async () => {
       export const Route = { head: () => pageHead("Route title") };
       export function RouteCopy({ flags }: { flags: boolean }) {
         const t = useT();
+        const user = { name: "Acme" };
         return (
           <div>
             <p>Route copy</p>
             <p>OpenSEO Agent will suggest changes.</p>
-            <Button cta="Join community" hint="Helpful hint" note="A note" />
+            <Button
+              cta="Join community"
+              hint="Helpful hint"
+              note="A note"
+              emptyText="Empty panel text"
+              copyLabel="Copy panel text"
+            />
+            <p>{user.name}</p>
             <p>{flags ? "Fallback branch" : t("Fine")}</p>
             <p>{t("Route used key")}</p>
           </div>
@@ -104,12 +121,18 @@ afterAll(async () => {
 
 describe("i18n audit coverage", () => {
   it("scans route files and pageHead titles for missing copy", () => {
-    expect(check.output).toContain("Missing zh-CN (11)");
+    expect(check.output).toContain("Missing zh-CN (17)");
     expect(check.output).toContain("Route title");
     expect(check.output).toContain("Route used key");
     expect(check.output).toContain("Exact URL");
     expect(check.output).toContain("Business overview");
     expect(check.output).toContain("Keywords");
+    expect(check.output).toContain("Mode {arg0}");
+    expect(check.output).toContain("Window {arg0}");
+    expect(check.output).toContain("Link {arg0}");
+    expect(check.output).toContain("Fixture issue title");
+    expect(check.output).toContain("Fixture issue explanation");
+    expect(check.output).toContain("Fixture issue fix");
   });
 
   it("flags non-display constants wrapped for translation", () => {
@@ -122,8 +145,12 @@ describe("i18n audit coverage", () => {
   it("checks variable names and rejects raw English variable fragments", () => {
     expect(check.output).toContain("Translation variable mismatches (1)");
     expect(check.output).toContain("missing: arg0; extra: wrong");
-    expect(check.output).toContain("Raw translation variable literals (1)");
+    expect(check.output).toContain("Raw translation variable literals (4)");
     expect(check.output).toContain('arg0="world"');
+    expect(check.output).toContain('arg0="one"');
+    expect(check.output).toContain('arg0="two"');
+    expect(check.output).toContain('arg0=" days"');
+    expect(check.output).not.toContain('arg0="https://example.com"');
   });
 
   it("reports full branded sentences, UI attributes and JSX ternaries", () => {
@@ -132,7 +159,10 @@ describe("i18n audit coverage", () => {
     expect(changes.output).toContain("Join community");
     expect(changes.output).toContain("Helpful hint");
     expect(changes.output).toContain("A note");
+    expect(changes.output).toContain("Empty panel text");
+    expect(changes.output).toContain("Copy panel text");
     expect(changes.output).toContain("Fallback branch");
+    expect(changes.output).not.toContain("— user.name");
     expect(changes.output).not.toContain(
       "[product-brand] OpenSEO Agent will suggest changes.",
     );

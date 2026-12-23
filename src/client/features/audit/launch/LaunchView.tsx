@@ -14,10 +14,7 @@ import { LaunchBar } from "@/client/features/audit/launch/LaunchBar";
 import { useLaunchController } from "@/client/features/audit/launch/useLaunchController";
 import { useHostedPlanGate } from "@/client/features/billing/HostedPlanGate";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
-import {
-  RENDERING_COST_NOTE,
-  renderingCostText,
-} from "@/shared/audit-rendering";
+import { renderingCostUsd } from "@/shared/audit-rendering";
 
 type LaunchViewProps = {
   projectId: string;
@@ -106,18 +103,23 @@ function LargeCrawlDialog({
       extra={
         priced ? (
           <p className="o-dialog-body o-dialog-cost">
-            {renderingCostText(pages)}
+            {t("Costs up to {cost}.", { cost: renderingCostUsd(pages) })}
           </p>
         ) : null
       }
     >
-      {priced
-        ? t("{arg0} Rendered audits can take longer than regular audits.", {
-            arg0: RENDERING_COST_NOTE,
-          })
-        : t(
-            "A large audit can take a while. It keeps running if you leave this page.",
-          )}
+      {priced ? (
+        <>
+          {t(
+            "Sites that block our browser need an advanced renderer. If the cost is higher than expected, it will stop.",
+          )}{" "}
+          {t("Rendered audits can take longer than regular audits.")}
+        </>
+      ) : (
+        t(
+          "A large audit can take a while. It keeps running if you leave this page.",
+        )
+      )}
     </ConfirmAction>
   );
 }

@@ -72,7 +72,7 @@ export function KeywordsDock({
         trigger="dock"
         label={t("Export {arg0} selected {arg1}", {
           arg0: fmtInt(count),
-          arg1: count === 1 ? "keyword" : "keywords",
+          arg1: t(count === 1 ? "keyword" : "keywords"),
         })}
         onExport={(format) =>
           void exportRows({

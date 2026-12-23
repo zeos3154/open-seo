@@ -283,11 +283,11 @@ export function PagesTab({
           disabled={rows.length === 0}
           label={t("Export {arg0} {arg1} on this page", {
             arg0: fmtInt(rows.length),
-            arg1: rows.length === 1 ? "page" : "pages",
+            arg1: t(rows.length === 1 ? "page" : "pages"),
           })}
           onExport={exportAll}
           onCopy={() => exportAll("copy-json")}
-          copyLabel="Copy as JSON"
+          copyLabel={t("Copy as JSON")}
         />
       </header>
       {filtersOverBudget ? (

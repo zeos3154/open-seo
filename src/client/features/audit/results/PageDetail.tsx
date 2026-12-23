@@ -248,7 +248,7 @@ function PageDetail({
                       title={t("See every page with this issue")}
                       onClick={() => onShowIssue(issue.issueType)}
                     >
-                      {descriptor?.title ?? issue.issueType}
+                      {t(descriptor?.title ?? issue.issueType)}
                     </button>
                   </SeverityLabel>
                   {group ? (
@@ -257,7 +257,7 @@ function PageDetail({
                       className="o-pissue-copy"
                       build={buildPrompt(group)}
                       ariaLabel={t("Copy prompt: {arg0}", {
-                        arg0: group.title,
+                        arg0: t(group.title),
                       })}
                       title={t(
                         "Copy a prompt for your AI coding agent to fix this issue on all {arg0} affected {arg1}",
@@ -277,7 +277,7 @@ function PageDetail({
                       {t("How to fix")}
                     </summary>
                     <p>
-                      <Linked text={descriptor.howToFix} />
+                      <Linked text={t(descriptor.howToFix)} />
                     </p>
                   </details>
                 ) : null}

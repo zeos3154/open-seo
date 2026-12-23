@@ -267,7 +267,9 @@ function PromptExplorer({
     if (trimmed.length > PROMPT_EXPLORER_MAX_PROMPT_LENGTH) return;
     if (form.highlightBrand.trim().length > PROMPT_EXPLORER_MAX_BRAND_LENGTH) {
       setValidationError(
-        `Keep the brand under ${PROMPT_EXPLORER_MAX_BRAND_LENGTH} characters.`,
+        t("Keep the brand under {max} characters", {
+          max: PROMPT_EXPLORER_MAX_BRAND_LENGTH,
+        }),
       );
       return;
     }

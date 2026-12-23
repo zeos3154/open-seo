@@ -153,8 +153,11 @@ export function Overview({
             <dd>
               <span className="o-v">{fmtInt(data.issueCount)}</span>
               <span className="o-u">
-                {t("on")} {fmtInt(data.pageCount)}{" "}
-                {t(data.pageCount === 1 ? "page" : "pages")} {t("crawled")}
+                {data.pageCount === 1
+                  ? t("on 1 page crawled")
+                  : t("on {arg0} pages crawled", {
+                      arg0: fmtInt(data.pageCount),
+                    })}
               </span>
             </dd>
           </div>

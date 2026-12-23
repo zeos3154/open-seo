@@ -228,4 +228,15 @@ export const auditIssueMessages: Record<string, string> = {
     "页面距离首页 5 次点击以上。深层页面被抓取的频率更低，获得的链接权重也更少。",
   "Add links from higher-level pages (hubs, category pages, navigation) to flatten the path to this page.":
     "从更高级的页面（聚合页、分类页、导航）添加链接，缩短到达该页面的路径。",
+
+  // rate-limited-page / crawl-rate-limited / crawl-page-limit completion
+  'Raise the rate limit for crawlers, or allowlist the "OpenSEO-Audit" user agent in your rate-limiting rules (on Cloudflare: a rate-limiting rule exception matching that user agent). Then re-run the audit. Re-running with fewer pages also helps if the limit is strict. On Shopify, if this audit did not render JavaScript, re-run it with Render JavaScript on. How to allow and verify the crawler: https://openseo.so/docs/crawler':
+    '提高爬虫的速率限制，或在限流规则中将 "OpenSEO-Audit" User-Agent 加入白名单（在 Cloudflare 上：添加一条匹配该 User-Agent 的限流规则例外）。然后重新运行审计。如果限制非常严格，减少页面数重新运行也有帮助。在 Shopify 上，如果本次审计没有渲染 JavaScript，请开启渲染 JavaScript 后重新运行。如何允许并验证爬虫：https://openseo.so/docs/crawler',
+  "Re-run the audit after the site's rate limit resets, or ask the site owner to allow the OpenSEO-Audit crawler (https://openseo.so/docs/crawler). On Shopify, if this audit did not render JavaScript, re-run it with Render JavaScript on.":
+    "等网站的速率限制重置后重新运行审计，或请网站所有者允许 OpenSEO-Audit 爬虫（https://openseo.so/docs/crawler）。在 Shopify 上，如果本次审计没有渲染 JavaScript，请开启渲染 JavaScript 后重新运行。",
+  "Crawl stopped early: page limit": "抓取提前停止：达到页面上限",
+  "The audit reached its page limit before visiting every URL it found, so this report covers part of the site. Orphan pages are not checked on a partial crawl.":
+    "审计在访问完发现的所有 URL 之前就达到了页面上限，因此这份报告只覆盖了网站的一部分。部分抓取不会检查孤立页面。",
+  'Re-run the audit with a higher page limit. If it is already at the maximum, add a robots.txt group for the "OpenSEO-Audit" user agent that disallows sections you don\'t need audited, such as tag archives or filtered listings, so the limit goes to the pages that matter: https://openseo.so/docs/crawler':
+    '以更高的页面上限重新运行审计。如果已经达到最大值，请为 "OpenSEO-Audit" User-Agent 添加 robots.txt 分组，禁止抓取不需要审计的栏目（例如标签归档或筛选列表），让上限留给真正重要的页面：https://openseo.so/docs/crawler',
 };

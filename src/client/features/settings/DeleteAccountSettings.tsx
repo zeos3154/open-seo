@@ -72,6 +72,11 @@ export function DeleteAccountSettings() {
     staleTime: 0,
   });
   const status = statusQuery.data;
+  const deletionDelay = status
+    ? status.deletionDelayDays === 1
+      ? t("1 day")
+      : t("{arg0} days", { arg0: status.deletionDelayDays })
+    : t("two weeks");
 
   return (
     <Section title={t("Delete account")}>
@@ -80,7 +85,7 @@ export function DeleteAccountSettings() {
         description={t(
           "Permanently delete your account, and every workspace where you are the only member, with all its projects and data. You are signed out right away and the deletion happens {arg0} later.",
           {
-            arg0: status ? `${status.deletionDelayDays} days` : t("two weeks"),
+            arg0: deletionDelay,
           },
         )}
       >

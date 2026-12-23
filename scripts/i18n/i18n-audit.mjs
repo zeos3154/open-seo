@@ -49,6 +49,11 @@ const DYNAMIC_SOURCES = [
     reason: "ThemeSeg renders t(label)",
   },
   {
+    file: "src/shared/audit-issues.ts",
+    fields: ["title", "explanation", "howToFix"],
+    reason: "audit UI and exports translate issue descriptors with t(...)",
+  },
+  {
     file: "src/shared/embeds.ts",
     objects: ["EMBED_LABELS"],
     reason: "EmbedDashboard renders t(EMBED_LABELS[...])",
@@ -69,6 +74,8 @@ const UNMARKED_PROPERTIES = new Set([
   "cta",
   "description",
   "emptyMessage",
+  "emptyText",
+  "copyLabel",
   "errorMessage",
   "eyebrow",
   "fallback",
@@ -90,6 +97,8 @@ const UNMARKED_PROPERTIES = new Set([
 ]);
 
 const KEEP_ENGLISH_KEYS = new Set(["Google Maps"]);
+const SAFE_VARIABLE_LITERAL_PATTERN =
+  /^(?:[a-z][a-z\d+.-]*:\/\/|mailto:|tel:)/i;
 // A string made only of product names is a brand term and usually stays
 // verbatim; a full sentence that happens to mention a product still needs
 // translation and remains a candidate.
@@ -355,6 +364,41 @@ function staticKeys(expression, source) {
   return [];
 }
 
+function variableLiteralFragments(expression) {
+  const values = [];
+  const visit = (raw) => {
+    const current = unwrapExpression(raw);
+    if (!current) return;
+    if (current.type === "Literal" && typeof current.value === "string") {
+      values.push(current.value);
+      return;
+    }
+    if (current.type === "TemplateLiteral") {
+      for (const quasi of current.quasis ?? []) {
+        const value = quasi.value?.cooked ?? quasi.value?.raw ?? "";
+        if (value) values.push(value);
+      }
+      return;
+    }
+    if (current.type === "ConditionalExpression") {
+      visit(current.consequent);
+      visit(current.alternate);
+      return;
+    }
+    if (current.type === "LogicalExpression") {
+      visit(current.left);
+      visit(current.right);
+      return;
+    }
+    if (current.type === "BinaryExpression" && current.operator === "+") {
+      visit(current.left);
+      visit(current.right);
+    }
+  };
+  visit(expression);
+  return [...new Set(values)];
+}
+
 function extractMarked(source, path) {
   const imports = localImports(source);
   const directImport = [...imports.entries()].find(
@@ -425,23 +469,20 @@ function extractMarked(source, path) {
           if (property.type !== "Property") continue;
           const name = propertyName(property.key);
           if (name) provided.add(name);
-          const literalValue =
-            property.value?.type === "Literal" &&
-            typeof property.value.value === "string"
-              ? property.value.value
-              : null;
-          if (
-            literalValue &&
-            /[A-Za-z]/.test(literalValue) &&
-            !BRAND_ONLY_PATTERN.test(literalValue)
-          ) {
-            unsafeVariableLiterals.push({
-              file: location.file,
-              line: location.line,
-              key: keys[0],
-              variable: name,
-              value: literalValue,
-            });
+          for (const literalValue of variableLiteralFragments(property.value)) {
+            if (
+              /[A-Za-z]/.test(literalValue) &&
+              !BRAND_ONLY_PATTERN.test(literalValue) &&
+              !SAFE_VARIABLE_LITERAL_PATTERN.test(literalValue)
+            ) {
+              unsafeVariableLiterals.push({
+                file: location.file,
+                line: location.line,
+                key: keys[0],
+                variable: name,
+                value: literalValue,
+              });
+            }
           }
         }
       }

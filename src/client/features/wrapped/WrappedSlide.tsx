@@ -123,11 +123,15 @@ function SlideBody({
         <>
           <h2 className="wr-title">{headline(deck)}</h2>
           <p className="wr-lede">
-            {t("Your")} {period.endDate.slice(0, 4)} {t("SEO Wrapped")}
             {/* "Default" is the auto-created project's placeholder name. */}
             {deck.project.name === "Default"
-              ? t(".")
-              : t("for {arg0}.", { arg0: deck.project.name })}
+              ? t("Your {arg0} SEO Wrapped.", {
+                  arg0: period.endDate.slice(0, 4),
+                })
+              : t("Your {arg0} SEO Wrapped for {arg1}.", {
+                  arg0: period.endDate.slice(0, 4),
+                  arg1: deck.project.name,
+                })}
           </p>
         </>
       );
@@ -350,7 +354,7 @@ function Change({
   if (change === null)
     return (
       <p className="wr-change">
-        {t("Up from none in")} {baselineLabel(period)}
+        {t("Up from none in {arg0}", { arg0: baselineLabel(period) })}
       </p>
     );
   return (
