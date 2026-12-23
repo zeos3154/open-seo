@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- schedule and queued workflow coverage share one database fixture. */
 import { readFileSync } from "node:fs";
 import type { WorkflowStep } from "cloudflare:workers";
 import type { Client, InValue } from "@libsql/client";
@@ -37,6 +38,7 @@ const mocks = vi.hoisted(() => ({
   workflowStatus: vi.fn<() => Promise<{ status: string }>>(),
   postQueued: vi.fn(),
   fetchQueued: vi.fn(),
+  search: vi.fn(),
   hosted: vi.fn<() => Promise<boolean>>(),
 }));
 
@@ -76,7 +78,10 @@ vi.mock("cloudflare:workers", () => ({
 }));
 vi.mock("@/server/lib/dataforseo", () => ({
   createDataforseoClient: () => ({
-    serp: { localRankCheckTaskPost: mocks.postQueued },
+    serp: {
+      localRankCheckTaskPost: mocks.postQueued,
+      localBatch: mocks.search,
+    },
   }),
   fetchLocalSerpTaskResult: mocks.fetchQueued,
 }));
@@ -116,6 +121,9 @@ beforeEach(async () => {
   mocks.workflowStatus.mockResolvedValue({ status: "running" });
   mocks.postQueued.mockResolvedValue([]);
   mocks.fetchQueued.mockResolvedValue({ status: "pending" });
+  mocks.search.mockImplementation(async (searches: unknown[]) =>
+    searches.map(() => ({ status: "fulfilled", value: [] })),
+  );
   mocks.hosted.mockResolvedValue(false);
   await client.executeMultiple(
     "DELETE FROM projects; INSERT INTO projects VALUES ('project-a', 'org-a', NULL), ('project-b', 'org-b', NULL);",
@@ -146,7 +154,11 @@ async function startScheduledCheck(keywords: string[], gridSize: 3 | 5 = 3) {
   return check;
 }
 
-async function runWorkflow(checkId: string, failedStep?: string) {
+async function runWorkflow(
+  checkId: string,
+  failedStep?: string,
+  cachedPrepare?: unknown,
+) {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- only do and sleep run in this workflow
   const step = {
     do: async (
@@ -154,6 +166,8 @@ async function runWorkflow(checkId: string, failedStep?: string) {
       ...args: [() => Promise<unknown>] | [unknown, () => Promise<unknown>]
     ) => {
       if (name === failedStep) throw new Error("Step retries exhausted");
+      if (name === "prepare" && cachedPrepare !== undefined)
+        return cachedPrepare;
       return args.length === 1 ? args[0]() : args[1]();
     },
     sleep: async () => {},
@@ -363,6 +377,29 @@ describe("local SEO schedule management and queued collection", () => {
       saved.points.filter((p) => p.status === LocalPointStatus.Failed),
     ).toHaveLength(2);
     expect(saved.points[0]?.rank).toBe(2);
+  });
+
+  it("resumes a manual check whose cached prepare checkpoint is a legacy plan array", async () => {
+    const tracker = await createTracker(["bookstore"]);
+    const state = await LocalSeoService.getTracker(
+      customer.projectId,
+      tracker.id,
+    );
+    const check = await LocalSeoService.startCheck(
+      {
+        projectId: customer.projectId,
+        trackerId: tracker.id,
+        requestId: crypto.randomUUID(),
+        maxCostCredits: state.estimate.costCredits,
+      },
+      customer,
+    );
+    const prepared = await prepareLocalCheck(customer.projectId, check.id);
+    await runWorkflow(check.id, undefined, prepared.plans);
+
+    expect(mocks.search).toHaveBeenCalled();
+    const result = await repo.getCheck(customer.projectId, check.id);
+    expect(result?.status).toBe(LocalScanStatus.Completed);
   });
 
   it("keeps paid results and releases the tracker if completion fails", async () => {

@@ -71,6 +71,19 @@ const QUEUED_POLL_INTERVALS = [
 ] as const;
 
 type PreparedCheck = Awaited<ReturnType<typeof prepareLocalCheck>>;
+type PreparedCheckInput =
+  | PreparedCheck
+  | { trigger: LocalCheckTrigger.Manual; plans: PreparedCheck["plans"] };
+
+// Older deployments checkpointed only the plan array from "prepare". Workflow
+// replay can hand that cached array to the new code, so normalize it as a
+// manual check (scheduled checks did not exist before the object shape).
+function normalizePreparedCheck(
+  prepared: PreparedCheck | PreparedCheck["plans"],
+): PreparedCheckInput {
+  if (!Array.isArray(prepared)) return prepared;
+  return { trigger: LocalCheckTrigger.Manual, plans: prepared };
+}
 
 async function pollLocalTasks(
   step: WorkflowStep,
@@ -167,9 +180,13 @@ export class LocalRankWorkflow extends WorkflowEntrypoint<
     };
 
     try {
-      const prepared = await pgStep(step, "prepare", undefined, () =>
-        prepareLocalCheck(projectId, checkId),
+      const checkpoint = await pgStep<PreparedCheck | PreparedCheck["plans"]>(
+        step,
+        "prepare",
+        undefined,
+        () => prepareLocalCheck(projectId, checkId),
       );
+      const prepared = normalizePreparedCheck(checkpoint);
 
       if (prepared.trigger === LocalCheckTrigger.Scheduled) {
         const allPoints = prepared.plans.flatMap((plan) =>
