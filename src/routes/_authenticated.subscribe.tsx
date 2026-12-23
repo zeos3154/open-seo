@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -100,6 +101,7 @@ function greetingName(user?: { name?: string | null; email?: string | null }) {
 }
 
 function SubscribePage() {
+  const t = useT();
   const navigate = useNavigate();
   const {
     upgrade: isUpgradeFlow,
@@ -180,14 +182,17 @@ function SubscribePage() {
         const wanted = TIERS[requestedPlan].offer;
         toast.info(
           paidPlanId === wanted.planId
-            ? `You're already on the ${wanted.name}`
-            : `You're on the ${paidPlanName}`,
+            ? t("You're already on the {arg0}", { arg0: wanted.name })
+            : t("You're on the {arg0}", { arg0: paidPlanName }),
           {
             id: "subscribe-plan-switch",
             description:
               paidPlanId === wanted.planId
                 ? undefined
-                : `To switch to the ${wanted.name}, email ${SUPPORT_EMAIL}.`,
+                : t("To switch to the {arg0}, email {arg1}.", {
+                    arg0: wanted.name,
+                    arg1: SUPPORT_EMAIL,
+                  }),
             duration: 10_000,
           },
         );
@@ -202,6 +207,7 @@ function SubscribePage() {
     redirect,
     requestedPlan,
     subscribeRouteState,
+    t,
   ]);
 
   useEffect(() => {
@@ -232,7 +238,7 @@ function SubscribePage() {
               className="underline underline-offset-2 hover:text-foreground"
               href={`mailto:${SUPPORT_EMAIL}`}
             >
-              Email {SUPPORT_EMAIL}
+              {t("Email")} {SUPPORT_EMAIL}
             </a>
             .
           </>
@@ -305,7 +311,7 @@ function SubscribePage() {
               : isUpgradeFlow
                 ? "Upgrade your plan"
                 : firstName
-                  ? `Welcome to OpenSEO, ${firstName}!`
+                  ? t("Welcome to OpenSEO, {arg0}!", { arg0: firstName })
                   : "Welcome to OpenSEO!"}
           </h1>
           <p>
@@ -314,11 +320,11 @@ function SubscribePage() {
         </div>
 
         <Seg
-          label="Billing period"
+          label={t("Billing period")}
           value={yearly ? "yearly" : "monthly"}
           onChange={(period) => setYearly(period === "yearly")}
           options={[
-            { value: "monthly", label: "Monthly" },
+            { value: "monthly", label: t("Monthly") },
             {
               value: "yearly",
               label: (

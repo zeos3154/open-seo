@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import * as React from "react";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { Link, useLocation } from "@tanstack/react-router";
@@ -185,6 +186,7 @@ export function AuthenticatedAppLayout({
 }
 
 function MobileTopBar({ ready }: { ready: boolean }) {
+  const t = useT();
   const { toggleSidebar, isMobile } = useSidebar();
   return (
     // The installed iOS app draws under the status bar (viewport-fit=cover with
@@ -192,7 +194,7 @@ function MobileTopBar({ ready }: { ready: boolean }) {
     <div className="flex shrink-0 items-center gap-1 border-b border-border bg-card px-2 pt-[calc(env(safe-area-inset-top)+--spacing(1.5))] pb-1.5 md:hidden">
       <button
         type="button"
-        aria-label="Toggle sidebar"
+        aria-label={t("Toggle sidebar")}
         className={cn(btnClass("quiet", "sm"), "o-icon-btn")}
         onClick={toggleSidebar}
       >

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { CopyIcon, TagIcon, TrashIcon } from "@phosphor-icons/react";
 import {
   copyLines,
@@ -25,16 +26,20 @@ export function SavedKeywordsDock({
   onDelete: () => void;
   onClear: () => void;
 }) {
+  const t = useT();
   const count = selectedRows.length;
   return (
     <SelectionDock count={count} total={pageCount} onClear={onClear}>
       <button type="button" className="o-btn o-btn-quiet" onClick={onTag}>
         <TagIcon aria-hidden />
-        <span className="o-t">Tag</span>
+        <span className="o-t">{t("Tag")}</span>
       </button>
       <ExportMenu
         trigger="dock"
-        label={`Export ${fmtInt(count)} selected ${count === 1 ? "keyword" : "keywords"}`}
+        label={t("Export {arg0} selected {arg1}", {
+          arg0: fmtInt(count),
+          arg1: count === 1 ? "keyword" : "keywords",
+        })}
         onExport={onExport}
       />
       <button
@@ -43,7 +48,7 @@ export function SavedKeywordsDock({
         onClick={() => void copyLines(selectedRows.map((row) => row.keyword))}
       >
         <CopyIcon aria-hidden />
-        <span className="o-t">Copy</span>
+        <span className="o-t">{t("Copy")}</span>
       </button>
       <span className="o-bar-sep" aria-hidden />
       <button
@@ -52,7 +57,7 @@ export function SavedKeywordsDock({
         onClick={onDelete}
       >
         <TrashIcon aria-hidden />
-        <span className="o-t">Delete</span>
+        <span className="o-t">{t("Delete")}</span>
       </button>
     </SelectionDock>
   );

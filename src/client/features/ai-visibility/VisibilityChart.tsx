@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { AiTrend, AiTrendCoverage } from "@/shared/ai-visibility";
@@ -15,8 +16,20 @@ const PAD = { left: 40, right: 16, top: 10, bottom: 26 };
 const TICKS = [0, 25, 50, 75, 100];
 
 export const SERIES = [
-  { key: "mention", label: "Brand mentions", className: "av-s-mention" },
-  { key: "citation", label: "Owned citations", className: "av-s-citation" },
+  {
+    key: "mention",
+    get label() {
+      return translateCurrent("Brand mentions");
+    },
+    className: "av-s-mention",
+  },
+  {
+    key: "citation",
+    get label() {
+      return translateCurrent("Owned citations");
+    },
+    className: "av-s-citation",
+  },
 ] as const;
 
 /**
@@ -49,6 +62,7 @@ export function trendPoints(trend: AiTrend): Point[] {
  * scale. Hover or arrow keys show one run in a glass tooltip.
  */
 export function VisibilityChart({ points }: { points: Point[] }) {
+  const t = useT();
   const boxRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState(-1);
@@ -140,7 +154,16 @@ export function VisibilityChart({ points }: { points: Point[] }) {
       className="av-chart"
       tabIndex={0}
       role="img"
-      aria-label={`Brand mention and owned citation rate, ${points.length} ${points.length === 1 ? "run" : "runs"}${point ? `. ${aiDay(point.time)}: mentions ${point.mention ?? "–"}%, citations ${point.citation ?? "–"}%` : ""}`}
+      aria-label={t(
+        "Brand mention and owned citation rate, {arg0} {arg1}{arg2}",
+        {
+          arg0: points.length,
+          arg1: points.length === 1 ? "run" : "runs",
+          arg2: point
+            ? `. ${aiDay(point.time)}: mentions ${point.mention ?? "–"}%, citations ${point.citation ?? "–"}%`
+            : "",
+        },
+      )}
       onMouseMove={(event) => pick(event.clientX)}
       onMouseLeave={() => setActive(-1)}
       onBlur={() => setActive(-1)}
@@ -264,8 +287,8 @@ export function VisibilityChart({ points }: { points: Point[] }) {
                     </span>
                   ))}
                   <span className="o-t-d">
-                    {point.coverage.answered} of {point.coverage.expected}{" "}
-                    answers
+                    {point.coverage.answered} {t("of")}{" "}
+                    {point.coverage.expected} {t("answers")}
                   </span>
                 </>
               ) : null}

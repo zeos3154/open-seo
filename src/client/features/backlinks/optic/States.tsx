@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import type { ResearchScope } from "@/shared/researchScope";
 import { WarningIcon } from "@phosphor-icons/react";
@@ -14,12 +15,13 @@ export function LoadingOverview({
   scope: ResearchScope;
   preview: ReactNode;
 }) {
+  const t = useT();
   const charts = scope === "domain" || scope === "subdomains";
   return (
     <>
       {!preview ? (
         <p className="o-sr" role="status">
-          Looking up {target}
+          {t("Looking up")} {target}
         </p>
       ) : null}
       <section
@@ -104,6 +106,7 @@ export function LookupError({
   onRetry: () => void;
   retrying: boolean;
 }) {
+  const t = useT();
   const outOfCredits = getErrorCode(error) === "INSUFFICIENT_CREDITS";
   return (
     <section className="o-panel o-thick o-cast" role="alert">
@@ -113,8 +116,8 @@ export function LookupError({
         </span>
         <h3>
           {outOfCredits
-            ? "You're out of credits"
-            : "This lookup didn't go through"}
+            ? t("You're out of credits")
+            : t("This lookup didn't go through")}
         </h3>
         <p>{message}</p>
         <div className="o-actions">

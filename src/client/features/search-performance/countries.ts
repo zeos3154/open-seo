@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 // Search Console names countries by ISO 3166-1 alpha-3 code ("usa"); the
 // browser names regions by alpha-2 ("US"). This maps one to the other.
 const ALPHA2 = new Map(
@@ -30,7 +31,7 @@ const regionNames =
 /** "United States" for "usa"; the code in capitals when it isn't known. */
 export function countryName(alpha3: string): string {
   const code = alpha3.toLowerCase();
-  if (code === "zzz") return "Unknown region";
+  if (code === "zzz") return translateCurrent("Unknown region");
   const alpha2 = ALPHA2.get(code);
   if (!alpha2 || !regionNames) return code.toUpperCase();
   try {

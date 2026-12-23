@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
@@ -56,6 +57,7 @@ export function PagesTable({
   issueCount: number;
   onShowPage: (url: string) => void;
 }) {
+  const t = useT();
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState<PagesFilters>(EMPTY_PAGES_FILTERS);
   const [search, setSearch] = useState("");
@@ -110,15 +112,15 @@ export function PagesTable({
           <MagnifyingGlassIcon aria-hidden />
           <input
             value={search}
-            placeholder="Search URLs and titles"
-            aria-label="Search pages by URL or title"
+            placeholder={t("Search URLs and titles")}
+            aria-label={t("Search pages by URL or title")}
             onChange={(event) => setSearch(event.target.value)}
           />
           {search ? (
             <button
               type="button"
               className="o-clear"
-              aria-label="Clear search"
+              aria-label={t("Clear search")}
               onClick={() => setSearch("")}
             >
               <XIcon aria-hidden />
@@ -136,24 +138,29 @@ export function PagesTable({
         <span className="o-grow" />
         <span className="o-tools-count o-tnum" aria-live="polite">
           {pagesQuery.isFetching && !pagesQuery.isPending ? (
-            <Spinner size="xs" label="Updating" />
+            <Spinner size="xs" label={t("Updating")} />
           ) : null}
           {filtered
-            ? `${fmtInt(filteredCount)} of ${fmtInt(totalCount)} pages`
-            : `${fmtInt(totalCount)} pages`}
+            ? t("{arg0} of {arg1} pages", {
+                arg0: fmtInt(filteredCount),
+                arg1: fmtInt(totalCount),
+              })
+            : t("{arg0} pages", { arg0: fmtInt(totalCount) })}
         </span>
       </div>
 
       {pagesQuery.isError && rows.length > 0 ? (
         <div className="o-error-strip" role="alert">
           <WarningIcon aria-hidden />
-          <span>Couldn't update the pages. Showing the last results.</span>
+          <span>
+            {t("Couldn't update the pages. Showing the last results.")}
+          </span>
           <button
             type="button"
             className="o-btn o-btn-secondary o-sm"
             onClick={() => void pagesQuery.refetch()}
           >
-            Try again
+            {t("Try again")}
           </button>
         </div>
       ) : null}
@@ -164,7 +171,7 @@ export function PagesTable({
         <SectionMessage
           icon={WarningIcon}
           tone="bad"
-          title="Couldn't load the pages"
+          title={t("Couldn't load the pages")}
           divider
           actions={
             <button
@@ -178,16 +185,16 @@ export function PagesTable({
               ) : (
                 <ArrowClockwiseIcon aria-hidden />
               )}
-              Try again
+              {t("Try again")}
             </button>
           }
         >
-          {errorText(pagesQuery.error, "Something went wrong.")}
+          {errorText(pagesQuery.error, t("Something went wrong."))}
         </SectionMessage>
       ) : rows.length === 0 ? (
         <SectionMessage
           icon={MagnifyingGlassMinusIcon}
-          title={filtered ? "No pages match" : "No pages crawled"}
+          title={filtered ? t("No pages match") : t("No pages crawled")}
           divider
           actions={
             filtered ? (
@@ -199,7 +206,7 @@ export function PagesTable({
                   applyFilters({ ...EMPTY_PAGES_FILTERS });
                 }}
               >
-                Clear search and filters
+                {t("Clear search and filters")}
               </button>
             ) : null
           }
@@ -209,7 +216,7 @@ export function PagesTable({
           <div data-refreshing={pagesQuery.isPlaceholderData ? "" : undefined}>
             <DataGrid
               virtualize
-              label="Pages"
+              label={t("Pages")}
               columns={columns}
               rows={rows}
               getRowId={(row) => row.id}
@@ -232,8 +239,10 @@ export function PagesTable({
                   <button
                     type="button"
                     className="o-btn o-btn-quiet o-sm o-icon-btn"
-                    aria-label={`Every issue on ${displayPath(row.url, canonicalHost)}`}
-                    title="Every issue on this page"
+                    aria-label={t("Every issue on {arg0}", {
+                      arg0: displayPath(row.url, canonicalHost),
+                    })}
+                    title={t("Every issue on this page")}
                     onClick={() => onShowPage(row.url)}
                   >
                     <TreeStructureIcon aria-hidden />
@@ -245,7 +254,11 @@ export function PagesTable({
           <footer className="o-res-foot">
             <span className="o-tnum">
               {pageCount > 1
-                ? `${fmtInt((page - 1) * PAGE_SIZE + 1)}–${fmtInt(Math.min(page * PAGE_SIZE, filteredCount))} of ${fmtInt(filteredCount)} pages`
+                ? t("{arg0}–{arg1} of {arg2} pages", {
+                    arg0: fmtInt((page - 1) * PAGE_SIZE + 1),
+                    arg1: fmtInt(Math.min(page * PAGE_SIZE, filteredCount)),
+                    arg2: fmtInt(filteredCount),
+                  })
                 : `${fmtInt(filteredCount)} ${filteredCount === 1 ? "page" : "pages"}`}
             </span>
             <Pager page={page} pageCount={pageCount} onPage={setPage} />

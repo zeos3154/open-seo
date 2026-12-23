@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import {
   ClockCounterClockwiseIcon,
@@ -42,6 +43,7 @@ export function PromptAnalysis({
   history: Awaited<ReturnType<typeof getAiVisibilityResults>>;
   canRun: boolean;
 }) {
+  const t = useT();
   const [period, setPeriod] = useState(() => promptPeriod());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [allBrands, setAllBrands] = useState(false);
@@ -98,11 +100,15 @@ export function PromptAnalysis({
           <span className="o-ic">
             <ChatCenteredTextIcon aria-hidden />
           </span>
-          <h3>No answers yet</h3>
+          <h3>{t("No answers yet")}</h3>
           <p>
             {canRun
-              ? "Use Run now to collect what each AI model answers, who it names and what it cites."
-              : "This prompt has no answers. Resume it to collect them on the next run."}
+              ? t(
+                  "Use Run now to collect what each AI model answers, who it names and what it cites.",
+                )
+              : t(
+                  "This prompt has no answers. Resume it to collect them on the next run.",
+                )}
           </p>
         </div>
       </Panel>
@@ -118,50 +124,54 @@ export function PromptAnalysis({
         <div className="av-psum-top">
           <div className="o-ov-head">
             <h2 className="o-sr" id="av-psum-title">
-              Answers in this period
+              {t("Answers in this period")}
             </h2>
             <PromptDateRange value={period} onChange={setPeriod} />
           </div>
           {executions.length ? (
             <dl className="o-metrics">
               <div className="o-metric">
-                <dt>Mentioned</dt>
+                <dt>{t("Mentioned")}</dt>
                 <dd>
                   <span className="o-v">
                     {own ? `${pct(own.mentions, own.answers) ?? 0}%` : "–"}
                   </span>
                   {own ? (
                     <span className="o-u">
-                      in {own.mentions} of {own.answers} answers
+                      {t("in")} {own.mentions} {t("of")} {own.answers}{" "}
+                      {t("answers")}
                     </span>
                   ) : null}
                 </dd>
               </div>
               <div className="o-metric">
-                <dt>Cited</dt>
+                <dt>{t("Cited")}</dt>
                 <dd>
                   <span className="o-v">
                     {own ? `${pct(own.citations, own.answers) ?? 0}%` : "–"}
                   </span>
                   {own ? (
                     <span className="o-u">
-                      in {own.citations} of {own.answers} answers
+                      {t("in")} {own.citations} {t("of")} {own.answers}{" "}
+                      {t("answers")}
                     </span>
                   ) : null}
                 </dd>
               </div>
               <div
                 className="o-metric"
-                title="Where answers mention you, on average (1 = mentioned first)"
+                title={t(
+                  "Where answers mention you, on average (1 = mentioned first)",
+                )}
               >
-                <dt>Avg. position</dt>
+                <dt>{t("Avg. position")}</dt>
                 <dd>
                   {own?.positionCount ? (
                     <>
                       <span className="o-v">
                         {(own.positionTotal / own.positionCount).toFixed(1)}
                       </span>
-                      <span className="o-u">when mentioned</span>
+                      <span className="o-u">{t("when mentioned")}</span>
                     </>
                   ) : (
                     <span className="o-v o-nil">–</span>
@@ -169,7 +179,7 @@ export function PromptAnalysis({
                 </dd>
               </div>
               <div className="o-metric">
-                <dt>Share of voice</dt>
+                <dt>{t("Share of voice")}</dt>
                 <dd>
                   <span className="o-v">
                     {own && totalMentions
@@ -177,7 +187,7 @@ export function PromptAnalysis({
                       : "–"}
                   </span>
                   {own && totalMentions ? (
-                    <span className="o-u">of brand mentions</span>
+                    <span className="o-u">{t("of brand mentions")}</span>
                   ) : null}
                 </dd>
               </div>
@@ -186,25 +196,32 @@ export function PromptAnalysis({
         </div>
         {executions.length ? (
           <div className="av-brands">
-            <h3 className="o-sub-title">Brands</h3>
-            <div role="table" aria-label="Brands in these answers">
+            <h3 className="o-sub-title">{t("Brands")}</h3>
+            <div role="table" aria-label={t("Brands in these answers")}>
               <div className="av-brands-row av-brands-th" role="row">
-                <span role="columnheader">Brand</span>
-                <span role="columnheader">Mentioned in</span>
-                <span role="columnheader">Cited in</span>
+                <span role="columnheader">{t("Brand")}</span>
+                <span role="columnheader">{t("Mentioned in")}</span>
+                <span role="columnheader">{t("Cited in")}</span>
               </div>
               {shownBrands.map((brand) => (
                 <div
                   key={brand.domain}
                   className="av-brands-row"
                   role="row"
-                  title={`Mentioned in ${brand.mentions} of ${brand.answers} answers, cited in ${brand.citations}`}
+                  title={t(
+                    "Mentioned in {arg0} of {arg1} answers, cited in {arg2}",
+                    {
+                      arg0: brand.mentions,
+                      arg1: brand.answers,
+                      arg2: brand.citations,
+                    },
+                  )}
                 >
                   <span className="av-brands-name" role="cell">
                     <Favicon domain={brand.domain} />
                     <span>{aiBrandLabel(brand)}</span>
                     {brand.own ? (
-                      <span className="av-pill av-pill-you">You</span>
+                      <span className="av-pill av-pill-you">{t("You")}</span>
                     ) : null}
                   </span>
                   <span role="cell">
@@ -223,8 +240,10 @@ export function PromptAnalysis({
                 onClick={() => setAllBrands(!allBrands)}
               >
                 {allBrands
-                  ? "Show fewer"
-                  : `Show ${summaries.length - VISIBLE_BRANDS} more`}
+                  ? t("Show fewer")
+                  : t("Show {arg0} more", {
+                      arg0: summaries.length - VISIBLE_BRANDS,
+                    })}
               </button>
             ) : null}
           </div>
@@ -233,11 +252,11 @@ export function PromptAnalysis({
             <span className="o-ic">
               <ClockCounterClockwiseIcon aria-hidden />
             </span>
-            <h3>No answers in this period</h3>
+            <h3>{t("No answers in this period")}</h3>
             <p>
               {periodIsValid(period)
-                ? "Choose a longer period to see this prompt's answers."
-                : "Choose a start date on or before the end date."}
+                ? t("Choose a longer period to see this prompt's answers.")
+                : t("Choose a start date on or before the end date.")}
             </p>
             <div className="o-actions">
               <button
@@ -245,18 +264,18 @@ export function PromptAnalysis({
                 className="o-btn o-btn-secondary o-sm"
                 onClick={() => setPeriod(promptPeriod(PromptRange.All))}
               >
-                Show all history
+                {t("Show all history")}
               </button>
             </div>
           </div>
         )}
       </section>
       {selected ? (
-        <section className="o-panel o-thick o-cast" aria-label="Answers">
+        <section className="o-panel o-thick o-cast" aria-label={t("Answers")}>
           {showGrid ? (
             <div className="av-answers-top">
               <div className="o-sub-head">
-                <h2 className="o-sub-title">Answers</h2>
+                <h2 className="o-sub-title">{t("Answers")}</h2>
                 <ResultLegend />
               </div>
               <AnswerGrid
@@ -277,8 +296,9 @@ export function PromptAnalysis({
       ) : null}
       {history.truncated ? (
         <p className="av-foot-note">
-          History covers the latest 50 project runs. Older answers aren't in
-          these numbers.
+          {t(
+            "History covers the latest 50 project runs. Older answers aren't in these numbers.",
+          )}
         </p>
       ) : null}
     </>

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useId, useState } from "react";
 import {
   ClockCounterClockwiseIcon,
@@ -43,6 +44,7 @@ export function CustomSectionsPanel({
   projectId: string;
   customSections: CustomSection[];
 }) {
+  const t = useT();
   const update = useContextUpdate(projectId);
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
 
@@ -51,18 +53,19 @@ export function CustomSectionsPanel({
       <div id="cx-custom" className="o-cx-anchor" />
       <PanelHead
         id="cx-custom-title"
-        title="Custom sections"
+        title={t("Custom sections")}
         count={customSections.length > 0 ? customSections.length : null}
       />
       {customSections.length === 0 ? (
         <SectionMessage
           compact
           icon={NotePencilIcon}
-          title="Nothing here yet"
+          title={t("Nothing here yet")}
           divider
         >
-          Agents add a section when they learn something important that has
-          nowhere else to live.
+          {t(
+            "Agents add a section when they learn something important that has nowhere else to live.",
+          )}
         </SectionMessage>
       ) : (
         <ul className="o-cx-rows">
@@ -104,15 +107,15 @@ export function CustomSectionsPanel({
                     type="button"
                     className="o-btn o-btn-quiet o-sm o-icon-btn"
                     disabled={update.isPending}
-                    aria-label={`Edit ${title}`}
-                    title="Edit"
+                    aria-label={t("Edit {arg0}", { arg0: title })}
+                    title={t("Edit")}
                     onClick={() => setEditingSlug(custom.slug)}
                   >
                     <PencilSimpleIcon aria-hidden />
                   </button>
                   <RemoveButton
-                    label={`Delete ${title}`}
-                    confirmLabel="Delete"
+                    label={t("Delete {arg0}", { arg0: title })}
+                    confirmLabel={t("Delete")}
                     pending={update.isPending}
                     onConfirm={() =>
                       update.mutate([{ deleteCustomSection: custom.slug }])
@@ -139,6 +142,7 @@ function CustomSectionForm({
   onCancel: () => void;
   onSave: (title: string, content: string) => void;
 }) {
+  const t = useT();
   const id = useId();
   const [title, setTitle] = useState(custom.title ?? "");
   const [content, setContent] = useState(custom.content);
@@ -146,7 +150,7 @@ function CustomSectionForm({
   return (
     <form
       className="o-cx-form"
-      aria-label={`Edit ${custom.title ?? custom.slug}`}
+      aria-label={t("Edit {arg0}", { arg0: custom.title ?? custom.slug })}
       onSubmit={(event) => {
         event.preventDefault();
         if (pending || !content.trim()) return;
@@ -156,7 +160,7 @@ function CustomSectionForm({
         if (event.key === "Escape") onCancel();
       }}
     >
-      <Field id={`${id}-title`} label="Title">
+      <Field id={`${id}-title`} label={t("Title")}>
         <TextInput
           id={`${id}-title`}
           value={title}
@@ -167,7 +171,7 @@ function CustomSectionForm({
       </Field>
       <Field
         id={`${id}-content`}
-        label="Content"
+        label={t("Content")}
         count={{ value: content.length, max: PROSE_MAX_CHARS }}
       >
         <TextArea
@@ -186,7 +190,7 @@ function CustomSectionForm({
           disabled={pending}
           onClick={onCancel}
         >
-          Cancel
+          {t("Cancel")}
         </button>
         <button
           type="submit"
@@ -194,7 +198,7 @@ function CustomSectionForm({
           disabled={pending || !content.trim()}
         >
           {pending ? <Spinner size="xs" /> : null}
-          Save
+          {t("Save")}
         </button>
       </div>
     </form>
@@ -209,6 +213,7 @@ export function ResearchLogPanel({
   projectId: string;
   researchLog: ProjectContextData["researchLog"];
 }) {
+  const t = useT();
   const update = useContextUpdate(projectId);
   const [showAll, setShowAll] = useState(false);
   const shown = showAll ? researchLog : researchLog.slice(0, LOG_PREVIEW);
@@ -218,17 +223,17 @@ export function ResearchLogPanel({
       <div id="cx-log" className="o-cx-anchor" />
       <PanelHead
         id="cx-log-title"
-        title="Research log"
+        title={t("Research log")}
         count={researchLog.length > 0 ? researchLog.length : null}
       />
       {researchLog.length === 0 ? (
         <SectionMessage
           compact
           icon={ClockCounterClockwiseIcon}
-          title="Nothing logged yet"
+          title={t("Nothing logged yet")}
           divider
         >
-          Agents record paid research here as they run it.
+          {t("Agents record paid research here as they run it.")}
         </SectionMessage>
       ) : (
         <>
@@ -244,8 +249,10 @@ export function ResearchLogPanel({
                 </div>
                 <span className="o-cx-acts">
                   <RemoveButton
-                    label={`Delete log entry from ${entry.entryDate}`}
-                    confirmLabel="Delete"
+                    label={t("Delete log entry from {arg0}", {
+                      arg0: entry.entryDate,
+                    })}
+                    confirmLabel={t("Delete")}
                     pending={update.isPending}
                     onConfirm={() =>
                       update.mutate([{ removeResearchLog: [entry.id] }])
@@ -259,15 +266,20 @@ export function ResearchLogPanel({
             <footer className="o-res-foot">
               <span>
                 {showAll
-                  ? `All ${researchLog.length} entries`
-                  : `Latest ${LOG_PREVIEW} of ${researchLog.length}`}
+                  ? t("All {arg0} entries", { arg0: researchLog.length })
+                  : t("Latest {arg0} of {arg1}", {
+                      arg0: LOG_PREVIEW,
+                      arg1: researchLog.length,
+                    })}
               </span>
               <button
                 type="button"
                 className="o-btn o-btn-quiet o-sm"
                 onClick={() => setShowAll(!showAll)}
               >
-                {showAll ? "Show fewer" : `Show all ${researchLog.length}`}
+                {showAll
+                  ? t("Show fewer")
+                  : t("Show all {arg0}", { arg0: researchLog.length })}
               </button>
             </footer>
           ) : null}

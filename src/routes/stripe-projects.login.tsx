@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
@@ -37,6 +38,7 @@ export const Route = createFileRoute("/stripe-projects/login")({
 });
 
 function StripeProjectsLoginPage() {
+  const t = useT();
   const account = Route.useLoaderData();
   const { token } = Route.useSearch();
   const [pending, setPending] = useState(false);
@@ -68,7 +70,8 @@ function StripeProjectsLoginPage() {
           helperText="Sign-in links work once and last ten minutes."
         >
           <Note>
-            Run <code>stripe projects open openseo</code> again for a new one.
+            {t("Run")} <code>stripe projects open openseo</code> again for a new
+            one.
           </Note>
           <Link
             to="/sign-in"
@@ -85,7 +88,10 @@ function StripeProjectsLoginPage() {
     <AuthPageShell>
       <AuthPageCard
         title="Sign in to OpenSEO"
-        helperText={`You opened this from Stripe Projects. You'll be signed in as ${account.email}.`}
+        helperText={t(
+          "You opened this from Stripe Projects. You'll be signed in as {arg0}.",
+          { arg0: account.email },
+        )}
       >
         <Btn
           variant="primary"

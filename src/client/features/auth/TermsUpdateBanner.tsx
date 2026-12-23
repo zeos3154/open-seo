@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Btn } from "@/client/components/optic";
@@ -14,13 +15,14 @@ import {
 // Asks existing users to affirmatively accept updated Terms. It never blocks
 // the app: a user who doesn't accept stays on their prior agreement.
 export function TermsUpdateBanner() {
+  const t = useT();
   const { data: session, refetch } = useSession();
   const acceptMutation = useMutation({
     mutationFn: () => acceptTermsUpdate(),
     // The session is served from a signed cookie cache, so bypass it to pick
     // up the new acceptance and hide the banner.
     onSuccess: () => refetch({ query: { disableCookieCache: true } }),
-    onError: () => toast.error("We couldn't record your acceptance."),
+    onError: () => toast.error(t("We couldn't record your acceptance.")),
   });
 
   if (!session || session.user.termsAcceptedVersion === CURRENT_TERMS_VERSION) {
@@ -31,15 +33,16 @@ export function TermsUpdateBanner() {
     <AppBanner variant="info">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span>
-          We&rsquo;ve updated our{" "}
+          {t("We&rsquo;ve updated our")}{" "}
           <a href={TERMS_URL} target="_blank" rel="noreferrer">
-            Terms
+            {t("Terms")}
           </a>{" "}
-          and{" "}
+          {t("and")}{" "}
           <a href={PRIVACY_URL} target="_blank" rel="noreferrer">
-            Privacy Policy
+            {t("Privacy Policy")}
           </a>{" "}
-          (effective {CURRENT_TERMS_EFFECTIVE_DATE}). Please review and accept.
+          {t("(effective")} {CURRENT_TERMS_EFFECTIVE_DATE}
+          {t("). Please review and accept.")}
         </span>
         <Btn
           variant="primary"
@@ -47,7 +50,7 @@ export function TermsUpdateBanner() {
           pending={acceptMutation.isPending}
           onClick={() => acceptMutation.mutate()}
         >
-          Accept
+          {t("Accept")}
         </Btn>
       </div>
     </AppBanner>

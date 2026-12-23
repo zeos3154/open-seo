@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { ConfigureAuditSchedule } from "./AuditScheduleDialog";
 import { AuditTrigger } from "@/shared/audit-schedule";
 import { useMemo } from "react";
@@ -58,6 +59,7 @@ export function AuditDetail({
   onTabChange: (tab: AuditTab) => void;
   onIssueChange: (issue: string | undefined) => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const statusQuery = useQuery({
     queryKey: ["audit-status", projectId, auditId],
@@ -104,7 +106,7 @@ export function AuditDetail({
           to="/p/$projectId/audit"
           params={{ projectId }}
         >
-          Site Audit
+          {t("Site Audit")}
         </Link>
       }
       title={
@@ -118,7 +120,7 @@ export function AuditDetail({
         status ? (
           <>
             {status.trigger === AuditTrigger.Scheduled ? (
-              <span className="o-badge">Scheduled</span>
+              <span className="o-badge">{t("Scheduled")}</span>
             ) : null}
             <AuditStatusLabel status={status.status} />
             <span className="o-tnum">{formatStartedAt(status.startedAt)}</span>
@@ -198,25 +200,26 @@ function Body({
   isFailed: boolean;
   isRunning: boolean;
 }) {
+  const t = useT();
   if (statusQuery.isError) {
     return (
       <LoadError
-        title="Couldn't open this audit"
-        message={errorText(statusQuery.error, "It may have been deleted.")}
+        title={t("Couldn't open this audit")}
+        message={errorText(statusQuery.error, t("It may have been deleted."))}
         retrying={statusQuery.isFetching}
         onRetry={() => void statusQuery.refetch()}
       />
     );
   }
-  if (!status) return <OpeningPanel label="Opening the audit" />;
+  if (!status) return <OpeningPanel label={t("Opening the audit")} />;
   if (isRunning) return <RunningView projectId={projectId} status={status} />;
   if (resultsQuery.isError) {
     return (
       <LoadError
-        title="Couldn't load the results"
+        title={t("Couldn't load the results")}
         message={errorText(
           resultsQuery.error,
-          "Something went wrong. Try again in a moment.",
+          t("Something went wrong. Try again in a moment."),
         )}
         retrying={resultsQuery.isFetching}
         onRetry={() => void resultsQuery.refetch()}
@@ -224,7 +227,7 @@ function Body({
     );
   }
   const data = resultsQuery.data;
-  if (!data) return <OpeningPanel label="Loading the results" />;
+  if (!data) return <OpeningPanel label={t("Loading the results")} />;
 
   // A failed audit keeps the pages it crawled before it stopped.
   if (isFailed && data.pageCount === 0) {
@@ -259,6 +262,7 @@ function AuditPromptButton({
   data: AuditResultsData;
   stoppedEarly: boolean;
 }) {
+  const t = useT();
   const groups = useMemo(
     () => toIssueGroups(data.issueGroups),
     [data.issueGroups],
@@ -283,7 +287,9 @@ function AuditPromptButton({
   return (
     <CopyPromptButton
       build={build}
-      title="Copy a prompt for your AI coding agent to fix this audit's issues"
+      title={t(
+        "Copy a prompt for your AI coding agent to fix this audit's issues",
+      )}
     />
   );
 }
@@ -295,6 +301,7 @@ function RerunButton({
   projectId: string;
   data: AuditResultsData;
 }) {
+  const t = useT();
   const rerun = useRerunAudit({
     projectId,
     audit: data.audit,
@@ -305,7 +312,7 @@ function RerunButton({
       type="button"
       className="o-btn o-btn-secondary o-sm"
       disabled={rerun.isPending}
-      title="Start a new audit with the same settings"
+      title={t("Start a new audit with the same settings")}
       onClick={() => rerun.mutate()}
     >
       {rerun.isPending ? (
@@ -313,7 +320,7 @@ function RerunButton({
       ) : (
         <ArrowClockwiseIcon aria-hidden />
       )}
-      <span className="o-t">Run again</span>
+      <span className="o-t">{t("Run again")}</span>
     </button>
   );
 }
@@ -340,6 +347,7 @@ function LoadError({
   retrying: boolean;
   onRetry: () => void;
 }) {
+  const t = useT();
   return (
     <section className="o-panel o-thick o-cast">
       <SectionMessage
@@ -358,7 +366,7 @@ function LoadError({
             ) : (
               <ArrowClockwiseIcon aria-hidden />
             )}
-            Try again
+            {t("Try again")}
           </button>
         }
       >
@@ -377,21 +385,24 @@ function FailedEmpty({
   data: AuditResultsData;
   status: StatusData;
 }) {
+  const t = useT();
   return (
     <section className="o-panel o-thick o-cast">
       <SectionMessage
         icon={WarningIcon}
         tone="bad"
-        title="This audit stopped before it crawled any pages"
+        title={t("This audit stopped before it crawled any pages")}
         actions={<RerunButton projectId={projectId} data={data} />}
       >
-        Run it again, or email{" "}
+        {t("Run it again, or email")}{" "}
         <a className="o-link" href={`mailto:${SUPPORT_EMAIL}`}>
           {SUPPORT_EMAIL}
         </a>{" "}
-        if this keeps happening.
+        {t("if this keeps happening.")}
         {status.errorCode ? (
-          <span className="o-err-code">Code: {status.errorCode}</span>
+          <span className="o-err-code">
+            {t("Code:")} {status.errorCode}
+          </span>
         ) : null}
       </SectionMessage>
     </section>

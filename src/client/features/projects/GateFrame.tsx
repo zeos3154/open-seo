@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { createContext, useContext, type ReactNode } from "react";
 import { PageFrame, Panel, SectionMessage } from "@/client/components/optic";
 
@@ -22,11 +23,12 @@ export function GateFrame({ children }: { children: ReactNode }) {
 }
 
 export function GateLoading() {
+  const t = useT();
   return (
     <GateFrame>
       <Panel>
         <span className="o-sr" role="status">
-          Loading project setup
+          {t("Loading project setup")}
         </span>
         <SectionMessage
           size="page"

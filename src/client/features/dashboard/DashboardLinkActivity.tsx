@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { WarningIcon, LinkIcon } from "@phosphor-icons/react";
@@ -26,6 +27,7 @@ export function DashboardLinkActivity({
   projectId: string;
   domain: string;
 }) {
+  const t = useT();
   const query = useQuery({
     queryKey: ["dashboardLinkActivity", projectId, domain],
     queryFn: () => getDashboardLinkActivity({ data: { projectId } }),
@@ -42,14 +44,14 @@ export function DashboardLinkActivity({
   return (
     <DashPanel
       id="links"
-      title="New backlinks"
+      title={t("New backlinks")}
       icon={<LinkIcon className="o-dash-src-ic" aria-hidden />}
       meta={
         <>
-          Found in the past week
-          <InfoTip label="About new links">
-            <p>We show new linking sites first.</p>
-            <p>A link may be older than the date it was found.</p>
+          {t("Found in the past week")}
+          <InfoTip label={t("About new links")}>
+            <p>{t("We show new linking sites first.")}</p>
+            <p>{t("A link may be older than the date it was found.")}</p>
           </InfoTip>
         </>
       }
@@ -58,9 +60,9 @@ export function DashboardLinkActivity({
           to="/p/$projectId"
           params={{ projectId }}
           search={{ tab: "backlinks" }}
-          aria-label="View all new backlinks"
+          aria-label={t("View all new backlinks")}
         >
-          All backlinks
+          {t("All backlinks")}
         </PanelLink>
       }
     >
@@ -70,18 +72,23 @@ export function DashboardLinkActivity({
             <span className="o-ic o-warn">
               <WarningIcon aria-hidden />
             </span>
-            <h3>You're out of credits</h3>
-            <p>New backlinks are checked once a day, using a few credits.</p>
+            <h3>{t("You're out of credits")}</h3>
+            <p>
+              {t("New backlinks are checked once a day, using a few credits.")}
+            </p>
             <div className="o-actions">
               <GetCreditsButton />
             </div>
           </div>
         ) : unknownSite ? (
           <div className="o-msg o-compact o-dash-fill">
-            <h3>No backlink data for {domain}</h3>
+            <h3>
+              {t("No backlink data for")} {domain}
+            </h3>
             <p>
-              The backlink index only covers public websites. Check the address
-              in project settings.
+              {t(
+                "The backlink index only covers public websites. Check the address in project settings.",
+              )}
             </p>
             <div className="o-actions">
               <button
@@ -90,20 +97,20 @@ export function DashboardLinkActivity({
                 disabled={query.isFetching}
                 onClick={() => void query.refetch()}
               >
-                Try again
+                {t("Try again")}
               </button>
               <Link
                 to="/p/$projectId/settings"
                 params={{ projectId }}
                 className="o-btn o-btn-quiet o-sm"
               >
-                Project settings
+                {t("Project settings")}
               </Link>
             </div>
           </div>
         ) : (
           <PanelError
-            title="Couldn't load new links"
+            title={t("Couldn't load new links")}
             error={query.error}
             icon={WarningIcon}
             retrying={query.isFetching}
@@ -124,8 +131,8 @@ export function DashboardLinkActivity({
       ) : data.value.length ? (
         <div className="o-dash-body">
           <div className="o-dash-list-head" aria-hidden>
-            <span>Referring domain</span>
-            <span>Backlinks</span>
+            <span>{t("Referring domain")}</span>
+            <span>{t("Backlinks")}</span>
           </div>
           <ul className="o-dash-list">
             {data.value.slice(0, 5).map((row, index) => (
@@ -147,8 +154,8 @@ export function DashboardLinkActivity({
       ) : data.links.length ? (
         <div className="o-dash-body">
           <div className="o-dash-list-head" aria-hidden>
-            <span>Referring page</span>
-            <span>Anchor</span>
+            <span>{t("Referring page")}</span>
+            <span>{t("Anchor")}</span>
           </div>
           <ul className="o-dash-list o-dash-pairs">
             {data.links.slice(0, 5).map((row, index) => (
@@ -166,8 +173,8 @@ export function DashboardLinkActivity({
         </div>
       ) : (
         <div className="o-msg o-compact o-dash-fill">
-          <h3>No new links this week</h3>
-          <p>Explore the sites already linking to you.</p>
+          <h3>{t("No new links this week")}</h3>
+          <p>{t("Explore the sites already linking to you.")}</p>
           <div className="o-actions">
             <Link
               to="/p/$projectId"
@@ -175,7 +182,7 @@ export function DashboardLinkActivity({
               search={{ tab: "backlinks" }}
               className="o-btn o-btn-secondary o-sm"
             >
-              View backlinks
+              {t("View backlinks")}
             </Link>
           </div>
           <Freshness {...data} />

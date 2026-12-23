@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useState, type ReactNode } from "react";
 import { revalidateLogic } from "@tanstack/react-form";
 import { z } from "zod";
@@ -16,8 +17,18 @@ enum Location {
 }
 
 const LOCATIONS = [
-  { value: Location.Cloud, label: "Umami Cloud" },
-  { value: Location.SelfHosted, label: "Self-hosted" },
+  {
+    value: Location.Cloud,
+    get label() {
+      return translateCurrent("Umami Cloud");
+    },
+  },
+  {
+    value: Location.SelfHosted,
+    get label() {
+      return translateCurrent("Self-hosted");
+    },
+  },
 ];
 
 // Behind an Every App gateway the gateway holds the key, so none is entered.
@@ -31,26 +42,47 @@ const credentialsSchema = (keyOnGateway: boolean) =>
         : z
             .string()
             .trim()
-            .regex(/^[\x21-\x7e]{10,500}$/, "Paste an Umami API key."),
+            .regex(
+              /^[\x21-\x7e]{10,500}$/,
+              translateCurrent("Paste an Umami API key."),
+            ),
     })
     .refine(
       (value) =>
         value.location !== Location.SelfHosted || value.host.length > 0,
-      { path: ["host"], message: "Enter your Umami address." },
+      {
+        path: ["host"],
+        message: translateCurrent("Enter your Umami address."),
+      },
     );
 
 const PROBLEM_COPY: Record<AnalyticsSetupProblem, string> = {
-  [AnalyticsSetupProblem.HostRejected]:
-    "OpenSEO can't reach that address. Use your instance's public https address.",
-  [AnalyticsSetupProblem.SelfHostedUnavailable]:
-    "This OpenSEO install can connect Umami Cloud only.",
-  [AnalyticsSetupProblem.KeyRejected]:
-    "Umami rejected this key. Self-hosted Umami needs version 3.4 or later for API keys.",
-  [AnalyticsSetupProblem.PlanRequired]:
-    "This Umami plan doesn't include API access.",
-  [AnalyticsSetupProblem.SiteNotFound]: "This key can't see that website.",
-  [AnalyticsSetupProblem.Unreachable]:
-    "Couldn't reach Umami. Check the address and try again.",
+  get [AnalyticsSetupProblem.HostRejected]() {
+    return translateCurrent(
+      "OpenSEO can't reach that address. Use your instance's public https address.",
+    );
+  },
+  get [AnalyticsSetupProblem.SelfHostedUnavailable]() {
+    return translateCurrent(
+      "This OpenSEO install can connect Umami Cloud only.",
+    );
+  },
+  get [AnalyticsSetupProblem.KeyRejected]() {
+    return translateCurrent(
+      "Umami rejected this key. Self-hosted Umami needs version 3.4 or later for API keys.",
+    );
+  },
+  get [AnalyticsSetupProblem.PlanRequired]() {
+    return translateCurrent("This Umami plan doesn't include API access.");
+  },
+  get [AnalyticsSetupProblem.SiteNotFound]() {
+    return translateCurrent("This key can't see that website.");
+  },
+  get [AnalyticsSetupProblem.Unreachable]() {
+    return translateCurrent(
+      "Couldn't reach Umami. Check the address and try again.",
+    );
+  },
 };
 
 export type UmamiLookup = {
@@ -70,6 +102,7 @@ export function UmamiCredentialsForm({
   onFound: (lookup: UmamiLookup) => void;
   secondaryAction?: ReactNode;
 }) {
+  const t = useT();
   const [formError, setFormError] = useState<string | null>(null);
   const defaultValues: { location: Location; host: string; apiKey: string } = {
     location: Location.Cloud,
@@ -118,7 +151,7 @@ export function UmamiCredentialsForm({
       <form.Form className="o-an-form">
         <form.AppField name="location">
           {(field) => (
-            <field.SelectField label="Umami instance" items={LOCATIONS} />
+            <field.SelectField label={t("Umami instance")} items={LOCATIONS} />
           )}
         </form.AppField>
         <form.Subscribe selector={(state) => state.values.location}>
@@ -127,7 +160,7 @@ export function UmamiCredentialsForm({
               <form.AppField name="host">
                 {(field) => (
                   <field.TextField
-                    label="Umami address"
+                    label={t("Umami address")}
                     placeholder="https://umami.example.com"
                     inputMode="url"
                     autoComplete="off"
@@ -141,10 +174,12 @@ export function UmamiCredentialsForm({
           <form.AppField name="apiKey">
             {(field) => (
               <field.TextField
-                label="API key"
+                label={t("API key")}
                 type="password"
                 autoComplete="off"
-                description="Create one in Umami under Settings, API keys, as a user who can view the website."
+                description={t(
+                  "Create one in Umami under Settings, API keys, as a user who can view the website.",
+                )}
               />
             )}
           </form.AppField>
@@ -156,7 +191,7 @@ export function UmamiCredentialsForm({
         ) : null}
         <div className="o-an-form-actions">
           {secondaryAction}
-          <form.SubmitButton>Find websites</form.SubmitButton>
+          <form.SubmitButton>{t("Find websites")}</form.SubmitButton>
         </div>
       </form.Form>
     </form.AppForm>
@@ -174,6 +209,7 @@ export function UmamiWebsitePicker({
   onBack: () => void;
   onConnected: () => void;
 }) {
+  const t = useT();
   const [formError, setFormError] = useState<string | null>(null);
   const items = lookup.websites.map((website) => ({
     value: website.id,
@@ -209,10 +245,10 @@ export function UmamiWebsitePicker({
     return (
       <>
         <p className="o-ws-gcard-desc">
-          This key can&rsquo;t see any Umami websites.
+          {t("This key can&rsquo;t see any Umami websites.")}
         </p>
         <div className="o-an-form-actions">
-          <Btn onClick={onBack}>Back</Btn>
+          <Btn onClick={onBack}>{t("Back")}</Btn>
         </div>
       </>
     );
@@ -221,7 +257,9 @@ export function UmamiWebsitePicker({
     <form.AppForm>
       <form.Form className="o-an-form">
         <form.AppField name="websiteId">
-          {(field) => <field.SelectField label="Umami website" items={items} />}
+          {(field) => (
+            <field.SelectField label={t("Umami website")} items={items} />
+          )}
         </form.AppField>
         {formError ? (
           <p role="alert" className="o-ws-hint o-ws-error">
@@ -230,9 +268,9 @@ export function UmamiWebsitePicker({
         ) : null}
         <div className="o-an-form-actions">
           <Btn variant="quiet" onClick={onBack}>
-            Back
+            {t("Back")}
           </Btn>
-          <form.SubmitButton>Connect</form.SubmitButton>
+          <form.SubmitButton>{t("Connect")}</form.SubmitButton>
         </div>
       </form.Form>
     </form.AppForm>

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useId, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Checkbox, Spinner } from "@/client/components/optic";
@@ -79,6 +80,7 @@ function AddKeywordsForm({
   onClose: () => void;
   onAdded: (result: AddKeywordsResult) => void;
 }) {
+  const t = useT();
   const id = useId();
   const [text, setText] = useState("");
   const [matchCase, setMatchCase] = useState(false);
@@ -108,21 +110,22 @@ function AddKeywordsForm({
       }}
     >
       <div className="rt-dialog-head">
-        <DialogTitle>Add keywords</DialogTitle>
+        <DialogTitle>{t("Add keywords")}</DialogTitle>
         <DialogDescription className="o-dialog-body">
-          To {config.domain}. They're checked on the next run.
+          {t("To")} {config.domain}
+          {t(". They're checked on the next run.")}
         </DialogDescription>
       </div>
       <div className="rt-field">
         <label className="rt-label" htmlFor={`${id}-kw`}>
-          Keywords
+          {t("Keywords")}
         </label>
         <textarea
           id={`${id}-kw`}
           className="rt-textarea"
           rows={7}
           autoFocus
-          placeholder={"best running shoes\nrunning shoes for flat feet"}
+          placeholder={t("best running shoes running shoes for flat feet")}
           value={text}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => {
@@ -140,10 +143,17 @@ function AddKeywordsForm({
           data-tone={tooLong.length > 0 ? "bad" : undefined}
         >
           {tooLong.length > 0
-            ? `Keywords can be ${MAX_TRACKED_KEYWORD_LENGTH} characters at most. ${tooLong.length === 1 ? "One is" : `${tooLong.length} are`} longer.`
+            ? t("Keywords can be {arg0} characters at most. {arg1} longer.", {
+                arg0: MAX_TRACKED_KEYWORD_LENGTH,
+                arg1:
+                  tooLong.length === 1 ? t("One is") : `${tooLong.length} are`,
+              })
             : lines.length > 0
-              ? `${lines.length} ${lines.length === 1 ? "keyword" : "keywords"}, one per line.`
-              : "One per line."}
+              ? t("{arg0} {arg1}, one per line.", {
+                  arg0: lines.length,
+                  arg1: lines.length === 1 ? "keyword" : "keywords",
+                })
+              : t("One per line.")}
         </p>
       </div>
       {/* The checkbox stops its own clicks, so the row toggles only once. */}
@@ -153,26 +163,26 @@ function AddKeywordsForm({
         onClick={() => setMatchCase((current) => !current)}
       >
         <Checkbox
-          label="Match case"
+          label={t("Match case")}
           checked={matchCase}
           onChange={(next) => setMatchCase(next)}
         />
         <span>
-          <b>Match case</b>
-          <small>Track exactly as typed instead of lowercasing.</small>
+          <b>{t("Match case")}</b>
+          <small>{t("Track exactly as typed instead of lowercasing.")}</small>
         </span>
       </div>
       {mutation.isError ? (
         <p className="rt-hint" data-tone="bad" role="alert">
           {getStandardErrorMessage(
             mutation.error,
-            "Couldn't add these keywords.",
+            t("Couldn't add these keywords."),
           )}
         </p>
       ) : null}
       <div className="o-dialog-actions">
         <button type="button" className="o-btn o-btn-quiet" onClick={onClose}>
-          Cancel
+          {t("Cancel")}
         </button>
         <button
           type="submit"
@@ -182,7 +192,9 @@ function AddKeywordsForm({
           }
         >
           {mutation.isPending ? <Spinner size="xs" /> : null}
-          {lines.length > 1 ? `Add ${lines.length} keywords` : "Add keyword"}
+          {lines.length > 1
+            ? t("Add {arg0} keywords", { arg0: lines.length })
+            : t("Add keyword")}
         </button>
       </div>
     </form>

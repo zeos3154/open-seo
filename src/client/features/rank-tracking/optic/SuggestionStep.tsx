@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { sort as sortBy } from "remeda";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -70,6 +71,7 @@ export function SuggestionStep({
   onDone: (configId: string) => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [initialized, setInitialized] = useState(false);
   const [sort, setSort] = useState<GridSort>({ field: "traffic", dir: "desc" });
@@ -116,7 +118,9 @@ export function SuggestionStep({
       captureClientEvent("rank_tracking:keyword_suggestions_save", {
         outcome: "success",
       });
-      toast.success(`Added ${result.added} keywords for tracking`);
+      toast.success(
+        t("Added {arg0} keywords for tracking", { arg0: result.added }),
+      );
       onDone(configId);
     },
   });
@@ -131,7 +135,7 @@ export function SuggestionStep({
   if (!labsSupported) {
     return (
       <StepMessage
-        title="Add keywords by hand"
+        title={t("Add keywords by hand")}
         icon={<MagnifyingGlassMinusIcon aria-hidden />}
         action={
           <button
@@ -139,24 +143,25 @@ export function SuggestionStep({
             className="o-btn o-btn-primary"
             onClick={onClose}
           >
-            Continue
+            {t("Continue")}
           </button>
         }
       >
-        Keyword suggestions aren't available for this country. Continue, then
-        add the keywords you want to track.
+        {t(
+          "Keyword suggestions aren't available for this country. Continue, then add the keywords you want to track.",
+        )}
       </StepMessage>
     );
   }
   if (suggestionsQuery.isPending) {
     return (
       <>
-        <Head title="Finding the keywords you rank for" />
+        <Head title={t("Finding the keywords you rank for")} />
         <div className="rt-step-wait" role="status">
           <Spinner />
           <span>
-            Looking up where {domain} ranks today
-            <span className="rt-dim"> · usually a few seconds</span>
+            {t("Looking up where")} {domain} {t("ranks today")}
+            <span className="rt-dim">{t("· usually a few seconds")}</span>
           </span>
         </div>
       </>
@@ -165,7 +170,7 @@ export function SuggestionStep({
   if (suggestionsQuery.isError) {
     return (
       <StepMessage
-        title="Couldn't fetch keyword suggestions"
+        title={t("Couldn't fetch keyword suggestions")}
         tone="bad"
         icon={<WarningIcon aria-hidden />}
         action={
@@ -174,18 +179,18 @@ export function SuggestionStep({
             className="o-btn o-btn-primary"
             onClick={onClose}
           >
-            Skip
+            {t("Skip")}
           </button>
         }
       >
-        Skip this step and add keywords by hand from the tracker.
+        {t("Skip this step and add keywords by hand from the tracker.")}
       </StepMessage>
     );
   }
   if (data.length === 0) {
     return (
       <StepMessage
-        title="No rankings found"
+        title={t("No rankings found")}
         icon={<MagnifyingGlassMinusIcon aria-hidden />}
         action={
           <button
@@ -193,12 +198,12 @@ export function SuggestionStep({
             className="o-btn o-btn-primary"
             onClick={onClose}
           >
-            Continue
+            {t("Continue")}
           </button>
         }
       >
-        We couldn't find keywords {domain} ranks for yet. Continue, then add the
-        keywords you want to track.
+        {t("We couldn't find keywords")} {domain}{" "}
+        {t("ranks for yet. Continue, then add the keywords you want to track.")}
       </StepMessage>
     );
   }
@@ -206,7 +211,7 @@ export function SuggestionStep({
   const columns: GridColumn<Suggestion>[] = [
     {
       id: "keyword",
-      header: "Keyword",
+      header: t("Keyword"),
       width: "minmax(200px, 1fr)",
       sortable: true,
       cell: (row) => (
@@ -219,7 +224,7 @@ export function SuggestionStep({
     },
     {
       id: "position",
-      header: "Position",
+      header: t("Position"),
       width: "92px",
       align: "end",
       sortable: true,
@@ -228,11 +233,11 @@ export function SuggestionStep({
     },
     {
       id: "searchVolume",
-      header: "Volume",
+      header: t("Volume"),
       width: "96px",
       align: "end",
       sortable: true,
-      help: "Monthly searches",
+      help: t("Monthly searches"),
       cell: (row) =>
         row.searchVolume == null ? (
           <span className="o-nil">–</span>
@@ -242,11 +247,11 @@ export function SuggestionStep({
     },
     {
       id: "traffic",
-      header: "Traffic",
+      header: t("Traffic"),
       width: "96px",
       align: "end",
       sortable: true,
-      help: "Estimated monthly visits from this keyword",
+      help: t("Estimated monthly visits from this keyword"),
       cell: (row) =>
         row.traffic == null ? (
           <span className="o-nil">–</span>
@@ -259,8 +264,16 @@ export function SuggestionStep({
   return (
     <>
       <Head
-        title="Choose keywords to track"
-        description={`${domain} ranks for ${fmtInt(data.length)} ${data.length === 1 ? "keyword" : "keywords"}. The ${Math.min(PRE_SELECT_COUNT, data.length)} that bring the most traffic are picked.`}
+        title={t("Choose keywords to track")}
+        description={t(
+          "{arg0} ranks for {arg1} {arg2}. The {arg3} that bring the most traffic are picked.",
+          {
+            arg0: domain,
+            arg1: fmtInt(data.length),
+            arg2: data.length === 1 ? "keyword" : "keywords",
+            arg3: Math.min(PRE_SELECT_COUNT, data.length),
+          },
+        )}
       />
       <div
         ref={scrollRef}
@@ -268,7 +281,7 @@ export function SuggestionStep({
         data-more={more ? "" : undefined}
       >
         <DataGrid
-          label="Keyword suggestions"
+          label={t("Keyword suggestions")}
           columns={columns}
           rows={rows}
           getRowId={(row) => row.keyword}
@@ -299,19 +312,20 @@ export function SuggestionStep({
         <p className="rt-hint rt-step-error" data-tone="bad" role="alert">
           {getStandardErrorMessage(
             addMutation.error,
-            "Couldn't save these keywords.",
+            t("Couldn't save these keywords."),
           )}{" "}
           <button type="button" className="rt-link" onClick={save}>
-            Try again
+            {t("Try again")}
           </button>
         </p>
       ) : null}
       <footer className="rt-form-foot rt-step-foot">
         <span className="rt-step-count">
-          {fmtInt(selected.size)} of {fmtInt(data.length)} selected
+          {fmtInt(selected.size)} {t("of")} {fmtInt(data.length)}{" "}
+          {t("selected")}
         </span>
         <button type="button" className="o-btn o-btn-quiet" onClick={onClose}>
-          Skip
+          {t("Skip")}
         </button>
         <button
           type="button"
@@ -321,8 +335,8 @@ export function SuggestionStep({
         >
           {addMutation.isPending ? <Spinner size="xs" /> : null}
           {selected.size === 1
-            ? "Track 1 keyword"
-            : `Track ${fmtInt(selected.size)} keywords`}
+            ? t("Track 1 keyword")
+            : t("Track {arg0} keywords", { arg0: fmtInt(selected.size) })}
         </button>
       </footer>
     </>

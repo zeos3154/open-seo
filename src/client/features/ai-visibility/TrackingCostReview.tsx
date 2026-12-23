@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import { useState } from "react";
 import {
@@ -99,6 +100,7 @@ export function TrackingCostReview({
   onClose: () => void;
   onStarted: (run: AiRun | null) => void;
 }) {
+  const t = useT();
   const [scheduleInterval, setScheduleInterval] = useState<AiScheduleInterval>(
     tracker.scheduleInterval,
   );
@@ -126,7 +128,7 @@ export function TrackingCostReview({
     (mode === "check" ? cost?.runNowCostUsd : cost?.costUsd) ?? 0;
   const start = useMutation({
     mutationFn: async () => {
-      if (!cost) throw new Error("Review the estimate before starting.");
+      if (!cost) throw new Error(t("Review the estimate before starting."));
       if (mode === "schedule") {
         const result = await setAiVisibilitySchedule({
           data: {
@@ -162,16 +164,16 @@ export function TrackingCostReview({
       busy={start.isPending}
       title={
         mode === "check"
-          ? "Run now"
+          ? t("Run now")
           : tracker.enabled
-            ? "Change tracking schedule"
-            : "Schedule tracking"
+            ? t("Change tracking schedule")
+            : t("Schedule tracking")
       }
       onClose={onClose}
       actions={
         <>
           <Btn variant="quiet" disabled={start.isPending} onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Btn>
           <Btn
             variant="primary"
@@ -186,10 +188,10 @@ export function TrackingCostReview({
             onClick={() => start.mutate()}
           >
             {mode === "check"
-              ? "Run now"
+              ? t("Run now")
               : tracker.enabled
-                ? "Save schedule"
-                : "Start tracking"}
+                ? t("Save schedule")
+                : t("Start tracking")}
           </Btn>
         </>
       }
@@ -222,31 +224,39 @@ export function TrackingCostReview({
             )}
             <Field>
               <FieldLabel>
-                {mode === "schedule" ? "Cost per scheduled check" : "Cost"}
+                {mode === "schedule"
+                  ? t("Cost per scheduled check")
+                  : t("Cost")}
               </FieldLabel>
               <span className="text-2xl font-semibold tabular-nums">
-                {mode === "schedule" && "Up to "}
+                {mode === "schedule" && t("Up to")}
                 {aiMoney(runCostUsd)}
               </span>
               <FieldDescription>
                 {/* No per-answer price: engines cost different amounts. */}
                 {cost.observations}{" "}
-                {cost.observations === 1 ? "answer" : "answers"}
+                {cost.observations === 1 ? t("answer") : t("answers")}
                 {mode === "schedule"
-                  ? ` · about ${aiMoney(cost.monthlyCostUsd)} a month for ${cost.checksPerMonth} ${cost.checksPerMonth === 1 ? "check" : "checks"}`
+                  ? t("· about {arg0} a month for {arg1} {arg2}", {
+                      arg0: aiMoney(cost.monthlyCostUsd),
+                      arg1: cost.checksPerMonth,
+                      arg2: cost.checksPerMonth === 1 ? "check" : "checks",
+                    })
                   : isHostedClientAuthMode() &&
-                    ` · ready in ${aiLiveRunDuration(cost.observations)}`}
+                    t("· ready in {arg0}", {
+                      arg0: aiLiveRunDuration(cost.observations),
+                    })}
               </FieldDescription>
               {mode === "schedule" && cost.baselineCostUsd != null && (
                 <FieldDescription>
-                  A one-time live check runs now for{" "}
+                  {t("A one-time live check runs now for")}{" "}
                   <strong>{aiMoney(cost.baselineCostUsd)}</strong>.
                 </FieldDescription>
               )}
               {/* Pausing keeps the next check, so only a tracker never scheduled has none. */}
               {mode === "check" && tracker.nextCheckAt && (
                 <FieldDescription>
-                  Your scheduled tracking doesn't change.
+                  {t("Your scheduled tracking doesn't change.")}
                 </FieldDescription>
               )}
             </Field>

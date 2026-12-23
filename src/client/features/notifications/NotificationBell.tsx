@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import { BellIcon, XIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
@@ -14,6 +15,7 @@ import { getNotificationStatus } from "@/serverFunctions/notifications";
 const Inbox = lazy(() => import("./Inbox"));
 
 export function NotificationBell({ mobile }: { mobile: boolean }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const status = useQuery({
     queryKey: ["notifications", "status"],
@@ -24,7 +26,9 @@ export function NotificationBell({ mobile }: { mobile: boolean }) {
     retry: 1,
   });
   const unread = status.data?.unread;
-  const label = unread ? "Notifications, unread updates" : "Notifications";
+  const label = unread
+    ? t("Notifications, unread updates")
+    : t("Notifications");
   const bell = (
     <>
       <BellIcon aria-hidden size={15} />
@@ -35,14 +39,14 @@ export function NotificationBell({ mobile }: { mobile: boolean }) {
   );
   const Title = mobile ? SheetTitle : PopoverTitle;
   const title = (
-    <Title className="flex-1 text-sm font-semibold">Notifications</Title>
+    <Title className="flex-1 text-sm font-semibold">{t("Notifications")}</Title>
   );
   const close = (
     <Btn
       variant="quiet"
       size="sm"
       className="o-icon-btn"
-      aria-label="Close notifications"
+      aria-label={t("Close notifications")}
       onClick={() => setOpen(false)}
     >
       <XIcon aria-hidden />
@@ -55,7 +59,7 @@ export function NotificationBell({ mobile }: { mobile: boolean }) {
       {close}
     </div>
   );
-  const loading = header(<Spinner label="Loading notifications" />);
+  const loading = header(<Spinner label={t("Loading notifications")} />);
   const content = status.isPending ? (
     loading
   ) : (

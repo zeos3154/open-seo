@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { WarningIcon } from "@phosphor-icons/react";
 import { ConfirmAction, fmtInt } from "@/client/components/optic";
 
@@ -15,11 +16,18 @@ export function DeleteSavedKeywordsModal({
   onClose: () => void;
   onConfirm: () => void;
 }) {
+  const t = useT();
   const noun = selectedCount === 1 ? "keyword" : "keywords";
   return (
     <ConfirmAction
-      title={`Delete ${fmtInt(selectedCount)} ${noun}?`}
-      confirmLabel={`Delete ${fmtInt(selectedCount)} ${noun}`}
+      title={t("Delete {arg0} {arg1}?", {
+        arg0: fmtInt(selectedCount),
+        arg1: noun,
+      })}
+      confirmLabel={t("Delete {arg0} {arg1}", {
+        arg0: fmtInt(selectedCount),
+        arg1: noun,
+      })}
       pending={isPending}
       onClose={onClose}
       onConfirm={onConfirm}
@@ -32,9 +40,10 @@ export function DeleteSavedKeywordsModal({
         ) : null
       }
     >
-      {selectedCount === 1 ? "It leaves" : "They leave"} this project’s saved
-      keywords, along with {selectedCount === 1 ? "its" : "their"} tags. You can
-      save {selectedCount === 1 ? "it" : "them"} again from Keyword Research.
+      {selectedCount === 1 ? t("It leaves") : t("They leave")}{" "}
+      {t("this project’s saved keywords, along with")}{" "}
+      {selectedCount === 1 ? "its" : "their"} {t("tags. You can save")}{" "}
+      {selectedCount === 1 ? "it" : "them"} {t("again from Keyword Research.")}
     </ConfirmAction>
   );
 }

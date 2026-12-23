@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 /* eslint-disable max-lines -- Domain Overview keeps page-only orchestration colocated to avoid fake indirection. */
 import {
   useCallback,
@@ -448,6 +449,7 @@ export function DomainOverviewPage({
   navigate,
   onShowRecentSearches,
 }: Props) {
+  const t = useT();
   const state = useDomainOverviewState({
     navigate,
     routeState,
@@ -591,8 +593,8 @@ export function DomainOverviewPage({
             <FailedMessage
               inline
               error={overviewQuery.error}
-              title="This lookup didn't go through"
-              fallback="Lookup failed."
+              title={t("This lookup didn't go through")}
+              fallback={t("Lookup failed.")}
               onRetry={() => void overviewQuery.refetch()}
               retrying={overviewQuery.isFetching}
             />
@@ -633,7 +635,7 @@ export function DomainOverviewPage({
         head={
           hasLookup ? (
             <PageHead
-              title="Domain Overview"
+              title={t("Domain Overview")}
               tabs={
                 <SearchTabs
                   projectId={projectId}
@@ -654,14 +656,14 @@ export function DomainOverviewPage({
                   }}
                 >
                   <ClockCounterClockwiseIcon aria-hidden />
-                  Recent searches
+                  {t("Recent searches")}
                 </button>
               }
             />
           ) : (
             <PageHead
-              title="Domain Overview"
-              description="See what brings a site its search traffic."
+              title={t("Domain Overview")}
+              description={t("See what brings a site its search traffic.")}
             />
           )
         }

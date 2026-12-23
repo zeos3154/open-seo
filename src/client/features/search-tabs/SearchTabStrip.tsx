@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { QueryKey } from "@tanstack/react-query";
@@ -160,7 +161,8 @@ function getSearchTabQueryConfig(
   return {
     queryKey: buildKeywordResearchQueryKey(request),
     queryFn: () => {
-      if (!request) throw new Error("Tab is missing a research request");
+      if (!request)
+        throw new Error(translateCurrent("Tab is missing a research request"));
       return keywordResearchQueryFn(request);
     },
     staleTime: KEYWORD_RESEARCH_STALE_TIME_MS,

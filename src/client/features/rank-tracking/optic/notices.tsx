@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
@@ -34,6 +35,7 @@ export function ScheduledChecksNotice({
   /** Scheduled checks past their time that haven't started. */
   queued: number;
 }) {
+  const t = useT();
   const affected = useHostedPlanGate() === "paid" && hasScheduledCheck;
   const { data: paused } = useQuery({
     queryKey: ["scheduledRankChecksPaused"],
@@ -46,38 +48,43 @@ export function ScheduledChecksNotice({
       <Notice
         tone="warn"
         icon={WarningIcon}
-        title="Scheduled checks are paused"
+        title={t("Scheduled checks are paused")}
       >
-        while our rankings data provider recovers from an outage. They catch up
-        on their own once it's back.
+        {t(
+          "while our rankings data provider recovers from an outage. They catch up on their own once it's back.",
+        )}
       </Notice>
     );
   }
   if (queued === 0) return null;
   return queued === 1 ? (
-    <Notice icon={ClockIcon} title="A scheduled check is queued.">
+    <Notice icon={ClockIcon} title={t("A scheduled check is queued.")}>
       {QUEUED_CHECK_COPY}
     </Notice>
   ) : (
-    <Notice icon={ClockIcon} title={`${queued} scheduled checks are queued.`}>
-      They will start on their own when we have capacity.
+    <Notice
+      icon={ClockIcon}
+      title={t("{arg0} scheduled checks are queued.", { arg0: queued })}
+    >
+      {t("They will start on their own when we have capacity.")}
     </Notice>
   );
 }
 
 export function FreePlanNotice() {
+  const t = useT();
   return (
     <Notice
       tone="warn"
       icon={LockIcon}
-      title="Positions aren't checked on the free plan."
+      title={t("Positions aren't checked on the free plan.")}
       action={
         <Link
           className="o-btn o-btn-secondary o-sm"
           to={SUBSCRIBE_ROUTE}
           search={{ upgrade: true }}
         >
-          Upgrade plan
+          {t("Upgrade plan")}
         </Link>
       }
     />
@@ -90,6 +97,7 @@ export function RunNotice({
 }: {
   run: ReturnType<typeof useRankRunPolling>;
 }) {
+  const t = useT();
   if (!run) return null;
 
   if (run.maybeStale) {
@@ -97,27 +105,28 @@ export function RunNotice({
       <Notice
         tone="warn"
         icon={WarningIcon}
-        title="This check stopped responding."
+        title={t("This check stopped responding.")}
       >
-        You can start a new one to replace it.
+        {t("You can start a new one to replace it.")}
       </Notice>
     );
   }
   if (run.isDelayed) {
     return (
-      <Notice tone="warn" icon={ClockIcon} title="This check is delayed">
-        because our search data provider is slow. We keep waiting for up to 6
-        hours, and you can leave this page.
+      <Notice tone="warn" icon={ClockIcon} title={t("This check is delayed")}>
+        {t(
+          "because our search data provider is slow. We keep waiting for up to 6 hours, and you can leave this page.",
+        )}
       </Notice>
     );
   }
   if (run.status === "pending" || run.status === "running") {
     return (
-      <Notice icon={ClockIcon} title="This check takes about an hour">
+      <Notice icon={ClockIcon} title={t("This check takes about an hour")}>
         because Google's results have been unreliable lately. You can leave this
         page while it runs.{" "}
         <ExternalTextLink href={WHAT_CHANGED_URL}>
-          Read what changed
+          {t("Read what changed")}
         </ExternalTextLink>
       </Notice>
     );
@@ -127,10 +136,10 @@ export function RunNotice({
       <Notice
         tone="bad"
         icon={CreditCardIcon}
-        title="Your last rank check didn't run."
+        title={t("Your last rank check didn't run.")}
         action={<GetCreditsButton />}
       >
-        There weren't enough credits for it.
+        {t("There weren't enough credits for it.")}
       </Notice>
     );
   }
@@ -142,7 +151,7 @@ export function RunNotice({
       <Notice
         tone="bad"
         icon={WarningIcon}
-        title="Your last rank check didn't run."
+        title={t("Your last rank check didn't run.")}
       >
         {run.errorMessage}
       </Notice>
@@ -156,10 +165,11 @@ export function RunNotice({
       <Notice
         tone="warn"
         icon={WarningIcon}
-        title="We couldn't finish your last check."
+        title={t("We couldn't finish your last check.")}
       >
-        Our search data provider didn't return Google's results within 6 hours.
-        Please try again later.
+        {t(
+          "Our search data provider didn't return Google's results within 6 hours. Please try again later.",
+        )}
       </Notice>
     );
   }
@@ -168,19 +178,21 @@ export function RunNotice({
       <Notice
         tone="warn"
         icon={WarningIcon}
-        title="We couldn't update your rankings."
+        title={t("We couldn't update your rankings.")}
       >
-        Our search data provider couldn't return results. Please try again
-        later.
+        {t(
+          "Our search data provider couldn't return results. Please try again later.",
+        )}
       </Notice>
     ) : (
       <Notice
         tone="warn"
         icon={WarningIcon}
-        title="Some rankings couldn't be updated."
+        title={t("Some rankings couldn't be updated.")}
       >
-        Our search data provider didn't return all results. We show the last
-        known positions where available.
+        {t(
+          "Our search data provider didn't return all results. We show the last known positions where available.",
+        )}
       </Notice>
     );
   }
@@ -189,12 +201,13 @@ export function RunNotice({
       <Notice
         tone="warn"
         icon={WarningIcon}
-        title="We couldn't finish your last check."
+        title={t("We couldn't finish your last check.")}
       >
-        Google's results have been unreliable for all rank trackers lately.
-        Please try again later.{" "}
+        {t(
+          "Google's results have been unreliable for all rank trackers lately. Please try again later.",
+        )}{" "}
         <ExternalTextLink href={WHAT_CHANGED_URL}>
-          Read what changed
+          {t("Read what changed")}
         </ExternalTextLink>
       </Notice>
     );
@@ -205,12 +218,13 @@ export function RunNotice({
       <Notice
         tone="warn"
         icon={WarningIcon}
-        title="Some keywords couldn't be checked."
+        title={t("Some keywords couldn't be checked.")}
       >
-        Google's results have been unreliable for all rank trackers lately, so
-        these show their last known position.{" "}
+        {t(
+          "Google's results have been unreliable for all rank trackers lately, so these show their last known position.",
+        )}{" "}
         <ExternalTextLink href={WHAT_CHANGED_URL}>
-          Read what changed
+          {t("Read what changed")}
         </ExternalTextLink>
       </Notice>
     );

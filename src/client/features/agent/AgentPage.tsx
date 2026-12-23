@@ -1,3 +1,5 @@
+/* eslint-disable max-lines -- UI copy wrappers push this agent page over the stock line limit. */
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useId, useState } from "react";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { useAgentAccess } from "./useAgentAccess";
@@ -39,7 +41,11 @@ import { ChatSearch } from "./ChatSearch";
 import { SkillOptions } from "./Skills";
 
 const CONTINUE = {
-  text: "Continue where you left off without repeating completed work.",
+  get text() {
+    return translateCurrent(
+      "Continue where you left off without repeating completed work.",
+    );
+  },
 };
 
 type Props = {
@@ -48,6 +54,7 @@ type Props = {
 };
 
 export function AgentPage({ project, open }: Props) {
+  const t = useT();
   const query = useQuery(projectsQueryOptions());
   const active =
     query.data?.find((item) => item.id === (project ?? getLastProjectId())) ??
@@ -55,7 +62,7 @@ export function AgentPage({ project, open }: Props) {
   const access = useAgentAccess(active?.id);
   if (!active)
     return (
-      <PageFrame head={<PageHead title="Agent" />}>
+      <PageFrame head={<PageHead title={t("Agent")} />}>
         {query.isPending ? (
           <Spinner />
         ) : (
@@ -63,21 +70,25 @@ export function AgentPage({ project, open }: Props) {
             <SectionMessage
               size="page"
               title={
-                query.isError ? "Couldn’t load projects" : "Project unavailable"
+                query.isError
+                  ? t("Couldn’t load projects")
+                  : t("Project unavailable")
               }
               actions={
                 query.isError ? (
-                  <Btn onClick={() => void query.refetch()}>Try again</Btn>
+                  <Btn onClick={() => void query.refetch()}>
+                    {t("Try again")}
+                  </Btn>
                 ) : query.data?.length ? (
                   <Btn onClick={() => open(query.data[0].id)}>
-                    Open {query.data[0].name}
+                    {t("Open")} {query.data[0].name}
                   </Btn>
                 ) : null
               }
             >
               {query.isError
                 ? getStandardErrorMessage(query.error)
-                : "Ask a workspace admin for access to this project."}
+                : t("Ask a workspace admin for access to this project.")}
             </SectionMessage>
           </Panel>
         )}
@@ -85,23 +96,25 @@ export function AgentPage({ project, open }: Props) {
     );
   if (!access.data)
     return (
-      <PageFrame head={<PageHead title="Agent" />}>
+      <PageFrame head={<PageHead title={t("Agent")} />}>
         {access.isPending ? (
           <Spinner />
         ) : (
           <Panel>
             <SectionMessage
               size="page"
-              title="Agent unavailable"
+              title={t("Agent unavailable")}
               actions={
                 access.isError ? (
-                  <Btn onClick={() => void access.refetch()}>Try again</Btn>
+                  <Btn onClick={() => void access.refetch()}>
+                    {t("Try again")}
+                  </Btn>
                 ) : undefined
               }
             >
               {access.isError
                 ? getStandardErrorMessage(access.error)
-                : "The agent isn’t available for this workspace right now."}
+                : t("The agent isn’t available for this workspace right now.")}
             </SectionMessage>
           </Panel>
         )}
@@ -117,6 +130,7 @@ export function AgentPage({ project, open }: Props) {
 type Project = { id: string; name: string; domain: string | null };
 
 function Chat({ project }: { project: Project }) {
+  const t = useT();
   const chat = useConversation(project.id);
   const { history, updates, send, pending, loading, blocked, disabled } = chat;
   const { draft, setDraft, replyTo, field, reply, clearReply, clear, restore } =
@@ -175,16 +189,18 @@ function Chat({ project }: { project: Project }) {
     <div className="agent-compose-area">
       {updates.isError ? (
         <div role="alert" className="agent-error">
-          Couldn’t refresh the chat.{" "}
+          {t("Couldn’t refresh the chat.")}{" "}
           <Btn size="sm" onClick={() => void updates.refetch()}>
-            Retry
+            {t("Retry")}
           </Btn>
         </div>
       ) : null}
       {error ? (
         <div role="alert" className="agent-error">
           {getErrorCode(error) === "CONFLICT"
-            ? "This chat changed in another tab. Check the latest reply before sending again."
+            ? t(
+                "This chat changed in another tab. Check the latest reply before sending again.",
+              )
             : getStandardErrorMessage(error)}
         </div>
       ) : null}
@@ -211,7 +227,7 @@ function Chat({ project }: { project: Project }) {
               variant="quiet"
               size="sm"
               className="o-icon-btn"
-              aria-label="Remove reply context"
+              aria-label={t("Remove reply context")}
               onClick={clearReply}
             >
               <XIcon />
@@ -221,12 +237,14 @@ function Chat({ project }: { project: Project }) {
         <div className="agent-input">
           <Textarea
             ref={field}
-            aria-label="Ask about SEO or AI search visibility"
+            aria-label={t("Ask about SEO or AI search visibility")}
             aria-describedby={suggestedQuestion ? hintId : undefined}
             enterKeyHint="enter"
             placeholder={
               suggestedQuestion ??
-              (replyTo ? "Ask a follow-up…" : "Ask about SEO or AI visibility…")
+              (replyTo
+                ? t("Ask a follow-up…")
+                : t("Ask about SEO or AI visibility…"))
             }
             rows={1}
             maxLength={12000}
@@ -260,16 +278,16 @@ function Chat({ project }: { project: Project }) {
         <div className="agent-controls">
           {suggestedQuestion && (
             <span id={hintId} className="agent-hint">
-              <span>Press Enter to use</span>
-              <span>Press Return to use</span>
+              <span>{t("Press Enter to use")}</span>
+              <span>{t("Press Return to use")}</span>
             </span>
           )}
           {pending ? (
             <Btn
               key="stop"
               variant="primary"
-              aria-label="Stop reply"
-              title="Stop"
+              aria-label={t("Stop reply")}
+              title={t("Stop")}
               className="agent-submit o-icon-btn"
               disabled={chat.stopping}
               onClick={chat.stop}
@@ -281,8 +299,8 @@ function Chat({ project }: { project: Project }) {
               key="send"
               variant="primary"
               type="submit"
-              aria-label="Send message"
-              title="Send message"
+              aria-label={t("Send message")}
+              title={t("Send message")}
               className="agent-submit o-icon-btn"
               disabled={disabled || !draft.trim()}
             >
@@ -298,18 +316,18 @@ function Chat({ project }: { project: Project }) {
     <main className="o-page agent-page">
       <PageHead
         parent={<ProjectCrumb project={project} />}
-        title="Agent"
+        title={t("Agent")}
         actions={
           lastTurn && (
             <>
               <ProjectGoal {...goalProps} />
               <Btn
                 icon={<MagnifyingGlassIcon />}
-                aria-label="Search chat"
-                title="Search chat (/)"
+                aria-label={t("Search chat")}
+                title={t("Search chat (/)")}
                 onClick={() => setSearch(true)}
               >
-                <span>Search chat</span>
+                <span>{t("Search chat")}</span>
               </Btn>
             </>
           )
@@ -338,9 +356,11 @@ function Chat({ project }: { project: Project }) {
             <SectionMessage
               size="page"
               tone="bad"
-              title="Couldn’t open this chat"
+              title={t("Couldn’t open this chat")}
               actions={
-                <Btn onClick={() => void history.refetch()}>Try again</Btn>
+                <Btn onClick={() => void history.refetch()}>
+                  {t("Try again")}
+                </Btn>
               }
             >
               {getStandardErrorMessage(history.error)}
@@ -385,8 +405,8 @@ function Chat({ project }: { project: Project }) {
             {(!following || target) && (
               <Btn
                 className="agent-jump o-icon-btn"
-                aria-label="Jump to latest"
-                title="Jump to latest"
+                aria-label={t("Jump to latest")}
+                title={t("Jump to latest")}
                 onClick={() => {
                   if (target?.id === replyTo?.id && !draft) clearReply();
                   latest();

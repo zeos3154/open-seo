@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { sort as sortArray } from "remeda";
 import { ArrowSquareOutIcon, StarIcon } from "@phosphor-icons/react";
 import {
@@ -99,6 +100,7 @@ export function KeywordTable({
   onOpen?: (row: RankTrackingRow) => void;
   onSetPinned?: (vars: { trackingKeywordId: string; pinned: boolean }) => void;
 }) {
+  const t = useT();
   // An empty column adds nothing: show SERP features only when some row has one.
   const anyFeatures = rows.some((row) =>
     row[device].serpFeatures.some((feature) => feature in FEATURE_SHORT_LABELS),
@@ -108,7 +110,7 @@ export function KeywordTable({
   const columns: GridColumn<RankTrackingRow>[] = [
     {
       id: "keyword",
-      header: "Keyword",
+      header: t("Keyword"),
       width: "minmax(0, 1.3fr)",
       sortable: true,
       cell: (row) => (
@@ -119,7 +121,7 @@ export function KeywordTable({
           {row.matchCase ? (
             <span
               className="rt-case"
-              title="Tracked exactly as typed, not lowercased"
+              title={t("Tracked exactly as typed, not lowercased")}
             >
               Aa
             </span>
@@ -131,13 +133,13 @@ export function KeywordTable({
               aria-pressed={row.pinned}
               aria-label={
                 row.pinned
-                  ? `Unpin ${row.keyword}`
-                  : `Pin ${row.keyword} to the top`
+                  ? t("Unpin {arg0}", { arg0: row.keyword })
+                  : t("Pin {arg0} to the top", { arg0: row.keyword })
               }
               title={
                 row.pinned
-                  ? "Pinned to the top. Click to unpin"
-                  : "Pin to the top"
+                  ? t("Pinned to the top. Click to unpin")
+                  : t("Pin to the top")
               }
               onClick={(event) => {
                 event.stopPropagation();
@@ -155,11 +157,11 @@ export function KeywordTable({
     },
     {
       id: "position",
-      header: "Position",
+      header: t("Position"),
       width: "128px",
       align: "end",
       sortable: true,
-      help: "Google position on the latest check.",
+      help: t("Google position on the latest check."),
       cell: (row) => (
         <>
           <PositionValue result={row[device]} />
@@ -171,16 +173,16 @@ export function KeywordTable({
     },
     {
       id: "change",
-      header: "Change",
+      header: t("Change"),
       width: "84px",
       hideBelow: 480,
       align: "end",
-      help: `Places gained or lost since ${since}`,
+      help: t("Places gained or lost since {arg0}", { arg0: since }),
       cell: (row) => <ChangeValue result={row[device]} since={since} />,
     },
     {
       id: "url",
-      header: "Ranking page",
+      header: t("Ranking page"),
       width: "minmax(160px, 1fr)",
       hideBelow: 760,
       cell: (row) => (
@@ -189,14 +191,14 @@ export function KeywordTable({
     },
     {
       id: "volume",
-      header: local ? "Local volume" : "Volume",
+      header: local ? t("Local volume") : "Volume",
       width: local ? "112px" : "92px",
       align: "end",
       sortable: true,
       hideBelow: 560,
       help: local
-        ? "Estimated monthly searches in the tracked city, from Google Ads"
-        : "Estimated monthly searches, from Google Ads",
+        ? t("Estimated monthly searches in the tracked city, from Google Ads")
+        : t("Estimated monthly searches, from Google Ads"),
       cell: (row) =>
         row.searchVolume == null ? (
           <span className="o-nil">–</span>
@@ -206,17 +208,17 @@ export function KeywordTable({
     },
     {
       id: "kd",
-      header: "Difficulty",
+      header: t("Difficulty"),
       width: "104px",
       align: "end",
       sortable: true,
       hideBelow: 900,
-      help: "Organic ranking difficulty, 0–100.",
+      help: t("Organic ranking difficulty, 0–100."),
       cell: (row) => <Difficulty value={row.keywordDifficulty} />,
     },
     {
       id: "cpc",
-      header: "CPC",
+      header: t("CPC"),
       width: "76px",
       align: "end",
       sortable: true,
@@ -233,10 +235,12 @@ export function KeywordTable({
       ? [
           {
             id: "serp",
-            header: "SERP features",
+            header: t("SERP features"),
             width: "minmax(112px, 0.7fr)",
             hideBelow: 1180,
-            help: "Special results on the page, like an AI Overview or People Also Ask",
+            help: t(
+              "Special results on the page, like an AI Overview or People Also Ask",
+            ),
             cell: (row: RankTrackingRow) => (
               <SerpTags features={row[device].serpFeatures} />
             ),
@@ -248,7 +252,7 @@ export function KeywordTable({
   return (
     <DataGrid
       virtualize
-      label="Tracked keywords"
+      label={t("Tracked keywords")}
       columns={columns}
       rows={rows}
       getRowId={(row) => row.trackingKeywordId}
@@ -273,7 +277,7 @@ export function KeywordTable({
             target="_blank"
             rel="noopener noreferrer"
             tabIndex={-1}
-            aria-label={`Search ${row.keyword} on Google`}
+            aria-label={t("Search {arg0} on Google", { arg0: row.keyword })}
             title="Search on Google with this tracker's country, city and language"
           >
             <ArrowSquareOutIcon aria-hidden />

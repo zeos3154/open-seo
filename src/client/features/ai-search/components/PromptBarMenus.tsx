@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useId, useState } from "react";
 import { sortBy } from "remeda";
 import {
@@ -47,7 +48,12 @@ const COUNTRY_ITEMS: Array<{
   value: WebSearchCountrySelection;
   label: string;
 }> = [
-  { value: "default", label: "No country" },
+  {
+    value: "default",
+    get label() {
+      return translateCurrent("No country");
+    },
+  },
   ...sortBy(
     WEB_SEARCH_COUNTRY_CODES.map((code) => ({
       value: code,
@@ -64,8 +70,11 @@ function countryNote(
 ) {
   if (!form.webSearch || form.webSearchCountryCode === "default") return null;
   if (blocked.includes(model))
-    return `Can't search from ${formatCountryLabel(form.webSearchCountryCode)}`;
-  if (ignoresWebSearchCountry(model)) return "Answers without the country";
+    return translateCurrent("Can't search from {arg0}", {
+      arg0: formatCountryLabel(form.webSearchCountryCode),
+    });
+  if (ignoresWebSearchCountry(model))
+    return translateCurrent("Answers without the country");
   return null;
 }
 
@@ -80,13 +89,14 @@ export function ModelsMenu({
   blocked: PromptExplorerModel[];
   runnable: PromptExplorerModel[];
 }) {
+  const t = useT();
   const label =
     runnable.length === 0
-      ? "No model"
+      ? t("No model")
       : runnable.length === 1
         ? formatModelLabel(runnable[0])
         : runnable.length === PROMPT_EXPLORER_MODELS.length
-          ? "All models"
+          ? t("All models")
           : `${runnable.length} models`;
   const toggle = (model: PromptExplorerModel) =>
     update(
@@ -103,7 +113,9 @@ export function ModelsMenu({
           <button
             type="button"
             className="o-btn o-btn-quiet pe-chip"
-            aria-label={`Models: ${runnable.map(formatModelLabel).join(", ") || "none"}`}
+            aria-label={t("Models: {arg0}", {
+              arg0: runnable.map(formatModelLabel).join(", ") || "none",
+            })}
           />
         }
       >
@@ -121,9 +133,9 @@ export function ModelsMenu({
         className="o-pop pe-pop gap-0"
       >
         <div className="o-pop-h">
-          <b>Models</b>
+          <b>{t("Models")}</b>
         </div>
-        <div className="o-radio-list" role="group" aria-label="Models">
+        <div className="o-radio-list" role="group" aria-label={t("Models")}>
           {PROMPT_EXPLORER_MODELS.map((model) => {
             const unavailable = blocked.includes(model);
             const on = form.models.includes(model) && !unavailable;
@@ -139,7 +151,7 @@ export function ModelsMenu({
                 aria-checked={on}
                 aria-disabled={last || undefined}
                 disabled={unavailable}
-                title={last ? "Keep at least one model" : undefined}
+                title={last ? t("Keep at least one model") : undefined}
                 onClick={() => {
                   if (!last) toggle(model);
                 }}
@@ -174,6 +186,7 @@ export function BrandField({
   onChange: (value: string) => void;
   suggestions: string[];
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const id = useId();
   const set = value.trim() !== "";
@@ -192,13 +205,15 @@ export function BrandField({
                 set ? "pe-chip-set" : "pe-chip-empty",
               )}
               aria-label={
-                set ? `Highlighted brand: ${value}` : "Highlight a brand"
+                set
+                  ? t("Highlighted brand: {arg0}", { arg0: value })
+                  : t("Highlight a brand")
               }
             />
           }
         >
           <AtIcon aria-hidden />
-          <span className="pe-chip-text">{set ? value : "Brand"}</span>
+          <span className="pe-chip-text">{set ? value : t("Brand")}</span>
           {set ? null : <CaretDownIcon aria-hidden />}
         </PopoverTrigger>
         <PopoverContent
@@ -207,8 +222,8 @@ export function BrandField({
           className="o-pop pe-pop gap-0"
         >
           <div className="o-pop-h">
-            <b>Highlight a brand</b>
-            <span>Optional</span>
+            <b>{t("Highlight a brand")}</b>
+            <span>{t("Optional")}</span>
           </div>
           <div className="o-pop-field">
             <label className="o-field" htmlFor={id}>
@@ -216,7 +231,7 @@ export function BrandField({
               <input
                 id={id}
                 value={value}
-                placeholder="A brand name, like Ahrefs"
+                placeholder={t("A brand name, like Ahrefs")}
                 autoComplete="off"
                 spellCheck={false}
                 onChange={(event) => onChange(event.target.value)}
@@ -231,7 +246,7 @@ export function BrandField({
           </div>
           {picks.length > 0 ? (
             <div className="o-pop-field">
-              <span className="o-pop-label">Suggestions</span>
+              <span className="o-pop-label">{t("Suggestions")}</span>
               <div className="pe-picks">
                 {picks.map((name, index) => (
                   <button
@@ -245,7 +260,7 @@ export function BrandField({
                   >
                     {name}
                     {index === 0 && suggestions[0] === name ? (
-                      <span className="pe-pick-note">yours</span>
+                      <span className="pe-pick-note">{t("yours")}</span>
                     ) : null}
                   </button>
                 ))}
@@ -258,7 +273,7 @@ export function BrandField({
         <button
           type="button"
           className="o-clear"
-          aria-label="Clear brand"
+          aria-label={t("Clear brand")}
           onClick={() => onChange("")}
         >
           <XIcon aria-hidden />
@@ -278,6 +293,7 @@ export function AskOptions({
   update: Update;
   defaultCountry: WebSearchCountrySelection;
 }) {
+  const t = useT();
   const webId = useId();
   const countryId = useId();
   const changed = [
@@ -299,12 +315,16 @@ export function AskOptions({
           <button
             type="button"
             className="o-btn o-btn-quiet"
-            aria-label={changed > 0 ? `Options, ${changed} changed` : "Options"}
+            aria-label={
+              changed > 0
+                ? t("Options, {arg0} changed", { arg0: changed })
+                : t("Options")
+            }
           />
         }
       >
         <SlidersHorizontalIcon aria-hidden />
-        <span className="o-lbl">Options</span>
+        <span className="o-lbl">{t("Options")}</span>
         {changed > 0 ? <span className="o-badge">{changed}</span> : null}
       </PopoverTrigger>
       <PopoverContent
@@ -313,12 +333,12 @@ export function AskOptions({
         className="o-pop pe-pop gap-0"
       >
         <div className="o-pop-h">
-          <b>Options</b>
-          <span>Apply to your next ask</span>
+          <b>{t("Options")}</b>
+          <span>{t("Apply to your next ask")}</span>
         </div>
         <ToggleRow
           id={webId}
-          label="Let models search the web"
+          label={t("Let models search the web")}
           help="Answers can then cite their sources."
           checked={form.webSearch}
           onChange={(checked) => update("webSearch", checked)}
@@ -329,7 +349,7 @@ export function AskOptions({
           data-disabled={form.webSearch ? undefined : ""}
         >
           <label className="o-pop-label" htmlFor={countryId}>
-            Search from a country
+            {t("Search from a country")}
           </label>
           <Combobox
             items={items}
@@ -347,11 +367,13 @@ export function AskOptions({
           >
             <ComboboxInput
               id={countryId}
-              placeholder="Search countries"
+              placeholder={t("Search countries")}
               className="w-full"
             />
             <ComboboxContent>
-              <ComboboxEmpty>No supported country matches.</ComboboxEmpty>
+              <ComboboxEmpty>
+                {t("No supported country matches.")}
+              </ComboboxEmpty>
               <ComboboxList>
                 {(item: (typeof COUNTRY_ITEMS)[number]) => (
                   <ComboboxItem key={item.value} value={item}>
@@ -363,7 +385,7 @@ export function AskOptions({
           </Combobox>
           {form.webSearch ? null : (
             <p className="pe-pop-hint">
-              Turn on web search to choose a country.
+              {t("Turn on web search to choose a country.")}
             </p>
           )}
         </div>

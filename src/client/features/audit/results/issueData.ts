@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { useMemo } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { z } from "zod";
@@ -228,7 +229,10 @@ const duplicates: Describe = (d, path) => {
   const count = typeof d.groupSize === "number" ? d.groupSize - 1 : 0;
   if (count <= 0) return null;
   const more = count - others.length;
-  return `Same as ${others.join(", ")}${more > 0 ? ` and ${more} more` : ""}`;
+  return translateCurrent("Same as {arg0}{arg1}", {
+    arg0: others.join(", "),
+    arg1: more > 0 ? ` and ${more} more` : "",
+  });
 };
 
 const hops: Describe = (d, path) =>
@@ -266,7 +270,7 @@ const DESCRIBE: Record<string, Describe> = {
   "crawl-time-limit": crawlStop,
   "crawl-credits-exhausted": crawlStop,
   "broken-internal-link": (d, path) =>
-    `Links to ${path(d.targetUrl) ?? "a page"}${d.targetStatus ? ` (${plain(d.targetStatus)})` : ""}`,
+    `Links to ${path(d.targetUrl) ?? translateCurrent("a page")}${d.targetStatus ? ` (${plain(d.targetStatus)})` : ""}`,
   "slow-response": (d) =>
     d.responseTimeMs != null ? `Answered in ${num(d.responseTimeMs)} ms` : null,
   "images-missing-alt": (d) =>

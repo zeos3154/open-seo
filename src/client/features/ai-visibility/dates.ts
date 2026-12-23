@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 export function localDate(value: Date) {
   return [
     value.getFullYear(),
@@ -28,7 +29,7 @@ const day = new Intl.DateTimeFormat("en-US", {
 export function aiDate(value: string | null) {
   if (!value) return "–";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Unavailable";
+  if (Number.isNaN(date.getTime())) return translateCurrent("Unavailable");
   return date.getFullYear() === new Date().getFullYear()
     ? dateTime.format(date)
     : dateTimeYear.format(date);

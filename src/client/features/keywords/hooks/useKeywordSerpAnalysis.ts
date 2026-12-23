@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { MAX_ORGANIC_DEPTH } from "@/shared/rank-tracking";
 import { paidSearchOptions } from "@/client/lib/paidSearchOptions";
 import { captureClientEvent } from "@/client/lib/posthog";
@@ -37,6 +38,7 @@ export function useKeywordSerpAnalysis({
   rankingMarket: RankingMarket | undefined;
   initialKeyword: string | null;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const browserScope = rankingMarket?.scope;
   // Reset before observing the query. Retrying research clears the preview
@@ -140,7 +142,7 @@ export function useKeywordSerpAnalysis({
     serpKeyword ?? serpQuery.data?.requestedKeyword ?? null;
   const serpLoading = !!serpKeyword && serpQuery.isLoading;
   const serpError = serpQuery.isError
-    ? getStandardErrorMessage(serpQuery.error, "Failed to load SERP data.")
+    ? getStandardErrorMessage(serpQuery.error, t("Failed to load SERP data."))
     : null;
 
   // A deeper fetch is available until the loaded snapshot is the deep one.

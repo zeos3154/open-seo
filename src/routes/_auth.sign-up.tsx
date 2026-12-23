@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -58,6 +59,7 @@ export const Route = createFileRoute("/_auth/sign-up")({
 });
 
 function SignUpPage() {
+  const t = useT();
   const search = Route.useSearch();
   const navigate = useNavigate();
   const { redirectTo, isHostedMode, isBetterAuthMode, chatGptEnabled } =
@@ -225,7 +227,7 @@ function SignUpPage() {
     if (signUpStatus.isPending) return <PageLoading />;
     return (
       <AuthPageCard
-        title="Registration is closed"
+        title={t("Registration is closed")}
         helperText="Ask an administrator for an invitation."
         footer={
           <p>
@@ -266,7 +268,7 @@ function SignUpPage() {
                 search={getSignInSearch(redirectTo)}
                 className="o-auth-link"
               >
-                Sign in
+                {t("Sign in")}
               </Link>
             </p>
           )
@@ -290,7 +292,7 @@ function SignUpPage() {
                 search={{ ...getSignInSearch(redirectTo), ...signupSource }}
                 className="o-auth-link"
               >
-                Sign in
+                {t("Sign in")}
               </Link>
             </p>
           )
@@ -323,10 +325,10 @@ function SignUpPage() {
             <form.AppField name="email">
               {(field) => (
                 <field.TextField
-                  label="Email address"
+                  label={t("Email address")}
                   hideLabel
                   type="email"
-                  placeholder="Email address..."
+                  placeholder={t("Email address...")}
                   autoComplete="email"
                   required
                 />
@@ -335,10 +337,10 @@ function SignUpPage() {
             <form.AppField name="password">
               {(field) => (
                 <field.TextField
-                  label="Password"
+                  label={t("Password")}
                   hideLabel
                   type="password"
-                  placeholder="Password..."
+                  placeholder={t("Password...")}
                   autoComplete="new-password"
                   required
                 />
@@ -347,10 +349,10 @@ function SignUpPage() {
             <form.AppField name="confirmPassword">
               {(field) => (
                 <field.TextField
-                  label="Confirm password"
+                  label={t("Confirm password")}
                   hideLabel
                   type="password"
-                  placeholder="Confirm password..."
+                  placeholder={t("Confirm password...")}
                   autoComplete="new-password"
                   required
                 />

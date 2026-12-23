@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { revalidateLogic } from "@tanstack/react-form";
 import { z } from "zod";
@@ -22,8 +23,18 @@ enum Location {
 }
 
 const LOCATIONS = [
-  { value: Location.Cloud, label: "Plausible Cloud" },
-  { value: Location.SelfHosted, label: "Community Edition" },
+  {
+    value: Location.Cloud,
+    get label() {
+      return translateCurrent("Plausible Cloud");
+    },
+  },
+  {
+    value: Location.SelfHosted,
+    get label() {
+      return translateCurrent("Community Edition");
+    },
+  },
 ];
 
 // Behind an Every App gateway the gateway holds the key, so none is entered.
@@ -37,36 +48,60 @@ const setupSchema = (keyOnGateway: boolean) =>
         : z
             .string()
             .trim()
-            .regex(/^[\x21-\x7e]{10,500}$/, "Paste a Plausible Stats API key."),
+            .regex(
+              /^[\x21-\x7e]{10,500}$/,
+              translateCurrent("Paste a Plausible Stats API key."),
+            ),
       siteDomain: z
         .string()
         .trim()
         .regex(
           /^[-./_:\p{L}\d]{1,253}$/u,
-          "Enter the site's domain as Plausible shows it, such as example.com.",
+          translateCurrent(
+            "Enter the site's domain as Plausible shows it, such as example.com.",
+          ),
         ),
       timeZone: z.string().min(1),
     })
     .refine(
       (value) =>
         value.location !== Location.SelfHosted || value.host.length > 0,
-      { path: ["host"], message: "Enter your Plausible address." },
+      {
+        path: ["host"],
+        message: translateCurrent("Enter your Plausible address."),
+      },
     );
 
 const PROBLEM_COPY: Record<AnalyticsSetupProblem, string> = {
-  [AnalyticsSetupProblem.HostRejected]:
-    "OpenSEO can't reach that address. Use your instance's public https address.",
-  [AnalyticsSetupProblem.SelfHostedUnavailable]:
-    "This OpenSEO install can connect Plausible Cloud only.",
+  get [AnalyticsSetupProblem.HostRejected]() {
+    return translateCurrent(
+      "OpenSEO can't reach that address. Use your instance's public https address.",
+    );
+  },
+  get [AnalyticsSetupProblem.SelfHostedUnavailable]() {
+    return translateCurrent(
+      "This OpenSEO install can connect Plausible Cloud only.",
+    );
+  },
   // Plausible answers the same way for a wrong key and a site it can't read.
-  [AnalyticsSetupProblem.KeyRejected]:
-    "Plausible rejected this key for that site. Check the domain matches the site in Plausible and the key is a Stats API key.",
-  [AnalyticsSetupProblem.PlanRequired]:
-    "This Plausible plan doesn't include the Stats API. On Plausible Cloud it's part of the Business plan.",
-  [AnalyticsSetupProblem.SiteNotFound]:
-    "Plausible has no site with that domain.",
-  [AnalyticsSetupProblem.Unreachable]:
-    "Couldn't reach Plausible. Check the address and try again.",
+  get [AnalyticsSetupProblem.KeyRejected]() {
+    return translateCurrent(
+      "Plausible rejected this key for that site. Check the domain matches the site in Plausible and the key is a Stats API key.",
+    );
+  },
+  get [AnalyticsSetupProblem.PlanRequired]() {
+    return translateCurrent(
+      "This Plausible plan doesn't include the Stats API. On Plausible Cloud it's part of the Business plan.",
+    );
+  },
+  get [AnalyticsSetupProblem.SiteNotFound]() {
+    return translateCurrent("Plausible has no site with that domain.");
+  },
+  get [AnalyticsSetupProblem.Unreachable]() {
+    return translateCurrent(
+      "Couldn't reach Plausible. Check the address and try again.",
+    );
+  },
 };
 
 export function PlausibleSetupForm({
@@ -75,6 +110,7 @@ export function PlausibleSetupForm({
   secondaryAction,
   onConnected,
 }: ApiKeySetupProps) {
+  const t = useT();
   const [formError, setFormError] = useState<string | null>(null);
   const defaultValues: {
     location: Location;
@@ -127,7 +163,10 @@ export function PlausibleSetupForm({
       <form.Form className="o-an-form">
         <form.AppField name="location">
           {(field) => (
-            <field.SelectField label="Plausible instance" items={LOCATIONS} />
+            <field.SelectField
+              label={t("Plausible instance")}
+              items={LOCATIONS}
+            />
           )}
         </form.AppField>
         <form.Subscribe selector={(state) => state.values.location}>
@@ -136,7 +175,7 @@ export function PlausibleSetupForm({
               <form.AppField name="host">
                 {(field) => (
                   <field.TextField
-                    label="Plausible address"
+                    label={t("Plausible address")}
                     placeholder="https://plausible.example.com"
                     inputMode="url"
                     autoComplete="off"
@@ -150,10 +189,12 @@ export function PlausibleSetupForm({
           <form.AppField name="apiKey">
             {(field) => (
               <field.TextField
-                label="Stats API key"
+                label={t("Stats API key")}
                 type="password"
                 autoComplete="off"
-                description="Create one in Plausible under Account settings, API keys."
+                description={t(
+                  "Create one in Plausible under Account settings, API keys.",
+                )}
               />
             )}
           </form.AppField>
@@ -161,10 +202,10 @@ export function PlausibleSetupForm({
         <form.AppField name="siteDomain">
           {(field) => (
             <field.TextField
-              label="Site domain"
+              label={t("Site domain")}
               placeholder="example.com"
               autoComplete="off"
-              description="As it appears in your Plausible site list."
+              description={t("As it appears in your Plausible site list.")}
             />
           )}
         </form.AppField>
@@ -172,7 +213,7 @@ export function PlausibleSetupForm({
           {(field) => (
             <Field>
               <FieldLabel htmlFor="plausible-time-zone">
-                Site time zone
+                {t("Site time zone")}
               </FieldLabel>
               <TimeZoneCombobox
                 id="plausible-time-zone"
@@ -189,7 +230,7 @@ export function PlausibleSetupForm({
         ) : null}
         <div className="o-an-form-actions">
           {secondaryAction}
-          <form.SubmitButton>Connect</form.SubmitButton>
+          <form.SubmitButton>{t("Connect")}</form.SubmitButton>
         </div>
       </form.Form>
     </form.AppForm>

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { lazy, Suspense, useId, useState, type ReactNode } from "react";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
@@ -90,6 +91,7 @@ export function KeywordList({
   max: number;
   maxLength: number;
 }) {
+  const t = useT();
   const id = useId();
   // The row "Add keyword" just created, so typing can start right away.
   const [addedRow, setAddedRow] = useState<number | null>(null);
@@ -107,7 +109,11 @@ export function KeywordList({
           <div key={index} className="o-field o-ls-kw-row">
             <input
               id={`${id}-${index}`}
-              aria-label={index === 0 ? undefined : `Keyword ${index + 1}`}
+              aria-label={
+                index === 0
+                  ? undefined
+                  : t("Keyword {arg0}", { arg0: index + 1 })
+              }
               placeholder={placeholder}
               maxLength={maxLength}
               autoFocus={index === addedRow}
@@ -140,7 +146,7 @@ export function KeywordList({
               <button
                 type="button"
                 className="o-ls-x"
-                aria-label={`Remove keyword ${index + 1}`}
+                aria-label={t("Remove keyword {arg0}", { arg0: index + 1 })}
                 onClick={() =>
                   setRows(value.filter((_, position) => position !== index))
                 }
@@ -161,7 +167,7 @@ export function KeywordList({
         }}
       >
         <PlusIcon aria-hidden />
-        Add keyword
+        {t("Add keyword")}
       </button>
     </FieldBlock>
   );
@@ -182,8 +188,9 @@ export function CityField({
   description?: ReactNode;
   error?: string;
 }) {
+  const t = useT();
   return (
-    <FieldBlock label="City" description={description} error={error}>
+    <FieldBlock label={t("City")} description={description} error={error}>
       <div
         className={cn(
           "o-field o-ls-city",
@@ -195,7 +202,7 @@ export function CityField({
           value={value}
           onChange={onChange}
           countryCode={countryCode}
-          label="City"
+          label={t("City")}
           trigger={<button type="button" className="o-ls-city-btn" />}
           renderClear={({ onClick, label }) => (
             <button
@@ -221,9 +228,10 @@ export function AreaPicker({
   value: LocalArea | null;
   onChange: (area: LocalArea) => void;
 }) {
+  const t = useT();
   const unit = useDistanceUnit();
   return (
-    <FieldBlock label="Area to check">
+    <FieldBlock label={t("Area to check")}>
       <RadioGroup
         className="o-ls-areas"
         value={value}
@@ -241,7 +249,7 @@ export function AreaPicker({
             <span className="o-ls-area-text">
               <b>{option.name}</b>
               <small>
-                {option.width} · {option.points} points
+                {option.width} · {option.points} {t("points")}
               </small>
             </span>
           </Radio.Root>
@@ -268,12 +276,13 @@ export function CenterField({
   note?: string;
   className?: string;
 }) {
+  const t = useT();
   return (
     <FieldBlock
-      label="Grid center"
+      label={t("Grid center")}
       hint={
         <>
-          Drag the pin, or click the map, to move the grid.
+          {t("Drag the pin, or click the map, to move the grid.")}
           {note ? <span className="o-ls-note-line">{note}</span> : null}
         </>
       }

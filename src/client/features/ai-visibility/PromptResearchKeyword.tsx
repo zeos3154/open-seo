@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { ResearchProgress } from "@/client/features/projects/WebsiteResearchProgress";
 import { useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -30,9 +31,15 @@ import { AiLoadFailed, aiVisibilityKey } from "./shared";
 export type ResearchColumns = { site: boolean; sources: boolean };
 
 const researchSteps = {
-  [PromptResearchStage.Researching]: "Researching prompts for your topic",
-  [PromptResearchStage.Collecting]: "Collecting AI answers",
-  [PromptResearchStage.Reviewing]: "Reviewing citations",
+  get [PromptResearchStage.Researching]() {
+    return translateCurrent("Researching prompts for your topic");
+  },
+  get [PromptResearchStage.Collecting]() {
+    return translateCurrent("Collecting AI answers");
+  },
+  get [PromptResearchStage.Reviewing]() {
+    return translateCurrent("Reviewing citations");
+  },
 };
 
 function tracksFor(columns: ResearchColumns) {
@@ -65,6 +72,7 @@ export function PromptResearchKeyword({
   head: ReactNode;
   band: ReactNode;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const boxRef = useRef<HTMLDivElement>(null);
   const width = useWidth(boxRef);
@@ -156,7 +164,7 @@ export function PromptResearchKeyword({
     body = (
       <div className="av-divider">
         <AiLoadFailed
-          title="This research didn't go through"
+          title={t("This research didn't go through")}
           error={research.error}
           retry={() => void research.refetch()}
           retrying={research.isFetching}
@@ -169,8 +177,11 @@ export function PromptResearchKeyword({
         <span className="o-ic">
           <ChatCenteredTextIcon aria-hidden />
         </span>
-        <h3>No prompts found for “{keyword}”</h3>
-        <p>Try describing the topic another way.</p>
+        <h3>
+          {t("No prompts found for “")}
+          {keyword}”
+        </h3>
+        <p>{t("Try describing the topic another way.")}</p>
       </div>
     );
   else
@@ -178,14 +189,16 @@ export function PromptResearchKeyword({
       <div
         className="o-tbl av-rtbl"
         role="table"
-        aria-label={`Prompts about ${keyword}`}
+        aria-label={t("Prompts about {arg0}", { arg0: keyword })}
         style={cssVars({ "--cols": tracks })}
       >
         <div className="o-thead" role="row">
           <span className="o-cell o-cb" role="columnheader">
             <Checkbox
               label={
-                all ? "Clear selection" : "Select all prompts you don't track"
+                all
+                  ? t("Clear selection")
+                  : t("Select all prompts you don't track")
               }
               checked={all}
               indeterminate={chosen.length > 0 && !all}
@@ -196,18 +209,22 @@ export function PromptResearchKeyword({
               }
             />
           </span>
-          <Th>Prompt</Th>
+          <Th>{t("Prompt")}</Th>
           <Th help="Whether ChatGPT's answer names your brand">
-            {columns.sources ? "Brand" : <span className="o-sr">Brand</span>}
+            {columns.sources ? (
+              t("Brand")
+            ) : (
+              <span className="o-sr">{t("Brand")}</span>
+            )}
           </Th>
           {columns.site ? (
             <Th help="Whether ChatGPT's answer cites a page on your site">
-              Site
+              {t("Site")}
             </Th>
           ) : null}
-          {columns.sources ? <Th>Sources</Th> : null}
+          {columns.sources ? <Th>{t("Sources")}</Th> : null}
           <span role="columnheader">
-            <span className="o-sr">Details</span>
+            <span className="o-sr">{t("Details")}</span>
           </span>
         </div>
         <div className="o-tbody" role="rowgroup">
@@ -249,7 +266,7 @@ export function PromptResearchKeyword({
                 onClick={track}
               >
                 <PlusIcon aria-hidden />
-                <span className="o-t">Track prompts</span>
+                <span className="o-t">{t("Track prompts")}</span>
               </button>
             </SelectionDock>
           ) : null
@@ -258,7 +275,8 @@ export function PromptResearchKeyword({
         <Panel className="o-results" labelledBy="av-research-title">
           <header className="o-res-head">
             <h2 className="o-panel-title" id="av-research-title">
-              Questions about “{keyword}”
+              {t("Questions about “")}
+              {keyword}”
               {prompts.length > 0 ? (
                 <span className="o-count">{prompts.length}</span>
               ) : null}
@@ -266,14 +284,14 @@ export function PromptResearchKeyword({
             {research.data && prompts.length ? (
               <span className="av-research-sum">
                 <span>
-                  <b>{named}</b> named
+                  <b>{named}</b> {t("named")}
                 </span>
                 <span>
-                  <b>{cited}</b> cited
+                  <b>{cited}</b> {t("cited")}
                 </span>
                 {trackedCount ? (
                   <span>
-                    <b>{trackedCount}</b> tracked
+                    <b>{trackedCount}</b> {t("tracked")}
                   </span>
                 ) : null}
               </span>
@@ -285,7 +303,10 @@ export function PromptResearchKeyword({
                   // Each prompt's source URLs share one cell, which the Sheets
                   // paste would turn into one broken link.
                   formats={["csv", "excel"]}
-                  label={`Export ${prompts.length} ${prompts.length === 1 ? "prompt" : "prompts"}`}
+                  label={t("Export {arg0} {arg1}", {
+                    arg0: prompts.length,
+                    arg1: prompts.length === 1 ? "prompt" : "prompts",
+                  })}
                   onExport={(format) =>
                     void exportRows({
                       format,
@@ -300,7 +321,7 @@ export function PromptResearchKeyword({
           </header>
           {research.isError && prompts.length > 0 && (
             <AiLoadFailed
-              title="Couldn’t refresh the remaining answers"
+              title={t("Couldn’t refresh the remaining answers")}
               error={research.error}
               retry={() => void research.refetch()}
               retrying={research.isFetching}
@@ -314,13 +335,14 @@ export function PromptResearchKeyword({
                 className="flex items-center gap-2 px-5 py-3 text-sm text-muted-foreground"
               >
                 <Spinner />
-                Collecting more prompts
+                {t("Collecting more prompts")}
               </p>
             )}
           {research.data?.partial && (
             <p className="px-5 py-3 text-sm text-muted-foreground">
-              Some prompts returned no cited answer. Showing the results
-              available.
+              {t(
+                "Some prompts returned no cited answer. Showing the results available.",
+              )}
             </p>
           )}
           <div ref={boxRef}>{body}</div>
@@ -360,7 +382,13 @@ export function PromptResearchKeyword({
 
 function promptsToTable(prompts: AiResearchedPrompt[]) {
   return {
-    headers: ["Prompt", "Brand named", "Site cited", "Tracked", "Sources"],
+    headers: [
+      "Prompt",
+      translateCurrent("Brand named"),
+      translateCurrent("Site cited"),
+      "Tracked",
+      "Sources",
+    ],
     rows: prompts.map((prompt) => [
       prompt.text,
       prompt.brandMentioned ? "Yes" : "No",

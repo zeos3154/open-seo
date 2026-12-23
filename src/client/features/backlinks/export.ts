@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import type { CsvValue } from "@/client/lib/csv";
 import type {
   BacklinksSearchState,
@@ -15,21 +16,21 @@ export function buildBacklinksTabExport(args: {
     return {
       headers: [
         "Domain",
-        "Source URL",
-        "Target URL",
+        translateCurrent("Source URL"),
+        translateCurrent("Target URL"),
         "Anchor",
         "Type",
-        "Dofollow",
-        "Rel Attributes",
-        "Domain Rank",
-        "Source Page Rank",
-        "Target Rank",
-        "Spam Score",
-        "First Seen",
-        "Last Seen",
+        translateCurrent("Dofollow"),
+        translateCurrent("Rel Attributes"),
+        translateCurrent("Domain Rank"),
+        translateCurrent("Source Page Rank"),
+        translateCurrent("Target Rank"),
+        translateCurrent("Spam Score"),
+        translateCurrent("First Seen"),
+        translateCurrent("Last Seen"),
         "Lost",
         "Broken",
-        "Links Count",
+        translateCurrent("Links Count"),
       ],
       rows: rows.backlinks.map((row) => [
         row.domainFrom,
@@ -56,13 +57,13 @@ export function buildBacklinksTabExport(args: {
     return {
       headers: [
         "Domain",
-        "Backlinks",
-        "Referring Pages",
+        translateCurrent("Backlinks"),
+        translateCurrent("Referring Pages"),
         "Rank",
-        "Spam Score",
-        "First Seen",
-        "Broken Backlinks",
-        "Broken Pages",
+        translateCurrent("Spam Score"),
+        translateCurrent("First Seen"),
+        translateCurrent("Broken Backlinks"),
+        translateCurrent("Broken Pages"),
       ],
       rows: rows.referringDomains.map((row) => [
         row.domain,
@@ -80,10 +81,10 @@ export function buildBacklinksTabExport(args: {
   return {
     headers: [
       "Page",
-      "Backlinks",
-      "Referring Domains",
+      translateCurrent("Backlinks"),
+      translateCurrent("Referring Domains"),
       "Rank",
-      "Broken Backlinks",
+      translateCurrent("Broken Backlinks"),
     ],
     rows: rows.topPages.map((row) => [
       row.page,

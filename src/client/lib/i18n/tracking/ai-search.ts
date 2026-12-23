@@ -193,4 +193,67 @@ export const aiSearchMessages: Record<string, string> = {
   "See what AI says about your market": "查看 AI 如何评价你的市场",
   "Each model's answer comes with the sources it cited.":
     "每个模型的回答都会附上引用来源。",
+
+  // Synced after upstream v0.1.37
+  "A brand name, like Ahrefs": "品牌名称，例如 Ahrefs",
+  Answered: "已回答",
+  "Answers by model": "按模型查看回答",
+  "Apply to your next ask": "应用到下一次提问",
+  Ask: "提问",
+  "Ask again": "再次提问",
+  Asking: "正在提问",
+  characters: "个字符",
+  "Clear brand": "清除品牌",
+  "Copy answer": "复制回答",
+  "Couldn't load your tracked prompts": "无法加载你追踪的提示词",
+  "Didn't answer": "未回答",
+  "Didn't search": "未搜索",
+  "Four models side by side": "四款模型并排对比",
+  "Highlight a brand": "高亮品牌",
+  "How it reasoned": "推理过程",
+  "Let models search the web": "允许模型搜索网页",
+  "Loading your tracked prompts": "正在加载你追踪的提示词",
+  match: "匹配",
+  "No country": "无国家/地区",
+  "No supported country matches.": "没有受支持的国家/地区匹配。",
+  Optional: "可选",
+  "Prompts you track": "你追踪的提示词",
+  "Search from a country": "从某个国家/地区搜索",
+  "Searched for": "搜索了",
+  Suggestions: "建议",
+  "The model returned an empty answer.": "模型返回了空回答。",
+  "The models couldn't be asked": "无法向这些模型提问",
+  "Turn on web search to choose a country.":
+    "开启网页搜索后即可选择国家/地区。",
+  "Waiting…": "等待中…",
+  yours: "你的",
+
+  // Synced after upstream v0.1.37
+  "Answers without the country": "不带国家/地区的回答",
+  "Choose at least one model.": "至少选择一个模型。",
+  "Couldn't copy to the clipboard": "无法复制到剪贴板",
+  "Enter a prompt to ask.": "输入提示词以提问。",
+  "Highlight a brand to see whether it shows up in the answer text or the cited sources.":
+    "高亮品牌，查看它是否出现在回答文本或被引用的来源中。",
+  "We couldn't get answers for this prompt.": "我们无法获取此提示词的答案。",
+
+  // Synced after upstream v0.1.37 (UI help and labels)
+  "All models": "所有型号",
+  "Ask a prompt the way your customers would, and see what each AI model answers and cites.":
+    "以客户的方式提出提示，然后查看每个人工智能模型的回答和引用内容。",
+  "Ask what your customers ask AI, like “which CRM suits a small agency?”":
+    "询问你的客户对 AI 提出的问题，例如“哪种 CRM 适合小型机构？”",
+  "Keep at least one model": "至少保留一个模型",
+  Model: "型号",
+  "No model": "无型号",
+  "None of the chosen models can use this country":
+    "所选型号均不能使用该国家/地区",
+  Searched: "已搜索",
+  "Try a prompt": "尝试一下提示",
+  "Web search": "网页搜索",
+  "What are the best tools to check backlinks?":
+    "检查反向链接的最佳工具是什么？",
+  "What would a customer ask AI?": "客户会问人工智能什么？",
+  "Which project management app is best for a small agency?":
+    "哪种项目管理应用程序最适合小型机构？",
 };

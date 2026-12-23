@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMemo } from "react";
 import { FilterActions, WordFilter, Spinner } from "@/client/components/optic";
 import { KeywordMetricFilters } from "@/client/components/KeywordMetricFilters";
@@ -27,6 +28,7 @@ export function SavedKeywordsFilterPanel({
   onChange: (patch: Partial<SavedKeywordsFilterValues>) => void;
   onApply: () => void;
 }) {
+  const t = useT();
   const money = useMoney();
   const shown = useMemo(() => {
     if (!rows) return null;
@@ -43,22 +45,26 @@ export function SavedKeywordsFilterPanel({
   return (
     <>
       <div className="o-pop-h">
-        <b>Filter saved keywords</b>
-        <span>Applies when you close</span>
+        <b>{t("Filter saved keywords")}</b>
+        <span>{t("Applies when you close")}</span>
       </div>
       <div className="o-filter-body">
         <div className="o-fgroup">
           <div className="o-fgroup-h">
-            <b>Words</b>
+            <b>{t("Words")}</b>
             <span className="o-hint o-tnum">
-              {words === 0 ? "Any" : words === 1 ? "1 word" : `${words} words`}
+              {words === 0
+                ? t("Any")
+                : words === 1
+                  ? t("1 word")
+                  : t("{arg0} words", { arg0: words })}
             </span>
             {words > 0 ? (
               <button
                 type="button"
                 onClick={() => onChange({ include: "", exclude: "" })}
               >
-                Clear
+                {t("Clear")}
               </button>
             ) : null}
           </div>
@@ -82,11 +88,11 @@ export function SavedKeywordsFilterPanel({
         onApply={onApply}
         shown={shown}
         total={loaded.length}
-        noun="keywords"
+        noun={t("keywords")}
         pendingLabel={
           <>
             <Spinner size="xs" />
-            Counting keywords
+            {t("Counting keywords")}
           </>
         }
       />

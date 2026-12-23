@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useLozenge } from "@/client/components/optic";
 
@@ -15,9 +16,15 @@ export type OutlineItem = {
 };
 
 const FIELD_STATE_LABEL = {
-  filled: "Filled in",
-  empty: "Empty",
-  unsaved: "Unsaved changes",
+  get filled() {
+    return translateCurrent("Filled in");
+  },
+  get empty() {
+    return translateCurrent("Empty");
+  },
+  get unsaved() {
+    return translateCurrent("Unsaved changes");
+  },
 };
 
 function scrollTo(anchor: string) {
@@ -33,6 +40,7 @@ function scrollTo(anchor: string) {
  * edits. A long form stays navigable without scrolling past everything.
  */
 export function Outline({ items }: { items: OutlineItem[] }) {
+  const t = useT();
   const navRef = useRef<HTMLElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const lozengeRef = useRef<HTMLSpanElement>(null);
@@ -66,7 +74,7 @@ export function Outline({ items }: { items: OutlineItem[] }) {
   }, [anchors]);
 
   return (
-    <nav ref={navRef} className="o-cx-rail" aria-label="On this page">
+    <nav ref={navRef} className="o-cx-rail" aria-label={t("On this page")}>
       <div ref={boxRef} className="o-cx-rail-box">
         <span ref={lozengeRef} className="o-lz o-thick o-cast" aria-hidden />
         <ul className="o-cx-rail-list">

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { formatNextCheck } from "../scheduleTime";
 import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
@@ -66,6 +67,7 @@ export function TrackerGrid({
   /** Ghost rows in the table's own columns, so nothing moves when it fills. */
   loading?: boolean;
 }) {
+  const t = useT();
   // The language only tells apart trackers that differ by language alone;
   // otherwise it's noise.
   const showLanguage = (summary: ConfigSummary) =>
@@ -80,7 +82,7 @@ export function TrackerGrid({
   const columns: GridColumn<ConfigSummary>[] = [
     {
       id: "domain",
-      header: "Domain",
+      header: t("Domain"),
       width: "minmax(140px, 1.4fr)",
       ghost: (index) => (
         <span className="rt-domain">
@@ -113,7 +115,7 @@ export function TrackerGrid({
     },
     {
       id: "market",
-      header: "Location",
+      header: t("Location"),
       width: "minmax(150px, 1fr)",
       hideBelow: 620,
       ghost: () => <span className="o-ghost" style={{ width: 96 }} />,
@@ -126,7 +128,7 @@ export function TrackerGrid({
     },
     {
       id: "devices",
-      header: "Devices",
+      header: t("Devices"),
       width: "136px",
       hideBelow: 980,
       ghost: () => <span className="o-ghost" style={{ width: 72 }} />,
@@ -136,19 +138,19 @@ export function TrackerGrid({
     },
     {
       id: "keywords",
-      header: "Keywords",
+      header: t("Keywords"),
       width: "92px",
       align: "end",
       cell: (summary) =>
         summary.keywordCount > 0 ? (
           fmtInt(summary.keywordCount)
         ) : (
-          <span className="o-nil">None yet</span>
+          <span className="o-nil">{t("None yet")}</span>
         ),
     },
     {
       id: "schedule",
-      header: "Schedule",
+      header: t("Schedule"),
       width: "minmax(150px, 0.9fr)",
       hideBelow: 820,
       ghost: () => <span className="o-ghost" style={{ width: 88 }} />,
@@ -158,10 +160,12 @@ export function TrackerGrid({
           {summary.scheduleInterval !== "manual" && summary.nextCheckAt ? (
             <span
               className="rt-dim"
-              title={`Next check ${formatNextCheck(summary.nextCheckAt)}`}
+              title={t("Next check {arg0}", {
+                arg0: formatNextCheck(summary.nextCheckAt),
+              })}
             >
               {" "}
-              · next {shortDate(summary.nextCheckAt)}
+              {t("· next")} {shortDate(summary.nextCheckAt)}
             </span>
           ) : null}
         </span>
@@ -169,7 +173,7 @@ export function TrackerGrid({
     },
     {
       id: "last",
-      header: "Last checked",
+      header: t("Last checked"),
       width: "132px",
       hideBelow: 720,
       ghost: () => <span className="o-ghost" style={{ width: 72 }} />,
@@ -179,7 +183,7 @@ export function TrackerGrid({
 
   return (
     <DataGrid
-      label="Tracked domains"
+      label={t("Tracked domains")}
       columns={columns}
       rows={rows}
       getRowId={(summary) => summary.id}
@@ -191,8 +195,8 @@ export function TrackerGrid({
           <button
             type="button"
             className="o-btn o-btn-quiet o-sm o-icon-btn rt-archive"
-            aria-label={`Archive ${summary.domain}`}
-            title="Archive domain"
+            aria-label={t("Archive {arg0}", { arg0: summary.domain })}
+            title={t("Archive domain")}
             tabIndex={-1}
             onClick={() => onArchive(summary)}
           >
@@ -206,6 +210,7 @@ export function TrackerGrid({
 }
 
 function LastCheck({ summary }: { summary: ConfigSummary }) {
+  const t = useT();
   if (summary.lastSkipReason) {
     return (
       <span
@@ -213,12 +218,14 @@ function LastCheck({ summary }: { summary: ConfigSummary }) {
         data-tone="warn"
         title={
           summary.lastSkipReason === "plan_required"
-            ? "The last scheduled check was skipped: scheduled checks need a paid plan"
-            : "The last scheduled check was skipped: not enough credits"
+            ? t(
+                "The last scheduled check was skipped: scheduled checks need a paid plan",
+              )
+            : t("The last scheduled check was skipped: not enough credits")
         }
       >
         <WarningIcon aria-hidden />
-        Skipped
+        {t("Skipped")}
       </span>
     );
   }
@@ -229,15 +236,18 @@ function LastCheck({ summary }: { summary: ConfigSummary }) {
     return (
       <span
         className="rt-status"
-        title={`Due ${formatNextCheck(summary.nextCheckAt)}. ${QUEUED_CHECK_COPY}`}
+        title={t("Due {arg0}. {arg1}", {
+          arg0: formatNextCheck(summary.nextCheckAt),
+          arg1: QUEUED_CHECK_COPY,
+        })}
       >
         <ClockIcon aria-hidden />
-        Queued
+        {t("Queued")}
       </span>
     );
   }
   if (!summary.lastRunCompletedAt) {
-    return <span className="o-nil">Not yet</span>;
+    return <span className="o-nil">{t("Not yet")}</span>;
   }
   return (
     <span className="rt-status">
@@ -245,8 +255,8 @@ function LastCheck({ summary }: { summary: ConfigSummary }) {
       {summary.lastRunIncomplete ? (
         <span
           className="rt-incomplete"
-          title="Some results from the last check are missing"
-          aria-label="Last check incomplete"
+          title={t("Some results from the last check are missing")}
+          aria-label={t("Last check incomplete")}
         >
           <InfoIcon aria-hidden />
         </span>
@@ -270,6 +280,7 @@ export function ListFilters({
   onChange: (filters: DomainListFilters) => void;
   onClear: () => void;
 }) {
+  const t = useT();
   const options = useMemo(() => {
     const next = getDomainListFilterOptions(all);
     // A shared link can filter on a value no tracked domain has. Show it so
@@ -287,11 +298,11 @@ export function ListFilters({
     return next;
   }, [all, search]);
   const deviceItems = [
-    { value: "all", label: "All devices" },
+    { value: "all", label: t("All devices") },
     ...options.devices,
   ];
   const locationItems = [
-    { value: "all", label: "All countries" },
+    { value: "all", label: t("All countries") },
     ...options.locations,
   ];
 
@@ -301,8 +312,8 @@ export function ListFilters({
         <MagnifyingGlassIcon aria-hidden />
         <input
           value={filters.query}
-          placeholder="Find a domain or city"
-          aria-label="Find a domain or city"
+          placeholder={t("Find a domain or city")}
+          aria-label={t("Find a domain or city")}
           onChange={(event) =>
             onChange({ ...filters, query: event.target.value })
           }
@@ -311,7 +322,7 @@ export function ListFilters({
           <button
             type="button"
             className="rt-field-clear"
-            aria-label="Clear search"
+            aria-label={t("Clear search")}
             onClick={() => onChange({ ...filters, query: "" })}
           >
             <XIcon aria-hidden />
@@ -332,7 +343,7 @@ export function ListFilters({
           }
         }}
       >
-        <SelectTrigger size="sm" aria-label="Device" className="rt-select">
+        <SelectTrigger size="sm" aria-label={t("Device")} className="rt-select">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -350,7 +361,11 @@ export function ListFilters({
           if (value) onChange({ ...filters, locationCode: value });
         }}
       >
-        <SelectTrigger size="sm" aria-label="Country" className="rt-select">
+        <SelectTrigger
+          size="sm"
+          aria-label={t("Country")}
+          className="rt-select"
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -367,7 +382,7 @@ export function ListFilters({
           className="o-btn o-btn-quiet o-sm"
           onClick={onClear}
         >
-          Clear
+          {t("Clear")}
         </button>
       ) : null}
     </div>

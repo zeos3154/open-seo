@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMemo, useState } from "react";
 import { PlusIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import {
@@ -45,6 +46,7 @@ export function SavedKeywordsBulkTagsModal({
   onClose: () => void;
   onApply: (input: { addTags?: string[]; removeTagIds?: string[] }) => void;
 }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [changes, setChanges] = useState<Map<string, Change>>(new Map());
   const [newNames, setNewNames] = useState<string[]>([]);
@@ -95,7 +97,7 @@ export function SavedKeywordsBulkTagsModal({
         ? `Adds ${plural(addCount, "tag")}`
         : removes > 0
           ? `Removes ${plural(removes, "tag")}`
-          : "No changes yet";
+          : t("No changes yet");
 
   const apply = () => {
     const addTags = [
@@ -126,7 +128,7 @@ export function SavedKeywordsBulkTagsModal({
       >
         <div className="o-sk-dialog-head">
           <DialogTitle className="o-sk-dialog-title">
-            Tag {plural(selectedCount, "keyword")}
+            {t("Tag")} {plural(selectedCount, "keyword")}
           </DialogTitle>
         </div>
         <div className="o-sk-dialog-search">
@@ -135,8 +137,8 @@ export function SavedKeywordsBulkTagsModal({
             <input
               autoFocus
               value={query}
-              placeholder="Find or create a tag"
-              aria-label="Find or create a tag"
+              placeholder={t("Find or create a tag")}
+              aria-label={t("Find or create a tag")}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key !== "Enter") return;
@@ -147,7 +149,7 @@ export function SavedKeywordsBulkTagsModal({
             />
           </span>
         </div>
-        <ul className="o-sk-list o-sk-pick-list" aria-label="Tags">
+        <ul className="o-sk-list o-sk-pick-list" aria-label={t("Tags")}>
           {canCreate ? (
             <li>
               <button
@@ -157,9 +159,9 @@ export function SavedKeywordsBulkTagsModal({
               >
                 <PlusIcon aria-hidden />
                 <span className="o-sk-list-name">
-                  Create <b>“{trimmed}”</b>
+                  {t("Create")} <b>“{trimmed}”</b>
                 </span>
-                <span className="o-kbd">Enter</span>
+                <span className="o-kbd">{t("Enter")}</span>
               </button>
             </li>
           ) : null}
@@ -180,7 +182,7 @@ export function SavedKeywordsBulkTagsModal({
                 />
                 <i className="o-sk-dot" data-tag="new" aria-hidden />
                 <span className="o-sk-list-name">{name}</span>
-                <span className="o-sk-list-n o-sk-adds">New</span>
+                <span className="o-sk-list-n o-sk-adds">{t("New")}</span>
               </div>
             </li>
           ))}
@@ -196,7 +198,7 @@ export function SavedKeywordsBulkTagsModal({
                   className="o-sk-list-row"
                   title={
                     cover === "some"
-                      ? `On some of the selected keywords`
+                      ? t("On some of the selected keywords")
                       : undefined
                   }
                   onClick={() => toggle(tag.id)}
@@ -210,9 +212,11 @@ export function SavedKeywordsBulkTagsModal({
                   <TagDot tag={tag} />
                   <span className="o-sk-list-name">{tag.name}</span>
                   {change === "add" ? (
-                    <span className="o-sk-list-n o-sk-adds">Add</span>
+                    <span className="o-sk-list-n o-sk-adds">{t("Add")}</span>
                   ) : change === "remove" ? (
-                    <span className="o-sk-list-n o-sk-removes">Remove</span>
+                    <span className="o-sk-list-n o-sk-removes">
+                      {t("Remove")}
+                    </span>
                   ) : (
                     <span className="o-sk-list-n">
                       {fmtInt(tag.keywordCount)}
@@ -225,8 +229,8 @@ export function SavedKeywordsBulkTagsModal({
           {visible.length === 0 && !canCreate && newNames.length === 0 ? (
             <li className="o-sk-list-empty">
               {availableTags.length === 0
-                ? "No tags yet. Type a name to create one."
-                : "No tags match. Clear the search to see them all."}
+                ? t("No tags yet. Type a name to create one.")
+                : t("No tags match. Clear the search to see them all.")}
             </li>
           ) : null}
         </ul>
@@ -235,7 +239,7 @@ export function SavedKeywordsBulkTagsModal({
             {summary}
           </span>
           <button type="button" className="o-btn o-btn-quiet" onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="button"
@@ -244,7 +248,7 @@ export function SavedKeywordsBulkTagsModal({
             onClick={apply}
           >
             {isPending ? <Spinner size="xs" /> : null}
-            Apply
+            {t("Apply")}
           </button>
         </div>
       </DialogContent>

@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useMemo, useState } from "react";
 import {
   FilterActions,
@@ -61,9 +62,9 @@ function groupSummary(
 ): [string, string] {
   switch (group) {
     case "include":
-      return ["Includes", v.include];
+      return [translateCurrent("Includes"), v.include];
     case "exclude":
-      return ["Excludes", v.exclude];
+      return [translateCurrent("Excludes"), v.exclude];
     case "desktop":
       return ["Desktop", positionText(v.minDesktopPos, v.maxDesktopPos)];
     case "mobile":
@@ -71,7 +72,10 @@ function groupSummary(
     case "volume":
       return ["Volume", rangeText(v.minVolume, v.maxVolume, fmtCompact)];
     case "kd":
-      return ["Difficulty", rangeText(v.minKd, v.maxKd, String)];
+      return [
+        translateCurrent("Difficulty"),
+        rangeText(v.minKd, v.maxKd, String),
+      ];
     case "cpc":
       return [
         "CPC",
@@ -185,6 +189,7 @@ function FilterPanel({
   onChange: (patch: Partial<Filters>) => void;
   onApply: () => void;
 }) {
+  const t = useT();
   const money = useMoney();
   // How many keywords the draft would show, before it's applied.
   const shown = useMemo(
@@ -196,21 +201,24 @@ function FilterPanel({
   return (
     <>
       <div className="o-pop-h">
-        <b>Filter keywords</b>
-        <span>Applies when you close</span>
+        <b>{t("Filter keywords")}</b>
+        <span>{t("Applies when you close")}</span>
       </div>
       <div className="o-filter-body">
         <div className="o-fgroup">
           <WordFilter
             values={values}
             onChange={onChange}
-            placeholders={{ include: "audit, checker", exclude: "free, jobs" }}
+            placeholders={{
+              include: t("audit, checker"),
+              exclude: t("free, jobs"),
+            }}
           />
         </div>
 
         {devices.includes("desktop") ? (
           <PositionFilter
-            title={devices.length > 1 ? "Desktop position" : "Position"}
+            title={devices.length > 1 ? t("Desktop position") : t("Position")}
             positions={rows.map((row) => row.desktop.position)}
             checked={rows.filter((row) => row.desktop.checkedAt).length}
             depth={depth}
@@ -223,7 +231,7 @@ function FilterPanel({
         ) : null}
         {devices.includes("mobile") ? (
           <PositionFilter
-            title={devices.length > 1 ? "Mobile position" : "Position"}
+            title={devices.length > 1 ? t("Mobile position") : t("Position")}
             positions={rows.map((row) => row.mobile.position)}
             checked={rows.filter((row) => row.mobile.checkedAt).length}
             depth={depth}
@@ -254,7 +262,7 @@ function FilterPanel({
         onApply={onApply}
         shown={shown}
         total={rows.length}
-        noun="keywords"
+        noun={t("keywords")}
       />
     </>
   );

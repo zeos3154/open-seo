@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useRef } from "react";
 import { divIcon, type LatLng, type Marker as LeafletMarker } from "leaflet";
 import { MapContainer, Marker, useMapEvents } from "react-leaflet";
@@ -48,6 +49,7 @@ export default function LocalCenterMap({
   spacingKm: number;
   onCenterChange: (center: LocalCenter) => void;
 }) {
+  const t = useT();
   const marker = useRef<LeafletMarker>(null);
   const points = buildLocalGrid(center, gridSize, spacingKm);
   return (
@@ -75,7 +77,7 @@ export default function LocalCenterMap({
         position={[center.latitude, center.longitude]}
         icon={centerIcon}
         draggable
-        title="Grid center: drag to move"
+        title={t("Grid center: drag to move")}
         zIndexOffset={1000}
         eventHandlers={{
           dragend: () => {

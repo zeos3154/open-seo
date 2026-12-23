@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Menu } from "@base-ui/react/menu";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import {
@@ -20,6 +21,7 @@ export function EngineFilter({
   onChange: (value: AiEngine[]) => void;
   label: string;
 }) {
+  const t = useT();
   const all = value.length === engines.length;
   return (
     <DropdownMenu>
@@ -39,14 +41,14 @@ export function EngineFilter({
                 <EngineMark key={engine} engine={engine} />
               ))}
             </span>
-            All AI models
+            {t("All AI models")}
           </>
         ) : value.length === 1 && value[0] ? (
           <EngineName engine={value[0]} />
         ) : value.length ? (
-          `${value.length} AI models`
+          t("{arg0} AI models", { arg0: value.length })
         ) : (
-          "No AI models"
+          t("No AI models")
         )}
         <CaretDownIcon aria-hidden />
       </DropdownMenuTrigger>

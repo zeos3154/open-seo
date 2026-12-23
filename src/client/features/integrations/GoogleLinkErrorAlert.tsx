@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import * as React from "react";
 import { WarningIcon, XIcon } from "@phosphor-icons/react";
 import { Btn } from "@/client/components/optic";
@@ -10,8 +11,12 @@ import {
 import type { GoogleLinkProvider } from "@/shared/google-link";
 
 const PROVIDER_LABELS: Record<GoogleLinkProvider, string> = {
-  gsc: "Search Console",
-  ga4: "Google Analytics",
+  get gsc() {
+    return translateCurrent("Search Console");
+  },
+  get ga4() {
+    return translateCurrent("Google Analytics");
+  },
 };
 
 /**
@@ -27,6 +32,7 @@ export function GoogleLinkErrorAlert({
 }: {
   provider: GoogleLinkProvider;
 }) {
+  const t = useT();
   const [error] = React.useState(() => getGoogleLinkError(provider));
   const [dismissed, setDismissed] = React.useState(false);
 
@@ -50,7 +56,7 @@ export function GoogleLinkErrorAlert({
         variant="quiet"
         size="sm"
         className="o-icon-btn -my-1 flex-none"
-        aria-label="Dismiss"
+        aria-label={t("Dismiss")}
         onClick={() => {
           setDismissed(true);
           clearGoogleLinkError();

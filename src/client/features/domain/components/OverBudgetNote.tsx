@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { WarningIcon } from "@phosphor-icons/react";
 
 /**
@@ -11,12 +12,14 @@ export function OverBudgetNote({
   conditions: number;
   maxConditions: number;
 }) {
+  const t = useT();
   return (
     <p className="o-notice o-dom-budget-note" role="status">
       <WarningIcon aria-hidden />
       <span>
-        Your saved filters need {conditions} conditions and this scope allows{" "}
-        {maxConditions}, so they aren't applied. Open Filters to trim them.
+        {t("Your saved filters need")} {conditions}{" "}
+        {t("conditions and this scope allows")} {maxConditions}
+        {t(", so they aren't applied. Open Filters to trim them.")}
       </span>
     </p>
   );

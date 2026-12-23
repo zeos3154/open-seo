@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useCallback, useMemo, type ReactNode } from "react";
 import {
   TreeStructureIcon,
@@ -75,6 +76,7 @@ export function PagesTab({
   onPageChange,
   onPageSizeChange,
 }: Props) {
+  const t = useT();
   // Scope filters consume part of DataForSEO's fixed filter budget.
   const maxConditions =
     MAX_DATAFORSEO_FILTER_CONDITIONS - RESEARCH_SCOPE_FILTER_SLOTS.pages[scope];
@@ -154,8 +156,8 @@ export function PagesTab({
     body = (
       <FailedMessage
         error={query.error}
-        title="Couldn't load pages"
-        fallback="Failed to load pages."
+        title={t("Couldn't load pages")}
+        fallback={t("Failed to load pages.")}
         onRetry={() => void query.refetch()}
         retrying={query.isFetching}
       />
@@ -168,13 +170,13 @@ export function PagesTab({
         </span>
         <h3>
           {filtered
-            ? "No pages match these filters"
-            : "No pages with organic traffic found"}
+            ? t("No pages match these filters")
+            : t("No pages with organic traffic found")}
         </h3>
         <p>
           {filtered
-            ? "Try a wider range, or fewer words to include."
-            : "Try a broader scope or another country."}
+            ? t("Try a wider range, or fewer words to include.")
+            : t("Try a broader scope or another country.")}
         </p>
         {filtered ? (
           <div className="o-actions">
@@ -183,7 +185,7 @@ export function PagesTab({
               className="o-btn o-btn-secondary o-sm"
               onClick={resetFilters}
             >
-              Clear filters
+              {t("Clear filters")}
             </button>
           </div>
         ) : null}
@@ -196,15 +198,16 @@ export function PagesTab({
           <FailedMessage
             inline
             error={query.error}
-            title="Couldn't load pages"
-            fallback="Failed to load pages."
+            title={t("Couldn't load pages")}
+            fallback={t("Failed to load pages.")}
             onRetry={() => void query.refetch()}
             retrying={query.isFetching}
           />
         ) : null}
         {query.isPending ? (
           <p role="status" className="o-sr">
-            Loading {target}’s top pages
+            {t("Loading")} {target}
+            {t("’s top pages")}
           </p>
         ) : null}
         <div
@@ -226,8 +229,10 @@ export function PagesTab({
                     <button
                       type="button"
                       className="o-btn o-btn-quiet o-sm o-icon-btn"
-                      aria-label={`Keywords for ${row.relativePath ?? row.page}`}
-                      title="Look up this page's keywords"
+                      aria-label={t("Keywords for {arg0}", {
+                        arg0: row.relativePath ?? row.page,
+                      })}
+                      title={t("Look up this page's keywords")}
                       tabIndex={-1}
                       onClick={() => onLookUpPage(row.page)}
                     >
@@ -256,7 +261,7 @@ export function PagesTab({
   return (
     <section
       className="o-panel o-results o-thick o-cast"
-      aria-label="Top pages"
+      aria-label={t("Top pages")}
       aria-busy={query.isFetching || undefined}
     >
       <header className="o-res-head">
@@ -273,10 +278,13 @@ export function PagesTab({
           onClear={resetFilters}
         />
         <span className="o-grow" />
-        {refetching ? <Spinner size="xs" label="Loading pages" /> : null}
+        {refetching ? <Spinner size="xs" label={t("Loading pages")} /> : null}
         <ExportMenu
           disabled={rows.length === 0}
-          label={`Export ${fmtInt(rows.length)} ${rows.length === 1 ? "page" : "pages"} on this page`}
+          label={t("Export {arg0} {arg1} on this page", {
+            arg0: fmtInt(rows.length),
+            arg1: rows.length === 1 ? "page" : "pages",
+          })}
           onExport={exportAll}
           onCopy={() => exportAll("copy-json")}
           copyLabel="Copy as JSON"

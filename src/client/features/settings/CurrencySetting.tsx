@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Seg } from "@/client/components/optic";
@@ -7,12 +8,28 @@ import { currencyQueryOptions } from "./currencyQueries";
 import { Row } from "./optic/layout";
 
 const CURRENCY_OPTIONS = [
-  { value: Currency.Usd, label: "USD" },
-  { value: Currency.Eur, label: "EUR" },
-  { value: Currency.Gbp, label: "GBP" },
+  {
+    value: Currency.Usd,
+    get label() {
+      return translateCurrent("USD");
+    },
+  },
+  {
+    value: Currency.Eur,
+    get label() {
+      return translateCurrent("EUR");
+    },
+  },
+  {
+    value: Currency.Gbp,
+    get label() {
+      return translateCurrent("GBP");
+    },
+  },
 ];
 
 export function CurrencySetting() {
+  const t = useT();
   const queryClient = useQueryClient();
   const query = useQuery(currencyQueryOptions());
   const save = useMutation({
@@ -22,16 +39,18 @@ export function CurrencySetting() {
       await queryClient.invalidateQueries({
         queryKey: currencyQueryOptions().queryKey,
       });
-      toast.success(`CPC now shows in ${CURRENCY_NAMES[currency]}`);
+      toast.success(
+        t("CPC now shows in {arg0}", { arg0: CURRENCY_NAMES[currency] }),
+      );
     },
-    onError: () => toast.error("We couldn't save your currency."),
+    onError: () => toast.error(t("We couldn't save your currency.")),
   });
 
   return (
-    <Row label="Currency">
+    <Row label={t("Currency")}>
       {query.data ? (
         <Seg
-          label="Currency"
+          label={t("Currency")}
           options={CURRENCY_OPTIONS.map((option) => ({
             ...option,
             disabled: save.isPending,

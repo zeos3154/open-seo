@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useId, useState, type ComponentType, type ReactNode } from "react";
 import {
   useMutation,
@@ -79,6 +80,7 @@ export function ApiKeyConnectionCard({
   /** A button beside the setup form's own, such as going back to the provider choice. */
   secondaryAction?: ReactNode;
 }) {
+  const t = useT();
   const { name, siteNoun } = ANALYTICS_PROVIDER_LABELS[provider];
   const queryClient = useQueryClient();
   const options = connectionOptions(projectId);
@@ -100,7 +102,7 @@ export function ApiKeyConnectionCard({
     meta: { errorToast: false },
     mutationFn: () => disconnect(projectId),
     onSuccess: () => {
-      toast.success(`${name} disconnected from this project`);
+      toast.success(t("{arg0} disconnected from this project", { arg0: name }));
       setConfirmingDisconnect(false);
       afterChange();
     },
@@ -115,7 +117,7 @@ export function ApiKeyConnectionCard({
       {connectionQuery.isPending ? (
         <div
           role="status"
-          aria-label="Loading connection"
+          aria-label={t("Loading connection")}
           className="o-ws-gcard-wait"
         >
           <span className="o-ghost" style={{ width: "62%" }} />
@@ -126,7 +128,7 @@ export function ApiKeyConnectionCard({
           <span className="o-ws-note-text">
             {getStandardErrorMessage(
               connectionQuery.error,
-              "Couldn't check this project's connection.",
+              t("Couldn't check this project's connection."),
             )}
           </span>
           <span className="o-ws-note-action">
@@ -137,30 +139,37 @@ export function ApiKeyConnectionCard({
               pending={connectionQuery.isFetching}
               onClick={() => void connectionQuery.refetch()}
             >
-              Retry
+              {t("Retry")}
             </Btn>
           </span>
         </div>
       ) : !connection?.ready ? (
         connection?.keyOnGateway ? (
           <SetupWarning
-            title={`${name} isn't set up on your Every App gateway.`}
+            title={t("{arg0} isn't set up on your Every App gateway.", {
+              arg0: name,
+            })}
           >
-            An owner or admin adds a {name} API key with{" "}
-            <code>pnpm everyapp secret set {gatewaySettings.join(" ")}</code>.
+            {t("An owner or admin adds a")} {name} {t("API key with")}{" "}
+            <code>
+              {t("pnpm everyapp secret set")} {gatewaySettings.join(" ")}
+            </code>
+            .
           </SetupWarning>
         ) : (
-          <SetupWarning title="BETTER_AUTH_SECRET not set.">
+          <SetupWarning title={t("BETTER_AUTH_SECRET not set.")}>
             Set BETTER_AUTH_SECRET to a random string of at least 32 characters
-            on this OpenSEO deployment. It encrypts saved {name} API keys.
+            on this OpenSEO deployment. It encrypts saved {name}{" "}
+            {t("API keys.")}
           </SetupWarning>
         )
       ) : !canManage ? (
         <>
           {connected ? <ConnectedSummary connection={connection} /> : null}
           <p className="o-ws-gcard-hint">
-            Ask an organization owner or admin to{" "}
-            {connected ? "change" : "connect"} {name} for this project.
+            {t("Ask an organization owner or admin to")}{" "}
+            {connected ? t("change") : "connect"} {name}{" "}
+            {t("for this project.")}
           </p>
         </>
       ) : showSetup ? (
@@ -168,7 +177,7 @@ export function ApiKeyConnectionCard({
           projectId={projectId}
           keyOnGateway={connection.keyOnGateway}
           onConnected={() => {
-            toast.success(`${name} connected`);
+            toast.success(t("{arg0} connected", { arg0: name }));
             afterChange();
             onDone?.();
           }}
@@ -181,7 +190,7 @@ export function ApiKeyConnectionCard({
                   onDone?.();
                 }}
               >
-                Cancel
+                {t("Cancel")}
               </Btn>
             ) : (
               secondaryAction
@@ -201,12 +210,12 @@ export function ApiKeyConnectionCard({
                 setConfirmingDisconnect(true);
               }}
             >
-              Disconnect {siteNoun}
+              {t("Disconnect")} {siteNoun}
             </Btn>
             <Btn size="sm" onClick={() => setEditing(true)}>
               {connection.keyOnGateway
-                ? `Change ${siteNoun}`
-                : `Change ${siteNoun} or key`}
+                ? t("Change {arg0}", { arg0: siteNoun })
+                : t("Change {arg0} or key", { arg0: siteNoun })}
             </Btn>
           </div>
         </>
@@ -220,8 +229,8 @@ export function ApiKeyConnectionCard({
   );
   const confirm = confirmingDisconnect ? (
     <ConfirmAction
-      title={`Disconnect ${name}?`}
-      confirmLabel="Disconnect"
+      title={t("Disconnect {arg0}?", { arg0: name })}
+      confirmLabel={t("Disconnect")}
       pending={disconnectMutation.isPending}
       onClose={() => setConfirmingDisconnect(false)}
       onConfirm={() => disconnectMutation.mutate()}
@@ -233,7 +242,7 @@ export function ApiKeyConnectionCard({
         ) : null
       }
     >
-      OpenSEO stops reading {name} for this project.
+      OpenSEO stops reading {name} {t("for this project.")}
     </ConfirmAction>
   ) : null;
 
@@ -253,7 +262,7 @@ export function ApiKeyConnectionCard({
         </h2>
         {connectionQuery.isSuccess && connected ? (
           <span className="o-ws-status" data-tone="ok">
-            Connected
+            {t("Connected")}
           </span>
         ) : null}
       </header>
@@ -264,13 +273,16 @@ export function ApiKeyConnectionCard({
 }
 
 function ConnectedSummary({ connection }: { connection: ApiKeyConnection }) {
+  const t = useT();
   return (
     <div className="o-ws-gcard-prop">
       <p className="o-ws-gcard-prop-name">{connection.siteName}</p>
       <p className="o-ws-gcard-prop-meta">
         <span>{connection.host}</span>
         {connection.apiKeyHint ? (
-          <span>Key ending {connection.apiKeyHint}</span>
+          <span>
+            {t("Key ending")} {connection.apiKeyHint}
+          </span>
         ) : null}
       </p>
     </div>

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
@@ -63,6 +64,7 @@ export const Route = createFileRoute("/_app/billing_/fix-payment")({
 });
 
 function FixPaymentPage() {
+  const t = useT();
   const { returned } = Route.useSearch();
   const [isOpeningPortal, setIsOpeningPortal] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -137,7 +139,7 @@ function FixPaymentPage() {
       setError(
         getStandardErrorMessage(
           err,
-          "We couldn't open the billing portal. Please try again.",
+          t("We couldn't open the billing portal. Please try again."),
         ),
       );
       setIsOpeningPortal(false);

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { lazy, Suspense } from "react";
 import { ClientOnly } from "@tanstack/react-router";
 import { LocalPointStatus, type LocalGridPoint } from "@/shared/local-seo";
@@ -14,6 +15,7 @@ export type LocalGridDisplayPoint = LocalGridPoint & {
 /** The pins' key, for the map's header row. Pending and failed pins are
  *  named only while the map shows one. */
 export function RankLegend({ points }: { points: LocalGridDisplayPoint[] }) {
+  const t = useT();
   const pending = points.some(
     (point) => point.status === LocalPointStatus.Pending,
   );
@@ -21,7 +23,7 @@ export function RankLegend({ points }: { points: LocalGridDisplayPoint[] }) {
     (point) => point.status === LocalPointStatus.Failed,
   );
   return (
-    <ul className="o-ls-legend" aria-label="Pin colours">
+    <ul className="o-ls-legend" aria-label={t("Pin colours")}>
       {RANK_BANDS.map(({ band, label }) => (
         <li key={band}>
           <i className="o-ls-swatch" data-band={band} aria-hidden />
@@ -31,13 +33,13 @@ export function RankLegend({ points }: { points: LocalGridDisplayPoint[] }) {
       {pending ? (
         <li>
           <i className="o-ls-swatch" data-state="pending" aria-hidden />
-          Pending
+          {t("Pending")}
         </li>
       ) : null}
       {failed ? (
         <li>
           <i className="o-ls-swatch" data-state="failed" aria-hidden />
-          Search failed
+          {t("Search failed")}
         </li>
       ) : null}
     </ul>

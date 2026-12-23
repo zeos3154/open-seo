@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { KeywordHeaderSkeleton } from "./KeywordTable";
 import { WarningIcon, GlobeIcon } from "@phosphor-icons/react";
 import { getErrorCode } from "@/client/lib/error-messages";
@@ -22,28 +23,29 @@ export function LoadingPanels({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const t = useT();
   const { previewRows, searchedKeyword, researchError, locationName } =
     controller;
   const preview = previewRows?.length ? (
     <div className="o-ov-main o-results">
       <header className="o-res-head">
-        <h2 className="o-panel-title">First matches</h2>
+        <h2 className="o-panel-title">{t("First matches")}</h2>
         <span className="o-hint" role="status">
           {researchError
-            ? "Partial results"
+            ? t("Partial results")
             : locationName
-              ? "Checking local volume…"
-              : "Finding more ideas…"}
+              ? t("Checking local volume…")
+              : t("Finding more ideas…")}
         </span>
       </header>
       <DataGrid
-        label="First keyword matches"
+        label={t("First keyword matches")}
         rows={previewRows.slice(0, 7)}
         getRowId={(row) => row.keyword}
         columns={[
           {
             id: "keyword",
-            header: "Keyword",
+            header: t("Keyword"),
             width: "minmax(0, 1fr)",
             cell: (row) => (
               <span
@@ -61,14 +63,14 @@ export function LoadingPanels({
           },
           {
             id: "volume",
-            header: "Volume",
+            header: t("Volume"),
             width: "96px",
             align: "end",
             cell: (row) => fmtInt(row.searchVolume),
           },
           {
             id: "difficulty",
-            header: "Difficulty",
+            header: t("Difficulty"),
             width: "124px",
             align: "end",
             hideBelow: 480,
@@ -122,7 +124,7 @@ export function LoadingPanels({
         {rankings ?? (
           <div className="o-serp" aria-hidden>
             <div className="o-sub-head">
-              <h3 className="o-sub-title">Top results</h3>
+              <h3 className="o-sub-title">{t("Top results")}</h3>
             </div>
             <div className="o-serp-body">
               <SerpWaiting deep={false} />
@@ -133,10 +135,11 @@ export function LoadingPanels({
       </section>
       <section className="o-panel o-results o-thick o-cast" aria-busy>
         <header className="o-res-head">
-          <h2 className="o-panel-title">Keyword ideas</h2>
+          <h2 className="o-panel-title">{t("Keyword ideas")}</h2>
         </header>
         <p className="o-sr o-load-sr" role="status">
-          Finding keyword ideas for “{searchedKeyword}”
+          {t("Finding keyword ideas for “")}
+          {searchedKeyword}”
         </p>
         <div className="o-tbl o-skeleton" aria-hidden>
           <KeywordHeaderSkeleton />
@@ -195,6 +198,7 @@ export function ResearchError({
   /** Results are still on screen: a strip, not a panel. */
   inline: boolean;
 }) {
+  const t = useT();
   const code = getErrorCode(controller.researchMutationError);
   const outOfCredits = code === "INSUFFICIENT_CREDITS";
   const action = (
@@ -229,8 +233,8 @@ export function ResearchError({
         </span>
         <h3>
           {outOfCredits
-            ? "You're out of credits"
-            : "This search didn't go through"}
+            ? t("You're out of credits")
+            : t("This search didn't go through")}
         </h3>
         <p>{message}</p>
         <div className="o-actions">{action}</div>
@@ -244,6 +248,7 @@ export function NoResults({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const t = useT();
   const { lastSearchKeyword, lastSearchLocationCode } = controller;
   return (
     <section className="o-panel o-thick o-cast">
@@ -251,11 +256,14 @@ export function NoResults({
         <span className="o-ic">
           <GlobeIcon aria-hidden />
         </span>
-        <h3>Not enough keyword data for this search yet</h3>
+        <h3>{t("Not enough keyword data for this search yet")}</h3>
         <p>
-          We couldn't find keyword ideas for “{lastSearchKeyword}” in{" "}
-          {LOCATIONS[lastSearchLocationCode] || "this location"}. Try a broader
-          phrase, another country, or the Auto keyword source in Options.
+          {t("We couldn't find keyword ideas for “")}
+          {lastSearchKeyword}
+          {t("” in")} {LOCATIONS[lastSearchLocationCode] || t("this location")}
+          {t(
+            ". Try a broader phrase, another country, or the Auto keyword source in Options.",
+          )}
         </p>
       </div>
     </section>

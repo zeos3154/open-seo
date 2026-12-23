@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { InfoIcon, WarningIcon } from "@phosphor-icons/react";
 import { EngineLabel } from "./EngineLabel";
 import {
@@ -32,6 +33,7 @@ export function TrackerTrackingFields({
   value: TrackerDraft;
   onChange: (value: TrackerDraft) => void;
 }) {
+  const t = useT();
   const country = aiCountryLabel(value.locationCode);
   const engineGroup = (
     title: string,
@@ -46,7 +48,7 @@ export function TrackerTrackingFields({
             render={
               <button
                 type="button"
-                aria-label={`About ${title.toLowerCase()}`}
+                aria-label={t("About {arg0}", { arg0: title.toLowerCase() })}
                 className="text-(--o-ink-2)"
               />
             }
@@ -93,7 +95,7 @@ export function TrackerTrackingFields({
                 )}
               </TooltipTrigger>
               <TooltipContent>
-                {capability.label} can't collect answers in {country}.
+                {capability.label} {t("can't collect answers in")} {country}.
               </TooltipContent>
             </Tooltip>
           );
@@ -104,13 +106,13 @@ export function TrackerTrackingFields({
   return (
     <section className="space-y-5">
       {engineGroup(
-        "Scraped responses",
-        "Answers as users see them in each AI app.",
+        t("Scraped responses"),
+        t("Answers as users see them in each AI app."),
         state.capabilities.filter((capability) => !capability.modelApi),
       )}
       {engineGroup(
-        "API responses",
-        "Answers from each model's API, with web search.",
+        t("API responses"),
+        t("Answers from each model's API, with web search."),
         state.capabilities.filter((capability) => capability.modelApi),
       )}
       <ProjectMarketFields

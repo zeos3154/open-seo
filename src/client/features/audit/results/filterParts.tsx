@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { FunnelSimpleIcon, XIcon } from "@phosphor-icons/react";
 import {
@@ -21,6 +22,7 @@ export function AuditFilterSheet({
   onOpen: () => void;
   children: ReactNode;
 }) {
+  const t = useT();
   function handleOpenChange(next: boolean) {
     if (!next) return actions.onApply();
     // Bring the table up first, so the sheet opens under its button.
@@ -42,7 +44,7 @@ export function AuditFilterSheet({
         }
       >
         <FunnelSimpleIcon aria-hidden />
-        {hasChips ? "Edit filters" : "Filter"}
+        {hasChips ? t("Edit filters") : t("Filter")}
       </PopoverTrigger>
       <PopoverContent
         align="start"
@@ -50,8 +52,10 @@ export function AuditFilterSheet({
         className="o-pop o-area-audit-pop o-sheet gap-0"
       >
         <div className="o-pop-h">
-          <b>Filter {title}</b>
-          <span>Applies when you close</span>
+          <b>
+            {t("Filter")} {title}
+          </b>
+          <span>{t("Applies when you close")}</span>
         </div>
         <div className="o-sheet-body">{children}</div>
         <FilterActions {...actions} />
@@ -112,6 +116,7 @@ export function NumberRange({
   step?: string;
   onChange: (min: string, max: string) => void;
 }) {
+  const t = useT();
   const id = useId();
   return (
     <div className="o-fgroup">
@@ -119,7 +124,7 @@ export function NumberRange({
         <b id={id}>{title}</b>
         {min || max ? (
           <button type="button" onClick={() => onChange("", "")}>
-            Clear
+            {t("Clear")}
           </button>
         ) : null}
       </div>
@@ -129,22 +134,22 @@ export function NumberRange({
             inputMode="decimal"
             step={step}
             value={min}
-            placeholder="Min"
-            aria-label={`${title}, at least`}
+            placeholder={t("Min")}
+            aria-label={t("{arg0}, at least", { arg0: title })}
             onChange={(event) => onChange(clean(event.target.value), max)}
           />
           {unit ? <span className="o-unit">{unit}</span> : null}
         </label>
         <span className="o-to" aria-hidden>
-          to
+          {t("to")}
         </span>
         <label className="o-field">
           <input
             inputMode="decimal"
             step={step}
             value={max}
-            placeholder="Max"
-            aria-label={`${title}, at most`}
+            placeholder={t("Max")}
+            aria-label={t("{arg0}, at most", { arg0: title })}
             onChange={(event) => onChange(min, clean(event.target.value))}
           />
           {unit ? <span className="o-unit">{unit}</span> : null}
@@ -162,6 +167,7 @@ export type FilterChip = {
 };
 
 export function FilterChips({ chips }: { chips: FilterChip[] }) {
+  const t = useT();
   if (chips.length === 0) return null;
   return (
     <div className="o-filters">
@@ -169,7 +175,7 @@ export function FilterChips({ chips }: { chips: FilterChip[] }) {
         <span key={chip.id} className="o-chip">
           <button
             type="button"
-            title="Edit filters"
+            title={t("Edit filters")}
             onClick={() =>
               document
                 .querySelector<HTMLButtonElement>(
@@ -184,7 +190,9 @@ export function FilterChips({ chips }: { chips: FilterChip[] }) {
           <button
             type="button"
             className="o-x"
-            aria-label={`Remove ${chip.name.toLowerCase()} filter`}
+            aria-label={t("Remove {arg0} filter", {
+              arg0: chip.name.toLowerCase(),
+            })}
             onClick={chip.clear}
           >
             <XIcon aria-hidden />

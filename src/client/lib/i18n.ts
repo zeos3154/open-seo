@@ -120,7 +120,10 @@ export function useLocale() {
   return locale;
 }
 
-function interpolate(text: string, vars?: Record<string, string | number>) {
+function interpolate(
+  text: string,
+  vars?: Record<string, string | number | null | undefined>,
+) {
   if (!vars) return text;
   return text.replace(/\{(\w+)\}/g, (match, name: string) =>
     name in vars ? String(vars[name]) : match,
@@ -139,7 +142,7 @@ function interpolate(text: string, vars?: Record<string, string | number>) {
 function translate(
   locale: Locale,
   key: string,
-  vars?: Record<string, string | number>,
+  vars?: Record<string, string | number | null | undefined>,
 ): string {
   const text =
     (locale === "zh-CN" && Object.hasOwn(zhCN, key) ? zhCN[key] : undefined) ??
@@ -155,7 +158,7 @@ export function currentLocale(): Locale {
 /** Translate on the current locale, for plain (non-React) helpers like toasts. */
 export function translateCurrent(
   key: string,
-  vars?: Record<string, string | number>,
+  vars?: Record<string, string | number | null | undefined>,
 ): string {
   return translate(readLocale(), key, vars);
 }
@@ -168,7 +171,7 @@ export function useT() {
     () => "en",
   );
   return React.useCallback(
-    (key: string, vars?: Record<string, string | number>) =>
+    (key: string, vars?: Record<string, string | number | null | undefined>) =>
       translate(locale, key, vars),
     [locale],
   );

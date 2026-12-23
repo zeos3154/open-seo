@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -27,9 +28,24 @@ const issueTitles: Record<string, string | undefined> = Object.fromEntries(
 );
 
 const SEVERITY = {
-  critical: { label: "Critical", color: "var(--o-bad)" },
-  warning: { label: "Warning", color: "var(--o-warn)" },
-  info: { label: "Info", color: "var(--o-info)" },
+  critical: {
+    get label() {
+      return translateCurrent("Critical");
+    },
+    color: "var(--o-bad)",
+  },
+  warning: {
+    get label() {
+      return translateCurrent("Warning");
+    },
+    color: "var(--o-warn)",
+  },
+  info: {
+    get label() {
+      return translateCurrent("Info");
+    },
+    color: "var(--o-info)",
+  },
 } as const;
 
 const icon = <GlobeIcon className="o-dash-src-ic" aria-hidden />;
@@ -54,6 +70,7 @@ export function SiteHealthPanel({
   retrying: boolean;
   onRetry: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const scan = useMutation({
     mutationFn: () =>
@@ -74,9 +91,9 @@ export function SiteHealthPanel({
 
   if (error && !audit)
     return (
-      <DashPanel id="health" title="Site health" icon={icon}>
+      <DashPanel id="health" title={t("Site health")} icon={icon}>
         <PanelError
-          title="Couldn't load site health"
+          title={t("Couldn't load site health")}
           error={error}
           icon={WarningIcon}
           retrying={retrying}
@@ -87,21 +104,22 @@ export function SiteHealthPanel({
 
   if (!audit)
     return (
-      <DashPanel id="health" title="Site health" icon={icon}>
+      <DashPanel id="health" title={t("Site health")} icon={icon}>
         <div className="o-msg o-dash-fill">
           <span className="o-ic">
             <ScanIcon aria-hidden />
           </span>
-          <h3>Find what's holding your website back</h3>
+          <h3>{t("Find what's holding your website back")}</h3>
           <p>
-            Scan up to 50 pages for broken links, missing titles and pages
-            Google can't index.
+            {t(
+              "Scan up to 50 pages for broken links, missing titles and pages Google can't index.",
+            )}
           </p>
           {scan.isError ? (
             <p className="o-dash-error" role="alert">
               {getStandardErrorMessage(
                 scan.error,
-                "Could not start your scan.",
+                t("Could not start your scan."),
               )}
             </p>
           ) : null}
@@ -114,7 +132,7 @@ export function SiteHealthPanel({
                 onClick={() => scan.mutate()}
               >
                 {scan.isPending ? <Spinner size="xs" /> : null}
-                {scan.isPending ? "Starting scan" : "Scan my website"}
+                {scan.isPending ? t("Starting scan") : t("Scan my website")}
               </button>
             ) : (
               <Link
@@ -122,7 +140,7 @@ export function SiteHealthPanel({
                 params={{ projectId }}
                 className="o-btn o-btn-secondary o-sm"
               >
-                Add your website
+                {t("Add your website")}
               </Link>
             )}
           </div>
@@ -142,16 +160,16 @@ export function SiteHealthPanel({
     return (
       <DashPanel
         id="health"
-        title="Site health"
+        title={t("Site health")}
         icon={icon}
-        meta={`Started ${formatDay(audit.startedAt)}`}
+        meta={t("Started {arg0}", { arg0: formatDay(audit.startedAt) })}
         action={
           <PanelLink
             to="/p/$projectId/audit"
             params={{ projectId }}
             search={{ auditId: audit.id }}
           >
-            View progress
+            {t("View progress")}
           </PanelLink>
         }
       >
@@ -160,19 +178,21 @@ export function SiteHealthPanel({
             <Spinner />
             <b>
               {isLighthouse
-                ? "Running Lighthouse checks"
+                ? t("Running Lighthouse checks")
                 : isFinalizing
-                  ? "Preparing your results"
+                  ? t("Preparing your results")
                   : audit.currentPhase === "discovery"
-                    ? "Finding pages to scan"
-                    : "Scanning your website"}
+                    ? t("Finding pages to scan")
+                    : t("Scanning your website")}
             </b>
           </div>
           {!isFinalizing ? (
             <div
               className="o-dash-bar"
               role="progressbar"
-              aria-label={isLighthouse ? "Lighthouse checks" : "Pages crawled"}
+              aria-label={
+                isLighthouse ? t("Lighthouse checks") : t("Pages crawled")
+              }
               aria-valuemin={0}
               aria-valuemax={total || 1}
               aria-valuenow={checked}
@@ -186,10 +206,22 @@ export function SiteHealthPanel({
           ) : null}
           <p className="o-dash-quiet o-tnum">
             {isLighthouse
-              ? `${fmtInt(checked)} of ${fmtInt(total)} checks${audit.lighthouseFailed > 0 ? ` (${fmtInt(audit.lighthouseFailed)} failed)` : ""}`
+              ? t("{arg0} of {arg1} checks{arg2}", {
+                  arg0: fmtInt(checked),
+                  arg1: fmtInt(total),
+                  arg2:
+                    audit.lighthouseFailed > 0
+                      ? ` (${fmtInt(audit.lighthouseFailed)} failed)`
+                      : "",
+                })
               : isFinalizing
-                ? `${fmtInt(audit.pagesCrawled)} pages crawled. Finishing your report.`
-                : `${fmtInt(checked)} of up to ${fmtInt(total)} pages crawled`}
+                ? t("{arg0} pages crawled. Finishing your report.", {
+                    arg0: fmtInt(audit.pagesCrawled),
+                  })
+                : t("{arg0} of up to {arg1} pages crawled", {
+                    arg0: fmtInt(checked),
+                    arg1: fmtInt(total),
+                  })}
           </p>
         </div>
       </DashPanel>
@@ -202,7 +234,7 @@ export function SiteHealthPanel({
   return (
     <DashPanel
       id="health"
-      title="Site health"
+      title={t("Site health")}
       icon={icon}
       meta={
         <MetaParts
@@ -218,7 +250,7 @@ export function SiteHealthPanel({
           params={{ projectId }}
           search={{ auditId: audit.id, tab: "issues" }}
         >
-          Review issues
+          {t("Review issues")}
         </PanelLink>
       }
     >
@@ -228,8 +260,12 @@ export function SiteHealthPanel({
             <WarningIcon aria-hidden />
             <span>
               {refused
-                ? "Your site refused our crawler, so the latest scan couldn't reach any pages."
-                : "The latest scan didn't finish. Review the results or try again."}
+                ? t(
+                    "Your site refused our crawler, so the latest scan couldn't reach any pages.",
+                  )
+                : t(
+                    "The latest scan didn't finish. Review the results or try again.",
+                  )}
             </span>
           </p>
         ) : null}
@@ -237,16 +273,18 @@ export function SiteHealthPanel({
           completed ? (
             <p className="o-dash-healthy">
               <CheckCircleIcon aria-hidden />
-              No issues found. Your site looks healthy.
+              {t("No issues found. Your site looks healthy.")}
             </p>
           ) : (
-            <p className="o-dash-quiet">Run the audit again to see issues.</p>
+            <p className="o-dash-quiet">
+              {t("Run the audit again to see issues.")}
+            </p>
           )
         ) : (
           <>
             <div className="o-dash-chart-head">
-              <h3 className="o-sub-title">Top issues</h3>
-              <span className="o-hint">Pages affected</span>
+              <h3 className="o-sub-title">{t("Top issues")}</h3>
+              <span className="o-hint">{t("Pages affected")}</span>
             </div>
             <ul className="o-dash-list o-dash-issues">
               {audit.topIssues.map((issue) => (

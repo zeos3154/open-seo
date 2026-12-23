@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { CheckCircleIcon, FileDashedIcon } from "@phosphor-icons/react";
 import { fmtInt, Seg, SectionMessage } from "@/client/components/optic";
 import {
@@ -42,6 +43,7 @@ export function LighthouseIssuesToolbar({
     variant: "all" | "current",
   ) => void;
 }) {
+  const t = useT();
   const exportCurrentCategory: ExportPayload =
     category === "all" ? { mode: "issues" } : { mode: "category", category };
   const categoryLabelLower = selectedCategoryLabel.toLowerCase();
@@ -61,7 +63,7 @@ export function LighthouseIssuesToolbar({
       : [
           {
             id: "current",
-            label: `${selectedCategoryLabel} issues`,
+            label: t("{arg0} issues", { arg0: selectedCategoryLabel }),
             actions: ["sheets", "csv", "copy-json", "json"] as ExportAction[],
             issues: visibleIssues,
             payload: exportCurrentCategory,
@@ -70,26 +72,26 @@ export function LighthouseIssuesToolbar({
         ]),
     {
       id: "all",
-      label: "All actionable issues",
+      label: t("All actionable issues"),
       actions: ["sheets", "csv", "copy-json", "json"],
       issues: allIssues,
       payload: { mode: "issues" },
-      copied: "Copied all actionable issues",
+      copied: t("Copied all actionable issues"),
     },
     {
       id: "full",
-      label: "Saved Lighthouse payload",
+      label: t("Saved Lighthouse payload"),
       actions: ["copy-json", "json"],
       issues: [],
       payload: { mode: "full" },
-      copied: "Copied saved Lighthouse payload",
+      copied: t("Copied saved Lighthouse payload"),
     },
   ];
 
   return (
     <header className="o-res-head">
       <Seg
-        label="Category"
+        label={t("Category")}
         value={category}
         onChange={onCategoryChange}
         options={categoryTabs.map((tab) => ({
@@ -151,9 +153,10 @@ export function LighthouseIssueList({
   /** The run was stored before issue details were kept. */
   noDetails: boolean;
 }) {
+  const t = useT();
   if (isLoading) {
     return (
-      <ul className="o-lh-list" aria-busy aria-label="Loading issues">
+      <ul className="o-lh-list" aria-busy aria-label={t("Loading issues")}>
         {[52, 38, 60, 44, 30].map((width, index) => (
           <li key={index} className="o-lh-item" aria-hidden>
             <div className="o-lh-row o-lh-ghost">
@@ -169,10 +172,10 @@ export function LighthouseIssueList({
     return (
       <SectionMessage
         icon={FileDashedIcon}
-        title="No issue details saved"
+        title={t("No issue details saved")}
         divider
       >
-        Run the audit again to see them.
+        {t("Run the audit again to see them.")}
       </SectionMessage>
     );
   }
@@ -180,13 +183,13 @@ export function LighthouseIssueList({
     return (
       <SectionMessage
         icon={CheckCircleIcon}
-        title="Nothing to fix here"
+        title={t("Nothing to fix here")}
         divider
       />
     );
   }
   return (
-    <ul className="o-lh-list" aria-label="Lighthouse issues">
+    <ul className="o-lh-list" aria-label={t("Lighthouse issues")}>
       {issues.map((issue, issueIndex) => (
         <LighthouseIssueRow
           key={`${issue.category}-${issue.auditKey}-${issueIndex}`}

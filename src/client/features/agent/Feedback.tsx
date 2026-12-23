@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { ThumbsDownIcon, ThumbsUpIcon } from "@phosphor-icons/react";
@@ -39,6 +40,7 @@ export function FeedbackProvider({
 }
 
 export function Feedback({ id, rating }: Vote) {
+  const t = useT();
   const feedback = useContext(FeedbackContext);
   if (!feedback) throw new Error("Missing feedback provider");
   const { saved, vote } = feedback;
@@ -50,8 +52,8 @@ export function Feedback({ id, rating }: Vote) {
         : rating;
   return (
     [
-      [AgentRating.Up, "Helpful", ThumbsUpIcon],
-      [AgentRating.Down, "Not helpful", ThumbsDownIcon],
+      [AgentRating.Up, t("Helpful"), ThumbsUpIcon],
+      [AgentRating.Down, t("Not helpful"), ThumbsDownIcon],
     ] as const
   ).map(([value, label, Icon]) => (
     <Btn

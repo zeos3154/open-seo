@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -25,25 +26,35 @@ type Item = Page["items"][number];
 function headline(item: Item) {
   if (item.kind !== NotificationKind.Audit) {
     const direction = item.kind === NotificationKind.Win ? "grew" : "fell";
-    return `Google clicks ${direction} ${item.percent.toLocaleString()}%`;
+    return translateCurrent("Google clicks {arg0} {arg1}%", {
+      arg0: direction,
+      arg1: item.percent.toLocaleString(),
+    });
   }
   const count = item.affectedPages;
   const pages = `${count.toLocaleString()} ${count === 1 ? "page" : "pages"}`;
   switch (item.issueType) {
     case "noindex-page":
-      return `${pages} now ${count === 1 ? "uses" : "use"} noindex`;
+      return translateCurrent("{arg0} now {arg1} noindex", {
+        arg0: pages,
+        arg1: count === 1 ? "uses" : "use",
+      });
     case "missing-title":
-      return `Missing ${count === 1 ? "title" : "titles"} on ${pages}`;
+      return translateCurrent("Missing {arg0} on {arg1}", {
+        arg0: count === 1 ? "title" : "titles",
+        arg1: pages,
+      });
     case "server-error":
-      return `Server errors on ${pages}`;
+      return translateCurrent("Server errors on {arg0}", { arg0: pages });
     case "broken-internal-link":
-      return `Broken links on ${pages}`;
+      return translateCurrent("Broken links on {arg0}", { arg0: pages });
     default:
-      return `New audit issues on ${pages}`;
+      return translateCurrent("New audit issues on {arg0}", { arg0: pages });
   }
 }
 
 function Row({ item, open }: { item: Item; open: () => void }) {
+  const t = useT();
   const audit = item.kind === NotificationKind.Audit;
   const win = item.kind === NotificationKind.Win;
   const Icon = audit ? WarningCircleIcon : win ? TrendUpIcon : TrendDownIcon;
@@ -87,7 +98,7 @@ function Row({ item, open }: { item: Item; open: () => void }) {
         </span>
         {!item.read && (
           <span className="size-1.5 shrink-0 rounded-full bg-(--o-accent-line)">
-            <span className="sr-only">Unread</span>
+            <span className="sr-only">{t("Unread")}</span>
           </span>
         )}
       </Link>
@@ -106,6 +117,7 @@ export default function Inbox({
   dismiss: () => void;
   status?: Awaited<ReturnType<typeof getNotificationStatus>>;
 }) {
+  const t = useT();
   const client = useQueryClient();
   const feed = useInfiniteQuery({
     queryKey: ["notifications", "list", status?.userId, status?.organizationId],
@@ -144,25 +156,27 @@ export default function Inbox({
               });
             }}
           >
-            Mark all as read
+            {t("Mark all as read")}
           </Btn>
         ),
       )}
       <div className="min-h-0 overflow-y-auto overscroll-contain">
         {mark.isError && (
           <p role="alert" className="px-4 py-1 text-xs text-(--o-bad)">
-            Couldn’t save read status. Try again.
+            {t("Couldn’t save read status. Try again.")}
           </p>
         )}
         {feed.isLoadingError ? (
           <div className="p-4">
-            Couldn’t load notifications.{" "}
+            {t("Couldn’t load notifications.")}{" "}
             <Btn size="sm" onClick={() => void feed.refetch()}>
-              Try again
+              {t("Try again")}
             </Btn>
           </div>
         ) : !newest ? (
-          <p className="border-t border-(--o-line) p-4">No updates yet</p>
+          <p className="border-t border-(--o-line) p-4">
+            {t("No updates yet")}
+          </p>
         ) : (
           <>
             <ul>
@@ -184,7 +198,7 @@ export default function Inbox({
                   pending={feed.isFetchingNextPage}
                   onClick={() => void feed.fetchNextPage()}
                 >
-                  {feed.isFetchNextPageError ? "Try again" : "Load more"}
+                  {feed.isFetchNextPageError ? t("Try again") : t("Load more")}
                 </Btn>
               </div>
             )}

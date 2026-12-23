@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { Fragment, useMemo, type ReactNode } from "react";
 import { cssVars, fmtInt } from "@/client/components/optic";
 import type {
@@ -44,7 +45,17 @@ function useLighthouseAverages(lighthouse: AuditLighthouseRow[]) {
   }, [lighthouse]);
 }
 
-const BAND_WORD = { good: "Good", fair: "Needs work", poor: "Poor" } as const;
+const BAND_WORD = {
+  get good() {
+    return translateCurrent("Good");
+  },
+  get fair() {
+    return translateCurrent("Needs work");
+  },
+  get poor() {
+    return translateCurrent("Poor");
+  },
+} as const;
 
 function ScoreMetric({
   label,
@@ -78,6 +89,7 @@ export function Overview({
   data: AuditResultsData;
   groups: IssueGroup[];
 }) {
+  const t = useT();
   const { audit } = data;
   const counts = severityCounts(groups);
   const lighthouse = useLighthouseAverages(data.lighthouse);
@@ -95,27 +107,27 @@ export function Overview({
     </span>,
     pathPrefix ? (
       <span key="scope">
-        Subfolder <code>{pathPrefix}/</code>
+        {t("Subfolder")} <code>{pathPrefix}/</code>
       </span>
     ) : null,
     `${fmtInt(audit.config.maxPages)}-page limit`,
     took != null && took > 0 ? `took ${fmtDuration(took)}` : null,
-    audit.config.renderJavaScript ? "JavaScript rendered" : null,
+    audit.config.renderJavaScript ? t("JavaScript rendered") : null,
     lighthouse.checks > 0 ? (
       <span key="lh">
-        Lighthouse scores average{" "}
-        {fmtInt(lighthouse.checks - lighthouse.failed)} checks
+        {t("Lighthouse scores average")}{" "}
+        {fmtInt(lighthouse.checks - lighthouse.failed)} {t("checks")}
         {lighthouse.failed > 0 ? (
           <span className="o-bad-text">
             {" "}
-            ({fmtInt(lighthouse.failed)} failed)
+            ({fmtInt(lighthouse.failed)} {t("failed)")}
           </span>
         ) : null}
       </span>
     ) : null,
     excludePaths.length > 0 ? (
       <span key="skip">
-        Skipped{" "}
+        {t("Skipped")}{" "}
         {excludePaths.map((path, index) => (
           <Fragment key={path}>
             {index > 0 ? ", " : null}
@@ -124,25 +136,28 @@ export function Overview({
         ))}
       </span>
     ) : null,
-    orphanSkipped ? "Orphan pages weren't checked" : null,
+    orphanSkipped ? t("Orphan pages weren't checked") : null,
   ].filter(Boolean);
 
   return (
-    <section className="o-panel o-thick o-cast o-audit-ov" aria-label="Summary">
+    <section
+      className="o-panel o-thick o-cast o-audit-ov"
+      aria-label={t("Summary")}
+    >
       <div className="o-ov-row">
         <dl className="o-metrics">
           <div className="o-metric">
-            <dt>Issues</dt>
+            <dt>{t("Issues")}</dt>
             <dd>
               <span className="o-v">{fmtInt(data.issueCount)}</span>
               <span className="o-u">
-                on {fmtInt(data.pageCount)}{" "}
-                {data.pageCount === 1 ? "page" : "pages"} crawled
+                {t("on")} {fmtInt(data.pageCount)}{" "}
+                {data.pageCount === 1 ? "page" : t("pages")} {t("crawled")}
               </span>
             </dd>
           </div>
           <div className="o-metric">
-            <dt>Average response</dt>
+            <dt>{t("Average response")}</dt>
             <dd>
               <span className="o-v">
                 {data.pageCount > 0 ? fmtMs(data.averageResponseMs) : "–"}
@@ -151,10 +166,13 @@ export function Overview({
           </div>
           {lighthouse.checks > 0 ? (
             <>
-              <ScoreMetric label="Performance" score={lighthouse.performance} />
-              <ScoreMetric label="SEO" score={lighthouse.seo} />
               <ScoreMetric
-                label="Accessibility"
+                label={t("Performance")}
+                score={lighthouse.performance}
+              />
+              <ScoreMetric label={t("SEO")} score={lighthouse.seo} />
+              <ScoreMetric
+                label={t("Accessibility")}
                 score={lighthouse.accessibility}
               />
             </>

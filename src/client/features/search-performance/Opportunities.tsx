@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMemo, useState } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { MagnifyingGlassMinusIcon, TargetIcon } from "@phosphor-icons/react";
@@ -72,6 +73,7 @@ export function Opportunities({
   current: DetailSelection | null;
   onOpen: (selection: DetailSelection) => void;
 }) {
+  const t = useT();
   const [sort, setSort] = useState<GridSort>({
     field: "impressions",
     dir: "desc",
@@ -112,7 +114,7 @@ export function Opportunities({
         {filtered ? (
           <Message
             icon={MagnifyingGlassMinusIcon}
-            title="No opportunities match these filters"
+            title={t("No opportunities match these filters")}
             actions={
               <>
                 <button
@@ -120,7 +122,7 @@ export function Opportunities({
                   className="o-btn o-btn-secondary o-sm"
                   onClick={onClearFilters}
                 >
-                  Clear filters
+                  {t("Clear filters")}
                 </button>
                 {customRange ? (
                   <button
@@ -128,7 +130,7 @@ export function Opportunities({
                     className="o-btn o-btn-quiet o-sm"
                     onClick={onResetPositionRange}
                   >
-                    Reset position to 5–20
+                    {t("Reset position to 5–20")}
                   </button>
                 ) : null}
               </>
@@ -137,19 +139,24 @@ export function Opportunities({
         ) : customRange ? (
           <Message
             icon={MagnifyingGlassMinusIcon}
-            title={`No opportunities in positions ${rangeLabel}`}
+            title={t("No opportunities in positions {arg0}", {
+              arg0: rangeLabel,
+            })}
             actions={
               <button
                 type="button"
                 className="o-btn o-btn-secondary o-sm"
                 onClick={onResetPositionRange}
               >
-                Reset to 5–20
+                {t("Reset to 5–20")}
               </button>
             }
           />
         ) : (
-          <Message icon={TargetIcon} title="No opportunities in these dates">
+          <Message
+            icon={TargetIcon}
+            title={t("No opportunities in these dates")}
+          >
             Opportunities are queries whose best page ranks 5 to 20, where a
             better page could reach the top results. They appear here once
             Search Console reports some.
@@ -164,14 +171,14 @@ export function Opportunities({
         {error}
         <Message
           icon={MagnifyingGlassMinusIcon}
-          title="This page is past the end"
+          title={t("This page is past the end")}
           actions={
             <button
               type="button"
               className="o-btn o-btn-secondary o-sm"
               onClick={() => onPage(1)}
             >
-              Go to the first page
+              {t("Go to the first page")}
             </button>
           }
         />
@@ -187,11 +194,11 @@ export function Opportunities({
     <>
       {error}
       <p className="sp-tab-note">
-        Queries where your best page ranks{" "}
+        {t("Queries where your best page ranks")}{" "}
         {formatPositionBandProse(positionRange)}.
       </p>
       <DataGrid
-        label="Opportunities"
+        label={t("Opportunities")}
         columns={columns}
         rows={pageRows}
         getRowId={(row) => row.query}

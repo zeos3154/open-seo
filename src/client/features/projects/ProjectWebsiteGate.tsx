@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
@@ -12,13 +13,14 @@ export function ProjectWebsiteGate({
   projectId: string;
   children: ReactNode;
 }) {
+  const t = useT();
   const query = useQuery(projectsQueryOptions());
   // Nothing while it loads: the page or the setup screen follows in a moment.
   if (query.isPending) return <GateLoading />;
   if (query.isError)
     return (
       <QueryError
-        fallback="Couldn't load your project."
+        fallback={t("Couldn't load your project.")}
         error={query.error}
         onRetry={() => void query.refetch()}
         isRetrying={query.isFetching}

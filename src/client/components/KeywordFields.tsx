@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useId, useState } from "react";
 import { PlusIcon, XIcon } from "@phosphor-icons/react";
 import { Btn } from "@/client/components/optic";
@@ -32,6 +33,7 @@ export function KeywordFields({
   max: number;
   maxLength: number;
 }) {
+  const t = useT();
   const id = useId();
   // The row "Add keyword" just created, so typing can start right away.
   const [addedRow, setAddedRow] = useState<number | null>(null);
@@ -46,7 +48,7 @@ export function KeywordFields({
           <div key={index} className="flex items-center gap-1">
             <Input
               id={`${id}-${index}`}
-              aria-label={`Keyword ${index + 1}`}
+              aria-label={t("Keyword {arg0}", { arg0: index + 1 })}
               placeholder={placeholder}
               maxLength={maxLength}
               autoFocus={index === addedRow}
@@ -79,7 +81,7 @@ export function KeywordFields({
               variant="quiet"
               size="sm"
               className="o-icon-btn"
-              aria-label={`Remove keyword ${index + 1}`}
+              aria-label={t("Remove keyword {arg0}", { arg0: index + 1 })}
               onClick={() =>
                 setRows(value.filter((_, position) => position !== index))
               }
@@ -100,7 +102,7 @@ export function KeywordFields({
           onChange([...value, ""]);
         }}
       >
-        Add keyword
+        {t("Add keyword")}
       </Btn>
       {/* Under the list, where the theme puts every field's hint. */}
       {description && <FieldDescription>{description}</FieldDescription>}

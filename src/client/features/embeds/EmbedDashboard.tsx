@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { PageFrame, PageHead } from "@/client/components/optic";
 import { EMBED_LABELS, EmbedWidget, type EmbedPage } from "@/shared/embeds";
@@ -14,6 +15,7 @@ const reports = {
 };
 
 export function EmbedDashboard({ page }: { page: EmbedPage }) {
+  const t = useT();
   const single = page.widgets.length === 1 ? page.widgets[0] : undefined;
   return (
     <main className="o-embed">
@@ -32,7 +34,7 @@ export function EmbedDashboard({ page }: { page: EmbedPage }) {
                 className="o-btn o-btn-quiet o-sm"
                 onClick={() => window.location.reload()}
               >
-                <ArrowClockwiseIcon aria-hidden /> Refresh
+                <ArrowClockwiseIcon aria-hidden /> {t("Refresh")}
               </button>
             }
           />

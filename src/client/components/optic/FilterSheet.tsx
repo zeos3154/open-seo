@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import {
   FunnelSimpleIcon,
@@ -38,6 +39,7 @@ export function FilterSheet({
   className?: string;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <Popover open={open} onOpenChange={(next) => (next ? onOpen() : onClose())}>
       <PopoverTrigger
@@ -51,7 +53,7 @@ export function FilterSheet({
         }
       >
         <FunnelSimpleIcon aria-hidden />
-        {active > 0 ? "Edit filters" : "Filter"}
+        {active > 0 ? t("Edit filters") : t("Filter")}
         {active === 0 ? <span className="o-kbd">F</span> : null}
       </PopoverTrigger>
       <PopoverContent
@@ -80,16 +82,20 @@ export function FilterChip({
   /** The × button's accessible name. Defaults to "Remove <name> filter". */
   removeLabel?: string;
 }) {
+  const t = useT();
   return (
     <span className="o-chip">
-      <button type="button" onClick={onEdit} title="Edit filters">
+      <button type="button" onClick={onEdit} title={t("Edit filters")}>
         {name ? <span className="o-k">{name}</span> : null}
         <span className="max-w-56 truncate">{value}</span>
       </button>
       <button
         type="button"
         className="o-x"
-        aria-label={removeLabel ?? `Remove ${name?.toLowerCase()} filter`}
+        aria-label={
+          removeLabel ??
+          t("Remove {arg0} filter", { arg0: name?.toLowerCase() })
+        }
         onClick={onRemove}
       >
         <XIcon aria-hidden />
@@ -103,7 +109,10 @@ type Terms = { include: string; exclude: string };
 export function WordFilter({
   values,
   onChange,
-  placeholders = { include: "audit, checker", exclude: "jobs, free" },
+  placeholders = {
+    include: translateCurrent("audit, checker"),
+    exclude: translateCurrent("jobs, free"),
+  },
   shortLabels = false,
 }: {
   values: Terms;
@@ -111,28 +120,29 @@ export function WordFilter({
   placeholders?: Terms;
   shortLabels?: boolean;
 }) {
+  const t = useT();
   return (
     <div className="o-terms">
       <label>
-        <span>{shortLabels ? "Include" : "Include words"}</span>
+        <span>{shortLabels ? t("Include") : t("Include words")}</span>
         <span className="o-field">
           <MagnifyingGlassIcon aria-hidden />
           <input
             value={values.include}
             placeholder={placeholders.include}
-            aria-label="Include words, separated by commas"
+            aria-label={t("Include words, separated by commas")}
             onChange={(event) => onChange({ include: event.target.value })}
           />
         </span>
       </label>
       <label>
-        <span>{shortLabels ? "Exclude" : "Exclude words"}</span>
+        <span>{shortLabels ? t("Exclude") : t("Exclude words")}</span>
         <span className="o-field">
           <MinusIcon aria-hidden />
           <input
             value={values.exclude}
             placeholder={placeholders.exclude}
-            aria-label="Exclude words, separated by commas"
+            aria-label={t("Exclude words, separated by commas")}
             onChange={(event) => onChange({ exclude: event.target.value })}
           />
         </span>
@@ -158,15 +168,20 @@ export function FilterActions({
   noun: string | { one: string; many: string };
   pendingLabel?: ReactNode;
 }) {
+  const t = useT();
   function resultLabel() {
     const many = typeof noun === "string" ? noun : noun.many;
-    if (shown == null) return pendingLabel ?? `Show ${many}`;
-    if (shown === 0) return `No ${many} match`;
+    if (shown == null) return pendingLabel ?? t("Show {arg0}", { arg0: many });
+    if (shown === 0) return t("No {arg0} match", { arg0: many });
     if (shown === total) {
       const label = shown === 1 && typeof noun !== "string" ? noun.one : many;
-      return `Show all ${fmtInt(shown)} ${label}`;
+      return t("Show all {arg0} {arg1}", { arg0: fmtInt(shown), arg1: label });
     }
-    return `Show ${fmtInt(shown)} of ${fmtInt(total)} ${many}`;
+    return t("Show {arg0} of {arg1} {arg2}", {
+      arg0: fmtInt(shown),
+      arg1: fmtInt(total),
+      arg2: many,
+    });
   }
 
   return (
@@ -177,7 +192,7 @@ export function FilterActions({
         disabled={!active}
         onClick={onClear}
       >
-        Clear all
+        {t("Clear all")}
       </button>
       <button
         type="button"

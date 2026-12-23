@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useStore } from "@tanstack/react-form";
@@ -44,6 +45,7 @@ export function ConfigureAuditSchedule({
   projectId: string;
   review?: boolean;
 }) {
+  const t = useT();
   const query = useAuditSchedule(projectId);
   // Keep the revision the user actually reviewed, even across focus refetches.
   const [draft, setDraft] = useState<AuditScheduleData | null>(null);
@@ -60,10 +62,10 @@ export function ConfigureAuditSchedule({
       >
         {!review ? <CalendarBlankIcon aria-hidden /> : null}
         {review
-          ? "Review settings"
+          ? t("Review settings")
           : query.isError && !query.data
-            ? "Retry schedule"
-            : "Configure schedule"}
+            ? t("Retry schedule")
+            : t("Configure schedule")}
       </button>
       {draft ? (
         <AuditScheduleDialog
@@ -85,6 +87,7 @@ function AuditScheduleDialog({
   data: AuditScheduleData;
   onClose: () => void;
 }) {
+  const t = useT();
   const { schedule, tier } = data;
   const [interval, setScheduleInterval] = useState<Interval>(
     schedule?.scheduleInterval ?? "manual",
@@ -164,7 +167,7 @@ function AuditScheduleDialog({
     <GlassDialog
       size="lg"
       className="o-area-audit-pop o-audit-config"
-      title="Configure schedule"
+      title={t("Configure schedule")}
       onClose={onClose}
       busy={save.isPending}
       actions={
@@ -175,7 +178,7 @@ function AuditScheduleDialog({
             disabled={save.isPending}
             onClick={onClose}
           >
-            Cancel
+            {t("Cancel")}
           </button>
           {stale ? (
             <button
@@ -187,7 +190,7 @@ function AuditScheduleDialog({
                 onClose();
               }}
             >
-              Reload schedule
+              {t("Reload schedule")}
             </button>
           ) : (
             <button
@@ -202,7 +205,8 @@ function AuditScheduleDialog({
                 else void form.handleSubmit();
               }}
             >
-              {save.isPending ? <Spinner size="xs" /> : null}Save changes
+              {save.isPending ? <Spinner size="xs" /> : null}
+              {t("Save changes")}
             </button>
           )}
         </>
@@ -221,22 +225,27 @@ function AuditScheduleDialog({
       {manual ? (
         <p className="o-dialog-body">
           {schedule?.nextRunAt
-            ? "Switching to manual stops future audits. Audits in progress will finish."
-            : "Audits run only when you start one."}
+            ? t(
+                "Switching to manual stops future audits. Audits in progress will finish.",
+              )
+            : t("Audits run only when you start one.")}
         </p>
       ) : (
         <>
           {tier === "free" ? (
             <p className="o-dialog-body">
               {overLimit
-                ? `To save on the free plan, lower the limit to ${FREE_MAX_AUDIT_PAGES} pages.`
-                : "Automatic audits start on a paid plan."}{" "}
+                ? t(
+                    "To save on the free plan, lower the limit to {arg0} pages.",
+                    { arg0: FREE_MAX_AUDIT_PAGES },
+                  )
+                : t("Automatic audits start on a paid plan.")}{" "}
               <Link
                 className="o-ws-link"
                 to={SUBSCRIBE_ROUTE}
                 search={{ upgrade: true }}
               >
-                Upgrade plan
+                {t("Upgrade plan")}
               </Link>
             </p>
           ) : null}
@@ -270,10 +279,12 @@ function AuditScheduleDialog({
       {save.error ? (
         <p role="alert" className="o-bad">
           {stale
-            ? "The schedule changed while you were editing. Reload it to review the latest settings."
+            ? t(
+                "The schedule changed while you were editing. Reload it to review the latest settings.",
+              )
             : getStandardErrorMessage(
                 save.error,
-                "Couldn't save the schedule.",
+                t("Couldn't save the schedule."),
               )}
         </p>
       ) : null}
@@ -290,36 +301,42 @@ function CostReview({
   pages: number;
   reservation: ReturnType<typeof estimateAuditReservation>;
 }) {
+  const t = useT();
   const available = capacity
     ? Math.max(0, capacity.limit - capacity.used)
     : null;
   return (
     <div className="o-dialog-body o-audit-cost">
       {pages > 500 ? (
-        <p className="o-warn">Large audits can slow down your site.</p>
+        <p className="o-warn">{t("Large audits can slow down your site.")}</p>
       ) : null}
       {available !== null ? (
         <>
           <p>
-            <b>{fmtInt(reservation.units)} units per audit</b> ·{" "}
+            <b>
+              {fmtInt(reservation.units)} {t("units per audit")}
+            </b>{" "}
+            ·{" "}
             {available < reservation.units ? (
-              <span className="o-warn">Only {fmtInt(available)} available</span>
+              <span className="o-warn">
+                {t("Only")} {fmtInt(available)} {t("available")}
+              </span>
             ) : (
-              `${fmtInt(available)} available`
+              t("{arg0} available", { arg0: fmtInt(available) })
             )}
           </p>
           <p>
             <b>
-              {reservation.credits ? "Up to " : ""}
-              {formatRenderingUsd(reservation.credits)} per audit
+              {reservation.credits ? t("Up to") : ""}
+              {formatRenderingUsd(reservation.credits)} {t("per audit")}
             </b>
           </p>
         </>
       ) : (
         <p>
-          Up to {fmtInt(pages)} pages per audit.
+          {t("Up to")} {fmtInt(pages)} {t("pages per audit.")}
           {reservation.credits
-            ? " Your providers bill you directly for optional checks."
+            ? t("Your providers bill you directly for optional checks.")
             : ""}
         </p>
       )}

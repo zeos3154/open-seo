@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, useRef, type ReactNode } from "react";
 import { CaretRightIcon } from "@phosphor-icons/react";
 
@@ -60,11 +61,12 @@ export function PageHead({
   parent?: ReactNode;
   meta?: ReactNode;
 }) {
+  const t = useT();
   if (parent) {
     return (
       <header className="o-trail-head">
         <div className="o-trail">
-          <nav className="o-crumbs" aria-label="Breadcrumb">
+          <nav className="o-crumbs" aria-label={t("Breadcrumb")}>
             {parent}
             <CaretRightIcon aria-hidden />
           </nav>

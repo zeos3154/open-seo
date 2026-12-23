@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import {
   MAX_PLAN_OFFER,
   BASE_PLAN_OFFER,
@@ -18,7 +19,9 @@ export const TIERS = {
   base: {
     offer: BASE_PLAN_OFFER,
     annual: { planId: AUTUMN_PAID_ANNUAL_PLAN_ID, priceUsd: 100 },
-    description: "For your own website.",
+    get description() {
+      return translateCurrent("For your own website.");
+    },
     features: [
       "Keyword research, backlinks, rank tracking, and site audits",
       "AI visibility, prompt research, and tracking",
@@ -29,7 +32,9 @@ export const TIERS = {
   pro: {
     offer: PRO_PLAN_OFFER,
     annual: { planId: AUTUMN_PRO_ANNUAL_PLAN_ID, priceUsd: 300 },
-    description: "For freelancers and growing teams.",
+    get description() {
+      return translateCurrent("For freelancers and growing teams.");
+    },
     features: [
       "Everything in Base",
       "20% more usage than you pay for",
@@ -39,7 +44,9 @@ export const TIERS = {
   max: {
     offer: MAX_PLAN_OFFER,
     annual: { planId: AUTUMN_MAX_ANNUAL_PLAN_ID, priceUsd: 1000 },
-    description: "For teams running SEO at scale.",
+    get description() {
+      return translateCurrent("For teams running SEO at scale.");
+    },
     features: [
       "Everything in Pro",
       "20% more usage than you pay for",

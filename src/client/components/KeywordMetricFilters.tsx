@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMemo } from "react";
 import { fmtCompact, RangeFilter } from "@/client/components/optic";
 import { cpcRangeFormat, fromUsd, type Money } from "@/client/lib/money";
@@ -37,6 +38,7 @@ export function KeywordMetricFilters({
   values: MetricValues;
   onChange: (patch: Partial<MetricValues>) => void;
 }) {
+  const t = useT();
   // Editing a draft changes the selection, not the underlying distributions.
   const data = useMemo(
     () => ({
@@ -52,21 +54,21 @@ export function KeywordMetricFilters({
   return (
     <>
       <RangeFilter
-        title="Search volume"
+        title={t("Search volume")}
         stops={VOLUME_STOPS}
         openEnded
         data={data.volume}
         {...volume}
         format={fmtCompact}
         presets={[
-          { label: "Under 1K", min: "", max: "999" },
+          { label: t("Under 1K"), min: "", max: "999" },
           { label: "100+", min: "100", max: "" },
-          { label: "1K+", min: "1000", max: "" },
-          { label: "10K+", min: "10000", max: "" },
+          { label: t("1K+"), min: "1000", max: "" },
+          { label: t("10K+"), min: "10000", max: "" },
         ]}
       />
       <RangeFilter
-        title="Keyword difficulty"
+        title={t("Keyword difficulty")}
         stops={KD_STOPS}
         data={data.difficulty}
         min={values.minKd}
@@ -74,14 +76,14 @@ export function KeywordMetricFilters({
         onChange={(minKd, maxKd) => onChange({ minKd, maxKd })}
         format={String}
         presets={[
-          { label: "Easy", min: "", max: "29" },
-          { label: "Medium", min: "30", max: "49" },
-          { label: "Hard", min: "50", max: "69" },
-          { label: "Very hard", min: "70", max: "" },
+          { label: t("Easy"), min: "", max: "29" },
+          { label: t("Medium"), min: "30", max: "49" },
+          { label: t("Hard"), min: "50", max: "69" },
+          { label: t("Very hard"), min: "70", max: "" },
         ]}
       />
       <RangeFilter
-        title="Cost per click"
+        title={t("Cost per click")}
         {...cpcRangeFormat(money)}
         stops={CPC_STOPS}
         openEnded

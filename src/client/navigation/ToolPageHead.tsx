@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Link, getRouteApi, useMatchRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { PageHead } from "@/client/components/optic";
@@ -17,13 +18,14 @@ export function ToolPageHead({
   actions?: ReactNode;
   tabs?: ReactNode;
 }) {
+  const t = useT();
   const matchRoute = useMatchRoute();
   const { projectId } = projectRoute.useParams();
   return (
     <>
-      <PageHead title={tool} description={description} />
+      <PageHead title={t(tool)} description={description} />
       <div className="o-tool-nav">
-        <NavSeg label={tool}>
+        <NavSeg label={t(tool)}>
           {toolTabs[tool].map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
@@ -37,9 +39,9 @@ export function ToolPageHead({
               {Icon && <Icon aria-hidden />}
               <span>
                 {tool === Tool.AiVisibility && (
-                  <span className="max-[520px]:sr-only">Prompt </span>
+                  <span className="max-[520px]:sr-only">{t("Prompt")} </span>
                 )}
-                {label}
+                {t(label)}
               </span>
             </Link>
           ))}

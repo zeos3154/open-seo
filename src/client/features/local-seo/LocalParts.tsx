@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { cn } from "cn";
 
 /** Where a Maps rank falls: the same three bands on the map, table and history. */
@@ -14,7 +15,12 @@ export const RANK_BANDS: { band: RankBand; label: string }[] = [
   { band: "top", label: "1–3" },
   { band: "mid", label: "4–10" },
   { band: "low", label: "11–20" },
-  { band: "none", label: "Not in top 20" },
+  {
+    band: "none",
+    get label() {
+      return translateCurrent("Not in top 20");
+    },
+  },
 ];
 
 export function plural(count: number, one: string, many = `${one}s`) {

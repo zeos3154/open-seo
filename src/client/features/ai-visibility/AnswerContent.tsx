@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
@@ -54,6 +55,7 @@ export function AnswerContent({
 }
 
 function AnswerEvidence({ answer }: { answer: AiAnswer }) {
+  const t = useT();
   const { observation } = answer;
   const answered = observation.answerStatus === "answered";
   const brands = sort(
@@ -71,13 +73,13 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
   const empty = !answer.answerMarkdown && !answer.answerText;
   return (
     <div className="av-answer-grid" data-single={empty ? "" : undefined}>
-      <article className="av-answer" aria-label="AI answer">
+      <article className="av-answer" aria-label={t("AI answer")}>
         {observation.answerStatus === "no_answer" ? (
           <p className="o-notice av-notice av-notice-flat" role="status">
             <InfoIcon aria-hidden />
             <span>
-              {aiNoAnswerLabel(observation.engine)}. This collection is left out
-              of visibility rates.
+              {aiNoAnswerLabel(observation.engine)}
+              {t(". This collection is left out of visibility rates.")}
             </span>
           </p>
         ) : null}
@@ -95,7 +97,7 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
           <p className="o-notice av-notice av-notice-flat" role="status">
             <WarningIcon aria-hidden />
             <span>
-              This answer was cut short. What it shows may be incomplete.
+              {t("This answer was cut short. What it shows may be incomplete.")}
             </span>
           </p>
         ) : null}
@@ -112,19 +114,21 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
             <p className="av-plain">{answer.answerText}</p>
           ) : observation.answerStatus === "no_answer" ? null : (
             <p className="av-none">
-              No answer text was captured. That doesn't count against your
-              brand.
+              {t(
+                "No answer text was captured. That doesn't count against your brand.",
+              )}
             </p>
           )}
         </div>
       </article>
       {empty ? null : (
-        <aside className="av-evidence" aria-label="Answer evidence">
+        <aside className="av-evidence" aria-label={t("Answer evidence")}>
           <section aria-labelledby="av-ans-brands">
             <h3 className="av-ev-h" id="av-ans-brands">
-              Brands in this answer
+              {t("Brands in this answer")}
               <span className="o-hint">
-                {mentioned.length} of {observation.brands.length} mentioned
+                {mentioned.length} {t("of")} {observation.brands.length}{" "}
+                {t("mentioned")}
               </span>
             </h3>
             {brands.length ? (
@@ -147,12 +151,14 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
                 ))}
               </ul>
             ) : (
-              <p className="av-ev-empty">No brand results were captured.</p>
+              <p className="av-ev-empty">
+                {t("No brand results were captured.")}
+              </p>
             )}
           </section>
           <section aria-labelledby="av-ans-sources">
             <h3 className="av-ev-h" id="av-ans-sources">
-              Sources
+              {t("Sources")}
               <span className="o-hint">{answer.sources.length}</span>
             </h3>
             {answer.sources.length ? (
@@ -179,7 +185,7 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
                               className="av-ev-owner"
                               data-own={owner.own ? "" : undefined}
                             >
-                              {owner.own ? "Yours" : aiBrandLabel(owner)}
+                              {owner.own ? t("Yours") : aiBrandLabel(owner)}
                             </span>
                           ) : null}
                         </span>
@@ -204,8 +210,9 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
               </ol>
             ) : (
               <p className="av-ev-empty">
-                The answer cited no pages. It answered from what the model
-                already knew.
+                {t(
+                  "The answer cited no pages. It answered from what the model already knew.",
+                )}
               </p>
             )}
           </section>
@@ -224,15 +231,16 @@ function BrandEvidence({
   answered: boolean;
   position: number | null;
 }) {
+  const t = useT();
   const status = !answered
-    ? "No answer"
+    ? t("No answer")
     : brand.mentioned && brand.cited
-      ? "Mentioned and cited"
+      ? t("Mentioned and cited")
       : brand.mentioned
-        ? "Mentioned"
+        ? t("Mentioned")
         : brand.cited
-          ? "Cited, not mentioned"
-          : "Not mentioned";
+          ? t("Cited, not mentioned")
+          : t("Not mentioned");
   return (
     <li
       className="av-ev-brand"
@@ -242,10 +250,14 @@ function BrandEvidence({
       <Favicon domain={brand.domain} />
       <span className="av-ev-name">
         {aiBrandLabel(brand)}
-        {brand.own ? <span className="av-pill av-pill-you">You</span> : null}
+        {brand.own ? (
+          <span className="av-pill av-pill-you">{t("You")}</span>
+        ) : null}
       </span>
       <span className="av-ev-status">
-        {position ? <b title="Position in this answer">#{position}</b> : null}
+        {position ? (
+          <b title={t("Position in this answer")}>#{position}</b>
+        ) : null}
         {status}
       </span>
     </li>
@@ -365,7 +377,7 @@ const ANSWER_COMPONENTS = {
         href={url}
         target="_blank"
         rel="noreferrer noopener"
-        aria-label={`Source ${ref[1]}`}
+        aria-label={translateCurrent("Source {arg0}", { arg0: ref[1] })}
       >
         {ref[1]}
       </a>
@@ -374,6 +386,10 @@ const ANSWER_COMPONENTS = {
     );
   },
   img: ({ alt }: { alt?: string }) => (
-    <span className="av-img">{alt ? `[Image: ${alt}]` : "[Image]"}</span>
+    <span className="av-img">
+      {alt
+        ? translateCurrent("[Image: {arg0}]", { arg0: alt })
+        : translateCurrent("[Image]")}
+    </span>
   ),
 };

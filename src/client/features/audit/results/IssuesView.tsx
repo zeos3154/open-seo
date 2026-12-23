@@ -1,3 +1,5 @@
+/* eslint-disable max-lines -- UI copy wrappers push this results view over the stock line limit. */
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { Fragment, useRef, useState, type KeyboardEvent } from "react";
 import {
   WarningIcon,
@@ -60,11 +62,16 @@ export function IssuesView({
   current: string | undefined;
   onCurrentChange: (next: string | undefined) => void;
 }) {
+  const t = useT();
   const byPage = current?.startsWith(PAGE_PREFIX) ?? false;
 
   if (groups.length === 0) {
     return (
-      <SectionMessage icon={CheckCircleIcon} title="No issues found" divider />
+      <SectionMessage
+        icon={CheckCircleIcon}
+        title={t("No issues found")}
+        divider
+      />
     );
   }
 
@@ -77,7 +84,7 @@ export function IssuesView({
           ) : (
             <span className="o-list-count o-tnum">
               {fmtInt(groups.length)}{" "}
-              {groups.length === 1 ? "issue type" : "issue types"}
+              {groups.length === 1 ? t("issue type") : t("issue types")}
             </span>
           )}
           <GroupByMenu
@@ -134,8 +141,18 @@ export function IssuesView({
 
 type Grouping = "issue" | "page";
 const GROUPINGS: { value: Grouping; label: string }[] = [
-  { value: "issue", label: "Issue" },
-  { value: "page", label: "Page" },
+  {
+    value: "issue",
+    get label() {
+      return translateCurrent("Issue");
+    },
+  },
+  {
+    value: "page",
+    get label() {
+      return translateCurrent("Page");
+    },
+  },
 ];
 
 /**
@@ -149,6 +166,7 @@ function GroupByMenu({
   value: Grouping;
   onChange: (value: Grouping) => void;
 }) {
+  const t = useT();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -156,7 +174,7 @@ function GroupByMenu({
           <button type="button" className="o-btn o-btn-quiet o-sm o-groupby" />
         }
       >
-        <span className="o-groupby-k">Group by</span>
+        <span className="o-groupby-k">{t("Group by")}</span>
         {GROUPINGS.find((option) => option.value === value)?.label}
         <CaretDownIcon aria-hidden />
       </DropdownMenuTrigger>
@@ -188,23 +206,26 @@ function PageCount({
   auditRef: AuditRef;
   issueCount: number;
 }) {
+  const t = useT();
   const { pages } = usePagesWithIssues(auditRef, issueCount);
-  if (!pages) return <span className="o-list-count">Pages</span>;
+  if (!pages) return <span className="o-list-count">{t("Pages")}</span>;
   return (
     <span className="o-list-count o-tnum">
-      {fmtInt(pages.length)} {pages.length === 1 ? "page" : "pages"} with issues
+      {fmtInt(pages.length)} {pages.length === 1 ? "page" : t("pages")}{" "}
+      {t("with issues")}
     </span>
   );
 }
 
 /** Up and down move through a list of row buttons, and open the row. */
 function useRowKeys() {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const onKeyDown = (event: KeyboardEvent) => {
     const step = { ArrowDown: 1, ArrowUp: -1, j: 1, k: -1 }[event.key];
     if (!step || !ref.current) return;
     const rows = [
-      ...ref.current.querySelectorAll<HTMLButtonElement>("button.o-irow"),
+      ...ref.current.querySelectorAll<HTMLButtonElement>(t("button.o-irow")),
     ];
     const index = rows.findIndex((row) => row === document.activeElement);
     const next = rows[Math.max(0, Math.min(rows.length - 1, index + step))];
@@ -236,6 +257,7 @@ function IssueTypeList({
   pageCount: number;
   onSelect: (issueType: string) => void;
 }) {
+  const t = useT();
   const keys = useRowKeys();
   const sections = SEVERITIES.map((severity) => ({
     severity,
@@ -247,7 +269,7 @@ function IssueTypeList({
       ref={keys.ref}
       className="o-ilist"
       role="list"
-      aria-label="Issue types"
+      aria-label={t("Issue types")}
       onKeyDown={keys.onKeyDown}
     >
       {sections.map((section) => (
@@ -279,10 +301,13 @@ function IssueTypeList({
                 <span className="o-irow-t">{group.title}</span>
                 <span
                   className="o-irow-n o-tnum"
-                  title={`${fmtInt(group.count)} of ${fmtInt(pageCount)} pages`}
+                  title={t("{arg0} of {arg1} pages", {
+                    arg0: fmtInt(group.count),
+                    arg1: fmtInt(pageCount),
+                  })}
                 >
                   {fmtInt(group.count)}
-                  <span className="o-sr"> pages</span>
+                  <span className="o-sr">{t("pages")}</span>
                 </span>
               </button>
             );
@@ -306,6 +331,7 @@ function PageList({
   currentUrl: string | null;
   onSelect: (url: string) => void;
 }) {
+  const t = useT();
   const keys = useRowKeys();
   const { query, pages, tooMany } = usePagesWithIssues(auditRef, issueCount);
   const [shown, setShown] = useState(LIST_STEP);
@@ -314,11 +340,13 @@ function PageList({
     return (
       <SectionMessage
         icon={TreeStructureIcon}
-        title="Too many issues to group here"
+        title={t("Too many issues to group here")}
         compact
       >
-        This audit found {fmtInt(issueCount)} issues. Export them to group by
-        page in a spreadsheet, or open a page's issues from the Pages tab.
+        {t("This audit found")} {fmtInt(issueCount)}{" "}
+        {t(
+          "issues. Export them to group by page in a spreadsheet, or open a page's issues from the Pages tab.",
+        )}
       </SectionMessage>
     );
   }
@@ -327,7 +355,7 @@ function PageList({
       <SectionMessage
         icon={WarningIcon}
         tone="bad"
-        title="Couldn't group the issues"
+        title={t("Couldn't group the issues")}
         compact
         actions={
           <button
@@ -336,18 +364,20 @@ function PageList({
             onClick={() => void query.refetch()}
           >
             <ArrowClockwiseIcon aria-hidden />
-            Try again
+            {t("Try again")}
           </button>
         }
       >
-        {errorText(query.error, "Something went wrong.")}
+        {errorText(query.error, t("Something went wrong."))}
       </SectionMessage>
     );
   }
   if (!pages) {
     return (
       <SkeletonRows
-        label={`Grouping ${fmtInt(issueCount)} issues by page`}
+        label={t("Grouping {arg0} issues by page", {
+          arg0: fmtInt(issueCount),
+        })}
         rows={Math.min(issueCount, 5)}
       />
     );
@@ -359,7 +389,7 @@ function PageList({
       ref={keys.ref}
       className="o-ilist"
       role="list"
-      aria-label="Pages with issues"
+      aria-label={t("Pages with issues")}
       onKeyDown={keys.onKeyDown}
     >
       {pages.slice(0, shown).map((page) => (
@@ -389,8 +419,8 @@ function PageList({
             className="o-btn o-btn-quiet o-sm"
             onClick={() => setShown((count) => count + LIST_STEP)}
           >
-            Show {fmtInt(Math.min(LIST_STEP, pages.length - shown))} more of{" "}
-            {fmtInt(pages.length - shown)}
+            {t("Show")} {fmtInt(Math.min(LIST_STEP, pages.length - shown))}{" "}
+            {t("more of")} {fmtInt(pages.length - shown)}
           </button>
         </div>
       ) : null}

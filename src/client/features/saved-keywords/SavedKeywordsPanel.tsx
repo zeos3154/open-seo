@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, useMemo, useRef } from "react";
 import { useWidth } from "@/client/hooks/useWidth";
 import { Link } from "@tanstack/react-router";
@@ -71,6 +72,7 @@ type Props = {
 
 /** The saved keywords: tags, filters, the table, and its pages. */
 export function SavedKeywordsPanel(props: Props) {
+  const t = useT();
   const money = useMoney();
   const panelRef = useRef<HTMLElement>(null);
   const width = useWidth(panelRef);
@@ -87,7 +89,7 @@ export function SavedKeywordsPanel(props: Props) {
         <SectionMessage
           icon={BookmarkSimpleIcon}
           size="page"
-          title="No saved keywords yet"
+          title={t("No saved keywords yet")}
           actions={
             <>
               <Link
@@ -95,7 +97,7 @@ export function SavedKeywordsPanel(props: Props) {
                 params={{ projectId: props.projectId }}
                 className="o-btn o-btn-primary"
               >
-                Open Keyword Research
+                {t("Open Keyword Research")}
               </Link>
               <button
                 type="button"
@@ -103,13 +105,14 @@ export function SavedKeywordsPanel(props: Props) {
                 onClick={props.onImport}
               >
                 <UploadSimpleIcon aria-hidden />
-                Import keywords
+                {t("Import keywords")}
               </button>
             </>
           }
         >
-          Save keywords from Keyword Research to tag them, compare their numbers
-          and export them here. Or import a list you already have.
+          {t(
+            "Save keywords from Keyword Research to tag them, compare their numbers and export them here. Or import a list you already have.",
+          )}
         </SectionMessage>
       </section>
     );
@@ -131,11 +134,14 @@ export function SavedKeywordsPanel(props: Props) {
     >
       <header className="o-res-head">
         <h2 className="o-panel-title" id="sk-title">
-          Keywords
+          {t("Keywords")}
           {hasData ? (
             <span className="o-count">
               {filtered && total != null
-                ? `${fmtInt(shown)} of ${fmtInt(total)}`
+                ? t("{arg0} of {arg1}", {
+                    arg0: fmtInt(shown),
+                    arg1: fmtInt(total),
+                  })
                 : fmtInt(shown)}
             </span>
           ) : null}
@@ -152,7 +158,11 @@ export function SavedKeywordsPanel(props: Props) {
         {hasData ? (
           <ExportMenu
             disabled={shown === 0 || props.exporting}
-            label={`Export ${fmtInt(shown)} ${filtered ? "filtered " : ""}${shown === 1 ? "keyword" : "keywords"}`}
+            label={t("Export {arg0} {arg1}{arg2}", {
+              arg0: fmtInt(shown),
+              arg1: filtered ? "filtered " : "",
+              arg2: shown === 1 ? "keyword" : "keywords",
+            })}
             onExport={props.onExport}
           />
         ) : null}
@@ -185,7 +195,7 @@ export function SavedKeywordsPanel(props: Props) {
         <SectionMessage
           icon={WarningIcon}
           tone="bad"
-          title="Saved keywords didn't load"
+          title={t("Saved keywords didn't load")}
           divider
           actions={<RetryButton error={loadError} />}
         >
@@ -226,16 +236,20 @@ export function SavedKeywordsPanel(props: Props) {
               <footer className="o-res-foot">
                 <span className="o-tnum">
                   {range.pageCount > 1
-                    ? `${fmtInt(range.start)}–${fmtInt(range.end)} of ${fmtInt(shown)} keywords`
+                    ? t("{arg0}–{arg1} of {arg2} keywords", {
+                        arg0: fmtInt(range.start),
+                        arg1: fmtInt(range.end),
+                        arg2: fmtInt(shown),
+                      })
                     : `${fmtInt(shown)} ${shown === 1 ? "keyword" : "keywords"}`}
                 </span>
                 <div className="o-right">
                   {shown > SAVED_KEYWORD_PAGE_SIZES[0] ? (
                     <>
-                      <span>Rows</span>
+                      <span>{t("Rows")}</span>
                       <Seg
                         size="sm"
-                        label="Rows per page"
+                        label={t("Rows per page")}
                         value={props.pageSize}
                         onChange={(size) => {
                           toPanelTop(panelRef.current);
@@ -286,6 +300,7 @@ function baseRows(
 }
 
 function RetryButton({ error }: { error: NonNullable<Props["loadError"]> }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -298,7 +313,7 @@ function RetryButton({ error }: { error: NonNullable<Props["loadError"]> }) {
       ) : (
         <ArrowClockwiseIcon aria-hidden />
       )}
-      Try again
+      {t("Try again")}
     </button>
   );
 }
@@ -308,6 +323,7 @@ function RetryButton({ error }: { error: NonNullable<Props["loadError"]> }) {
  * most keywords, once every saved keyword has loaded to count with.
  */
 function NoMatches(props: Props) {
+  const t = useT();
   const {
     allRows,
     filters,
@@ -349,7 +365,9 @@ function NoMatches(props: Props) {
           .map((tag) => tag.name);
         found = {
           label:
-            names.length === 1 ? `the “${names[0]}” tag` : "the tag filter",
+            names.length === 1
+              ? t("the “{arg0}” tag", { arg0: names[0] })
+              : t("the tag filter"),
           gain,
           remove: () => onTagsChange([]),
         };
@@ -364,12 +382,13 @@ function NoMatches(props: Props) {
     tags,
     onFiltersChange,
     onTagsChange,
+    t,
   ]);
 
   return (
     <SectionMessage
       icon={MagnifyingGlassMinusIcon}
-      title="No keywords match these filters"
+      title={t("No keywords match these filters")}
       divider
       actions={
         <>
@@ -379,7 +398,7 @@ function NoMatches(props: Props) {
               className="o-btn o-btn-secondary o-sm"
               onClick={best.remove}
             >
-              Remove {best.label}
+              {t("Remove")} {best.label}
             </button>
           ) : null}
           <button
@@ -387,14 +406,18 @@ function NoMatches(props: Props) {
             className="o-btn o-btn-quiet o-sm"
             onClick={props.onClearAll}
           >
-            Clear all filters
+            {t("Clear all filters")}
           </button>
         </>
       }
     >
       {best
-        ? `Removing ${best.label} brings back ${fmtInt(best.gain)} ${best.gain === 1 ? "keyword" : "keywords"}.`
-        : "Try a wider range, fewer words, or another tag."}
+        ? t("Removing {arg0} brings back {arg1} {arg2}.", {
+            arg0: best.label,
+            arg1: fmtInt(best.gain),
+            arg2: best.gain === 1 ? "keyword" : "keywords",
+          })
+        : t("Try a wider range, fewer words, or another tag.")}
     </SectionMessage>
   );
 }

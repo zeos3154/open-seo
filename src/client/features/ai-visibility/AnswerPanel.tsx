@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useLayoutEffect, useRef } from "react";
 import { cssVars } from "@/client/components/optic";
 import {
@@ -40,6 +41,7 @@ export function AnswerGrid({
   selectedId: string | undefined;
   onSelect: (id: string) => void;
 }) {
+  const t = useT();
   const find = (runId: string, engine: AiEngine) =>
     executions.find(
       ({ run, observation }) =>
@@ -59,19 +61,19 @@ export function AnswerGrid({
       <div
         className="av-agrid"
         role="grid"
-        aria-label="Answers by AI model and run"
+        aria-label={t("Answers by AI model and run")}
         style={cssVars({ "--runs": String(runs.length) })}
       >
         <div className="av-agrid-row av-agrid-head" role="row">
           <span role="columnheader">
-            <span className="o-sr">AI model</span>
+            <span className="o-sr">{t("AI model")}</span>
           </span>
           {runs.map((run) => (
             <span
               key={run.id}
               role="columnheader"
               data-on={picked?.run.id === run.id ? "" : undefined}
-              title={`${aiDate(run.createdAt)}${run.trigger === "manual" ? " · Run now" : run.trigger === "baseline" ? " · First run" : ""}`}
+              title={`${aiDate(run.createdAt)}${run.trigger === "manual" ? t("· Run now") : run.trigger === "baseline" ? t("· First run") : ""}`}
             >
               {aiDay(run.createdAt)}
             </span>
@@ -128,6 +130,7 @@ export function AnswerView({
   prompt: AiPrompt | undefined;
   selected: Execution;
 }) {
+  const t = useT();
   const { observation, run } = selected;
   const result = answerResult(observation);
   const own = observation.brands.find((brand) => brand.own);
@@ -145,17 +148,17 @@ export function AnswerView({
             <ResultMark result={result} />
             {own?.mentioned
               ? own.cited
-                ? "Mentions and cites you"
-                : "Mentions you"
+                ? t("Mentions and cites you")
+                : t("Mentions you")
               : own?.cited
-                ? "Cites you without mentioning you"
-                : "Doesn't mention you"}
+                ? t("Cites you without mentioning you")
+                : t("Doesn't mention you")}
           </span>
         ) : null}
       </header>
       {prompt && observation.prompt !== prompt.text ? (
         <p className="av-collected" data-ph-mask>
-          Asked as: {observation.prompt}
+          {t("Asked as:")} {observation.prompt}
         </p>
       ) : null}
       {observation.status === "completed" ? (
@@ -168,16 +171,18 @@ export function AnswerView({
         <div className="o-msg o-msg-divider o-compact">
           <h3>
             {observation.status === "failed"
-              ? `We couldn't retrieve this ${AI_ENGINE_LABELS[observation.engine]} answer`
+              ? t("We couldn't retrieve this {arg0} answer", {
+                  arg0: AI_ENGINE_LABELS[observation.engine],
+                })
               : `${AI_ENGINE_LABELS[observation.engine]} · ${aiObservationStatusLabel(observation.status)}`}
           </h3>
           <p>
             {observation.error === "UPSTREAM_UNAVAILABLE"
-              ? "Our data provider couldn't return this answer."
+              ? t("Our data provider couldn't return this answer.")
               : observation.error
                 ? getStandardErrorMessage(new Error(observation.error))
-                : "This answer isn't available yet."}{" "}
-            It's left out of visibility rates.
+                : t("This answer isn't available yet.")}{" "}
+            {t("It's left out of visibility rates.")}
           </p>
         </div>
       )}

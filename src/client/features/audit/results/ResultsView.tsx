@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMemo } from "react";
 import { fmtInt, Seg } from "@/client/components/optic";
 import {
@@ -41,6 +42,7 @@ export function ResultsView({
   /** The audit failed part way; the results cover what it crawled. */
   stoppedEarly: boolean;
 }) {
+  const t = useT();
   const { audit, lighthouse } = data;
   const auditRef = useMemo(
     () => ({ projectId, auditId: audit.id }),
@@ -67,11 +69,11 @@ export function ResultsView({
       <Notices projectId={projectId} data={data} stoppedEarly={stoppedEarly} />
       <section
         className="o-panel o-results o-thick o-cast o-report"
-        aria-label="Audit results"
+        aria-label={t("Audit results")}
       >
         <header className="o-res-head">
           <Seg
-            label="Results"
+            label={t("Results")}
             value={activeTab}
             onChange={onTabChange}
             options={[

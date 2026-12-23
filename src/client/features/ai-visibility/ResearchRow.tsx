@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { CaretRightIcon, ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { Checkbox, Favicon } from "@/client/components/optic";
@@ -30,6 +31,7 @@ export function ResearchRow({
   expanded: boolean;
   onToggle: () => void;
 }) {
+  const t = useT();
   const domains = [...new Set(prompt.sources.map((source) => source.domain))];
   return (
     <>
@@ -54,10 +56,10 @@ export function ResearchRow({
       >
         <span className="o-cell o-cb" role="cell">
           {prompt.tracked ? (
-            <span className="av-tracked-dot" title="Already tracked" />
+            <span className="av-tracked-dot" title={t("Already tracked")} />
           ) : (
             <Checkbox
-              label={`Select ${prompt.text}`}
+              label={t("Select {arg0}", { arg0: prompt.text })}
               checked={checked}
               onChange={(on) => onCheck(on)}
             />
@@ -68,13 +70,15 @@ export function ResearchRow({
             {prompt.text}
           </span>
           <span className="av-ptags">
-            {prompt.tracked ? <span className="av-pill">Tracked</span> : null}
+            {prompt.tracked ? (
+              <span className="av-pill">{t("Tracked")}</span>
+            ) : null}
             {prompt.variants.length ? (
               <span
                 className="av-pill av-pill-quiet"
                 title={prompt.variants.join("\n")}
               >
-                +{prompt.variants.length} similar
+                +{prompt.variants.length} {t("similar")}
               </span>
             ) : null}
           </span>
@@ -90,7 +94,7 @@ export function ResearchRow({
               aria-hidden
             />
             <span className={columns.sources ? undefined : "o-sr"}>
-              {prompt.brandMentioned ? "Named" : "Not named"}
+              {prompt.brandMentioned ? t("Named") : t("Not named")}
             </span>
           </span>
         </span>
@@ -105,7 +109,7 @@ export function ResearchRow({
                 data-r={prompt.ownDomainCited ? "cited" : "absent"}
                 aria-hidden
               />
-              {prompt.ownDomainCited ? "Cited" : "Not cited"}
+              {prompt.ownDomainCited ? t("Cited") : t("Not cited")}
             </span>
           </span>
         ) : null}
@@ -118,11 +122,11 @@ export function ResearchRow({
                 ))}
                 <span className="av-more">
                   {prompt.sources.length}{" "}
-                  {prompt.sources.length === 1 ? "page" : "pages"}
+                  {prompt.sources.length === 1 ? "page" : t("pages")}
                 </span>
               </span>
             ) : (
-              <span className="o-nil">None</span>
+              <span className="o-nil">{t("None")}</span>
             )}
           </span>
         ) : null}
@@ -135,8 +139,14 @@ export function ResearchRow({
           <span role="cell">
             <span className="av-cited-h">
               {prompt.sources.length
-                ? `What the answer cited${prompt.brandMentioned ? " · it names your brand" : ""}`
-                : "The answer cited no pages. It answered from what the model already knew."}
+                ? t("What the answer cited{arg0}", {
+                    arg0: prompt.brandMentioned
+                      ? t("· it names your brand")
+                      : "",
+                  })
+                : t(
+                    "The answer cited no pages. It answered from what the model already knew.",
+                  )}
             </span>
             {prompt.sources.length ? (
               <ul>
@@ -155,7 +165,9 @@ export function ResearchRow({
                               {source.title ?? source.url}
                             </span>
                             {source.own ? (
-                              <span className="av-pill av-pill-you">Yours</span>
+                              <span className="av-pill av-pill-you">
+                                {t("Yours")}
+                              </span>
                             ) : null}
                           </span>
                           <ArrowSquareOutIcon aria-hidden />

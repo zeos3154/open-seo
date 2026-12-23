@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { ExportMenu, SelectionDock } from "@/client/components/optic";
 import type { RankTrackingRow } from "@/types/schemas/rank-tracking";
 import { useState } from "react";
@@ -27,6 +28,7 @@ export function MoreMenu({
   refreshing: boolean;
   keywordCount: number;
 }) {
+  const t = useT();
   const [confirming, setConfirming] = useState(false);
   return (
     <>
@@ -36,8 +38,8 @@ export function MoreMenu({
             <button
               type="button"
               className="o-btn o-btn-quiet o-sm o-icon-btn"
-              aria-label="More actions"
-              title="More actions"
+              aria-label={t("More actions")}
+              title={t("More actions")}
             />
           }
         >
@@ -61,10 +63,10 @@ export function MoreMenu({
             <span className="rt-menu-text">
               <span>
                 {refreshing
-                  ? "Updating keyword stats…"
-                  : "Update keyword stats"}
+                  ? t("Updating keyword stats…")
+                  : t("Update keyword stats")}
               </span>
-              <small>Volume, difficulty and CPC. Not positions.</small>
+              <small>{t("Volume, difficulty and CPC. Not positions.")}</small>
             </span>
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -129,6 +131,7 @@ export function RefetchErrorStrip({
   retrying: boolean;
   onRetry: () => void;
 }) {
+  const t = useT();
   return (
     <div className="o-error-strip" role="alert">
       <WarningIcon aria-hidden />
@@ -140,7 +143,7 @@ export function RefetchErrorStrip({
         onClick={onRetry}
       >
         {retrying ? <Spinner size="xs" /> : null}
-        Try again
+        {t("Try again")}
       </button>
     </div>
   );
@@ -160,12 +163,13 @@ export function KeywordDock({
   onExport: (format: "csv" | "sheets") => void;
   onRemove: () => void;
 }) {
+  const t = useT();
   const count = selectedRows.length;
   return (
     <SelectionDock
       count={count}
       total={rows.length}
-      noun={{ one: "keyword selected", many: "keywords selected" }}
+      noun={{ one: t("keyword selected"), many: t("keywords selected") }}
       onSelectAll={() =>
         onSelect(new Set(rows.map((row) => row.trackingKeywordId)))
       }
@@ -173,7 +177,10 @@ export function KeywordDock({
     >
       <ExportMenu
         trigger="dock"
-        label={`Export ${count} selected ${count === 1 ? "keyword" : "keywords"}`}
+        label={t("Export {arg0} selected {arg1}", {
+          arg0: count,
+          arg1: count === 1 ? "keyword" : "keywords",
+        })}
         formats={["csv", "sheets"]}
         onExport={(format) => {
           if (format !== "excel") onExport(format);
@@ -185,7 +192,7 @@ export function KeywordDock({
         onClick={onRemove}
       >
         <TrashIcon aria-hidden />
-        <span className="o-t">Remove</span>
+        <span className="o-t">{t("Remove")}</span>
       </button>
     </SelectionDock>
   );

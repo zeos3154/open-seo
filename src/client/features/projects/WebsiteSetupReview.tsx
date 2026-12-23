@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { Link } from "@tanstack/react-router";
@@ -32,6 +33,7 @@ export function WebsiteSetupReview({
   error: boolean;
   onSave: (accepted: Omit<SaveProjectWebsiteSetup, "projectId">) => void;
 }) {
+  const t = useT();
   const [brandName, setBrandName] = useState(research.name);
   const [competitors, setCompetitors] = useState<WebsiteCompetitor[]>(
     research.competitors.map(({ name, domain, notes }) => ({
@@ -71,20 +73,22 @@ export function WebsiteSetupReview({
         <div>
           <h1 className="o-setup-title">
             {research.preserveCompetitors
-              ? "Complete project setup"
-              : "Edit your brand and competitors"}
+              ? t("Complete project setup")
+              : t("Edit your brand and competitors")}
           </h1>
           <p className="o-setup-lede">
-            You can edit your{" "}
+            {t("You can edit your")}{" "}
             <Link to="/p/$projectId/settings/context" params={{ projectId }}>
-              project context
+              {t("project context")}
             </Link>{" "}
-            at any time.
+            {t("at any time.")}
           </p>
         </div>
         <fieldset disabled={saving} className="min-w-0 space-y-5">
           <Field>
-            <FieldLabel htmlFor="setup-brand-name">Brand name</FieldLabel>
+            <FieldLabel htmlFor="setup-brand-name">
+              {t("Brand name")}
+            </FieldLabel>
             <Input
               id="setup-brand-name"
               value={brandName}
@@ -93,22 +97,24 @@ export function WebsiteSetupReview({
               required
             />
             <FieldDescription>
-              We look for this name in AI answers.
+              {t("We look for this name in AI answers.")}
             </FieldDescription>
           </Field>
           {research.preserveCompetitors ? (
             <p className="o-setup-lede">
-              We’ll use the competitors already saved in your project context.
+              {t(
+                "We’ll use the competitors already saved in your project context.",
+              )}
             </p>
           ) : (
             <div className="o-setup-table">
               <table>
                 <thead>
                   <tr>
-                    <th>Name</th>
-                    <th>Website</th>
+                    <th>{t("Name")}</th>
+                    <th>{t("Website")}</th>
                     <th>
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">{t("Actions")}</span>
                     </th>
                   </tr>
                 </thead>
@@ -154,7 +160,7 @@ export function WebsiteSetupReview({
                           setEditing(id);
                         }}
                       >
-                        Add competitor
+                        {t("Add competitor")}
                       </Btn>
                     </td>
                   </tr>
@@ -164,14 +170,16 @@ export function WebsiteSetupReview({
           )}
           {error && (
             <Note tone="bad">
-              We couldn’t save your project. Check the competitor names and
-              websites, then try again.
+              {t(
+                "We couldn’t save your project. Check the competitor names and websites, then try again.",
+              )}
             </Note>
           )}
           <div className="flex items-center justify-end gap-3">
             {missingWebsite && (
               <span className="o-setup-note">
-                Add a website for {missingWebsite.name.trim()}, or remove it.
+                {t("Add a website for")} {missingWebsite.name.trim()}
+                {t(", or remove it.")}
               </span>
             )}
             <Btn
@@ -180,7 +188,7 @@ export function WebsiteSetupReview({
               pending={saving}
               disabled={!brandName.trim() || Boolean(missingWebsite)}
             >
-              Continue
+              {t("Continue")}
             </Btn>
           </div>
         </fieldset>

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { CaretRightIcon } from "@phosphor-icons/react";
@@ -101,6 +102,7 @@ export function TopicRow({
   actions?: RowActions;
   onRename: () => void;
 }) {
+  const t = useT();
   const paused = prompts.every((prompt) => prompt.paused);
   const r = rates(rows);
   return (
@@ -120,7 +122,7 @@ export function TopicRow({
           <CaretRightIcon aria-hidden data-open={open ? "" : undefined} />
           <span className="av-topic-name">{topic}</span>
           <span className="av-topic-count">{shownCount}</span>
-          {paused ? <span className="av-pill">Paused</span> : null}
+          {paused ? <span className="av-pill">{t("Paused")}</span> : null}
         </button>
       </span>
       <RateCells rates={r} loading={loading} cited={columns.cited} />
@@ -132,7 +134,7 @@ export function TopicRow({
       {actions && (
         <span className="o-cell o-act" role="cell">
           <PromptActionsMenu
-            label={`Actions for topic ${topic}`}
+            label={t("Actions for topic {arg0}", { arg0: topic })}
             kind="topic"
             paused={paused}
             scheduled={actions.scheduled}
@@ -180,6 +182,7 @@ export function PromptRow({
   actions?: RowActions;
   onEdit: () => void;
 }) {
+  const t = useT();
   const ready = promptHasResults(prompt, allRows);
   const running = !ready && rows.some((row) => row.status === "pending");
   const canOpen = ready && onOpen && projectId;
@@ -247,7 +250,7 @@ export function PromptRow({
           onClick={(event) => event.stopPropagation()}
         >
           <PromptActionsMenu
-            label={`Actions for ${prompt.text}`}
+            label={t("Actions for {arg0}", { arg0: prompt.text })}
             kind="prompt"
             paused={prompt.paused}
             scheduled={actions.scheduled}
@@ -276,24 +279,25 @@ function PromptTags({
   paused: boolean;
   notRun: boolean;
 }) {
+  const t = useT();
   const tags: ReactNode[] = [];
   // While collecting, the model columns show a pending dot per answer.
   if (notRun)
     tags.push(
       <span key="new" className="av-pill">
-        Not run yet
+        {t("Not run yet")}
       </span>,
     );
   if (paused)
     tags.push(
       <span key="paused" className="av-pill">
-        Paused
+        {t("Paused")}
       </span>,
     );
   if (branded)
     tags.push(
-      <span key="branded" className="av-pill" title="Names your brand">
-        Branded
+      <span key="branded" className="av-pill" title={t("Names your brand")}>
+        {t("Branded")}
       </span>,
     );
   return tags.length ? <span className="av-ptags">{tags}</span> : null;
@@ -308,6 +312,7 @@ function RateCells({
   loading: boolean;
   cited: boolean;
 }) {
+  const t = useT();
   const cell = (count: number) => (
     <span className="o-cell o-num" role="cell">
       {loading ? (
@@ -316,7 +321,9 @@ function RateCells({
         <Pct
           value={pct(count, r.eligible)}
           title={
-            r.eligible ? `${count} of ${r.eligible} answers` : "No answers yet"
+            r.eligible
+              ? t("{arg0} of {arg1} answers", { arg0: count, arg1: r.eligible })
+              : t("No answers yet")
           }
         />
       )}
@@ -338,6 +345,7 @@ function CompetitorStack({
   rows: AiObservationRow[];
   loading: boolean;
 }) {
+  const t = useT();
   if (loading) return <span className="o-ghost av-ghost-stack" />;
   const named = namedCompetitors(rows);
   if (!named.length) return <span className="o-nil">–</span>;
@@ -348,7 +356,9 @@ function CompetitorStack({
       <TooltipTrigger
         delay={100}
         render={<span className="av-stack" />}
-        aria-label={`Competitors named: ${named.map((brand) => brand.name).join(", ")}`}
+        aria-label={t("Competitors named: {arg0}", {
+          arg0: named.map((brand) => brand.name).join(", "),
+        })}
       >
         {shown.map((brand) => (
           <Favicon key={brand.domain} domain={brand.domain} />
@@ -362,12 +372,14 @@ function CompetitorStack({
               <Favicon domain={brand.domain} />
               <span>{brand.name}</span>
               <b>
-                {brand.mentions} of {brand.answers}
+                {brand.mentions} {t("of")} {brand.answers}
               </b>
             </span>
           ))}
           {named.length > 8 ? (
-            <span className="av-tiplist-more">+{named.length - 8} more</span>
+            <span className="av-tiplist-more">
+              +{named.length - 8} {t("more")}
+            </span>
           ) : null}
         </span>
       </TooltipContent>

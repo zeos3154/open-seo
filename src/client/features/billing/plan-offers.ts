@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import {
   AUTUMN_MAX_PLAN_ID,
   AUTUMN_PAID_PLAN_ID,
@@ -40,5 +41,7 @@ export const MAX_PLAN_OFFER: PlanOffer = {
 };
 
 export function monthlyCreditsFeature(offer: PlanOffer) {
-  return `Includes $${offer.monthlyCreditsUsd.toFixed(2)} of Usage Credits each month`;
+  return translateCurrent("Includes ${arg0} of Usage Credits each month", {
+    arg0: offer.monthlyCreditsUsd.toFixed(2),
+  });
 }

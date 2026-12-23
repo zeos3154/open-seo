@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
@@ -17,10 +18,11 @@ function SeoApiStatusBanners({
   shouldShowSeoApiWarning: boolean;
   seoApiKeyStatusError: boolean;
 }) {
+  const t = useT();
   const icon = <WarningIcon className="size-4 shrink-0" />;
   const helpLink = (
     <Link {...dataforseoHelpLinkOptions} className="o-ws-link">
-      help page
+      {t("help page")}
     </Link>
   );
   return (
@@ -29,16 +31,19 @@ function SeoApiStatusBanners({
         <AppBanner variant="warning" icon={icon}>
           {isEveryAppClientAuthMode() ? (
             <>
-              DataForSEO isn&apos;t set up on your Every App gateway yet. An
-              owner or admin sets it with{" "}
-              <code>pnpm everyapp secret set DATAFORSEO_API_KEY</code>, or{" "}
-              <code>TREG_API_TOKEN</code> to use treg instead. Steps on the{" "}
-              {helpLink}.
+              {t(
+                "DataForSEO isn&apos;t set up on your Every App gateway yet. An owner or admin sets it with",
+              )}{" "}
+              <code>{t("pnpm everyapp secret set DATAFORSEO_API_KEY")}</code>
+              {t(", or")} <code>TREG_API_TOKEN</code>{" "}
+              {t("to use treg instead. Steps on the")} {helpLink}.
             </>
           ) : (
             <>
-              Setup needed: add your DataForSEO API key to use OpenSEO features.
-              See the quick steps on the {helpLink}.
+              {t(
+                "Setup needed: add your DataForSEO API key to use OpenSEO features. See the quick steps on the",
+              )}{" "}
+              {helpLink}.
             </>
           )}
         </AppBanner>
@@ -46,8 +51,10 @@ function SeoApiStatusBanners({
 
       {seoApiKeyStatusError ? (
         <AppBanner variant="info" icon={icon}>
-          We could not verify your DataForSEO setup. If features are not
-          working, check the setup steps on the {helpLink}.
+          {t(
+            "We could not verify your DataForSEO setup. If features are not working, check the setup steps on the",
+          )}{" "}
+          {helpLink}.
         </AppBanner>
       ) : null}
     </>
@@ -61,6 +68,7 @@ const DOCKER_MOVE_DISMISSED_KEY = "openseo:docker-move-dismissed";
 // The old single-container Docker image builds the app at startup with this
 // flag set (deploy/docker/Dockerfile), so only its users see the notice.
 function LegacyDockerBanner() {
+  const t = useT();
   const [dismissed, setDismissed] = useState(
     () => localStorage.getItem(DOCKER_MOVE_DISMISSED_KEY) === "1",
   );
@@ -69,15 +77,16 @@ function LegacyDockerBanner() {
   }
   return (
     <AppBanner variant="info" icon={<InfoIcon className="size-4 shrink-0" />}>
-      A new OpenSEO Docker setup starts in seconds and supports accounts. This
-      image keeps getting updates, and moving keeps your data.{" "}
+      {t(
+        "A new OpenSEO Docker setup starts in seconds and supports accounts. This image keeps getting updates, and moving keeps your data.",
+      )}{" "}
       <a
         href={DOCKER_MOVE_URL}
         target="_blank"
         rel="noreferrer"
         className="o-ws-link"
       >
-        How to move
+        {t("How to move")}
       </a>{" "}
       ·{" "}
       <button
@@ -88,13 +97,14 @@ function LegacyDockerBanner() {
           setDismissed(true);
         }}
       >
-        Dismiss
+        {t("Dismiss")}
       </button>
     </AppBanner>
   );
 }
 
 function MissingSeoSetupModal({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const everyApp = isEveryAppClientAuthMode();
   return (
     <GlassDialog
@@ -106,31 +116,33 @@ function MissingSeoSetupModal({ onClose }: { onClose: () => void }) {
           <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-warning/20 text-warning">
             <WarningIcon className="size-4" aria-hidden />
           </span>
-          {everyApp ? "DataForSEO isn't set up yet" : "One quick setup step"}
+          {everyApp
+            ? t("DataForSEO isn't set up yet")
+            : t("One quick setup step")}
         </span>
       }
       description={
         everyApp ? (
           <>
-            An owner or admin sets it on your Every App gateway with{" "}
-            <code>pnpm everyapp secret set DATAFORSEO_API_KEY</code>, or{" "}
-            <code>TREG_API_TOKEN</code> to use treg instead.
+            {t("An owner or admin sets it on your Every App gateway with")}{" "}
+            <code>{t("pnpm everyapp secret set DATAFORSEO_API_KEY")}</code>
+            {t(", or")} <code>TREG_API_TOKEN</code> {t("to use treg instead.")}
           </>
         ) : (
-          "Add your DataForSEO API key to start using OpenSEO."
+          t("Add your DataForSEO API key to start using OpenSEO.")
         )
       }
       actions={
         <>
           <Btn variant="quiet" onClick={onClose}>
-            Dismiss
+            {t("Dismiss")}
           </Btn>
           <Link
             {...dataforseoHelpLinkOptions}
             onClick={onClose}
             className={btnClass("primary")}
           >
-            Open setup guide
+            {t("Open setup guide")}
             <ArrowSquareOutIcon aria-hidden />
           </Link>
         </>

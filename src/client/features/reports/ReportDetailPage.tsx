@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import {
   useCallback,
   useEffect,
@@ -76,6 +77,7 @@ export function ReportDetailPage({
   full: boolean;
   onFullChange: (full: boolean) => void;
 }) {
+  const t = useT();
   // Share links need Better Auth accounts (see shareAccess.ts), so an Access
   // or no-auth self-hosted deployment keeps Export as its primary action
   // rather than a button the server refuses.
@@ -163,7 +165,7 @@ export function ReportDetailPage({
     return (
       <Frame
         projectId={projectId}
-        title={notFound ? "Report not found" : "Report"}
+        title={notFound ? t("Report not found") : t("Report")}
       >
         <Panel>
           {/* A deleted report and another project's report are the same
@@ -172,24 +174,24 @@ export function ReportDetailPage({
           {notFound ? (
             <SectionMessage
               icon={FileXIcon}
-              title="This report isn't here"
+              title={t("This report isn't here")}
               actions={
                 <Link
                   className="o-btn o-btn-secondary o-sm"
                   to="/p/$projectId/reports"
                   params={{ projectId }}
                 >
-                  Back to reports
+                  {t("Back to reports")}
                 </Link>
               }
             >
-              It was deleted, or it belongs to a project you can't open.
+              {t("It was deleted, or it belongs to a project you can't open.")}
             </SectionMessage>
           ) : (
             <SectionMessage
               icon={WarningIcon}
               tone="bad"
-              title="Couldn't load the report"
+              title={t("Couldn't load the report")}
               actions={
                 <RetryButton
                   pending={reportQuery.isFetching}
@@ -199,7 +201,7 @@ export function ReportDetailPage({
             >
               {getStandardErrorMessage(
                 reportQuery.error,
-                "Something went wrong.",
+                t("Something went wrong."),
               )}
             </SectionMessage>
           )}
@@ -249,7 +251,7 @@ export function ReportDetailPage({
               ) : (
                 <LockIcon aria-hidden />
               )}
-              Share
+              {t("Share")}
             </button>
           ) : null}
           <button
@@ -260,12 +262,12 @@ export function ReportDetailPage({
             onClick={exportPdf}
           >
             <FileArrowDownIcon aria-hidden />
-            <span className="o-rd-label">Export PDF</span>
+            <span className="o-rd-label">{t("Export PDF")}</span>
           </button>
           <DropdownMenu>
             <DropdownMenuTrigger
               className="o-btn o-btn-quiet o-icon-btn"
-              aria-label="Report actions"
+              aria-label={t("Report actions")}
             >
               <DotsThreeIcon aria-hidden />
             </DropdownMenuTrigger>
@@ -275,7 +277,7 @@ export function ReportDetailPage({
                 onClick={() => setShowDelete(true)}
               >
                 <TrashIcon />
-                Delete report
+                {t("Delete report")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -292,8 +294,8 @@ export function ReportDetailPage({
           <button
             type="button"
             className="o-btn o-btn-quiet o-sm o-icon-btn"
-            aria-label="Full screen"
-            title="Full screen (F)"
+            aria-label={t("Full screen")}
+            title={t("Full screen (F)")}
             onClick={() => onFullChange(true)}
           >
             <ArrowsOutIcon aria-hidden />
@@ -303,8 +305,8 @@ export function ReportDetailPage({
             href={`/r/${report.id}`}
             target="_blank"
             rel="noreferrer"
-            aria-label="Open in a new tab"
-            title="Open in a new tab"
+            aria-label={t("Open in a new tab")}
+            title={t("Open in a new tab")}
           >
             <ArrowSquareOutIcon aria-hidden />
           </a>
@@ -313,10 +315,10 @@ export function ReportDetailPage({
           <div className="o-error-strip" role="alert">
             <WarningIcon aria-hidden />
             <span>
-              Couldn't refresh this report.{" "}
+              {t("Couldn't refresh this report.")}{" "}
               {getStandardErrorMessage(
                 reportQuery.error,
-                "Something went wrong.",
+                t("Something went wrong."),
               )}
             </span>
             <RetryButton
@@ -389,41 +391,42 @@ function ReportMeta({
   report: ReportListItem;
   onShare?: () => void;
 }) {
+  const t = useT();
   const kind = reportKind(report);
   return (
     <dl className="o-rd-meta">
       <div>
-        <dt className="o-sr">Type</dt>
+        <dt className="o-sr">{t("Type")}</dt>
         <dd className="o-rp-kind">
           {kind?.template ? <LayoutIcon aria-hidden /> : null}
-          {kind?.label ?? "No type"}
+          {kind?.label ?? t("No type")}
         </dd>
       </div>
       <div>
-        <dt>By</dt>
+        <dt>{t("By")}</dt>
         <dd>{formatCreatedBy(report)}</dd>
       </div>
       <div>
-        <dt className="o-sr">Updated</dt>
+        <dt className="o-sr">{t("Updated")}</dt>
         <dd>
           <time dateTime={report.updatedAt} title={fullDate(report.updatedAt)}>
-            Updated {formatRelativeTime(report.updatedAt)}
+            {t("Updated")} {formatRelativeTime(report.updatedAt)}
           </time>
         </dd>
       </div>
       {report.shareToken ? (
         <div>
-          <dt className="o-sr">Sharing</dt>
+          <dt className="o-sr">{t("Sharing")}</dt>
           <dd>
             {onShare ? (
               <button type="button" className="o-rp-public" onClick={onShare}>
                 <GlobeIcon aria-hidden />
-                Public link
+                {t("Public link")}
               </button>
             ) : (
               <span className="o-rp-public">
                 <GlobeIcon aria-hidden />
-                Public link
+                {t("Public link")}
               </span>
             )}
           </dd>

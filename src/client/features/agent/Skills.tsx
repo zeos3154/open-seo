@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import {
   CaretDownIcon,
   ChartBarIcon,
@@ -54,6 +55,7 @@ export function SkillOptions({
   disabled: boolean;
   run: (skill: StarterSkill, label: string) => void;
 }) {
+  const t = useT();
   const recommended = lastTurn?.activity.find(
     (item) => item.recommendedSkill,
   )?.recommendedSkill;
@@ -68,7 +70,7 @@ export function SkillOptions({
       data-recommended={recommended}
       className="agent-starters"
       role="group"
-      aria-label="Skills"
+      aria-label={t("Skills")}
     >
       {visible.map((skill) => {
         const Icon = icons[skill];
@@ -84,7 +86,7 @@ export function SkillOptions({
             {skill === StarterSkill.KeywordResearch ? (
               <>
                 <span className="agent-skill-full">{label}</span>
-                <span className="agent-skill-short">Keywords</span>
+                <span className="agent-skill-short">{t("Keywords")}</span>
               </>
             ) : (
               label
@@ -94,7 +96,7 @@ export function SkillOptions({
       })}
       <DropdownMenu>
         <DropdownMenuTrigger className={btnClass()} disabled={disabled}>
-          All skills <CaretDownIcon />
+          {t("All skills")} <CaretDownIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"
@@ -123,6 +125,7 @@ export function SkillCard({
   skill: StarterSkill;
   picked?: boolean;
 }) {
+  const t = useT();
   const Icon = icons[skill];
   const label = skillLabels[skill];
   return (
@@ -132,7 +135,7 @@ export function SkillCard({
       </span>
       <div>
         <div className="agent-skill-label">
-          {picked ? "Skill" : "Agent used"}
+          {picked ? t("Skill") : t("Agent used")}
         </div>
         <div>{label}</div>
       </div>

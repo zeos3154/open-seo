@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ComponentProps } from "react";
 import { CopyButton } from "@/client/components/optic";
 
@@ -9,11 +10,12 @@ export function CopyPromptButton({
   ComponentProps<typeof CopyButton>,
   "variant" | "className" | "title" | "ariaLabel"
 >) {
+  const t = useT();
   return (
     <CopyButton
       value={build}
-      label="Copy prompt"
-      successMessage="Prompt copied"
+      label={t("Copy prompt")}
+      successMessage={t("Prompt copied")}
       loadFailed="Couldn't load the issues for the prompt. Try again."
       {...props}
     />

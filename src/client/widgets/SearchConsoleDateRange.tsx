@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import {
   Select,
   SelectContent,
@@ -17,13 +18,27 @@ enum DateRange {
 }
 
 const LABELS: Record<DateRange, string> = {
-  [DateRange.Custom]: "Custom range",
-  [DateRange.Last7Days]: "Last 7 days",
-  [DateRange.Last28Days]: "Last 28 days",
-  [DateRange.Last3Months]: "Last 3 months",
-  [DateRange.Last6Months]: "Last 6 months",
-  [DateRange.Last12Months]: "Last 12 months",
-  [DateRange.Last16Months]: "Last 16 months",
+  get [DateRange.Custom]() {
+    return translateCurrent("Custom range");
+  },
+  get [DateRange.Last7Days]() {
+    return translateCurrent("Last 7 days");
+  },
+  get [DateRange.Last28Days]() {
+    return translateCurrent("Last 28 days");
+  },
+  get [DateRange.Last3Months]() {
+    return translateCurrent("Last 3 months");
+  },
+  get [DateRange.Last6Months]() {
+    return translateCurrent("Last 6 months");
+  },
+  get [DateRange.Last12Months]() {
+    return translateCurrent("Last 12 months");
+  },
+  get [DateRange.Last16Months]() {
+    return translateCurrent("Last 16 months");
+  },
 };
 
 export function SearchConsoleDateRange({
@@ -35,6 +50,7 @@ export function SearchConsoleDateRange({
   disabled: boolean;
   onChange: (value: string) => void;
 }) {
+  const t = useT();
   return (
     <Select
       items={LABELS}
@@ -50,7 +66,7 @@ export function SearchConsoleDateRange({
         if (value != null) onChange(value);
       }}
     >
-      <SelectTrigger aria-label="Date range" className="w-44 bg-card pr-3">
+      <SelectTrigger aria-label={t("Date range")} className="w-44 bg-card pr-3">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

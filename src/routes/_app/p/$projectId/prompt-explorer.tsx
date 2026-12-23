@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Tool } from "@/client/navigation/items";
 import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { useMemo } from "react";
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/_app/p/$projectId/prompt-explorer")({
 });
 
 function PromptExplorerRoute() {
+  const t = useT();
   const { projectId } = Route.useParams();
   const navigate = useNavigate({ from: Route.fullPath });
   const search = Route.useSearch();
@@ -61,7 +63,7 @@ function PromptExplorerRoute() {
         value={
           <ToolPageHead
             tool={Tool.AiVisibility}
-            description={EXPLORER_DESCRIPTION}
+            description={t(EXPLORER_DESCRIPTION)}
           />
         }
       >
@@ -69,7 +71,7 @@ function PromptExplorerRoute() {
           <AiResearchSetupGate
             projectId={projectId}
             intro={{
-              title: "Ask AI about your market",
+              title: t("Ask AI about your market"),
               body: "First we research your brand and the questions your customers ask, so every answer can be checked for mentions of you.",
             }}
           >

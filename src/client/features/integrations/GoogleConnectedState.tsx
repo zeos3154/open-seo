@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Btn } from "@/client/components/optic";
 
 export function GoogleConnectedState({
@@ -21,6 +22,7 @@ export function GoogleConnectedState({
   canManageAccounts: boolean;
   disabled: boolean;
 }) {
+  const t = useT();
   return (
     <>
       <div className="o-ws-gcard-prop">
@@ -45,13 +47,13 @@ export function GoogleConnectedState({
               pending={disconnecting}
               onClick={onDisconnect}
             >
-              Disconnect project
+              {t("Disconnect project")}
             </Btn>
           ) : null}
           <Btn size="sm" onClick={onChange}>
             {canManage
-              ? "Change property or account"
-              : "Manage Google accounts"}
+              ? t("Change property or account")
+              : t("Manage Google accounts")}
           </Btn>
         </fieldset>
       ) : null}

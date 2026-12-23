@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { sort } from "remeda";
 import type {
   RankTrackingConfig,
@@ -71,9 +72,15 @@ export function defaultComparePeriod(
 
 export const COMPARE_LABEL: Record<ComparePeriod, string> = {
   "1d": "yesterday",
-  "7d": "last week",
-  "30d": "last month",
-  "90d": "90 days ago",
+  get "7d"() {
+    return translateCurrent("last week");
+  },
+  get "30d"() {
+    return translateCurrent("last month");
+  },
+  get "90d"() {
+    return translateCurrent("90 days ago");
+  },
 };
 
 type TrackerSummary = {

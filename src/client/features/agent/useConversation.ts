@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useCreditBalance } from "@/client/features/billing/useCreditBalance";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import { billingAccountQueryOptions } from "@/client/features/billing/billingAccountQuery";
@@ -104,6 +105,7 @@ type ActiveReply = {
 };
 
 export function useConversation(projectId: string) {
+  const t = useT();
   const client = useQueryClient();
   const active = useRef<ActiveReply | null>(null);
   const [hasSent, setHasSent] = useState(false);
@@ -227,7 +229,7 @@ export function useConversation(projectId: string) {
         });
         started = true;
         setHasSent(true);
-        if (!response.body) throw new Error("No reply");
+        if (!response.body) throw new Error(t("No reply"));
         const stream = response.body
           .pipeThrough(new TextDecoderStream())
           .pipeThrough(decodeTurns())

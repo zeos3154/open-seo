@@ -1,3 +1,4 @@
+import { useT, translateCurrent } from "@/client/lib/i18n";
 import { paidSearchOptions } from "@/client/lib/paidSearchOptions";
 import { useMemo } from "react";
 import { useQuery, type QueryKey } from "@tanstack/react-query";
@@ -47,7 +48,7 @@ function getBacklinksErrorMessage(
 ): string | null {
   if (!error) return null;
   if (getErrorCode(error) === "VALIDATION_ERROR") {
-    return "Enter a valid domain or page URL.";
+    return translateCurrent("Enter a valid domain or page URL.");
   }
 
   return getStandardErrorMessage(error, fallback);
@@ -76,6 +77,7 @@ export function useBacklinksPageData({
   searchState,
   filters,
 }: UseBacklinksPageDataArgs) {
+  const t = useT();
   const searchCardInitialValues = useMemo(
     () => ({
       target: searchState.target,
@@ -226,7 +228,7 @@ export function useBacklinksPageData({
 
   const overviewErrorMessage = getBacklinksErrorMessage(
     overviewQuery.error,
-    "Could not load backlinks data.",
+    t("Could not load backlinks data."),
   );
   const activeTabQuery =
     tab === "backlinks"
@@ -237,7 +239,10 @@ export function useBacklinksPageData({
   const activeTabFilterError = tab === "backlinks" ? rowsFilterError : null;
   const activeTabErrorMessage =
     activeTabFilterError ??
-    getBacklinksErrorMessage(activeTabQuery.error, "Could not load this tab.");
+    getBacklinksErrorMessage(
+      activeTabQuery.error,
+      t("Could not load this tab."),
+    );
 
   return {
     activeTabErrorMessage,

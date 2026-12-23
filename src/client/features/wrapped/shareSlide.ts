@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { domToBlob } from "modern-screenshot";
 import { downloadBlob } from "@/client/lib/download";
 
@@ -26,7 +27,9 @@ export async function renderSlidePng(slide: HTMLElement) {
  *  Safari). */
 export function canShareFiles() {
   if (typeof navigator === "undefined" || !navigator.canShare) return false;
-  const probe = new File([""], "slide.png", { type: "image/png" });
+  const probe = new File([""], translateCurrent("slide.png"), {
+    type: "image/png",
+  });
   return navigator.canShare({ files: [probe] });
 }
 
@@ -72,16 +75,18 @@ export async function shareSlide(
   switch (target) {
     case ShareTarget.Download:
       downloadBlob(await png, filename);
-      return "Slide downloaded";
+      return translateCurrent("Slide downloaded");
     case ShareTarget.Copy:
       return (await copyForPost(png, filename))
-        ? "Slide copied"
-        : "Copying images isn’t supported here, so the slide downloaded";
+        ? translateCurrent("Slide copied")
+        : translateCurrent(
+            "Copying images isn’t supported here, so the slide downloaded",
+          );
     case ShareTarget.System: {
       const file = new File([await png], filename, { type: "image/png" });
       try {
         await navigator.share({ files: [file], text: caption });
-        return "Slide shared";
+        return translateCurrent("Slide shared");
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError")
           return null;

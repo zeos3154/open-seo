@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { normalizeExportValue, type CsvValue, type ExportValue } from "./csv";
 import { safeHttpUrl } from "@/shared/safe-url";
 
@@ -18,7 +19,8 @@ export async function copyText(text: string): Promise<void> {
   area.select();
   const copied = document.execCommand("copy");
   area.remove();
-  if (!copied) throw new Error("Couldn't copy to the clipboard.");
+  if (!copied)
+    throw new Error(translateCurrent("Couldn't copy to the clipboard."));
 }
 
 export async function copyTableToClipboard(
@@ -80,8 +82,8 @@ function escapeHtmlCell(value: ExportValue): string {
 
 function escapeHtml(value: string): string {
   return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/&/g, translateCurrent("&amp;"))
+    .replace(/</g, translateCurrent("&lt;"))
+    .replace(/>/g, translateCurrent("&gt;"))
+    .replace(/"/g, translateCurrent("&quot;"));
 }

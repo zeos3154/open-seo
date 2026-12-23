@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -47,11 +48,13 @@ function columns(
       ? [
           {
             id: "position",
-            header: "Position",
+            header: translateCurrent("Position"),
             width: "112px",
             align: "end" as const,
             hideBelow: 420,
-            help: "Average position before and after. Lower is better.",
+            help: translateCurrent(
+              "Average position before and after. Lower is better.",
+            ),
             cell: (row: ChangeRow) => (
               <PositionMove from={row.prevPosition} to={row.position} />
             ),
@@ -60,14 +63,14 @@ function columns(
       : []),
     {
       id: "clicks",
-      header: "Clicks",
+      header: translateCurrent("Clicks"),
       width: "68px",
       align: "end",
       cell: (row) => formatCount(row.clicks),
     },
     {
       id: "change",
-      header: "Change",
+      header: translateCurrent("Change"),
       width: "72px",
       align: "end",
       cell: (row) => <ClickChange change={row.clicks - row.prevClicks} />,
@@ -97,6 +100,7 @@ export function WhatMoved({
   current: DetailSelection | null;
   onOpen: (selection: DetailSelection) => void;
 }) {
+  const t = useT();
   const [picked, setPicked] =
     useState<SearchPerformanceTableDimension>("query");
   const dimension = hasQueries ? picked : "page";
@@ -118,19 +122,21 @@ export function WhatMoved({
     >
       <header className="o-res-head">
         <h2 className="o-panel-title" id="sp-moved-title">
-          What moved
-          <span className="o-count">vs {comparedWith}</span>
+          {t("What moved")}
+          <span className="o-count">
+            {t("vs")} {comparedWith}
+          </span>
         </h2>
         <span className="o-grow" />
-        {query.isFetching && changes ? <Spinner label="Updating" /> : null}
+        {query.isFetching && changes ? <Spinner label={t("Updating")} /> : null}
         {hasQueries ? (
           <Seg
-            label="Show queries or pages"
+            label={t("Show queries or pages")}
             value={picked}
             onChange={setPicked}
             options={[
-              { value: "query", label: "Queries" },
-              { value: "page", label: "Pages" },
+              { value: "query", label: t("Queries") },
+              { value: "page", label: t("Pages") },
             ]}
           />
         ) : null}
@@ -139,7 +145,10 @@ export function WhatMoved({
         <div className="o-error-strip" role="alert">
           <WarningIcon aria-hidden />
           <span>
-            {getStandardErrorMessage(query.error, "Couldn't load what moved.")}
+            {getStandardErrorMessage(
+              query.error,
+              t("Couldn't load what moved."),
+            )}
           </span>
           <button
             type="button"
@@ -152,7 +161,7 @@ export function WhatMoved({
             ) : (
               <ArrowClockwiseIcon aria-hidden />
             )}
-            Try again
+            {t("Try again")}
           </button>
         </div>
       ) : query.data && !query.data.connected ? null : (
@@ -181,6 +190,7 @@ export function ChangesGrid({
   current?: DetailSelection | null;
   onOpen?: (selection: DetailSelection) => void;
 }) {
+  const t = useT();
   const noun = dimension === "query" ? "queries" : "pages";
   const side = (kind: "gained" | "lost", rows: ChangeRow[] | null) => (
     <div className="sp-moved-side" data-kind={kind}>
@@ -190,15 +200,19 @@ export function ChangesGrid({
         ) : (
           <TrendDownIcon aria-hidden />
         )}
-        {kind === "gained" ? "Gained clicks" : "Lost clicks"}
+        {kind === "gained" ? t("Gained clicks") : t("Lost clicks")}
       </h3>
       {rows?.length === 0 ? (
         <p className="sp-moved-empty">
-          No {noun} {kind === "gained" ? "gained" : "lost"} clicks.
+          {t("No")} {noun} {kind === "gained" ? "gained" : t("lost")}{" "}
+          {t("clicks.")}
         </p>
       ) : (
         <DataGrid
-          label={`${noun} that ${kind === "gained" ? "gained" : "lost"} clicks`}
+          label={t("{arg0} that {arg1} clicks", {
+            arg0: noun,
+            arg1: kind === "gained" ? "gained" : "lost",
+          })}
           columns={columns(dimension, showPosition)}
           rows={rows ?? []}
           loading={rows === null ? 5 : false}

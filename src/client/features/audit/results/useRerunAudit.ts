@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -17,6 +18,7 @@ export function useRerunAudit({
   audit: AuditResultsData["audit"];
   renderJavaScript: boolean;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   return useMutation({
     mutationFn: () =>
@@ -39,8 +41,8 @@ export function useRerunAudit({
           search: { auditId: result.auditId, tab: "issues" },
         });
       if (result.alreadyRunning)
-        toast.info("A scheduled audit is running.", {
-          action: { label: "View audit", onClick: open },
+        toast.info(t("A scheduled audit is running."), {
+          action: { label: t("View audit"), onClick: open },
         });
       else open();
     },

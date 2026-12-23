@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import { CaretDownIcon, GearSixIcon } from "@phosphor-icons/react";
 import { ThemePreferenceDropdownItems } from "@/client/components/ThemePreferenceMenuItems";
@@ -16,6 +17,7 @@ import { signOutAndRedirect } from "@/lib/auth-client";
 
 // Shared account menu for onboarding and standalone plan pages.
 export function PlanPageAccountMenu({ email }: { email: string | undefined }) {
+  const t = useT();
   if (!email) return null;
 
   return (
@@ -26,7 +28,7 @@ export function PlanPageAccountMenu({ email }: { email: string | undefined }) {
             trigger's attributes, which the analytics mask doesn't cover. */}
         <DropdownMenuTrigger
           className={cn(btnClass("quiet"), "o-auth-account-btn")}
-          aria-label="Open account menu"
+          aria-label={t("Open account menu")}
         >
           <span className="o-auth-initial" aria-hidden data-ph-mask>
             {email.trim().charAt(0).toUpperCase()}
@@ -37,13 +39,13 @@ export function PlanPageAccountMenu({ email }: { email: string | undefined }) {
           <DropdownMenuGroup>
             <DropdownMenuLabel className="truncate" data-ph-mask>
               <span className="block text-xs font-normal text-(--o-ink-3)">
-                Signed in as
+                {t("Signed in as")}
               </span>
               {email}
             </DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuItem render={<Link to="/settings" />}>
-            <GearSixIcon /> Settings
+            <GearSixIcon /> {t("Settings")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <ThemePreferenceDropdownItems />
@@ -52,7 +54,7 @@ export function PlanPageAccountMenu({ email }: { email: string | undefined }) {
             variant="destructive"
             onClick={() => signOutAndRedirect()}
           >
-            Sign out
+            {t("Sign out")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

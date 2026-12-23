@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -31,6 +32,7 @@ export function GscReEngagementModal({
   projectId: string | null;
   suppressed: boolean;
 }) {
+  const t = useT();
   const hosted = isHostedClientAuthMode();
   const queryClient = useQueryClient();
   const [closed, setClosed] = React.useState(false);
@@ -119,11 +121,12 @@ export function GscReEngagementModal({
           </span>
           <div className="flex min-w-0 flex-col gap-1.5">
             <DialogTitle className="text-[15px] leading-5 font-semibold">
-              Connect Google Search Console
+              {t("Connect Google Search Console")}
             </DialogTitle>
             <DialogDescription className="o-dialog-body">
-              Bring your real clicks, impressions, and rankings into OpenSEO and
-              query them from Claude or Codex over MCP. It never uses credits.
+              {t(
+                "Bring your real clicks, impressions, and rankings into OpenSEO and query them from Claude or Codex over MCP. It never uses credits.",
+              )}
             </DialogDescription>
           </div>
         </div>
@@ -133,7 +136,7 @@ export function GscReEngagementModal({
             className="o-btn o-btn-quiet"
             onClick={handleDismiss}
           >
-            Maybe later
+            {t("Maybe later")}
           </button>
           <button
             ref={connectRef}
@@ -145,7 +148,7 @@ export function GscReEngagementModal({
             <span className="sp-nudge-chip" aria-hidden>
               <GoogleGlyph className="size-3.5" />
             </span>
-            Connect with Google
+            {t("Connect with Google")}
           </button>
         </div>
       </DialogContent>

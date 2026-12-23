@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMutation } from "@tanstack/react-query";
 import { useId } from "react";
 import { toast } from "sonner";
@@ -11,6 +12,7 @@ import { setProductUpdatesOptIn } from "@/serverFunctions/product-updates";
 import { Row, Section } from "./optic/layout";
 
 export function PrivacySettings() {
+  const t = useT();
   const analyticsId = useId();
   const updatesId = useId();
   const choices = usePrivacyChoices();
@@ -20,7 +22,7 @@ export function PrivacySettings() {
     // The session is served from a signed cookie cache, so bypass it to pick
     // up the saved choice.
     onSuccess: () => refetch({ query: { disableCookieCache: true } }),
-    onError: () => toast.error("We couldn't save your email choice."),
+    onError: () => toast.error(t("We couldn't save your email choice.")),
   });
   // The choices wait on a region lookup: hold the section's place with a
   // ghost where each switch goes, so it doesn't push the page when it lands.
@@ -33,11 +35,13 @@ export function PrivacySettings() {
   );
 
   return (
-    <Section title="Privacy and emails">
+    <Section title={t("Privacy and emails")}>
       <Row
-        label="Usage analytics"
+        label={t("Usage analytics")}
         htmlFor={choices ? analyticsId : undefined}
-        description="Share usage analytics and session replays to help improve OpenSEO."
+        description={t(
+          "Share usage analytics and session replays to help improve OpenSEO.",
+        )}
       >
         {choices ? (
           <Switch
@@ -52,9 +56,11 @@ export function PrivacySettings() {
         )}
       </Row>
       <Row
-        label="Product updates"
+        label={t("Product updates")}
         htmlFor={session ? updatesId : undefined}
-        description="Occasional emails about new features and tips. Unsubscribe anytime."
+        description={t(
+          "Occasional emails about new features and tips. Unsubscribe anytime.",
+        )}
       >
         {session ? (
           <Switch

@@ -1,10 +1,26 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useNavigate } from "@tanstack/react-router";
 import { Seg } from "@/client/components/optic";
 
 export const PROMPT_TRACKING_TABS = [
-  { value: "prompts", label: "Prompts" },
-  { value: "competitors", label: "Competitors" },
-  { value: "citations", label: "Citations" },
+  {
+    value: "prompts",
+    get label() {
+      return translateCurrent("Prompts");
+    },
+  },
+  {
+    value: "competitors",
+    get label() {
+      return translateCurrent("Competitors");
+    },
+  },
+  {
+    value: "citations",
+    get label() {
+      return translateCurrent("Citations");
+    },
+  },
 ] as const;
 export type PromptTrackingTab = (typeof PROMPT_TRACKING_TABS)[number]["value"];
 
@@ -22,10 +38,11 @@ export function ViewSwitch({
   tab: PromptTrackingTab;
   counts: Partial<Record<PromptTrackingTab, number>>;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   return (
     <Seg
-      label="View"
+      label={t("View")}
       value={tab}
       onChange={(next) =>
         void navigate({

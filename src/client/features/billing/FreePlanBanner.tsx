@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
@@ -94,6 +95,7 @@ export function FreePlanBanner() {
 }
 
 function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
+  const t = useT();
   const {
     accountQuery,
     isFreePlan,
@@ -128,17 +130,22 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
       <AppBanner variant="warning">
         {canManageBilling ? (
           <>
-            You&rsquo;ve hit your ${autoReload.monthlyLimitUsd} monthly
-            auto-reload budget, so credits are paused{until}.{" "}
+            {t("You&rsquo;ve hit your $")}
+            {autoReload.monthlyLimitUsd}{" "}
+            {t("monthly auto-reload budget, so credits are paused")}
+            {until}.{" "}
             <Link to={BILLING_ROUTE} className="o-ws-link">
-              Raise your budget
+              {t("Raise your budget")}
             </Link>{" "}
-            to keep going.
+            {t("to keep going.")}
           </>
         ) : (
           <>
-            Your organization hit its monthly auto-reload budget, so credits are
-            paused{until}. Ask the owner to raise it.
+            {t(
+              "Your organization hit its monthly auto-reload budget, so credits are paused",
+            )}
+            {until}
+            {t(". Ask the owner to raise it.")}
           </>
         )}
       </AppBanner>
@@ -150,8 +157,8 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
   if (!isFreePlan && isOutOfCredits && autoReloadState === "on" && autoReload) {
     return (
       <AppBanner variant="info">
-        You&rsquo;re out of credits. Auto-reload is adding $
-        {autoReload.amountUsd} now.
+        {t("You&rsquo;re out of credits. Auto-reload is adding $")}
+        {autoReload.amountUsd} {t("now.")}
       </AppBanner>
     );
   }
@@ -160,12 +167,14 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
     onAgent &&
     !isOutOfCredits &&
     totalRemaining < autumnSeoDataCreditsToUsd(AGENT_LOW_CREDITS)
-      ? "You’re low on credits. The agent may stop before finishing your request."
+      ? t(
+          "You’re low on credits. The agent may stop before finishing your request.",
+        )
       : null;
   if (agentWarning && autoReloadState === "on") {
     return (
       <AppBanner variant="warning">
-        Credits are low. The agent may stop before auto-reload adds more.
+        {t("Credits are low. The agent may stop before auto-reload adds more.")}
       </AppBanner>
     );
   }
@@ -177,12 +186,14 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
       <AppBanner variant={isOutOfCredits ? "destructive" : "warning"}>
         {isOutOfCredits
           ? autoReloadState === "card_failed"
-            ? "Your organization is out of credits and its card was declined."
-            : "Your organization has used its credits."
+            ? t(
+                "Your organization is out of credits and its card was declined.",
+              )
+            : t("Your organization has used its credits.")
           : (agentWarning ??
-            "Your organization is running low on credits.")}{" "}
-        Ask your organization owner to{" "}
-        {autoReloadState === "card_failed" ? "update it" : "add more"}.
+            t("Your organization is running low on credits."))}{" "}
+        {t("Ask your organization owner to")}{" "}
+        {autoReloadState === "card_failed" ? t("update it") : t("add more")}.
       </AppBanner>
     );
   }
@@ -201,24 +212,30 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
         }
       >
         {isOutOfCredits
-          ? `You’ve used your $${FREE_PLAN_CREDITS_USD.toFixed(2)} of free credits.`
+          ? t("You’ve used your ${arg0} of free credits.", {
+              arg0: FREE_PLAN_CREDITS_USD.toFixed(2),
+            })
           : (agentWarning ??
-            `$${totalRemaining.toFixed(2)} of your $${FREE_PLAN_CREDITS_USD.toFixed(2)} free credits left.`)}{" "}
+            t("${arg0} of your ${arg1} free credits left.", {
+              arg0: totalRemaining.toFixed(2),
+              arg1: FREE_PLAN_CREDITS_USD.toFixed(2),
+            }))}{" "}
         <Link
           to={SUBSCRIBE_ROUTE}
           search={{ upgrade: true }}
           className="o-ws-link"
         >
-          Upgrade to Base
+          {t("Upgrade to Base")}
         </Link>{" "}
-        to get ${BASE_PLAN_OFFER.monthlyCreditsUsd} of credits every month.
+        {t("to get $")}
+        {BASE_PLAN_OFFER.monthlyCreditsUsd} {t("of credits every month.")}
       </AppBanner>
     );
   }
 
   const creditsActionLink = (
     <Link to={BILLING_ROUTE} className="o-ws-link">
-      Buy more credits
+      {t("Buy more credits")}
     </Link>
   );
 
@@ -227,23 +244,31 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
       <AppBanner variant="destructive">
         {autoReloadState === "card_failed" ? (
           <>
-            You&rsquo;re out of credits and auto-reload couldn&rsquo;t charge
-            your card.{" "}
+            {t(
+              "You&rsquo;re out of credits and auto-reload couldn&rsquo;t charge your card.",
+            )}{" "}
             <Link to={BILLING_ROUTE} className="o-ws-link">
-              Update your card
+              {t("Update your card")}
             </Link>{" "}
-            to keep going.
+            {t("to keep going.")}
           </>
         ) : autoReloadState === "failed" ? (
           <>
-            You&rsquo;re out of credits and auto-reload couldn&rsquo;t buy more.{" "}
-            {creditsActionLink} to keep going.
+            {t(
+              "You&rsquo;re out of credits and auto-reload couldn&rsquo;t buy more.",
+            )}{" "}
+            {creditsActionLink} {t("to keep going.")}
           </>
         ) : (
           <>
-            You&rsquo;ve used this month&rsquo;s credits. {creditsActionLink} to
-            keep going
-            {refillDate ? `, or wait for them to refill on ${refillDate}` : ""}.
+            {t("You&rsquo;ve used this month&rsquo;s credits.")}{" "}
+            {creditsActionLink} {t("to keep going")}
+            {refillDate
+              ? t(", or wait for them to refill on {arg0}", {
+                  arg0: refillDate,
+                })
+              : ""}
+            .
           </>
         )}
       </AppBanner>
@@ -253,8 +278,8 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
   if (isLowCredits) {
     return (
       <AppBanner variant="warning">
-        {agentWarning ?? "You’re running low on credits."} {creditsActionLink}{" "}
-        to keep using OpenSEO.
+        {agentWarning ?? t("You’re running low on credits.")}{" "}
+        {creditsActionLink} to keep using OpenSEO.
       </AppBanner>
     );
   }
@@ -268,11 +293,11 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
           search={{ upgrade: true }}
           className="o-ws-link"
         >
-          Upgrade anytime
+          {t("Upgrade anytime")}
         </Link>{" "}
-        or{" "}
+        {t("or")}{" "}
         <Link to="/support" className="o-ws-link">
-          reach out with questions
+          {t("reach out with questions")}
         </Link>
         .
       </AppBanner>

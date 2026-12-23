@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useMemo, useState } from "react";
 import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { sort } from "remeda";
@@ -69,6 +70,7 @@ export function LocalKeywordsTable({
   onSelect: (keywordId: string, scanId?: string) => void;
   onManage: (() => void) | null;
 }) {
+  const t = useT();
   const { keywords, scans } = data;
   const rows = useMemo(
     () =>
@@ -90,23 +92,25 @@ export function LocalKeywordsTable({
     >
       <header className="o-res-head">
         <h2 className="o-panel-title" id="ls-keywords-title">
-          Keywords
+          {t("Keywords")}
           <span className="o-count">{keywords.length}</span>
         </h2>
         {onHistoryChange ? (
           <Seg
             size="sm"
-            label="Keywords view"
+            label={t("Keywords view")}
             value={history ? "history" : "latest"}
             onChange={(value) => onHistoryChange(value === "history")}
             options={[
-              { value: "latest", label: "Latest" },
-              { value: "history", label: "History" },
+              { value: "latest", label: t("Latest") },
+              { value: "history", label: t("History") },
             ]}
           />
         ) : null}
         {history ? (
-          <span className="o-hint">Average rank where found, per check</span>
+          <span className="o-hint">
+            {t("Average rank where found, per check")}
+          </span>
         ) : null}
         <span className="o-grow" />
         {/* Disabled, not hidden, while a check runs, so the header stays put. */}
@@ -114,11 +118,11 @@ export function LocalKeywordsTable({
           type="button"
           className="o-btn o-btn-secondary o-sm"
           disabled={!onManage}
-          title={onManage ? undefined : "Wait for the check to finish"}
+          title={onManage ? undefined : t("Wait for the check to finish")}
           onClick={() => onManage?.()}
         >
           <PencilSimpleIcon aria-hidden />
-          Edit keywords
+          {t("Edit keywords")}
         </button>
       </header>
       {history ? (
@@ -152,6 +156,7 @@ function LatestTable({
   selectedKeywordId?: string;
   onSelect: (keywordId: string) => void;
 }) {
+  const t = useT();
   const [sortState, setSortState] = useState<GridSort & { field: SortField }>({
     field: "keyword",
     dir: "asc",
@@ -178,7 +183,7 @@ function LatestTable({
   const columns: GridColumn<KeywordRow>[] = [
     {
       id: "keyword",
-      header: "Keyword",
+      header: t("Keyword"),
       // Stops growing, so the numbers sit next to the keywords on wide screens.
       width: "minmax(200px, 440px)",
       sortable: true,
@@ -191,20 +196,20 @@ function LatestTable({
     },
     {
       id: "averageRank",
-      header: "Avg. rank",
+      header: t("Avg. rank"),
       width: "112px",
       align: "end",
       sortable: true,
-      help: "Average position where the business was found",
+      help: t("Average position where the business was found"),
       cell: (row) => <RankValue value={row.latest?.summary?.averageRank} />,
     },
     {
       id: "top3",
-      header: "In top 3",
+      header: t("In top 3"),
       width: "128px",
       align: "end",
       sortable: true,
-      help: "Share of points where the business ranked 1 to 3",
+      help: t("Share of points where the business ranked 1 to 3"),
       cell: (row) =>
         row.latest?.summary?.top3Percent == null ? (
           <span className="o-nil">–</span>
@@ -214,17 +219,20 @@ function LatestTable({
     },
     {
       id: "found",
-      header: "Found at",
+      header: t("Found at"),
       width: "120px",
       align: "end",
       sortable: true,
-      help: "Points where the business was in the top 20",
+      help: t("Points where the business was in the top 20"),
       hideBelow: 520,
       cell: (row) =>
         row.latest?.summary ? (
           <span>
             {row.latest.summary.found}
-            <span className="o-ls-of"> of {row.latest.summary.completed}</span>
+            <span className="o-ls-of">
+              {" "}
+              {t("of")} {row.latest.summary.completed}
+            </span>
           </span>
         ) : (
           <span className="o-nil">–</span>
@@ -236,7 +244,7 @@ function LatestTable({
   return (
     <DataGrid
       virtualize
-      label="Tracked keywords"
+      label={t("Tracked keywords")}
       columns={columns}
       rows={sorted}
       getRowId={(row) => row.id}
@@ -290,10 +298,18 @@ function Share({ percent }: { percent: number }) {
 }
 
 const STATUS_LABEL: Partial<Record<LocalScanStatus, string>> = {
-  [LocalScanStatus.Queued]: "Waiting",
-  [LocalScanStatus.Running]: "Checking",
-  [LocalScanStatus.Partial]: "Partial",
-  [LocalScanStatus.Failed]: "Failed",
+  get [LocalScanStatus.Queued]() {
+    return translateCurrent("Waiting");
+  },
+  get [LocalScanStatus.Running]() {
+    return translateCurrent("Checking");
+  },
+  get [LocalScanStatus.Partial]() {
+    return translateCurrent("Partial");
+  },
+  get [LocalScanStatus.Failed]() {
+    return translateCurrent("Failed");
+  },
 };
 
 /** Only what the overview's date doesn't already say: not checked yet, a
@@ -305,9 +321,10 @@ function ScanNote({
   scan: Scan | undefined;
   newestCheckId: string | undefined;
 }) {
+  const t = useT();
   if (!scan)
     return newestCheckId ? (
-      <span className="o-ls-status">Not checked</span>
+      <span className="o-ls-status">{t("Not checked")}</span>
     ) : null;
   const status = STATUS_LABEL[scan.status];
   if (status)
@@ -324,7 +341,9 @@ function ScanNote({
     return (
       <span
         className="o-ls-status"
-        title={`Latest results for this keyword: ${checkTime(scan.createdAt)}`}
+        title={t("Latest results for this keyword: {arg0}", {
+          arg0: checkTime(scan.createdAt),
+        })}
       >
         {checkDay(scan.createdAt)}
       </span>

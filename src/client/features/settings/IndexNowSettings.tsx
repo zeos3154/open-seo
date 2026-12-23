@@ -1,3 +1,5 @@
+/* eslint-disable max-lines -- UI copy wrappers push this settings page over the stock line limit. */
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId } from "react";
 import { Link } from "@tanstack/react-router";
@@ -49,13 +51,29 @@ type KeyFileHost = Awaited<
 >["hosts"][number];
 
 const KEY_FILE_LABELS: Record<KeyFileHost["status"], string> = {
-  found: "Found",
-  missing: "Not found",
-  wrong_content: "Should contain only the key",
-  redirects: "Redirects. The file must load at this address itself",
-  moved: "Redirects to another address",
-  unreachable: "Couldn't reach this address",
-  unknown: "Couldn't check right now",
+  get found() {
+    return translateCurrent("Found");
+  },
+  get missing() {
+    return translateCurrent("Not found");
+  },
+  get wrong_content() {
+    return translateCurrent("Should contain only the key");
+  },
+  get redirects() {
+    return translateCurrent(
+      "Redirects. The file must load at this address itself",
+    );
+  },
+  get moved() {
+    return translateCurrent("Redirects to another address");
+  },
+  get unreachable() {
+    return translateCurrent("Couldn't reach this address");
+  },
+  get unknown() {
+    return translateCurrent("Couldn't check right now");
+  },
 };
 
 // A host that forwards to another one or doesn't load has no pages to
@@ -79,6 +97,7 @@ function downloadKeyFile(key: string) {
  * changed. The site proves ownership by hosting the project's key file.
  */
 export function IndexNowSettings({ projectId }: { projectId: string }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const urlsId = useId();
   const setupQueryKey = ["indexnow-setup", projectId];
@@ -119,15 +138,19 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
         .reduce((count, host) => count + host.urlCount, 0);
 
       for (const host of failed) {
-        toast.error("Couldn't submit to IndexNow", {
+        toast.error(t("Couldn't submit to IndexNow"), {
           description: host.message,
           duration: 10_000,
         });
       }
-      if (sent > 0) toast.success(`Submitted ${pluralUrls(sent)}`);
+      if (sent > 0)
+        toast.success(t("Submitted {arg0}", { arg0: pluralUrls(sent) }));
       if (result.skipped.length > 0) {
         toast.warning(
-          `Skipped ${pluralUrls(result.skipped.length)} not on ${setupQuery.data?.domain}`,
+          t("Skipped {arg0} not on {arg1}", {
+            arg0: pluralUrls(result.skipped.length),
+            arg1: setupQuery.data?.domain,
+          }),
         );
       }
       if (failed.length > 0) {
@@ -137,15 +160,16 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
     },
   });
 
-  const description =
-    "Tell Bing about new and updated pages as soon as you publish them, instead of waiting for it to crawl your site. Bing also powers DuckDuckGo and Yahoo results. Google doesn't use IndexNow.";
+  const description = t(
+    "Tell Bing about new and updated pages as soon as you publish them, instead of waiting for it to crawl your site. Bing also powers DuckDuckGo and Yahoo results. Google doesn't use IndexNow.",
+  );
 
   if (setupQuery.isError) {
     return (
-      <Section id="indexnow" title="IndexNow" description={description}>
+      <Section id="indexnow" title={t("IndexNow")} description={description}>
         <LoadError
           error={setupQuery.error}
-          fallback="Couldn't load IndexNow."
+          fallback={t("Couldn't load IndexNow.")}
           onRetry={() => void setupQuery.refetch()}
           retrying={setupQuery.isFetching}
         />
@@ -157,8 +181,8 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
   // the common case: a project that hasn't set up IndexNow yet.
   if (!setupQuery.data)
     return (
-      <Section id="indexnow" title="IndexNow" description={description}>
-        <div role="status" aria-label="Loading IndexNow">
+      <Section id="indexnow" title={t("IndexNow")} description={description}>
+        <div role="status" aria-label={t("Loading IndexNow")}>
           <Row
             label={
               <span className="o-ws-ghost-line">
@@ -182,28 +206,30 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
   const { domain, key } = setupQuery.data;
 
   return (
-    <Section id="indexnow" title="IndexNow" description={description}>
+    <Section id="indexnow" title={t("IndexNow")} description={description}>
       {!domain ? (
-        <Row label="Add your website first">
+        <Row label={t("Add your website first")}>
           <Link
             to="/p/$projectId/settings"
             params={{ projectId }}
             className={btnClass("secondary", "sm")}
           >
-            General settings
+            {t("General settings")}
           </Link>
         </Row>
       ) : !key ? (
         <Row
-          label="Set up IndexNow"
-          description={`Creates a key that proves you own ${domain}.`}
+          label={t("Set up IndexNow")}
+          description={t("Creates a key that proves you own {arg0}.", {
+            arg0: domain,
+          })}
         >
           <Btn
             size="sm"
             pending={setUpMutation.isPending}
             onClick={() => setUpMutation.mutate()}
           >
-            Set up IndexNow
+            {t("Set up IndexNow")}
           </Btn>
         </Row>
       ) : (
@@ -215,8 +241,10 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
             isChecking={keyFilesQuery.isFetching}
             onCheck={() => void keyFilesQuery.refetch()}
           />
-          <Step title="Submit pages when you publish or update them">
-            <p>Paste just the pages that changed, not your whole site.</p>
+          <Step title={t("Submit pages when you publish or update them")}>
+            <p>
+              {t("Paste just the pages that changed, not your whole site.")}
+            </p>
             <form.AppForm>
               <form.Form className="o-ws-indexnow-form">
                 <form.Field name="urls">
@@ -225,7 +253,7 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
                     return (
                       <div className="o-ws-stack">
                         <label htmlFor={urlsId} className="o-ws-faint">
-                          URLs, one per line
+                          {t("URLs, one per line")}
                         </label>
                         <textarea
                           id={urlsId}
@@ -266,7 +294,7 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
                       className="o-ws-fit"
                       pending={isSubmitting}
                     >
-                      Submit to IndexNow
+                      {t("Submit to IndexNow")}
                     </Btn>
                   )}
                 </form.Subscribe>
@@ -275,18 +303,19 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
             <div className="o-ws-agent-tip">
               <div>
                 <p>
-                  Or ask your agent:{" "}
+                  {t("Or ask your agent:")}{" "}
                   <span className="o-ws-quote">“{AGENT_PROMPT}”</span>
                 </p>
                 <p className="o-ws-faint">
-                  If it can edit your site&rsquo;s code, it can add the key file
-                  too.
+                  {t(
+                    "If it can edit your site&rsquo;s code, it can add the key file too.",
+                  )}
                 </p>
               </div>
               <CopyButton
                 value={AGENT_PROMPT}
-                successMessage="Prompt copied"
-                label="Copy prompt"
+                successMessage={t("Prompt copied")}
+                label={t("Copy prompt")}
                 variant="quiet"
                 iconOnly
               />
@@ -311,6 +340,7 @@ function KeyFileStep({
   isChecking: boolean;
   onCheck: () => void;
 }) {
+  const t = useT();
   const used = hosts?.filter((host) => !isUnused(host)) ?? [];
   // Until the check answers, list both addresses without a status.
   const shown: { host: string; status?: KeyFileHost["status"] }[] = !hosts
@@ -325,7 +355,9 @@ function KeyFileStep({
     <Step
       done={verified}
       title={
-        verified ? "Your key file is set up" : "Add this key file to your site"
+        verified
+          ? t("Your key file is set up")
+          : t("Add this key file to your site")
       }
     >
       {verified ? null : (
@@ -336,9 +368,9 @@ function KeyFileStep({
             icon={<DownloadSimpleIcon aria-hidden />}
             onClick={() => downloadKeyFile(indexNowKey)}
           >
-            Download key file
+            {t("Download key file")}
           </Btn>
-          <p>Put it at the root of your site, so it opens at:</p>
+          <p>{t("Put it at the root of your site, so it opens at:")}</p>
         </>
       )}
       <ul className="o-ws-keyfiles">
@@ -361,34 +393,40 @@ function KeyFileStep({
         pending={isChecking}
         onClick={onCheck}
       >
-        Check again
+        {t("Check again")}
       </Btn>
       {verified ? null : (
         <Collapsible>
           <CollapsibleTrigger className="o-ws-disclose">
             <CaretRightIcon aria-hidden />
-            How do I add a file to my site?
+            {t("How do I add a file to my site?")}
           </CollapsibleTrigger>
           <CollapsibleContent>
             <ul className="o-ws-bullets o-ws-disclosed">
               <li>
-                Site built from code: put the file in the folder your site
-                serves as-is, often called <code>public</code> or{" "}
-                <code>static</code>.
+                {t(
+                  "Site built from code: put the file in the folder your site serves as-is, often called",
+                )}{" "}
+                <code>{t("public")}</code> {t("or")} <code>{t("static")}</code>.
               </li>
               <li>
-                WordPress: upload it with your host's file manager or SFTP to
-                the folder that holds <code>wp-config.php</code>. SEO plugins
-                like Rank Math can also submit to IndexNow for you.
+                {t(
+                  "WordPress: upload it with your host's file manager or SFTP to the folder that holds",
+                )}{" "}
+                <code>{t("wp-config.php")}</code>
+                {t(
+                  ". SEO plugins like Rank Math can also submit to IndexNow for you.",
+                )}
               </li>
               <li>
-                On Cloudflare: turn on Crawler Hints in Cloudflare's caching
-                settings and it submits changed pages to IndexNow for you.
+                {t(
+                  "On Cloudflare: turn on Crawler Hints in Cloudflare's caching settings and it submits changed pages to IndexNow for you.",
+                )}
               </li>
               <li>
-                Website builders like Webflow, Shopify, Squarespace and Wix
-                usually don't let you add files at the root. Check whether yours
-                already supports IndexNow.
+                {t(
+                  "Website builders like Webflow, Shopify, Squarespace and Wix usually don't let you add files at the root. Check whether yours already supports IndexNow.",
+                )}
               </li>
             </ul>
           </CollapsibleContent>

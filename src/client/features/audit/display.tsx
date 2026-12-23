@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import {
   CaretDownIcon,
@@ -33,9 +34,33 @@ export const SEVERITY_META: Record<
   IssueSeverity,
   { label: string; plural: string; color: string }
 > = {
-  critical: { label: "Critical", plural: "Critical", color: "var(--o-bad)" },
-  warning: { label: "Warning", plural: "Warnings", color: "var(--o-warn)" },
-  info: { label: "Notice", plural: "Notices", color: "var(--o-info)" },
+  critical: {
+    get label() {
+      return translateCurrent("Critical");
+    },
+    get plural() {
+      return translateCurrent("Critical");
+    },
+    color: "var(--o-bad)",
+  },
+  warning: {
+    get label() {
+      return translateCurrent("Warning");
+    },
+    get plural() {
+      return translateCurrent("Warnings");
+    },
+    color: "var(--o-warn)",
+  },
+  info: {
+    get label() {
+      return translateCurrent("Notice");
+    },
+    get plural() {
+      return translateCurrent("Notices");
+    },
+    color: "var(--o-info)",
+  },
 };
 
 /** A coloured dot and the severity's name. */
@@ -86,14 +111,17 @@ export function HttpCode({
   /** The fetch or render failed, so there is no status to show. */
   failed?: boolean;
 }) {
+  const t = useT();
   if (failed) {
     return (
       <span
         className="o-code"
         data-tone="bad"
-        title="Fetching or rendering failed, so this page was not checked for content issues."
+        title={t(
+          "Fetching or rendering failed, so this page was not checked for content issues.",
+        )}
       >
-        Failed
+        {t("Failed")}
       </span>
     );
   }
@@ -122,9 +150,15 @@ export function scoreBand(score: number | null | undefined): ScoreBand | null {
 }
 
 const BAND_WORD: Record<ScoreBand, string> = {
-  good: "Good",
-  fair: "Needs work",
-  poor: "Poor",
+  get good() {
+    return translateCurrent("Good");
+  },
+  get fair() {
+    return translateCurrent("Needs work");
+  },
+  get poor() {
+    return translateCurrent("Poor");
+  },
 };
 
 /** A Lighthouse score in a table cell. */
@@ -148,6 +182,7 @@ export function ScoreRing({
   score: number | null;
   size?: number;
 }) {
+  const t = useT();
   const band = scoreBand(score);
   const stroke = size >= 56 ? 4 : 3;
   const radius = (size - stroke) / 2;
@@ -184,7 +219,7 @@ export function ScoreRing({
       <figcaption>
         {label}
         <span className="o-sr">
-          {band ? `, ${BAND_WORD[band].toLowerCase()}` : ", no score"}
+          {band ? `, ${BAND_WORD[band].toLowerCase()}` : t(", no score")}
         </span>
       </figcaption>
     </figure>
@@ -235,11 +270,36 @@ const ACTIONS: Record<
   ExportAction,
   { label: string; icon: typeof DownloadSimpleIcon }
 > = {
-  sheets: { label: "Open in Google Sheets", icon: TableIcon },
-  csv: { label: "Download CSV", icon: DownloadSimpleIcon },
-  excel: { label: "Download for Excel", icon: FileXlsIcon },
-  json: { label: "Download JSON", icon: BracketsCurlyIcon },
-  "copy-json": { label: "Copy JSON", icon: CopyIcon },
+  sheets: {
+    get label() {
+      return translateCurrent("Open in Google Sheets");
+    },
+    icon: TableIcon,
+  },
+  csv: {
+    get label() {
+      return translateCurrent("Download CSV");
+    },
+    icon: DownloadSimpleIcon,
+  },
+  excel: {
+    get label() {
+      return translateCurrent("Download for Excel");
+    },
+    icon: FileXlsIcon,
+  },
+  json: {
+    get label() {
+      return translateCurrent("Download JSON");
+    },
+    icon: BracketsCurlyIcon,
+  },
+  "copy-json": {
+    get label() {
+      return translateCurrent("Copy JSON");
+    },
+    icon: CopyIcon,
+  },
 };
 
 /**
@@ -257,6 +317,7 @@ export function AuditExportMenu<A extends ExportAction>({
   disabled?: boolean;
   busy?: boolean;
 }) {
+  const t = useT();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -264,7 +325,7 @@ export function AuditExportMenu<A extends ExportAction>({
         render={<button type="button" className="o-btn o-btn-secondary o-sm" />}
       >
         {busy ? <Spinner size="xs" /> : <DownloadSimpleIcon aria-hidden />}
-        <span className="o-export-label">Export</span>
+        <span className="o-export-label">{t("Export")}</span>
         <CaretDownIcon aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-64 p-1.5">

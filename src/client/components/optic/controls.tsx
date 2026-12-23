@@ -7,6 +7,7 @@ import {
 } from "react";
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import { cn } from "cn";
+import { useT } from "@/client/lib/i18n";
 
 export function Spinner({
   size = "sm",
@@ -172,6 +173,7 @@ export function Seg<T extends string | number>({
   size?: "sm" | "md";
   block?: boolean;
 }) {
+  const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const lz = useRef<HTMLSpanElement>(null);
   useLozenge(box, lz, value);
@@ -210,7 +212,7 @@ export function Seg<T extends string | number>({
             disabled={option.disabled}
             onClick={() => onChange(option.value)}
           >
-            {option.label}
+            {typeof option.label === "string" ? t(option.label) : option.label}
           </button>
         );
       })}

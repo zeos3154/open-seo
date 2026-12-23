@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { ProjectSettingsPage } from "@/client/features/projects/ProjectPage";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -42,6 +43,7 @@ const BUSINESS_KEYS: BusinessKey[] = ["brand", ...PROJECT_CONTEXT_SECTION_KEYS];
  * another project.
  */
 export function ContextPage({ projectId }: { projectId: string }) {
+  const t = useT();
   const contextQuery = useQuery({
     queryKey: projectContextQueryKey(projectId),
     queryFn: () => getProjectContext({ data: { projectId } }),
@@ -60,7 +62,7 @@ export function ContextPage({ projectId }: { projectId: string }) {
         <SectionMessage
           icon={WarningIcon}
           tone="bad"
-          title="Couldn't load the project context"
+          title={t("Couldn't load the project context")}
           actions={
             <button
               type="button"
@@ -73,11 +75,14 @@ export function ContextPage({ projectId }: { projectId: string }) {
               ) : (
                 <ArrowClockwiseIcon aria-hidden />
               )}
-              Try again
+              {t("Try again")}
             </button>
           }
         >
-          {getStandardErrorMessage(contextQuery.error, "Something went wrong.")}
+          {getStandardErrorMessage(
+            contextQuery.error,
+            t("Something went wrong."),
+          )}
         </SectionMessage>
       </Panel>
     );
@@ -101,6 +106,7 @@ function ContextForm({
   projectId: string;
   context: ProjectContextData;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const update = useContextUpdate(projectId);
   // Only the fields the user touched are pinned; the rest render straight from
@@ -194,32 +200,34 @@ function ContextForm({
   const outline: OutlineItem[] = [
     {
       anchor: "cx-business",
-      label: "The business",
+      label: t("The business"),
       fields: BUSINESS_KEYS.map((key) => ({
         anchor: key,
         label:
-          key === "brand" ? "Brand name" : PROJECT_CONTEXT_SECTION_LABELS[key],
+          key === "brand"
+            ? t("Brand name")
+            : PROJECT_CONTEXT_SECTION_LABELS[key],
         state: filled(key),
       })),
     },
     {
       anchor: "cx-competitors",
-      label: "Competitors",
+      label: t("Competitors"),
       count: context.competitors.length,
     },
     {
       anchor: "cx-key-pages",
-      label: "Key pages",
+      label: t("Key pages"),
       count: context.keyPages.length,
     },
     {
       anchor: "cx-custom",
-      label: "Custom sections",
+      label: t("Custom sections"),
       count: context.customSections.length,
     },
     {
       anchor: "cx-log",
-      label: "Research log",
+      label: t("Research log"),
       count: context.researchLog.length,
     },
   ];
@@ -264,8 +272,13 @@ function ContextForm({
       </ProjectSettingsPage>
       {confirmDiscard ? (
         <ConfirmAction
-          title={`Discard ${changed.length === 1 ? "this change" : `${changed.length} changes`}?`}
-          confirmLabel="Discard"
+          title={t("Discard {arg0}?", {
+            arg0:
+              changed.length === 1
+                ? t("this change")
+                : `${changed.length} changes`,
+          })}
+          confirmLabel={t("Discard")}
           onClose={() => setConfirmDiscard(false)}
           onConfirm={() => {
             setDrafts({});
@@ -273,13 +286,15 @@ function ContextForm({
           }}
         >
           {changed.length > 1
-            ? `${new Intl.ListFormat("en", { type: "conjunction" }).format(
-                changed.map((key) =>
-                  key === "brand"
-                    ? "Brand name"
-                    : PROJECT_CONTEXT_SECTION_LABELS[key],
+            ? t("{arg0} go back to what is saved.", {
+                arg0: new Intl.ListFormat("en", { type: "conjunction" }).format(
+                  changed.map((key) =>
+                    key === "brand"
+                      ? t("Brand name")
+                      : PROJECT_CONTEXT_SECTION_LABELS[key],
+                  ),
                 ),
-              )} go back to what is saved.`
+              })
             : null}
         </ConfirmAction>
       ) : null}

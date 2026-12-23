@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { LinkIcon, ListPlusIcon, ChatsIcon } from "@phosphor-icons/react";
 import { z } from "zod";
@@ -32,13 +33,16 @@ const PROMPT_RESEARCH_FEATURES = [
 ];
 
 function AiResearchRoute() {
+  const t = useT();
   const { projectId } = Route.useParams();
   const { q } = Route.useSearch();
   return (
     <PlanGate
       projectId={projectId}
       feature="Prompt Research"
-      description="Generate prompts about your market and see which sites ChatGPT cites."
+      description={t(
+        "Generate prompts about your market and see which sites ChatGPT cites.",
+      )}
       features={PROMPT_RESEARCH_FEATURES}
     >
       <PromptResearchPage key={projectId} projectId={projectId} keyword={q} />

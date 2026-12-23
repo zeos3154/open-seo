@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useId, useState, type ReactNode } from "react";
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { Btn, GlassDialog } from "@/client/components/optic";
@@ -36,6 +37,7 @@ export function TrackerPatchReview({
   onClose: () => void;
   onSaved: (state: AiTrackerState) => void;
 }) {
+  const t = useT();
   const estimate = useQuery({
     queryKey: [...aiVisibilityKey(projectId), "changeEstimate", patch],
     queryFn: () => estimateAiVisibilityCost({ data: { projectId, patch } }),
@@ -57,7 +59,7 @@ export function TrackerPatchReview({
   const needsEstimate = state.tracker?.enabled;
   return (
     <GlassDialog
-      title="Review tracking change"
+      title={t("Review tracking change")}
       busy={save.isPending}
       closeButton
       onClose={onClose}
@@ -89,7 +91,7 @@ export function TrackerPatchReview({
           {save.error && <AiQueryError error={save.error} />}
           <div className="o-dialog-actions">
             <Btn variant="quiet" disabled={save.isPending} onClick={onClose}>
-              Cancel
+              {t("Cancel")}
             </Btn>
             <Btn
               variant="primary"
@@ -97,7 +99,7 @@ export function TrackerPatchReview({
               pending={save.isPending}
               onClick={() => save.mutate()}
             >
-              Save change
+              {t("Save change")}
             </Btn>
           </div>
         </>
@@ -124,15 +126,21 @@ export function PromptEditor({
   /** A topic change keeps the prompt and its answers, so it saves directly. */
   onMove: (patch: AiTrackerPatch) => void;
 }) {
+  const t = useT();
   const [text, setText] = useState(prompt.text);
   const [topic, setTopic] = useState(prompt.topic);
   const textId = useId();
   // The server compares trimmed wording, so whitespace alone is no rewording.
   const reworded = text.trim() !== prompt.text;
   return (
-    <GlassDialog title="Edit prompt" size="lg" closeButton onClose={onClose}>
+    <GlassDialog
+      title={t("Edit prompt")}
+      size="lg"
+      closeButton
+      onClose={onClose}
+    >
       <Field>
-        <FieldLabel htmlFor={textId}>Exact prompt</FieldLabel>
+        <FieldLabel htmlFor={textId}>{t("Exact prompt")}</FieldLabel>
         <Textarea
           id={textId}
           className="min-h-28"
@@ -145,7 +153,7 @@ export function PromptEditor({
       <TopicField topics={state.topics} value={topic} onChange={setTopic} />
       <div className="o-dialog-actions">
         <Btn variant="quiet" onClick={onClose}>
-          Cancel
+          {t("Cancel")}
         </Btn>
         <Btn
           variant="primary"
@@ -161,7 +169,7 @@ export function PromptEditor({
             else onMove(patch);
           }}
         >
-          {reworded ? "Review change" : "Save"}
+          {reworded ? t("Review change") : t("Save")}
         </Btn>
       </div>
     </GlassDialog>

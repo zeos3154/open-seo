@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
@@ -42,6 +43,7 @@ export function LighthouseIssuesScreen({
   category: CategoryTab;
   auditId: string | undefined;
 }) {
+  const t = useT();
   const navigate = useNavigate({
     from: "/p/$projectId/audit/issues/$resultId",
   });
@@ -103,10 +105,10 @@ export function LighthouseIssuesScreen({
                 params={{ projectId }}
                 search={backSearch}
               >
-                Site Audit
+                {t("Site Audit")}
               </Link>
             }
-            title="Lighthouse check"
+            title={t("Lighthouse check")}
           />
         }
       >
@@ -117,8 +119,8 @@ export function LighthouseIssuesScreen({
               tone="bad"
               title={
                 notFound
-                  ? "This Lighthouse check isn't available"
-                  : "Couldn't load this Lighthouse check"
+                  ? t("This Lighthouse check isn't available")
+                  : t("Couldn't load this Lighthouse check")
               }
               actions={
                 // A missing result stays missing, so retry cannot help.
@@ -130,7 +132,7 @@ export function LighthouseIssuesScreen({
                     search={backSearch}
                   >
                     <ArrowLeftIcon aria-hidden />
-                    {auditId ? "Back to the audit" : "All audits"}
+                    {auditId ? t("Back to the audit") : t("All audits")}
                   </Link>
                 ) : (
                   <button
@@ -144,16 +146,18 @@ export function LighthouseIssuesScreen({
                     ) : (
                       <ArrowClockwiseIcon aria-hidden />
                     )}
-                    Try again
+                    {t("Try again")}
                   </button>
                 )
               }
             >
               {notFound
-                ? "Its audit may have been deleted, or the check didn't finish."
+                ? t(
+                    "Its audit may have been deleted, or the check didn't finish.",
+                  )
                 : errorText(
                     issuesQuery.error,
-                    "Something went wrong. Try again in a moment.",
+                    t("Something went wrong. Try again in a moment."),
                   )}
             </SectionMessage>
           </section>
@@ -172,7 +176,7 @@ export function LighthouseIssuesScreen({
             )}
             <section
               className="o-panel o-results o-thick o-cast"
-              aria-label="Lighthouse issues"
+              aria-label={t("Lighthouse issues")}
             >
               <LighthouseIssuesToolbar
                 category={category}
@@ -214,11 +218,12 @@ export function LighthouseIssuesScreen({
 // captions, eight metrics. Anything shorter pushes the issue list down when the
 // check loads.
 function SummaryGhost() {
+  const t = useT();
   return (
     <section
       className="o-panel o-thick o-cast o-lh-sum"
       aria-busy
-      aria-label="Loading the Lighthouse check"
+      aria-label={t("Loading the Lighthouse check")}
     >
       <div className="o-lh-head">
         <div className="o-lh-ghost-meta">
@@ -270,6 +275,7 @@ function useLighthouseIssuesActions({
     ) => Promise<{ filename: string; content: string }>;
   };
 }) {
+  const t = useT();
   const visibleIssues =
     category === "all"
       ? allIssues
@@ -281,10 +287,10 @@ function useLighthouseIssuesActions({
     try {
       const exported = await exportMutation.mutateAsync(data);
       downloadFile(exported.content, exported.filename, "application/json");
-      toast.success("Download started");
+      toast.success(t("Download started"));
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to export payload";
+        error instanceof Error ? error.message : t("Failed to export payload");
       toast.error(message);
     }
   };
@@ -309,7 +315,7 @@ function useLighthouseIssuesActions({
       toast.success(toastMessage);
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to copy payload";
+        error instanceof Error ? error.message : t("Failed to copy payload");
       toast.error(message);
     }
   };

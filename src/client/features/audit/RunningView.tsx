@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CheckIcon } from "@phosphor-icons/react";
@@ -52,6 +53,7 @@ export function RunningView({
   projectId: string;
   status: StatusData;
 }) {
+  const t = useT();
   const now = useNow(1000);
   const phase = phaseOf(status);
   const feedQuery = useQuery({
@@ -69,57 +71,59 @@ export function RunningView({
   let detail: ReactNode;
   let progress: number | null;
   if (phase === "lighthouse") {
-    title = "Running Lighthouse checks";
+    title = t("Running Lighthouse checks");
     progress =
       status.lighthouseTotal > 0
         ? lighthouseDone / status.lighthouseTotal
         : null;
     detail = (
       <>
-        <b className="o-tnum">{fmtInt(lighthouseDone)}</b> of{" "}
-        {fmtInt(status.lighthouseTotal)} checks
+        <b className="o-tnum">{fmtInt(lighthouseDone)}</b> {t("of")}{" "}
+        {fmtInt(status.lighthouseTotal)} {t("checks")}
         {status.lighthouseFailed > 0 ? (
           <>
             <span className="o-sep"> · </span>
             <span className="o-run-bad">
-              {fmtInt(status.lighthouseFailed)} failed
+              {fmtInt(status.lighthouseFailed)} {t("failed")}
             </span>
           </>
         ) : null}
       </>
     );
   } else if (phase === "finalizing") {
-    title = "Preparing your report";
+    title = t("Preparing your report");
     progress = null;
     detail = (
       <>
-        <b className="o-tnum">{fmtInt(status.pagesCrawled)}</b> pages crawled.
-        Checking links between them and grouping the issues.
+        <b className="o-tnum">{fmtInt(status.pagesCrawled)}</b>{" "}
+        {t(
+          "pages crawled. Checking links between them and grouping the issues.",
+        )}
       </>
     );
   } else if (phase === "crawling") {
-    title = "Crawling pages";
+    title = t("Crawling pages");
     progress =
       status.pagesTotal > 0 ? status.pagesCrawled / status.pagesTotal : null;
     detail = (
       <>
-        <b className="o-tnum">{fmtInt(status.pagesCrawled)}</b> of up to{" "}
-        {fmtInt(status.pagesTotal)} pages
+        <b className="o-tnum">{fmtInt(status.pagesCrawled)}</b> {t("of up to")}{" "}
+        {fmtInt(status.pagesTotal)} {t("pages")}
       </>
     );
   } else {
-    title = phase === "discovery" ? "Finding pages" : "Starting";
+    title = phase === "discovery" ? t("Finding pages") : t("Starting");
     progress = null;
-    detail = "Reading the start page and sitemap for links to follow.";
+    detail = t("Reading the start page and sitemap for links to follow.");
   }
 
   const steps: { id: Phase; label: string }[] = [
-    { id: "discovery", label: "Find pages" },
-    { id: "crawling", label: "Crawl" },
+    { id: "discovery", label: t("Find pages") },
+    { id: "crawling", label: t("Crawl") },
     ...(showLighthouse
-      ? [{ id: "lighthouse" as const, label: "Lighthouse" }]
+      ? [{ id: "lighthouse" as const, label: t("Lighthouse") }]
       : []),
-    { id: "finalizing", label: "Report" },
+    { id: "finalizing", label: t("Report") },
   ];
   const order: Phase[] = [
     "start",
@@ -143,14 +147,14 @@ export function RunningView({
           </h2>
           <span className="o-grow" />
           <span className="o-run-time o-tnum">
-            {fmtDuration(elapsed)} elapsed
+            {fmtDuration(elapsed)} {t("elapsed")}
           </span>
         </div>
         <p className="o-run-detail" aria-live="polite">
           {detail}
         </p>
         <ProgressBar value={progress} label={title} />
-        <ol className="o-steps" aria-label="Steps">
+        <ol className="o-steps" aria-label={t("Steps")}>
           {steps.map((step) => {
             const index = order.indexOf(step.id);
             const state = index < at ? "done" : index === at ? "now" : "next";
@@ -162,9 +166,9 @@ export function RunningView({
                 {step.label}
                 <span className="o-sr">
                   {state === "done"
-                    ? ", done"
+                    ? t(", done")
                     : state === "now"
-                      ? ", in progress"
+                      ? t(", in progress")
                       : ""}
                 </span>
               </li>
@@ -172,8 +176,9 @@ export function RunningView({
           })}
         </ol>
         <p className="o-run-leave">
-          You can leave this page. The audit keeps running, and you can come
-          back to it from Site Audit.
+          {t(
+            "You can leave this page. The audit keeps running, and you can come back to it from Site Audit.",
+          )}
         </p>
       </section>
 
@@ -183,12 +188,12 @@ export function RunningView({
       >
         <PanelHead
           id="feed-title"
-          title="Latest pages"
+          title={t("Latest pages")}
           count={feed.length > 0 ? fmtInt(status.pagesCrawled) : undefined}
           actions={
             feed[0] ? (
               <span className="o-hint o-tnum">
-                Updated{" "}
+                {t("Updated")}{" "}
                 {new Date(feed[0].crawledAt).toLocaleTimeString("en-US", {
                   hour: "numeric",
                   minute: "2-digit",
@@ -201,10 +206,10 @@ export function RunningView({
         {feed.length === 0 ? (
           <div className="o-load-line o-feed-wait" role="status">
             <Spinner />
-            <span>Pages show up here as they are crawled.</span>
+            <span>{t("Pages show up here as they are crawled.")}</span>
           </div>
         ) : (
-          <ul className="o-feed" aria-label="Latest pages crawled">
+          <ul className="o-feed" aria-label={t("Latest pages crawled")}>
             {feed.slice(0, FEED_ROWS).map((entry, index) => (
               <li
                 key={`${entry.url}-${entry.crawledAt}`}

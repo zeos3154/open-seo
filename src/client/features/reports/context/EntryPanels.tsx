@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useId, useState } from "react";
 import { FileTextIcon, SwordIcon } from "@phosphor-icons/react";
 import { Seg, Favicon } from "@/client/components/optic";
@@ -26,6 +27,7 @@ export function CompetitorsPanel({
   projectId: string;
   competitors: ContextCompetitor[];
 }) {
+  const t = useT();
   const update = useContextUpdate(projectId);
 
   const save = (
@@ -53,10 +55,10 @@ export function CompetitorsPanel({
   return (
     <EntryPanel
       anchor="cx-competitors"
-      title="Competitors"
-      addLabel="Add competitor"
+      title={t("Competitors")}
+      addLabel={t("Add competitor")}
       emptyIcon={SwordIcon}
-      emptyTitle="No competitors yet"
+      emptyTitle={t("No competitors yet")}
       emptyText="Add the sites you compete with, or ask your agent to find them from your rankings."
       items={competitors}
       getId={(item) => item.id}
@@ -101,6 +103,7 @@ function CompetitorForm({
   onCancel: () => void;
   onSave: (draft: CompetitorDraft) => void;
 }) {
+  const t = useT();
   const id = useId();
   const [draft, setDraft] = useState<CompetitorDraft>({
     domain: initial?.domain ?? "",
@@ -111,7 +114,11 @@ function CompetitorForm({
   return (
     <form
       className="o-cx-form"
-      aria-label={initial ? `Edit ${initial.domain}` : "Add a competitor"}
+      aria-label={
+        initial
+          ? t("Edit {arg0}", { arg0: initial.domain })
+          : t("Add a competitor")
+      }
       onSubmit={(event) => {
         event.preventDefault();
         if (!draft.domain.trim() || pending) return;
@@ -122,7 +129,7 @@ function CompetitorForm({
       }}
     >
       <div className="o-cx-form-grid">
-        <Field id={`${id}-domain`} label="Domain">
+        <Field id={`${id}-domain`} label={t("Domain")}>
           <TextInput
             id={`${id}-domain`}
             autoFocus
@@ -134,7 +141,7 @@ function CompetitorForm({
             maxLength={255}
           />
         </Field>
-        <Field id={`${id}-name`} label="Name" meta="Optional">
+        <Field id={`${id}-name`} label={t("Name")} meta={t("Optional")}>
           <TextInput
             id={`${id}-name`}
             value={draft.name}
@@ -146,14 +153,18 @@ function CompetitorForm({
           />
         </Field>
       </div>
-      <Field id={`${id}-notes`} label="Why they matter" meta="Optional">
+      <Field
+        id={`${id}-notes`}
+        label={t("Why they matter")}
+        meta={t("Optional")}
+      >
         <TextInput
           id={`${id}-notes`}
           value={draft.notes}
           onChange={(event) =>
             setDraft({ ...draft, notes: event.target.value })
           }
-          placeholder="e.g. Wins every comparison keyword"
+          placeholder={t("e.g. Wins every comparison keyword")}
           maxLength={500}
         />
       </Field>
@@ -169,10 +180,18 @@ function CompetitorForm({
 // ─────────────────────────────── Key pages
 
 const ROLE_LABELS: Record<KeyPageRole, string> = {
-  money: "Money page",
-  hub: "Hub page",
-  spoke: "Supporting page",
-  other: "Other",
+  get money() {
+    return translateCurrent("Money page");
+  },
+  get hub() {
+    return translateCurrent("Hub page");
+  },
+  get spoke() {
+    return translateCurrent("Supporting page");
+  },
+  get other() {
+    return translateCurrent("Other");
+  },
 };
 
 type KeyPageDraft = {
@@ -189,6 +208,7 @@ export function KeyPagesPanel({
   projectId: string;
   keyPages: ContextKeyPage[];
 }) {
+  const t = useT();
   const update = useContextUpdate(projectId);
 
   const save = (
@@ -217,11 +237,13 @@ export function KeyPagesPanel({
   return (
     <EntryPanel
       anchor="cx-key-pages"
-      title="Key pages"
-      addLabel="Add page"
+      title={t("Key pages")}
+      addLabel={t("Add page")}
       emptyIcon={FileTextIcon}
-      emptyTitle="No key pages yet"
-      emptyText="Add the handful that has to rank, or let an agent propose them from your last site audit."
+      emptyTitle={t("No key pages yet")}
+      emptyText={t(
+        "Add the handful that has to rank, or let an agent propose them from your last site audit.",
+      )}
       items={keyPages}
       getId={(item) => item.id}
       getLabel={(item) => item.url}
@@ -240,7 +262,7 @@ export function KeyPagesPanel({
             </p>
             {item.topic ? (
               <p className="o-cx-text">
-                <span className="o-cx-k">Target</span> {item.topic}
+                <span className="o-cx-k">{t("Target")}</span> {item.topic}
               </p>
             ) : null}
             {item.notes ? <p className="o-cx-text">{item.notes}</p> : null}
@@ -273,6 +295,7 @@ function KeyPageForm({
   onCancel: () => void;
   onSave: (draft: KeyPageDraft) => void;
 }) {
+  const t = useT();
   const id = useId();
   const [draft, setDraft] = useState<KeyPageDraft>({
     url: initial?.url ?? "",
@@ -284,7 +307,9 @@ function KeyPageForm({
   return (
     <form
       className="o-cx-form"
-      aria-label={initial ? `Edit ${initial.url}` : "Add a key page"}
+      aria-label={
+        initial ? t("Edit {arg0}", { arg0: initial.url }) : t("Add a key page")
+      }
       onSubmit={(event) => {
         event.preventDefault();
         if (!draft.url.trim() || pending) return;
@@ -294,7 +319,7 @@ function KeyPageForm({
         if (event.key === "Escape") onCancel();
       }}
     >
-      <Field id={`${id}-url`} label="Page">
+      <Field id={`${id}-url`} label={t("Page")}>
         <TextInput
           id={`${id}-url`}
           autoFocus
@@ -307,12 +332,12 @@ function KeyPageForm({
       <div className="o-fld">
         <div className="o-fld-head">
           <span className="o-cx-label" aria-hidden>
-            Role
+            {t("Role")}
           </span>
         </div>
         <div className="o-cx-seg">
           <Seg
-            label="Page role"
+            label={t("Page role")}
             size="sm"
             value={draft.role}
             onChange={(role) => setDraft({ ...draft, role })}
@@ -324,18 +349,22 @@ function KeyPageForm({
         </div>
       </div>
       <div className="o-cx-form-grid">
-        <Field id={`${id}-topic`} label="Target topic" meta="Optional">
+        <Field
+          id={`${id}-topic`}
+          label={t("Target topic")}
+          meta={t("Optional")}
+        >
           <TextInput
             id={`${id}-topic`}
             value={draft.topic}
             onChange={(event) =>
               setDraft({ ...draft, topic: event.target.value })
             }
-            placeholder="e.g. pricing plans"
+            placeholder={t("e.g. pricing plans")}
             maxLength={200}
           />
         </Field>
-        <Field id={`${id}-notes`} label="Notes" meta="Optional">
+        <Field id={`${id}-notes`} label={t("Notes")} meta={t("Optional")}>
           <TextInput
             id={`${id}-notes`}
             value={draft.notes}

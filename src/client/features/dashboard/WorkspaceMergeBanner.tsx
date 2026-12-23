@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { WarningIcon } from "@phosphor-icons/react";
@@ -13,6 +14,7 @@ import {
 // visibility (AUTH_MODE is a runtime var there); hosted builds skip the query
 // entirely since the mode is known at build time.
 export function WorkspaceMergeBanner() {
+  const t = useT();
   const queryClient = useQueryClient();
 
   const statusQuery = useQuery({
@@ -25,7 +27,10 @@ export function WorkspaceMergeBanner() {
     mutationFn: () => mergeLegacyWorkspaces(),
     onSuccess: ({ mergedWorkspaces }) => {
       toast.success(
-        `Migrated ${mergedWorkspaces} organization${mergedWorkspaces === 1 ? "" : "s"} into the shared organization.`,
+        t("Migrated {arg0} organization{arg1} into the shared organization.", {
+          arg0: mergedWorkspaces,
+          arg1: mergedWorkspaces === 1 ? "" : "s",
+        }),
       );
       // The merge changes projects, connections, and the banner's own status —
       // refetch everything rather than enumerating keys.
@@ -41,17 +46,16 @@ export function WorkspaceMergeBanner() {
     <section
       className="o-panel o-thick o-cast o-dash-merge"
       role="region"
-      aria-label="Shared workspace migration"
+      aria-label={t("Shared workspace migration")}
     >
       <span className="o-dash-merge-ic">
         <WarningIcon aria-hidden />
       </span>
       <div>
         <p>
-          When self-hosting on Cloudflare, there was a bug where each user had
-          their own workspace. It was intended for all users to be in one
-          workspace. Clicking the button below will migrate everyone&apos;s
-          previous work into this shared workspace.
+          {t(
+            "When self-hosting on Cloudflare, there was a bug where each user had their own workspace. It was intended for all users to be in one workspace. Clicking the button below will migrate everyone&apos;s previous work into this shared workspace.",
+          )}
         </p>
         <button
           type="button"
@@ -60,7 +64,9 @@ export function WorkspaceMergeBanner() {
           onClick={() => mergeMutation.mutate()}
         >
           {mergeMutation.isPending ? <Spinner size="xs" /> : null}
-          {mergeMutation.isPending ? "Migrating…" : "Migrate organizations"}
+          {mergeMutation.isPending
+            ? t("Migrating…")
+            : t("Migrate organizations")}
         </button>
       </div>
     </section>

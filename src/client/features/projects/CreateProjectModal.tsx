@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -31,13 +32,18 @@ const createProjectSchema = z.object({
 
 // The server sends only the error code, so the field messages live here.
 const SERVER_FIELD_ERRORS: Record<string, Record<string, string>> = {
-  VALIDATION_ERROR: { domain: "Enter a valid domain, like acme.com." },
+  VALIDATION_ERROR: {
+    get domain() {
+      return translateCurrent("Enter a valid domain, like acme.com.");
+    },
+  },
   CONFLICT: {
     name: 'A project named "Default" with no domain already exists. Pick a different name or add a domain.',
   },
 };
 
 export function CreateProjectModal({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   // A new project starts in the market of the project the user is working in.
@@ -66,7 +72,7 @@ export function CreateProjectModal({ onClose }: { onClose: () => void }) {
         queryKey: ["dashboardActivation"],
       });
       onClose();
-      toast.success("Project created");
+      toast.success(t("Project created"));
       toastInitialAudit(created.initialAudit);
       // Continue setup through the new project’s dashboard.
       void navigate({
@@ -105,7 +111,7 @@ export function CreateProjectModal({ onClose }: { onClose: () => void }) {
 
   return (
     <GlassDialog
-      title="New project"
+      title={t("New project")}
       busy={createMutation.isPending}
       onClose={onClose}
     >
@@ -115,7 +121,7 @@ export function CreateProjectModal({ onClose }: { onClose: () => void }) {
             <form.AppField name="name">
               {(field) => (
                 <field.TextField
-                  label="Name"
+                  label={t("Name")}
                   placeholder="Acme Inc."
                   maxLength={120}
                   required
@@ -129,13 +135,16 @@ export function CreateProjectModal({ onClose }: { onClose: () => void }) {
                 <field.TextField
                   label={
                     <>
-                      Website<span className="o-ws-opt">optional</span>
+                      {t("Website")}
+                      <span className="o-ws-opt">{t("optional")}</span>
                     </>
                   }
                   description={
                     isEveryAppClientAuthMode()
-                      ? "Adding your website starts a 50-page site audit."
-                      : "Adding your website starts a 50-page scan with JavaScript rendering. Rendering uses your credits."
+                      ? t("Adding your website starts a 50-page site audit.")
+                      : t(
+                          "Adding your website starts a 50-page scan with JavaScript rendering. Rendering uses your credits.",
+                        )
                   }
                   placeholder="example.com"
                   maxLength={255}
@@ -153,9 +162,9 @@ export function CreateProjectModal({ onClose }: { onClose: () => void }) {
                 )}
               </form.Field>
               <p className="o-ws-hint">
-                Keyword, SERP, and domain data uses this country and language
-                unless a call asks for a different one. Change it later in
-                project settings.
+                {t(
+                  "Keyword, SERP, and domain data uses this country and language unless a call asks for a different one. Change it later in project settings.",
+                )}
               </p>
             </div>
           </div>
@@ -166,12 +175,12 @@ export function CreateProjectModal({ onClose }: { onClose: () => void }) {
               onClick={onClose}
               disabled={createMutation.isPending}
             >
-              Cancel
+              {t("Cancel")}
             </Btn>
             <form.Subscribe selector={(state) => state.isSubmitting}>
               {(isSubmitting) => (
                 <Btn type="submit" variant="primary" pending={isSubmitting}>
-                  Create project
+                  {t("Create project")}
                 </Btn>
               )}
             </form.Subscribe>

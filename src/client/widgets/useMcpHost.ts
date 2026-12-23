@@ -1,3 +1,4 @@
+import { useT, translateCurrent } from "@/client/lib/i18n";
 import { useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useApp, type App } from "@modelcontextprotocol/ext-apps/react";
@@ -22,7 +23,9 @@ function readSnapshot(
   context: WidgetContext,
 ): WidgetSnapshot {
   if (result.isError)
-    throw new Error(resultText(result) || "OpenSEO request failed.");
+    throw new Error(
+      resultText(result) || translateCurrent("OpenSEO request failed."),
+    );
   return {
     context,
     data: widgetSnapshotSchema.shape.data.parse(result.structuredContent),
@@ -36,6 +39,7 @@ function theme(value: string | undefined) {
 }
 
 export function useMcpHost(): WidgetHost {
+  const t = useT();
   const [snapshot, setSnapshot] = useState<WidgetSnapshot>();
   const [hostError, setHostError] = useState<string>();
   const [notice, setNotice] = useState<string>();
@@ -47,19 +51,19 @@ export function useMcpHost(): WidgetHost {
         setNotice(undefined);
         try {
           if (result.isError)
-            throw new Error(resultText(result) || "OpenSEO request failed.");
+            throw new Error(resultText(result) || t("OpenSEO request failed."));
           setSnapshot(widgetSnapshotSchema.parse(result._meta?.openSeoWidget));
           setHostError(undefined);
         } catch (cause) {
           setHostError(
             cause instanceof Error
               ? cause.message
-              : "Could not read the OpenSEO result.",
+              : t("Could not read the OpenSEO result."),
           );
         }
       });
       host.addEventListener("toolcancelled", () =>
-        setHostError("The request was cancelled."),
+        setHostError(t("The request was cancelled.")),
       );
       host.addEventListener("hostcontextchanged", (context) =>
         theme(context.theme),
@@ -75,7 +79,7 @@ export function useMcpHost(): WidgetHost {
   const action = useMutation({
     mutationFn: async (run: (host: App) => Promise<void>) => {
       if (!app || !isConnected)
-        throw new Error("The client connection is not ready. Try again.");
+        throw new Error(t("The client connection is not ready. Try again."));
       setNotice(undefined);
       await run(app);
     },
@@ -92,7 +96,7 @@ export function useMcpHost(): WidgetHost {
         // Preserve the current table and navigation when a GSC refresh fails.
         if (snapshot?.data.ok === true && next.data.ok === false)
           throw new Error(
-            next.text || "Could not refresh Search Console data.",
+            next.text || t("Could not refresh Search Console data."),
           );
         setSnapshot(next);
         setHostError(undefined);
@@ -104,11 +108,11 @@ export function useMcpHost(): WidgetHost {
     action.mutate(async (host) => {
       // MCP Apps use the host to open links, with SafeExternalLink's validator.
       const url = safeHttpUrl(href);
-      if (!url) throw new Error("OpenSEO returned an invalid link.");
+      if (!url) throw new Error(t("OpenSEO returned an invalid link."));
       const result = await host.openLink({ url });
       if (result.isError)
         throw new Error(
-          "The link could not be opened. Try the OpenSEO link again.",
+          t("The link could not be opened. Try the OpenSEO link again."),
         );
     });
 
@@ -124,8 +128,8 @@ export function useMcpHost(): WidgetHost {
         ],
       });
       if (result.isError)
-        throw new Error("The conversation could not be updated. Try again.");
-      setNotice("Selection sent to the conversation.");
+        throw new Error(t("The conversation could not be updated. Try again."));
+      setNotice(t("Selection sent to the conversation."));
     });
 
   const saveKeywords = (
@@ -139,7 +143,7 @@ export function useMcpHost(): WidgetHost {
         arguments: { projectId, keywords },
       });
       if (result.isError)
-        throw new Error(resultText(result) || "Could not save keywords.");
+        throw new Error(resultText(result) || t("Could not save keywords."));
       onSaved();
     });
 

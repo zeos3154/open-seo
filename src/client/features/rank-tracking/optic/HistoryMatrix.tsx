@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { sort } from "remeda";
 import { useMemo } from "react";
 import { ProhibitIcon } from "@phosphor-icons/react";
@@ -57,13 +58,14 @@ export function HistoryMatrix({
   currentId: string | null;
   onOpen: (row: RankTrackingRow) => void;
 }) {
+  const t = useT();
   const { runs, byKeyword } = useMemo(() => buildMatrix(cells), [cells]);
   const first = runs[0];
 
   const columns: GridColumn<RankTrackingRow>[] = [
     {
       id: "keyword",
-      header: "Keyword",
+      header: t("Keyword"),
       width: `minmax(${KEYWORD_MIN - 40}px, 1fr)`,
       cell: (row) => (
         <span className="rt-kw">
@@ -94,11 +96,13 @@ export function HistoryMatrix({
     }),
     {
       id: "change",
-      header: "Change",
+      header: t("Change"),
       width: `${CHANGE_COL}px`,
       align: "end",
       help: first
-        ? `Places gained or lost since ${shortDate(first.checkedAt)}`
+        ? t("Places gained or lost since {arg0}", {
+            arg0: shortDate(first.checkedAt),
+          })
         : undefined,
       cell: (row) => {
         const byRun = byKeyword.get(row.trackingKeywordId);
@@ -117,7 +121,12 @@ export function HistoryMatrix({
               serpFeatures: [],
               checkedAt: to.checkedAt,
             })}
-            title={`${from.position ?? "Outside tracked range"} on ${shortDate(from.checkedAt)}, ${to.position ?? "outside tracked range"} on ${shortDate(to.checkedAt)}`}
+            title={t("{arg0} on {arg1}, {arg2} on {arg3}", {
+              arg0: from.position ?? t("Outside tracked range"),
+              arg1: shortDate(from.checkedAt),
+              arg2: to.position ?? t("outside tracked range"),
+              arg3: shortDate(to.checkedAt),
+            })}
           />
         );
       },
@@ -131,7 +140,7 @@ export function HistoryMatrix({
           <b className="rt-mx" data-bucket="top3">
             2
           </b>{" "}
-          Top 3
+          {t("Top 3")}
         </span>
         <span>
           <b className="rt-mx" data-bucket="top10">
@@ -150,18 +159,18 @@ export function HistoryMatrix({
             <b className="rt-mx" data-bucket="beyond">
               34
             </b>{" "}
-            Below 20
+            {t("Below 20")}
           </span>
         ) : null}
         <span>
-          <b className="rt-mx rt-mx-nil">–</b> Outside tracked range
+          <b className="rt-mx rt-mx-nil">–</b> {t("Outside tracked range")}
         </span>
         <span>
           <ProhibitIcon aria-hidden /> No result from Google
         </span>
       </p>
       <DataGrid
-        label="Positions by check"
+        label={t("Positions by check")}
         columns={columns}
         rows={rows}
         getRowId={(row) => row.trackingKeywordId}
@@ -173,18 +182,22 @@ export function HistoryMatrix({
 }
 
 function MatrixCell({ cell }: { cell: RankPositionMatrixCell | undefined }) {
+  const t = useT();
   // No cell at all means the keyword wasn't tracked yet.
   if (!cell) return null;
   if (!cell.checked) {
     return (
-      <span className="rt-mx-icon" title="No result from Google on this check">
-        <ProhibitIcon aria-label="Not checked" />
+      <span
+        className="rt-mx-icon"
+        title={t("No result from Google on this check")}
+      >
+        <ProhibitIcon aria-label={t("Not checked")} />
       </span>
     );
   }
   if (cell.position === null) {
     return (
-      <span className="rt-mx rt-mx-nil" title="Outside tracked range">
+      <span className="rt-mx rt-mx-nil" title={t("Outside tracked range")}>
         –
       </span>
     );

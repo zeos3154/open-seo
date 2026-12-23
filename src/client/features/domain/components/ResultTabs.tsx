@@ -1,10 +1,21 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useRef } from "react";
 import { fmtInt, useLozenge } from "@/client/components/optic";
 import type { DomainActiveTab } from "@/client/features/domain/types";
 
 const TABS: { value: DomainActiveTab; label: string }[] = [
-  { value: "keywords", label: "Top keywords" },
-  { value: "pages", label: "Top pages" },
+  {
+    value: "keywords",
+    get label() {
+      return translateCurrent("Top keywords");
+    },
+  },
+  {
+    value: "pages",
+    get label() {
+      return translateCurrent("Top pages");
+    },
+  },
 ];
 
 /**
@@ -21,6 +32,7 @@ export function ResultTabs({
   count: number | null;
   onChange: (tab: DomainActiveTab) => void;
 }) {
+  const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const lz = useRef<HTMLSpanElement>(null);
   useLozenge(box, lz, `${value}|${count}`);
@@ -29,7 +41,7 @@ export function ResultTabs({
     <div
       ref={box}
       role="tablist"
-      aria-label="Results"
+      aria-label={t("Results")}
       className="o-seg o-dom-tabs"
       onKeyDown={(event) => {
         const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];

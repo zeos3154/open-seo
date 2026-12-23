@@ -86,4 +86,151 @@ export const searchPerformanceMessages: Record<string, string> = {
     "所有筛选条件必须同时满足。“包含”不区分大小写，可匹配任意位置的文本（包括子目录）。“完全匹配”会比较完整的 URL 或查询词，区分大小写。",
   Cancel: "取消",
   "Apply filters": "应用筛选",
+
+  // Synced after upstream v0.1.37
+  "A word or a whole query": "一个词或完整查询",
+  "Add to rank tracker": "添加到排名追踪器",
+  "Branded queries": "品牌查询",
+  "by clicks": "按点击",
+  clicks: "点击",
+  "clicks.": "点击。",
+  "Contains ignores case and matches anywhere, including a subfolder.":
+    "“包含”不区分大小写，并匹配任意位置，包括子文件夹。",
+  "Couldn't load this": "无法加载此",
+  "Couldn't update the report.": "无法更新报告。",
+  "Edit position range": "编辑排名范围",
+  Exactly: "精确",
+  "Filter the report": "筛选报告",
+  "Go to the first page": "转到第一页",
+  Investigate: "调查",
+  "Maximum position": "最大排名",
+  "Metrics shown in the chart": "图表中显示的指标",
+  "Minimum position": "最小排名",
+  "New sites and pages can take a few days to appear.":
+    "新站点和页面可能需要几天才会出现。",
+  "No opportunities in these dates": "这些日期内没有机会",
+  "No opportunities match these filters": "没有符合这些筛选条件的机会",
+  "No search data for these dates": "这些日期没有搜索数据",
+  "Not among the previous period's top rows, so its change is unknown":
+    "不在上一时间段的热门行中，因此无法确定变化",
+  "Open the page": "打开页面",
+  Opportunities: "机会",
+  "Page URL match": "页面网址匹配",
+  "Previous period": "上一时间段",
+  "Queries where your best page ranks": "你最佳页面排名的查询",
+  Reset: "重置",
+  "Reset position range to 5–20": "将排名范围重置为 5–20",
+  "Reset position to 5–20": "将排名位置重置为 5–20",
+  "Reset to 5–20": "重置为 5–20",
+  "Save as keyword": "保存为关键词",
+  "Search scope": "搜索范围",
+  "Search type": "搜索类型",
+  "Select fewer queries to investigate": "选择更少的查询进行调查",
+  "Show all search": "显示全部搜索",
+  "Show latest seven days": "显示最近七天",
+  "Show queries or pages": "显示查询或页面",
+  "Show the last 3 months": "显示最近 3 个月",
+  "The numbers below are from before.": "以下数字来自之前。",
+  "This page is past the end": "此页超出末尾",
+  Through: "截至",
+  "Track rankings": "追踪排名",
+  "Updating the report": "正在更新报告",
+  vs: "对比",
+  "What moved": "变动内容",
+  "What you'll see here": "你将在这里看到",
+
+  // Synced after upstream v0.1.37
+  "Average position before and after. Lower is better.":
+    "变动前后的平均排名。数值越低越好。",
+  "Average position. Lower is better.": "平均排名，数值越低越好。",
+  "Clicks, impressions, click-through rate and average position by day.":
+    "按天查看点击、展示、点击率和平均排名。",
+  "CTR (%)": "CTR (%)",
+  "Google reported no pages for this query.": "Google 没有报告此查询的页面。",
+  "Google reported no queries for this page.": "Google 没有报告此页面的查询。",
+  "Min can't exceed max.": "最小值不能大于最大值。",
+  "Page contains": "页面包含",
+  "Page is": "页面为",
+  "Pages ranking for this query": "此查询排名靠前的页面",
+  "Positions start at 1.": "排名从 1 开始。",
+  "Queries this page ranks for": "此页面排名的查询",
+  "Queries where you rank 5 to 20, with the page to improve.":
+    "你排名 5 到 20 的查询，以及可改进的页面。",
+  "Query contains": "查询包含",
+  "Query is": "查询为",
+  "Results from Google AI Overviews & AI Mode, without a query or position":
+    "来自 Google AI Overviews 和 AI Mode 的结果，不含查询词或排名位置",
+  "Search Console didn't respond.": "Search Console 未响应。",
+  "The queries and pages that gained or lost the most clicks.":
+    "获得或失去最多点击的查询和页面。",
+
+  // Synced after upstream v0.1.37 (UI help and labels)
+  ", with the previous period dashed": "，前一期用虚线表示",
+  "· sorted within this page": "· 本页内排序",
+  "A new site can take a few days to show up.":
+    "新网站可能需要几天时间才能显示。",
+  "abw:aw afg:af ago:ao aia:ai ala:ax alb:al and:ad are:ae arg:ar arm:am asm:as ata:aq atf:tf atg:ag aus:au aut:at aze:az":
+    "abw:aw afg:af 前:ao aia:ai ala:ax alb:al 和:ad 是:ae arg:ar arm:am asm:as ata:aq atf:tf atg:ag aus:au aut:at aze:az",
+  "AI search": "人工智能搜索",
+  "All search": "全部搜索",
+  "Average position in Google's results. Lower is better: 1 is the top result.":
+    "在 Google 结果中的平均排名。越低越好：1 是最高结果。",
+  "bdi:bi bel:be ben:bj bes:bq bfa:bf bgd:bd bgr:bg bhr:bh bhs:bs bih:ba blm:bl blr:by blz:bz bmu:bm bol:bo bra:br brb:bb":
+    "bdi:bi bel:be ben:bj bes:bq bfa:bf bgd:bd bgr:bg bhr:bh bhs:bs bih:ba blm:bl blr:by blz:bz bmu:bm bol:bo bra:br brb:bb",
+  "brn:bn btn:bt bvt:bv bwa:bw caf:cf can:ca cck:cc che:ch chl:cl chn:cn civ:ci cmr:cm cod:cd cog:cg cok:ck col:co com:km":
+    "brn:bn btn:bt bvt:bv bwa:bw caf:cf can:ca cck:cc che:ch chl:cl chn:cn civ:ci cmr:cm cod:cd cog:cg cok:ck col:co com:km",
+  "Click-through rate: clicks divided by impressions":
+    "点击率：点击次数除以展示次数",
+  "Clicks against the previous period of the same length":
+    "与前一时段相同长度的点击次数",
+  "Couldn't load Search Console data.": "无法加载 Search Console 数据。",
+  "Couldn't load what moved.": "无法加载移动的内容。",
+  "cpv:cv cri:cr cub:cu cuw:cw cxr:cx cym:ky cyp:cy cze:cz deu:de dji:dj dma:dm dnk:dk dom:do dza:dz ecu:ec egy:eg eri:er":
+    "cpv:cv cri:cr 幼崽:cu cuw:cw cxr:cx cym:ky cyp:cy cze:cz deu:de dji:dj dma:dm dnk:dk dom:do dza:dz ecu:ec egy:eg eri:er",
+  Discover: "发现",
+  "esh:eh esp:es est:ee eth:et fin:fi fji:fj flk:fk fra:fr fro:fo fsm:fm gab:ga gbr:gb geo:ge ggy:gg gha:gh gib:gi gin:gn":
+    "esh:eh esp:es est:ee eth:et fin:fi fji:fj flk:fk fra:fr fro:fo fsm:fm gab:ga gbr:gb geo:ge ggy:gg gha:gh gib:gi gin:gn",
+  "Exactly compares the full URL or query, including case.":
+    "精确比较完整的 URL 或查询，包括大小写。",
+  "Exactly compares the full URL, including case.":
+    "精确比较完整的 URL，包括大小写。",
+  "Gained clicks": "获得点击次数",
+  "glp:gp gmb:gm gnb:gw gnq:gq grc:gr grd:gd grl:gl gtm:gt guf:gf gum:gu guy:gy hkg:hk hmd:hm hnd:hn hrv:hr hti:ht hun:hu":
+    "glp:gp gmb:gm gnb:gw gnq:gq grc:gr grd:gd grl:gl gtm:gt guf:gf 口香糖:gu 家伙:gy hkg:hk hmd:hm hnd:hn hrv:hr hti:ht hun:hu",
+  "Google hasn't reported clicks or impressions from Google AI search features for this property in these dates. Data starts May 18, 2026.":
+    "Google 尚未报告这些日期内该资源的 Google AI 搜索功能的点击次数或展示次数。数据始于 2026 年 5 月 18 日。",
+  "Google News": "谷歌新闻",
+  "idn:id imn:im ind:in iot:io irl:ie irn:ir irq:iq isl:is isr:il ita:it jam:jm jey:je jor:jo jpn:jp kaz:kz ken:ke kgz:kg":
+    "idn:id imn:im ind:in iot:io irl:ie irn:ir irq:iq isl:is isr:il ita:it jam:jm jey:je jor:jo jpn:jp kaz:kz ken:ke kgz:kg",
+  "khm:kh kir:ki kna:kn kor:kr kwt:kw lao:la lbn:lb lbr:lr lby:ly lca:lc lie:li lka:lk lso:ls ltu:lt lux:lu lva:lv mac:mo":
+    "khm:kh kir:ki kna:kn kor:kr kwt:kw lao:la lbn:lb lbr:lr lby:ly lca:lc lie:li lka:lk lso:ls ltu:lt lux:lu lva:lv mac:mo",
+  "Loading rank trackers…": "正在加载排名跟踪器...",
+  "Lost clicks": "点击次数丢失",
+  "maf:mf mar:ma mco:mc mda:md mdg:mg mdv:mv mex:mx mhl:mh mkd:mk mli:ml mlt:mt mmr:mm mne:me mng:mn mnp:mp moz:mz mrt:mr":
+    "maf:mf mar:ma mco:mc mda:md mdg:mg mdv:mv mex:mx mhl:mh mkd:mk mli:ml mlt:mt mmr:mm mne:me mng:mn mnp:mp moz:mz mrt:mr",
+  "msr:ms mtq:mq mus:mu mwi:mw mys:my myt:yt nam:na ncl:nc ner:ne nfk:nf nga:ng nic:ni niu:nu nld:nl nor:no npl:np nru:nr":
+    "msr:ms mtq:mq mus:mu mwi:mw mys:my myt:yt nam:na ncl:nc ner:ne nfk:nf nga:ng nic:ni niu:nu nld:nl Nor:no npl:np nru:nr",
+  Multimodal: "多式联运",
+  "Nothing matches the filters you chose in AI search results for these dates.":
+    "没有任何内容与你在这些日期的 AI 搜索结果中选择的过滤器相匹配。",
+  "Nothing matches the filters you chose in these dates.":
+    "没有任何内容与你在这些日期中选择的过滤器匹配。",
+  "nzl:nz omn:om pak:pk pan:pa pcn:pn per:pe phl:ph plw:pw png:pg pol:pl pri:pr prk:kp prt:pt pry:py pse:ps pyf:pf qat:qa":
+    "nzl:nz omn:om pak:pk pan:pa pcn:pn per:pe phl:ph plw:pw png:pg pol:pl pri:pr prk:kp prt:pt pry:py pse:ps pyf:pf qat:qa",
+  "Page to improve": "待改进页面",
+  "queries selected": "选定的查询",
+  "query selected": "查询已选择",
+  "reu:re rou:ro rus:ru rwa:rw sau:sa sdn:sd sen:sn sgp:sg sgs:gs shn:sh sjm:sj slb:sb sle:sl slv:sv smr:sm som:so spm:pm":
+    "reu:re rou:ro rus:ru rwa:rw sau:sa sdn:sd sen:sn sgp:sg sgs:gs shn:sh sjm:sj slb:sb sle:sl slv:sv smr:sm som:so spm:pm",
+  Same: "一样",
+  "Set up rank tracking first": "首先设置排名跟踪",
+  "srb:rs ssd:ss stp:st sur:sr svk:sk svn:si swe:se swz:sz sxm:sx syc:sc syr:sy tca:tc tcd:td tgo:tg tha:th tjk:tj tkl:tk":
+    "srb:rs ssd:ss stp:st sur:sr svk:sk svn:si swe:se swz:sz sxm:sx syc:sc syr:sy tca:tc tcd:td tgo:tg tha:th tjk:tj tkl:tk",
+  "tkm:tm tls:tl ton:to tto:tt tun:tn tur:tr tuv:tv twn:tw tza:tz uga:ug ukr:ua umi:um ury:uy usa:us uzb:uz vat:va vct:vc":
+    "tkm:tm tls:tl ton:to tto:tt tun:tn tur:tr tuv:tv twn:tw tza:tz uga:ug ukr:ua umi:um ury:uy 美国:us uzb:uz vat:va vct:vc",
+  "Unknown region": "未知地区",
+  "ven:ve vgb:vg vir:vi vnm:vn vut:vu wlf:wf wsm:ws xkk:xk yem:ye zaf:za zmb:zm zwe:zw":
+    "ven:ve vgb:vg vir:vi vnm:vn vut:vu wlf:wf wsm:ws xkk:xk yem:ye zaf:za zmb:zm zwe:zw",
+  Web: "网络",
+  "Your best-ranking page for the query": "你的查询排名最高的页面",
 };

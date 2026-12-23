@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { DomEvent, type Map } from "leaflet";
@@ -26,6 +27,7 @@ function readViewport(map: Map): GoogleMapsViewport {
  * stay where they are over a plain field, with a note saying why.
  */
 export function GoogleMapsTiles({ projectId }: { projectId: string }) {
+  const t = useT();
   const map = useMap();
   const note = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState(() => readViewport(map));
@@ -58,13 +60,13 @@ export function GoogleMapsTiles({ projectId }: { projectId: string }) {
       >
         <MapPinIcon aria-hidden />
         <span>
-          <b>Map unavailable</b> Google Maps tiles couldn't load.
+          <b>{t("Map unavailable")}</b> Google Maps tiles couldn't load.
         </span>
         <button
           type="button"
           className="o-ls-x"
-          aria-label="Try loading the map again"
-          title="Try again"
+          aria-label={t("Try loading the map again")}
+          title={t("Try again")}
           disabled={copyright.isFetching}
           onClick={() => void copyright.refetch()}
         >
@@ -83,7 +85,7 @@ export function GoogleMapsTiles({ projectId }: { projectId: string }) {
       />
       <div className="leaflet-bottom leaflet-left">
         <div className="leaflet-control o-ls-gmaps-logo">
-          <img src={googleMapsLogo} alt="Google Maps" />
+          <img src={googleMapsLogo} alt={t("Google Maps")} />
         </div>
       </div>
       <div className="leaflet-bottom leaflet-right o-ls-gmaps-attribution">

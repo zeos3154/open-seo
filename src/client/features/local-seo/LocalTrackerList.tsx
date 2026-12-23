@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Tool } from "@/client/navigation/items";
 import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { localTrackersQueryOptions } from "./queries";
@@ -49,6 +50,7 @@ export function LocalTrackerList({
   projectId: string;
   onAdd: () => void;
 }) {
+  const t = useT();
   const query = useQuery(localTrackersQueryOptions(projectId));
   const [deleteTarget, setDeleteTarget] = useState<Tracker | null>(null);
   const firstVisit = query.isSuccess && query.data.length === 0;
@@ -77,7 +79,7 @@ export function LocalTrackerList({
                 onClick={onAdd}
               >
                 <PlusIcon aria-hidden />
-                Add business
+                {t("Add business")}
               </button>
             )
           }
@@ -96,7 +98,7 @@ export function LocalTrackerList({
         >
           <header className="o-res-head">
             <h2 className="o-panel-title" id="ls-list-title">
-              Tracked businesses
+              {t("Tracked businesses")}
               {query.data ? (
                 <span className="o-count">{query.data.length}</span>
               ) : null}
@@ -108,7 +110,7 @@ export function LocalTrackerList({
             <SectionMessage
               icon={WarningIcon}
               tone="bad"
-              title="Couldn't load your businesses"
+              title={t("Couldn't load your businesses")}
               divider
               actions={
                 <button
@@ -118,11 +120,11 @@ export function LocalTrackerList({
                   onClick={() => void query.refetch()}
                 >
                   {query.isFetching ? <Spinner size="xs" /> : null}
-                  Try again
+                  {t("Try again")}
                 </button>
               }
             >
-              {getStandardErrorMessage(query.error, "Something went wrong.")}
+              {getStandardErrorMessage(query.error, t("Something went wrong."))}
             </SectionMessage>
           ) : (
             <ul className="o-ls-list">
@@ -158,6 +160,7 @@ function TrackerRow({
   tracker: Tracker;
   onDelete: () => void;
 }) {
+  const t = useT();
   const unit = useDistanceUnit();
   const area = localAreaOf(tracker);
   return (
@@ -167,14 +170,14 @@ function TrackerRow({
         params={{ projectId, trackerId: tracker.id }}
         search={{}}
         className="o-ls-biz-link"
-        aria-label={`Open ${tracker.title}`}
+        aria-label={t("Open {arg0}", { arg0: tracker.title })}
       >
         <span className="o-ls-biz-art">
           <GridGlyph size={tracker.gridSize} />
         </span>
         <span className="o-ls-biz-main">
           <b title={tracker.title}>{tracker.title}</b>
-          <small>{tracker.address ?? "No public address"}</small>
+          <small>{tracker.address ?? t("No public address")}</small>
         </span>
         <span className="o-ls-biz-area">
           {area ? <b>{LOCAL_AREAS[area].name}</b> : null}
@@ -187,14 +190,20 @@ function TrackerRow({
                 className="o-ls-biz-skip"
                 title={
                   tracker.lastSkipReason === "plan_required"
-                    ? "The last scheduled check was skipped: scheduled checks need a paid plan"
+                    ? t(
+                        "The last scheduled check was skipped: scheduled checks need a paid plan",
+                      )
                     : tracker.lastSkipReason === "no_keywords"
-                      ? "The last scheduled check was skipped: no keywords tracked"
-                      : "The last scheduled check was skipped: not enough credits"
+                      ? t(
+                          "The last scheduled check was skipped: no keywords tracked",
+                        )
+                      : t(
+                          "The last scheduled check was skipped: not enough credits",
+                        )
                 }
               >
                 <WarningIcon aria-hidden />
-                Skipped
+                {t("Skipped")}
               </span>
               <small>{scheduleLabel(tracker.scheduleInterval)}</small>
             </>
@@ -203,9 +212,11 @@ function TrackerRow({
               <b>{scheduleLabel(tracker.scheduleInterval)}</b>
               {tracker.scheduleInterval !== "manual" && tracker.nextCheckAt ? (
                 <small
-                  title={`Next check ${formatNextCheck(tracker.nextCheckAt)}`}
+                  title={t("Next check {arg0}", {
+                    arg0: formatNextCheck(tracker.nextCheckAt),
+                  })}
                 >
-                  Next {checkDay(tracker.nextCheckAt)}
+                  {t("Next")} {checkDay(tracker.nextCheckAt)}
                 </small>
               ) : null}
             </>
@@ -218,8 +229,8 @@ function TrackerRow({
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn o-ls-biz-del"
-        aria-label={`Delete ${tracker.title}`}
-        title="Delete business"
+        aria-label={t("Delete {arg0}", { arg0: tracker.title })}
+        title={t("Delete business")}
         onClick={onDelete}
       >
         <TrashIcon aria-hidden />
@@ -229,8 +240,9 @@ function TrackerRow({
 }
 
 function ListGhost() {
+  const t = useT();
   return (
-    <ul className="o-ls-list" aria-busy aria-label="Loading businesses">
+    <ul className="o-ls-list" aria-busy aria-label={t("Loading businesses")}>
       {[180, 240, 150].map((width) => (
         <li key={width} className="o-ls-biz o-ls-biz-ghost">
           <span className="o-ls-biz-link">
@@ -253,6 +265,7 @@ function ListGhost() {
 
 /** First visit: the action, then what local tracking does in three steps. */
 function StartPanel({ onAdd }: { onAdd: () => void }) {
+  const t = useT();
   return (
     <Panel labelledBy="ls-start-title">
       <SectionMessage
@@ -263,23 +276,23 @@ function StartPanel({ onAdd }: { onAdd: () => void }) {
         actions={
           <button type="button" className="o-btn o-btn-primary" onClick={onAdd}>
             <PlusIcon aria-hidden />
-            Add business
+            {t("Add business")}
           </button>
         }
       />
       <StartSteps
         steps={[
           {
-            title: "Find the listing",
-            body: "Search the business name and its city.",
+            title: t("Find the listing"),
+            body: t("Search the business name and its city."),
           },
           {
-            title: "Choose keywords and an area",
-            body: "From a neighborhood to a whole metro area.",
+            title: t("Choose keywords and an area"),
+            body: t("From a neighborhood to a whole metro area."),
           },
           {
-            title: "Check rankings",
-            body: "Each check runs one search per keyword at every point.",
+            title: t("Check rankings"),
+            body: t("Each check runs one search per keyword at every point."),
           },
         ]}
       />
@@ -296,6 +309,7 @@ function DeleteDialog({
   tracker: Tracker;
   onClose: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const remove = useMutation({
     mutationFn: () =>
@@ -303,7 +317,7 @@ function DeleteDialog({
     onSuccess: async ({ deleted }) => {
       if (!deleted) {
         toast.error(
-          "Wait for the current check to finish, then delete this business.",
+          t("Wait for the current check to finish, then delete this business."),
         );
         return;
       }
@@ -316,18 +330,20 @@ function DeleteDialog({
         queryKey: ["localSeo", projectId, "trackers"],
       });
       onClose();
-      toast.success("Business deleted");
+      toast.success(t("Business deleted"));
     },
   });
   return (
     <ConfirmAction
-      title={`Delete ${tracker.title}?`}
-      confirmLabel="Delete business"
+      title={t("Delete {arg0}?", { arg0: tracker.title })}
+      confirmLabel={t("Delete business")}
       pending={remove.isPending}
       onClose={onClose}
       onConfirm={() => remove.mutate()}
     >
-      Its keywords and ranking history are deleted too. This can't be undone.
+      {t(
+        "Its keywords and ranking history are deleted too. This can't be undone.",
+      )}
     </ConfirmAction>
   );
 }

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   CommandBlock,
@@ -15,9 +16,10 @@ export const Route = createFileRoute("/_app/help/dataforseo-api-key")({
 });
 
 function DataforseoApiKeyHelpPage() {
+  const t = useT();
   const requestStep = (
     <li>
-      Go to{" "}
+      {t("Go to")}{" "}
       <a
         className={helpLinkClassName}
         href={DATAFORSEO_API_ACCESS_URL}

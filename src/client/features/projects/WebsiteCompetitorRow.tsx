@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { CheckIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { DomainFavicon } from "@/client/features/ai-visibility/DomainFavicon";
 import { Btn } from "@/client/components/optic";
@@ -25,6 +26,7 @@ export function WebsiteCompetitorRow({
   onEdit: () => void;
   onRemove: () => void;
 }) {
+  const t = useT();
   return (
     <tr>
       <td>
@@ -33,8 +35,8 @@ export function WebsiteCompetitorRow({
           {editing ? (
             <Input
               autoFocus
-              aria-label={`Competitor ${index + 1} name`}
-              placeholder="Competitor name"
+              aria-label={t("Competitor {arg0} name", { arg0: index + 1 })}
+              placeholder={t("Competitor name")}
               maxLength={120}
               value={competitor.name}
               onChange={(event) =>
@@ -51,7 +53,7 @@ export function WebsiteCompetitorRow({
       <td>
         {editing ? (
           <Input
-            aria-label={`Competitor ${index + 1} website`}
+            aria-label={t("Competitor {arg0} website", { arg0: index + 1 })}
             placeholder="example.com"
             maxLength={255}
             value={competitor.domain}
@@ -71,8 +73,10 @@ export function WebsiteCompetitorRow({
             className="o-icon-btn"
             aria-label={
               editing
-                ? "Done editing competitor"
-                : `Edit ${competitor.name || competitor.domain}`
+                ? t("Done editing competitor")
+                : t("Edit {arg0}", {
+                    arg0: competitor.name || competitor.domain,
+                  })
             }
             disabled={editing && !competitor.domain.trim()}
             onClick={onEdit}
@@ -87,7 +91,12 @@ export function WebsiteCompetitorRow({
             variant="quiet"
             size="sm"
             className="o-icon-btn"
-            aria-label={`Remove ${competitor.name || competitor.domain || `competitor ${index + 1}`}`}
+            aria-label={t("Remove {arg0}", {
+              arg0:
+                competitor.name ||
+                competitor.domain ||
+                `competitor ${index + 1}`,
+            })}
             onClick={onRemove}
           >
             <TrashIcon aria-hidden />

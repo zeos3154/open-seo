@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { SERP_LANGUAGE_OPTIONS } from "@/shared/keyword-locations";
 import { MAX_ORGANIC_DEPTH, pagesToDepth } from "@/shared/rank-tracking";
 import { domainField } from "@/types/schemas/domain";
@@ -32,7 +33,11 @@ export const DEPTH_ITEMS = Array.from(
   (_, i) => i + 1,
 ).map((pages) => ({
   value: pagesToDepth(pages),
-  label: `Top ${pages * 10} results · ${pages} ${pages === 1 ? "page" : "pages"}`,
+  label: translateCurrent("Top {arg0} results · {arg1} {arg2}", {
+    arg0: pages * 10,
+    arg1: pages,
+    arg2: pages === 1 ? "page" : "pages",
+  }),
 }));
 
 export function validate(values: FormValues) {
@@ -43,8 +48,9 @@ export function validate(values: FormValues) {
     fields.domain = "Enter a valid domain, like example.com";
   }
   if (values.targetingMode === "local" && !values.locationName) {
-    fields.locationName =
-      "Pick a city or region, or search from the whole country";
+    fields.locationName = translateCurrent(
+      "Pick a city or region, or search from the whole country",
+    );
   }
   return Object.keys(fields).length > 0 ? { fields } : undefined;
 }
@@ -73,6 +79,7 @@ export function FieldRow({
   error?: string | null;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <div className="rt-field" data-invalid={error ? "" : undefined}>
       {htmlFor ? (
@@ -90,7 +97,7 @@ export function FieldRow({
           role="alert"
           id={htmlFor ? `${htmlFor}-hint` : undefined}
         >
-          {error}
+          {t(error)}
         </p>
       ) : hint ? (
         <p className="rt-hint" id={htmlFor ? `${htmlFor}-hint` : undefined}>
@@ -116,26 +123,29 @@ export function TargetingField({
   countryCode: string;
   error?: string;
 }) {
+  const t = useT();
   // Warm the city list the moment local targeting is in play.
   usePrewarmSerpLocations(countryCode, mode === "local");
   return (
     <FieldRow
-      label="Where to search from"
+      label={t("Where to search from")}
       error={error}
       hint={
         mode === "local"
           ? undefined
-          : "A city can understate rankings for searches without a place in them."
+          : t(
+              "A city can understate rankings for searches without a place in them.",
+            )
       }
     >
       <div className="rt-targeting">
         <Seg
-          label="Where to search from"
+          label={t("Where to search from")}
           value={mode}
           onChange={onMode}
           options={[
-            { value: "national", label: "Whole country" },
-            { value: "local", label: "A city or region" },
+            { value: "national", label: t("Whole country") },
+            { value: "local", label: t("A city or region") },
           ]}
         />
         {mode === "local" ? (
@@ -144,7 +154,7 @@ export function TargetingField({
               value={locationName}
               onChange={onLocationName}
               countryCode={countryCode}
-              label="City or region"
+              label={t("City or region")}
               trigger={
                 <button
                   type="button"
@@ -171,10 +181,30 @@ export function TargetingField({
 }
 
 const SCHEDULES: { value: Schedule; label: string }[] = [
-  { value: "daily", label: "Daily" },
-  { value: "weekly", label: "Weekly" },
-  { value: "monthly", label: "Monthly" },
-  { value: "manual", label: "By hand" },
+  {
+    value: "daily",
+    get label() {
+      return translateCurrent("Daily");
+    },
+  },
+  {
+    value: "weekly",
+    get label() {
+      return translateCurrent("Weekly");
+    },
+  },
+  {
+    value: "monthly",
+    get label() {
+      return translateCurrent("Monthly");
+    },
+  },
+  {
+    value: "manual",
+    get label() {
+      return translateCurrent("By hand");
+    },
+  },
 ];
 
 export function ScheduleRow({
@@ -192,30 +222,31 @@ export function ScheduleRow({
   showTime: boolean;
   onShowTime: () => void;
 }) {
+  const t = useT();
   const id = useId();
   return (
     <div className="rt-field">
-      <span className="rt-label">Schedule</span>
+      <span className="rt-label">{t("Schedule")}</span>
       <Seg
         block
-        label="Schedule"
+        label={t("Schedule")}
         value={schedule}
         onChange={onSchedule}
         options={SCHEDULES}
       />
       {schedule === "manual" ? (
         <p className="rt-hint">
-          Positions are only checked when you press Check now.
+          {t("Positions are only checked when you press Check now.")}
         </p>
       ) : (
         <>
           <p className="rt-hint">
-            {describeSchedule(schedule, time)}
+            {describeSchedule(schedule, time, t)}
             {showTime ? null : (
               <>
                 {" · "}
                 <button type="button" className="rt-link" onClick={onShowTime}>
-                  Change time
+                  {t("Change time")}
                 </button>
               </>
             )}
@@ -231,7 +262,7 @@ export function ScheduleRow({
                   }}
                 >
                   <SelectTrigger
-                    aria-label="Day of the week"
+                    aria-label={t("Day of the week")}
                     className="rt-select"
                   >
                     <SelectValue />
@@ -249,7 +280,7 @@ export function ScheduleRow({
                 <input
                   id={`${id}-time`}
                   type="time"
-                  aria-label="Time of day"
+                  aria-label={t("Time of day")}
                   value={`${String(time.hour).padStart(2, "0")}:${String(time.minute).padStart(2, "0")}`}
                   onChange={(event) => {
                     const [hour, minute] = event.target.value
@@ -266,7 +297,7 @@ export function ScheduleRow({
           ) : null}
           {schedule === "daily" ? (
             <p className="rt-hint" data-tone="warn">
-              Daily checks use 7× the credits of weekly ones.
+              {t("Daily checks use 7× the credits of weekly ones.")}
             </p>
           ) : null}
         </>
@@ -290,9 +321,10 @@ export function DomainInputRow({
   onChange: (value: string) => void;
   onBlur: () => void;
 }) {
+  const t = useT();
   return (
     <FieldRow
-      label="Domain"
+      label={t("Domain")}
       htmlFor={id}
       error={error}
       hint="Subdomains count separately."

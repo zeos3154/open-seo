@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TerminalWindowIcon, PlugsIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -19,6 +20,7 @@ import { GhostMessage, LoadError, Section } from "./optic/layout";
 type McpConnection = Awaited<ReturnType<typeof listMcpConnections>>[number];
 
 export function McpConnectionsSettings() {
+  const t = useT();
   const queryClient = useQueryClient();
   const [disconnecting, setDisconnecting] = useState<McpConnection | null>(
     null,
@@ -45,7 +47,7 @@ export function McpConnectionsSettings() {
       }),
     onSuccess: (_, connection) => {
       captureClientEvent("mcp:connection_revoked", { kind: connection.kind });
-      toast.success("Agent disconnected");
+      toast.success(t("Agent disconnected"));
       setDisconnecting(null);
       void queryClient.invalidateQueries({ queryKey: ["mcpConnections"] });
     },
@@ -54,7 +56,7 @@ export function McpConnectionsSettings() {
   const columns: GridColumn<McpConnection>[] = [
     {
       id: "client",
-      header: "Client",
+      header: t("Client"),
       width: "minmax(180px, 1fr)",
       cell: (connection) => (
         <span className="o-ws-strong">{connection.clientName}</span>
@@ -64,7 +66,7 @@ export function McpConnectionsSettings() {
       ? [
           {
             id: "organization",
-            header: "Organization",
+            header: t("Organization"),
             width: "minmax(140px, 0.8fr)",
             hideBelow: 560,
             cell: (connection: McpConnection) => (
@@ -77,7 +79,7 @@ export function McpConnectionsSettings() {
       : []),
     {
       id: "connected",
-      header: "Connected",
+      header: t("Connected"),
       width: "120px",
       cell: (connection) => (
         <span className="o-ws-muted">
@@ -89,17 +91,19 @@ export function McpConnectionsSettings() {
 
   return (
     <Section
-      title="Connected agents"
+      title={t("Connected agents")}
       count={connectionsQuery.data?.length || undefined}
-      description="AI clients signed in to OpenSEO with OAuth or added through Stripe Projects."
+      description={t(
+        "AI clients signed in to OpenSEO with OAuth or added through Stripe Projects.",
+      )}
       flush
     >
       {connectionsQuery.isPending ? (
-        <GhostMessage label="Loading connected agents" />
+        <GhostMessage label={t("Loading connected agents")} />
       ) : connectionsQuery.data === undefined ? (
         <LoadError
           error={connectionsQuery.error}
-          fallback="We couldn't load your connected agents."
+          fallback={t("We couldn't load your connected agents.")}
           onRetry={() => void connectionsQuery.refetch()}
           retrying={connectionsQuery.isFetching}
         />
@@ -107,13 +111,13 @@ export function McpConnectionsSettings() {
         <SectionMessage
           compact
           icon={TerminalWindowIcon}
-          title="No agents connected yet"
+          title={t("No agents connected yet")}
         >
-          Agents you sign in from Agent setup show up here.
+          {t("Agents you sign in from Agent setup show up here.")}
         </SectionMessage>
       ) : (
         <DataGrid
-          label="Connected agents"
+          label={t("Connected agents")}
           columns={columns}
           rows={connectionsQuery.data}
           getRowId={(connection) => connection.id}
@@ -122,8 +126,10 @@ export function McpConnectionsSettings() {
             <button
               type="button"
               className="o-btn o-btn-quiet o-sm o-icon-btn o-ws-quiet-danger"
-              aria-label={`Disconnect ${connection.clientName}`}
-              title="Disconnect"
+              aria-label={t("Disconnect {arg0}", {
+                arg0: connection.clientName,
+              })}
+              title={t("Disconnect")}
               onClick={() => setDisconnecting(connection)}
             >
               <PlugsIcon aria-hidden />
@@ -134,15 +140,17 @@ export function McpConnectionsSettings() {
 
       {disconnecting ? (
         <ConfirmAction
-          title={`Disconnect “${disconnecting.clientName}”?`}
-          confirmLabel="Disconnect"
+          title={t("Disconnect “{arg0}”?", { arg0: disconnecting.clientName })}
+          confirmLabel={t("Disconnect")}
           pending={disconnectMutation.isPending}
           onClose={() => setDisconnecting(null)}
           onConfirm={() => disconnectMutation.mutate(disconnecting)}
         >
           {disconnecting.kind === "oauth"
-            ? "It will have to sign in to OpenSEO again."
-            : "Stripe can't create new keys, and the keys it created stop working. Run stripe projects add openseo/api to connect again."}
+            ? t("It will have to sign in to OpenSEO again.")
+            : t(
+                "Stripe can't create new keys, and the keys it created stop working. Run stripe projects add openseo/api to connect again.",
+              )}
         </ConfirmAction>
       ) : null}
     </Section>

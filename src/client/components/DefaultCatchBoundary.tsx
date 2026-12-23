@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Link, rootRouteId, useMatch, useRouter } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import * as React from "react";
@@ -12,6 +13,7 @@ import { Btn, btnClass } from "@/client/components/optic";
 import { StatusCard } from "@/client/components/StatusCard";
 
 export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
+  const t = useT();
   const router = useRouter();
   const isRoot = useMatch({
     strict: false,
@@ -21,7 +23,7 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
 
   const message = getStandardErrorMessage(
     error,
-    "Something went wrong. Please try again.",
+    t("Something went wrong. Please try again."),
   );
   const errorCode = getErrorCode(error);
 
@@ -49,11 +51,11 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
                 void router.invalidate();
               }}
             >
-              Try Again
+              {t("Try Again")}
             </Btn>
             {isRoot ? (
               <Link to="/" className={btnClass("secondary", "sm")}>
-                Home
+                {t("Home")}
               </Link>
             ) : (
               <Link
@@ -64,7 +66,7 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
                   window.history.back();
                 }}
               >
-                Go Back
+                {t("Go Back")}
               </Link>
             )}
           </>

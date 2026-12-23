@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowUpRightIcon,
@@ -39,6 +40,7 @@ const apiKeyMetadataSchema = z.looseObject({
 });
 
 export function ApiKeySettings() {
+  const t = useT();
   const queryClient = useQueryClient();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [createdKey, setCreatedKey] = useState<string | null>(null);
@@ -61,7 +63,7 @@ export function ApiKeySettings() {
     queryFn: async () => {
       const result = await authClient.apiKey.list();
       if (result.error) {
-        throw new Error(result.error.message ?? "Failed to load API keys");
+        throw new Error(result.error.message ?? t("Failed to load API keys"));
       }
       return result.data.apiKeys.map((key) => ({
         id: key.id,
@@ -80,7 +82,7 @@ export function ApiKeySettings() {
     mutationFn: async (keyName: string) => {
       const result = await authClient.apiKey.create({ name: keyName });
       if (result.error || !result.data?.key) {
-        throw new Error(result.error?.message ?? "Failed to create the key");
+        throw new Error(result.error?.message ?? t("Failed to create the key"));
       }
       return result.data.key;
     },
@@ -95,12 +97,12 @@ export function ApiKeySettings() {
     mutationFn: async (keyId: string) => {
       const result = await authClient.apiKey.delete({ keyId });
       if (result.error) {
-        throw new Error(result.error.message ?? "Failed to revoke the key");
+        throw new Error(result.error.message ?? t("Failed to revoke the key"));
       }
     },
     onSuccess: () => {
       captureClientEvent("mcp:api_key_revoked");
-      toast.success("API key revoked");
+      toast.success(t("API key revoked"));
       setRevoking(null);
       void queryClient.invalidateQueries({ queryKey: ["apiKeys"] });
     },
@@ -125,15 +127,15 @@ export function ApiKeySettings() {
   const columns: GridColumn<ApiKey>[] = [
     {
       id: "name",
-      header: "Name",
+      header: t("Name"),
       width: "minmax(160px, 1fr)",
       cell: (key) => (
-        <span className="o-ws-strong">{key.name || "Unnamed key"}</span>
+        <span className="o-ws-strong">{key.name || t("Unnamed key")}</span>
       ),
     },
     {
       id: "key",
-      header: "Key",
+      header: t("Key"),
       width: "120px",
       cell: (key) => (
         <span className="o-ws-mono o-ws-muted" data-ph-mask>
@@ -145,7 +147,7 @@ export function ApiKeySettings() {
       ? [
           {
             id: "organization",
-            header: "Organization",
+            header: t("Organization"),
             width: "minmax(120px, 0.8fr)",
             hideBelow: 640,
             cell: (key: ApiKey) => (
@@ -158,7 +160,7 @@ export function ApiKeySettings() {
       : []),
     {
       id: "created",
-      header: "Created",
+      header: t("Created"),
       width: "110px",
       hideBelow: 560,
       cell: (key) => (
@@ -167,11 +169,11 @@ export function ApiKeySettings() {
     },
     {
       id: "lastUsed",
-      header: "Last used",
+      header: t("Last used"),
       width: "110px",
       cell: (key) => (
         <span className="o-ws-muted">
-          {key.lastRequest ? key.lastRequest.toLocaleDateString() : "Never"}
+          {key.lastRequest ? key.lastRequest.toLocaleDateString() : t("Never")}
         </span>
       ),
     },
@@ -179,19 +181,20 @@ export function ApiKeySettings() {
 
   return (
     <Section
-      title="API keys"
+      title={t("API keys")}
       count={apiKeysQuery.data?.length || undefined}
       description={
         <>
-          For MCP clients where signing in with OAuth doesn&rsquo;t work, like
-          remote agents such as Hermes.{" "}
+          {t(
+            "For MCP clients where signing in with OAuth doesn&rsquo;t work, like remote agents such as Hermes.",
+          )}{" "}
           <a
             className="o-ws-link"
             href="https://openseo.so/docs/mcp"
             target="_blank"
             rel="noreferrer"
           >
-            Setup guide
+            {t("Setup guide")}
             <ArrowUpRightIcon aria-hidden />
           </a>
         </>
@@ -202,25 +205,25 @@ export function ApiKeySettings() {
           icon={<PlusIcon aria-hidden />}
           onClick={() => setIsCreateOpen(true)}
         >
-          Create API key
+          {t("Create API key")}
         </Btn>
       }
       flush
     >
       {apiKeysQuery.isPending ? (
-        <GhostMessage lines={1} label="Loading API keys" />
+        <GhostMessage lines={1} label={t("Loading API keys")} />
       ) : apiKeysQuery.data === undefined ? (
         <LoadError
           error={apiKeysQuery.error}
-          fallback="We couldn't load your API keys."
+          fallback={t("We couldn't load your API keys.")}
           onRetry={() => void apiKeysQuery.refetch()}
           retrying={apiKeysQuery.isFetching}
         />
       ) : apiKeysQuery.data.length === 0 ? (
-        <SectionMessage compact icon={KeyIcon} title="No API keys yet" />
+        <SectionMessage compact icon={KeyIcon} title={t("No API keys yet")} />
       ) : (
         <DataGrid
-          label="API keys"
+          label={t("API keys")}
           columns={columns}
           rows={apiKeysQuery.data}
           getRowId={(key) => key.id}
@@ -229,10 +232,12 @@ export function ApiKeySettings() {
             <button
               type="button"
               className="o-btn o-btn-quiet o-sm o-icon-btn o-ws-quiet-danger"
-              aria-label={`Revoke ${key.name || "API key"}`}
-              title="Revoke"
+              aria-label={t("Revoke {arg0}", {
+                arg0: key.name || t("API key"),
+              })}
+              title={t("Revoke")}
               onClick={() =>
-                setRevoking({ id: key.id, name: key.name || "Unnamed key" })
+                setRevoking({ id: key.id, name: key.name || t("Unnamed key") })
               }
             >
               <TrashIcon aria-hidden />
@@ -243,27 +248,27 @@ export function ApiKeySettings() {
 
       {revoking ? (
         <ConfirmAction
-          title={`Revoke “${revoking.name}”?`}
-          confirmLabel="Revoke key"
+          title={t("Revoke “{arg0}”?", { arg0: revoking.name })}
+          confirmLabel={t("Revoke key")}
           pending={revokeMutation.isPending}
           onClose={() => setRevoking(null)}
           onConfirm={() => revokeMutation.mutate(revoking.id)}
         >
-          Clients using it will stop working.
+          {t("Clients using it will stop working.")}
         </ConfirmAction>
       ) : null}
 
       {isCreateOpen ? (
         createdKey ? (
           <GlassDialog
-            title="Copy your new API key"
+            title={t("Copy your new API key")}
             // The key is shown once, so only Done closes the reveal step.
             busy
             onClose={closeCreateModal}
             description={
               <>
-                It won&rsquo;t be shown again. Send it as{" "}
-                <code>Authorization: Bearer</code> to{" "}
+                {t("It won&rsquo;t be shown again. Send it as")}{" "}
+                <code>{t("Authorization: Bearer")}</code> {t("to")}{" "}
                 <code className="o-ws-break">{mcpUrl}</code>.
               </>
             }
@@ -274,24 +279,26 @@ export function ApiKeySettings() {
               </pre>
               <CopyButton
                 value={createdKey}
-                successMessage="API key copied"
-                label="Copy API key"
+                successMessage={t("API key copied")}
+                label={t("Copy API key")}
                 variant="quiet"
                 iconOnly
               />
             </div>
             <div className="o-dialog-actions">
               <Btn variant="primary" onClick={closeCreateModal}>
-                Done
+                {t("Done")}
               </Btn>
             </div>
           </GlassDialog>
         ) : (
           <GlassDialog
-            title="Create API key"
+            title={t("Create API key")}
             description={
               showOrganization
-                ? `This key works in ${activeOrganizationName}.`
+                ? t("This key works in {arg0}.", {
+                    arg0: activeOrganizationName,
+                  })
                 : undefined
             }
             onClose={closeCreateModal}
@@ -303,8 +310,8 @@ export function ApiKeySettings() {
                 <form.AppField name="name">
                   {(field) => (
                     <field.TextField
-                      label="Name"
-                      placeholder="Claude Code on laptop"
+                      label={t("Name")}
+                      placeholder={t("Claude Code on laptop")}
                       maxLength={MAX_KEY_NAME_LENGTH}
                       required
                       autoFocus
@@ -313,7 +320,7 @@ export function ApiKeySettings() {
                 </form.AppField>
                 <div className="o-dialog-actions">
                   <Btn variant="quiet" onClick={closeCreateModal}>
-                    Cancel
+                    {t("Cancel")}
                   </Btn>
                   <form.Subscribe selector={(state) => state.isSubmitting}>
                     {(isSubmitting) => (
@@ -322,7 +329,7 @@ export function ApiKeySettings() {
                         variant="primary"
                         pending={isSubmitting}
                       >
-                        Create
+                        {t("Create")}
                       </Btn>
                     )}
                   </form.Subscribe>

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PlusIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
@@ -17,6 +18,7 @@ export function SuggestedCompetitors({
   state: AiTrackerState;
   runId: string;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const sources = useQuery({
     queryKey: [...aiVisibilityKey(projectId), "sources", "suggested", runId],
@@ -39,7 +41,7 @@ export function SuggestedCompetitors({
       });
     },
     onSuccess: (_, domain) => {
-      toast.success(`${domain} added as a competitor`);
+      toast.success(t("{arg0} added as a competitor", { arg0: domain }));
       void Promise.all([
         queryClient.invalidateQueries({ queryKey: aiVisibilityKey(projectId) }),
         queryClient.invalidateQueries({
@@ -62,10 +64,10 @@ export function SuggestedCompetitors({
     <section className="av-suggest" aria-labelledby="av-suggest-title">
       <div className="av-suggest-head">
         <h3 className="o-sub-title" id="av-suggest-title">
-          Suggested competitors
+          {t("Suggested competitors")}
         </h3>
         <span className="o-hint">
-          Other sites AI answers cite most for your prompts
+          {t("Other sites AI answers cite most for your prompts")}
         </span>
       </div>
       <ul className="av-suggest-list">
@@ -74,8 +76,8 @@ export function SuggestedCompetitors({
             <Favicon domain={row.domain} />
             <span className="av-suggest-domain">{row.domain}</span>
             <span className="av-suggest-count">
-              Cited in {row.answerCount}{" "}
-              {row.answerCount === 1 ? "answer" : "answers"}
+              {t("Cited in")} {row.answerCount}{" "}
+              {row.answerCount === 1 ? t("answer") : t("answers")}
             </span>
             <button
               type="button"
@@ -84,7 +86,7 @@ export function SuggestedCompetitors({
               onClick={() => add.mutate(row.domain)}
             >
               <PlusIcon aria-hidden />
-              Add
+              {t("Add")}
             </button>
           </li>
         ))}

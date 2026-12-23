@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import {
   ArrowDownIcon,
   ArrowRightIcon,
@@ -25,17 +26,27 @@ export type Metric = {
 export const METRICS: Metric[] = [
   {
     key: "clicks",
-    label: "Clicks",
-    short: "Clicks",
-    noun: "clicks",
+    get label() {
+      return translateCurrent("Clicks");
+    },
+    get short() {
+      return translateCurrent("Clicks");
+    },
+    get noun() {
+      return translateCurrent("clicks");
+    },
     color: "var(--sp-clicks)",
     format: formatCount,
     axis: (value) => fmtCompact(value),
   },
   {
     key: "impressions",
-    label: "Impressions",
-    short: "Impressions",
+    get label() {
+      return translateCurrent("Impressions");
+    },
+    get short() {
+      return translateCurrent("Impressions");
+    },
     noun: "impressions",
     color: "var(--sp-impressions)",
     format: formatCount,
@@ -43,17 +54,27 @@ export const METRICS: Metric[] = [
   },
   {
     key: "ctr",
-    label: "Click-through rate",
-    short: "CTR",
-    noun: "CTR",
+    get label() {
+      return translateCurrent("Click-through rate");
+    },
+    get short() {
+      return translateCurrent("CTR");
+    },
+    get noun() {
+      return translateCurrent("CTR");
+    },
     color: "var(--sp-ctr)",
     format: formatCtr,
     axis: (value) => `${(value * 100).toFixed(value * 100 < 10 ? 1 : 0)}%`,
   },
   {
     key: "position",
-    label: "Average position",
-    short: "Position",
+    get label() {
+      return translateCurrent("Average position");
+    },
+    get short() {
+      return translateCurrent("Position");
+    },
     noun: "position",
     color: "var(--sp-position)",
     format: formatPosition,
@@ -94,8 +115,11 @@ export function metricChange(
     if (rounded === "0.0")
       return {
         better: null,
-        text: "Same",
-        title: `Same average position as the previous period (${formatPosition(previous)})`,
+        text: translateCurrent("Same"),
+        title: translateCurrent(
+          "Same average position as the previous period ({arg0})",
+          { arg0: formatPosition(previous) },
+        ),
       };
     return {
       better: places > 0,
@@ -110,7 +134,9 @@ export function metricChange(
     return {
       better: null,
       text: "0%",
-      title: `Same as the previous period (${was})`,
+      title: translateCurrent("Same as the previous period ({arg0})", {
+        arg0: was,
+      }),
     };
   return {
     better: percent > 0,
@@ -138,11 +164,14 @@ export function Delta({ change }: { change: Change | null }) {
 
 /** A change in clicks with its sign: +137, −21. */
 export function ClickChange({ change }: { change: number | null }) {
+  const t = useT();
   if (change === null)
     return (
       <span
         className="o-nil"
-        title="Not among the previous period's top rows, so its change is unknown"
+        title={t(
+          "Not among the previous period's top rows, so its change is unknown",
+        )}
       >
         –
       </span>

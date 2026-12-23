@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import {
   WarningIcon,
@@ -95,9 +96,10 @@ export function ReportError({
   onRetry: () => void;
   inline: boolean;
 }) {
+  const t = useT();
   const message = getStandardErrorMessage(
     error,
-    "Search Console didn't respond.",
+    t("Search Console didn't respond."),
   );
   const retry = (
     <button
@@ -107,7 +109,7 @@ export function ReportError({
       disabled={retrying}
     >
       {retrying ? <Spinner size="xs" /> : <ArrowClockwiseIcon aria-hidden />}
-      Try again
+      {t("Try again")}
     </button>
   );
   if (inline) {
@@ -116,8 +118,8 @@ export function ReportError({
         <div className="o-error-strip">
           <WarningIcon aria-hidden />
           <span>
-            Couldn't update the report. {message} The numbers below are from
-            before.
+            {t("Couldn't update the report.")} {message}{" "}
+            {t("The numbers below are from before.")}
           </span>
           {retry}
         </div>
@@ -161,6 +163,7 @@ export function NoData({
   /** Set when a longer range is available. */
   onWiden?: () => void;
 }) {
+  const t = useT();
   return (
     <section className="o-panel o-thick o-cast">
       <div className="o-msg">
@@ -169,17 +172,21 @@ export function NoData({
         </span>
         <h3>
           {isGenerativeAi
-            ? `No AI search data for ${period}`
-            : `No Search Console data for ${period}`}
+            ? t("No AI search data for {arg0}", { arg0: period })
+            : t("No Search Console data for {arg0}", { arg0: period })}
         </h3>
         <p>
           {isGenerativeAi
             ? filtered
-              ? "Nothing matches the filters you chose in AI search results for these dates."
-              : "Google hasn't reported clicks or impressions from Google AI search features for this property in these dates. Data starts May 18, 2026."
+              ? t(
+                  "Nothing matches the filters you chose in AI search results for these dates.",
+                )
+              : t(
+                  "Google hasn't reported clicks or impressions from Google AI search features for this property in these dates. Data starts May 18, 2026.",
+                )
             : filtered
-              ? "Nothing matches the filters you chose in these dates."
-              : "A new site can take a few days to show up."}
+              ? t("Nothing matches the filters you chose in these dates.")
+              : t("A new site can take a few days to show up.")}
         </p>
         <div className="o-actions">
           {filtered ? (
@@ -188,7 +195,7 @@ export function NoData({
               className="o-btn o-btn-secondary o-sm"
               onClick={onClearFilters}
             >
-              Clear filters
+              {t("Clear filters")}
             </button>
           ) : null}
           {!filtered && onShowAll ? (
@@ -197,7 +204,7 @@ export function NoData({
               className="o-btn o-btn-secondary o-sm"
               onClick={onShowAll}
             >
-              Show all search
+              {t("Show all search")}
             </button>
           ) : null}
           {onWiden ? (
@@ -210,7 +217,7 @@ export function NoData({
               }
               onClick={onWiden}
             >
-              Show the last 3 months
+              {t("Show the last 3 months")}
             </button>
           ) : null}
         </div>

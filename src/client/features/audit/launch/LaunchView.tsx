@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { ConfigureAuditSchedule } from "../AuditScheduleDialog";
 import { AuditScheduleSummary } from "../AuditScheduleSummary";
 import { useRef } from "react";
@@ -30,6 +31,7 @@ export function LaunchView({
   initialUrl,
   onAuditStarted,
 }: LaunchViewProps) {
+  const t = useT();
   // The plan only sets the page limit, so the form stays usable while the
   // plan loads. The server enforces the limit regardless.
   const isFreePlan = useHostedPlanGate() === "free";
@@ -47,9 +49,11 @@ export function LaunchView({
       <PageFrame
         head={
           <PageHead
-            title="Site Audit"
+            title={t("Site Audit")}
             actions={<ConfigureAuditSchedule projectId={projectId} />}
-            description="Crawl a site for broken pages, weak titles and pages search engines can't index, then fix the worst first."
+            description={t(
+              "Crawl a site for broken pages, weak titles and pages search engines can't index, then fix the worst first.",
+            )}
           />
         }
         band={<LaunchBar controller={controller} inputRef={inputRef} />}
@@ -82,6 +86,7 @@ function LargeCrawlDialog({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const t = useT();
   // Only hosted plans pay for rendering, so only they see a price.
   const priced = renderJavaScript && isHostedClientAuthMode();
   if (pages == null) return null;
@@ -91,10 +96,10 @@ function LargeCrawlDialog({
       className="o-area-audit-pop"
       title={
         priced
-          ? `Render up to ${pageCount} pages?`
-          : `Crawl up to ${pageCount} pages?`
+          ? t("Render up to {arg0} pages?", { arg0: pageCount })
+          : t("Crawl up to {arg0} pages?", { arg0: pageCount })
       }
-      confirmLabel="Start audit"
+      confirmLabel={t("Start audit")}
       tone="default"
       onClose={onClose}
       onConfirm={onConfirm}
@@ -107,8 +112,12 @@ function LargeCrawlDialog({
       }
     >
       {priced
-        ? `${RENDERING_COST_NOTE} Rendered audits can take longer than regular audits.`
-        : "A large audit can take a while. It keeps running if you leave this page."}
+        ? t("{arg0} Rendered audits can take longer than regular audits.", {
+            arg0: RENDERING_COST_NOTE,
+          })
+        : t(
+            "A large audit can take a while. It keeps running if you leave this page.",
+          )}
     </ConfirmAction>
   );
 }

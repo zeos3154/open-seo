@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useState, type ReactNode } from "react";
 import {
   queryOptions,
@@ -69,6 +70,7 @@ export const analyticsSourcesOptions = (projectId: string) =>
  * in a dialog.
  */
 export function AnalyticsSettings({ projectId }: { projectId: string }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const sourcesQuery = useQuery(analyticsSourcesOptions(projectId));
   // Back from Google's consent screen: reopen GA4's setup so its property
@@ -97,7 +99,9 @@ export function AnalyticsSettings({ projectId }: { projectId: string }) {
     mutationFn: (provider: AnalyticsProvider) =>
       setActiveAnalyticsProvider({ data: { projectId, provider } }),
     onSuccess: (_, provider) => {
-      toast.success(`${ANALYTICS_PROVIDERS[provider].name} is now active`);
+      toast.success(
+        t("{arg0} is now active", { arg0: ANALYTICS_PROVIDERS[provider].name }),
+      );
       refresh();
     },
   });
@@ -107,7 +111,9 @@ export function AnalyticsSettings({ projectId }: { projectId: string }) {
     mutationFn: (provider: AnalyticsProvider) =>
       ANALYTICS_PROVIDERS[provider].disconnect(projectId),
     onSuccess: (_, provider) => {
-      toast.success(`${ANALYTICS_PROVIDERS[provider].name} disconnected`);
+      toast.success(
+        t("{arg0} disconnected", { arg0: ANALYTICS_PROVIDERS[provider].name }),
+      );
       setDisconnecting(null);
       refresh();
     },
@@ -125,14 +131,14 @@ export function AnalyticsSettings({ projectId }: { projectId: string }) {
     });
   const connectButton = (
     <Btn size="sm" icon={<PlusIcon aria-hidden />} onClick={openConnect}>
-      Connect provider
+      {t("Connect provider")}
     </Btn>
   );
 
   return (
     <Section
       id="analytics"
-      title="Analytics"
+      title={t("Analytics")}
       flush
       className="o-ws-analytics"
       actions={
@@ -144,11 +150,11 @@ export function AnalyticsSettings({ projectId }: { projectId: string }) {
       }
     >
       {sourcesQuery.isPending ? (
-        <GhostRows rows={2} label="Loading analytics" />
+        <GhostRows rows={2} label={t("Loading analytics")} />
       ) : sourcesQuery.isError ? (
         <LoadError
           error={sourcesQuery.error}
-          fallback="Couldn't load this project's analytics."
+          fallback={t("Couldn't load this project's analytics.")}
           onRetry={() => void sourcesQuery.refetch()}
           retrying={sourcesQuery.isFetching}
         />
@@ -156,15 +162,16 @@ export function AnalyticsSettings({ projectId }: { projectId: string }) {
         <SectionMessage
           compact
           icon={ChartLineIcon}
-          title="No analytics connected"
+          title={t("No analytics connected")}
           actions={sourcesQuery.data.canManage ? connectButton : null}
         >
-          See organic traffic and conversions on the dashboard and in your
-          agents.
+          {t(
+            "See organic traffic and conversions on the dashboard and in your agents.",
+          )}
         </SectionMessage>
       ) : (
         <DataGrid
-          label="Analytics providers"
+          label={t("Analytics providers")}
           columns={providerColumns(sourcesQuery.data.active)}
           rows={sourcesQuery.data.connected}
           getRowId={(row) => row.provider}
@@ -201,8 +208,10 @@ export function AnalyticsSettings({ projectId }: { projectId: string }) {
       ) : null}
       {disconnecting && sources ? (
         <ConfirmAction
-          title={`Disconnect ${ANALYTICS_PROVIDERS[disconnecting].name}?`}
-          confirmLabel="Disconnect"
+          title={t("Disconnect {arg0}?", {
+            arg0: ANALYTICS_PROVIDERS[disconnecting].name,
+          })}
+          confirmLabel={t("Disconnect")}
           pending={disconnect.isPending}
           onClose={() => setDisconnecting(null)}
           onConfirm={() => disconnect.mutate(disconnecting)}
@@ -227,7 +236,7 @@ function providerColumns(
   return [
     {
       id: "provider",
-      header: "Provider",
+      header: translateCurrent("Provider"),
       width: "minmax(200px, 1fr)",
       cell: ({ provider, name: connectedTo }) => {
         const { name, Logo } = ANALYTICS_PROVIDERS[provider];
@@ -244,7 +253,7 @@ function providerColumns(
     },
     {
       id: "status",
-      header: "Status",
+      header: translateCurrent("Status"),
       width: "104px",
       cell: ({ provider }) =>
         active === provider ? (
@@ -274,6 +283,7 @@ function ProviderMenu({
   /** Opens the disconnect confirmation. */
   onDisconnect: () => void;
 }) {
+  const t = useT();
   const { name, changeLabel } = ANALYTICS_PROVIDERS[source.provider];
   return (
     <DropdownMenu>
@@ -282,7 +292,7 @@ function ProviderMenu({
           <button
             type="button"
             className="o-btn o-btn-quiet o-sm o-icon-btn"
-            aria-label={`Actions for ${name}`}
+            aria-label={t("Actions for {arg0}", { arg0: name })}
           />
         }
       >
@@ -292,7 +302,7 @@ function ProviderMenu({
         {active ? null : (
           <DropdownMenuItem disabled={activating} onClick={onActivate}>
             <CheckCircleIcon />
-            Make active
+            {t("Make active")}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onClick={onChange}>
@@ -302,7 +312,7 @@ function ProviderMenu({
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={onDisconnect}>
           <PlugsIcon />
-          Disconnect
+          {t("Disconnect")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -325,6 +335,7 @@ function ConnectDialog({
   onChange: (state: DialogState) => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const { provider, editing } = state;
   const config = provider ? ANALYTICS_PROVIDERS[provider] : null;
   const connectedTo = sources?.connected.find(
@@ -346,7 +357,7 @@ function ConnectDialog({
             ? onChange({ provider: null, editing: false })
             : onClose()
         }
-        backLabel={backToChoice ? "Back" : "Cancel"}
+        backLabel={backToChoice ? t("Back") : t("Cancel")}
         onDone={onClose}
       />
     );
@@ -375,12 +386,14 @@ function ConnectDialog({
     <GlassDialog
       title={
         !config
-          ? "Connect analytics"
+          ? t("Connect analytics")
           : editing
             ? `${config.name}: ${config.changeLabel.toLowerCase()}`
-            : `Connect ${config.name}`
+            : t("Connect {arg0}", { arg0: config.name })
       }
-      description={editing ? `Now reading ${connectedTo}.` : undefined}
+      description={
+        editing ? t("Now reading {arg0}.", { arg0: connectedTo }) : undefined
+      }
       closeButton={!provider}
       onClose={onClose}
     >
@@ -394,6 +407,12 @@ function disconnectNotice(provider: AnalyticsProvider, sources: Sources) {
   const stops = `OpenSEO stops reading ${ANALYTICS_PROVIDERS[provider].name} for this project.`;
   if (sources.active !== provider) return stops;
   return next
-    ? `${stops} ${ANALYTICS_PROVIDERS[next.provider].name} becomes the active provider.`
-    : `${stops} The dashboard and your agents will have no analytics until you connect a provider.`;
+    ? translateCurrent("{arg0} {arg1} becomes the active provider.", {
+        arg0: stops,
+        arg1: ANALYTICS_PROVIDERS[next.provider].name,
+      })
+    : translateCurrent(
+        "{arg0} The dashboard and your agents will have no analytics until you connect a provider.",
+        { arg0: stops },
+      );
 }

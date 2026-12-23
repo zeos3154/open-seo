@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { WarningIcon } from "@phosphor-icons/react";
 import { cleanKeywords } from "@/client/components/KeywordFields";
@@ -34,6 +35,7 @@ export function LocalKeywordsDialog({
   scheduleInterval: LocalScheduleInterval;
   onClose: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const save = useMutation({
     mutationFn: (terms: string[]) =>
@@ -60,8 +62,10 @@ export function LocalKeywordsDialog({
   return (
     <GlassDialog
       className="o-area-local-seo"
-      title={keywords.length ? "Edit keywords" : "Add keywords"}
-      description="Each check searches every keyword at every point. Results for removed keywords are kept."
+      title={keywords.length ? t("Edit keywords") : t("Add keywords")}
+      description={t(
+        "Each check searches every keyword at every point. Results for removed keywords are kept.",
+      )}
       onClose={onClose}
       busy={save.isPending}
       note={
@@ -78,8 +82,13 @@ export function LocalKeywordsDialog({
             const perCheckUsd = isHostedClientAuthMode()
               ? estimate.costUsd
               : estimate.rawUsd;
-            const label = scheduled ? "Each scheduled check" : "Each check";
-            return `${label} costs up to ${formatLocalCost(perCheckUsd)}.`;
+            const label = scheduled
+              ? t("Each scheduled check")
+              : t("Each check");
+            return t("{arg0} costs up to {arg1}.", {
+              arg0: label,
+              arg1: formatLocalCost(perCheckUsd),
+            });
           }}
         </form.Subscribe>
       }
@@ -91,7 +100,7 @@ export function LocalKeywordsDialog({
             disabled={save.isPending}
             onClick={onClose}
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="submit"
@@ -100,7 +109,7 @@ export function LocalKeywordsDialog({
             disabled={save.isPending}
           >
             {save.isPending ? <Spinner size="xs" /> : null}
-            Save keywords
+            {t("Save keywords")}
           </button>
         </>
       }
@@ -110,8 +119,8 @@ export function LocalKeywordsDialog({
           <form.Field name="keywords">
             {(field) => (
               <KeywordList
-                label="Keywords to track"
-                placeholder="e.g. pizza delivery"
+                label={t("Keywords to track")}
+                placeholder={t("e.g. pizza delivery")}
                 max={MAX_LOCAL_KEYWORDS}
                 maxLength={MAX_LOCAL_KEYWORD_LENGTH}
                 value={field.state.value}
@@ -127,7 +136,7 @@ export function LocalKeywordsDialog({
           <span>
             {getStandardErrorMessage(
               save.error,
-              "Could not save these keywords.",
+              t("Could not save these keywords."),
             )}
           </span>
         </p>

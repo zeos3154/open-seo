@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
@@ -56,6 +57,7 @@ export function PromptsView({
   onReview: (patch: AiTrackerPatch) => void;
   reducePending: boolean;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [branded, setBranded] = useState<BrandedFilter>(BrandedFilter.All);
@@ -70,7 +72,7 @@ export function PromptsView({
     <Panel className="o-results av-view" labelledBy="av-view-title">
       <header className="o-res-head">
         <h2 className="o-sr" id="av-view-title">
-          Tracked prompts
+          {t("Tracked prompts")}
         </h2>
         {views}
         <span className="o-grow" />
@@ -83,7 +85,7 @@ export function PromptsView({
           onClick={onSetup}
         >
           <PlusIcon aria-hidden />
-          Add prompts
+          {t("Add prompts")}
         </button>
       </header>
       <div className="av-toolbar">
@@ -131,12 +133,16 @@ export function PromptsView({
       />
       <footer className="o-res-foot">
         <span>
-          {shownCount < prompts.length ? `${shownCount} of ` : ""}
-          {prompts.length} {prompts.length === 1 ? "prompt" : "prompts"}
+          {shownCount < prompts.length
+            ? t("{arg0} of", { arg0: shownCount })
+            : ""}
+          {prompts.length} {prompts.length === 1 ? t("prompt") : "prompts"}
           {collecting
-            ? " · collecting the latest answers"
+            ? t("· collecting the latest answers")
             : currentRun
-              ? ` · answers from ${aiDate(currentRun.completedAt ?? currentRun.createdAt)}`
+              ? t("· answers from {arg0}", {
+                  arg0: aiDate(currentRun.completedAt ?? currentRun.createdAt),
+                })
               : null}
         </span>
         <ResultLegend />
@@ -153,6 +159,7 @@ function ExportAnswersMenu({
   projectId: string;
   runId: string;
 }) {
+  const t = useT();
   const exportMutation = useMutation({
     mutationFn: (format: "json" | "csv") =>
       exportAiVisibilityData({
@@ -161,7 +168,7 @@ function ExportAnswersMenu({
     onSuccess: (result) => {
       const url = safeHttpUrl(result.url);
       if (!url) {
-        toast.error("The export link was invalid.");
+        toast.error(t("The export link was invalid."));
         return;
       }
       const link = document.createElement("a");
@@ -174,7 +181,7 @@ function ExportAnswersMenu({
   });
   return (
     <ExportMenu
-      label="Export the latest run's answers"
+      label={t("Export the latest run's answers")}
       disabled={exportMutation.isPending}
       formats={["csv"]}
       onExport={() => exportMutation.mutate("csv")}

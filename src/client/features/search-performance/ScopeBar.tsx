@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { FunnelSimpleIcon, XIcon } from "@phosphor-icons/react";
 import {
@@ -31,9 +32,15 @@ import { formatPeriod } from "./chartMath";
 import type { Report } from "./SearchPerformanceColumns";
 
 export const RANGE_LABELS: Record<SearchPerformanceDateRange, string> = {
-  last_7_days: "7 days",
-  last_28_days: "28 days",
-  last_3_months: "3 months",
+  get last_7_days() {
+    return translateCurrent("7 days");
+  },
+  get last_28_days() {
+    return translateCurrent("28 days");
+  },
+  get last_3_months() {
+    return translateCurrent("3 months");
+  },
 };
 
 const FILTER_KEYS = [
@@ -93,14 +100,20 @@ function appliedChips(search: SearchPerformanceSearch): Chip[] {
   if (search.pageText)
     chips.push({
       id: "page",
-      name: search.pageMatch === "equals" ? "Page is" : "Page contains",
+      name:
+        search.pageMatch === "equals"
+          ? translateCurrent("Page is")
+          : translateCurrent("Page contains"),
       value: search.pageText,
       clear: { pageText: undefined, pageMatch: undefined },
     });
   if (search.queryText && hasQueries)
     chips.push({
       id: "query",
-      name: search.queryMatch === "equals" ? "Query is" : "Query contains",
+      name:
+        search.queryMatch === "equals"
+          ? translateCurrent("Query is")
+          : translateCurrent("Query contains"),
       value: search.queryText,
       clear: { queryText: undefined, queryMatch: undefined },
     });
@@ -127,6 +140,7 @@ export function ScopeBar({
   fetching: boolean;
   onSearchChange: (update: Partial<SearchPerformanceSearch>) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<FilterDraft>(() =>
     draftFromSearch(search),
@@ -153,7 +167,7 @@ export function ScopeBar({
   return (
     <div className="sp-scope o-lens">
       <Seg
-        label="Search scope"
+        label={t("Search scope")}
         value={scope}
         onChange={(next) =>
           onSearchChange({
@@ -173,7 +187,7 @@ export function ScopeBar({
       />
       <span className="o-vsep" aria-hidden />
       <Seg
-        label="Date range"
+        label={t("Date range")}
         value={search.range ?? "last_28_days"}
         onChange={(range) =>
           onSearchChange({ range, through: undefined, page: undefined })
@@ -187,11 +201,11 @@ export function ScopeBar({
       <div className="sp-chips">
         {search.range === "last_7_days" && search.through && (
           <span className="o-chip">
-            Through {search.through}
+            {t("Through")} {search.through}
             <button
               type="button"
               className="o-x"
-              aria-label="Show latest seven days"
+              aria-label={t("Show latest seven days")}
               onClick={() =>
                 onSearchChange({ through: undefined, page: undefined })
               }
@@ -202,14 +216,16 @@ export function ScopeBar({
         )}
         {chips.map((chip) => (
           <span key={chip.id} className="o-chip">
-            <button type="button" onClick={openSheet} title="Edit filters">
+            <button type="button" onClick={openSheet} title={t("Edit filters")}>
               <span className="o-k">{chip.name}</span>
               <span className="sp-chip-v">{chip.value}</span>
             </button>
             <button
               type="button"
               className="o-x"
-              aria-label={`Remove ${chip.name.toLowerCase()} filter`}
+              aria-label={t("Remove {arg0} filter", {
+                arg0: chip.name.toLowerCase(),
+              })}
               onClick={() => onSearchChange({ page: undefined, ...chip.clear })}
             >
               <XIcon aria-hidden />
@@ -230,7 +246,7 @@ export function ScopeBar({
             }
           >
             <FunnelSimpleIcon aria-hidden />
-            {chips.length > 0 ? "Edit filters" : "Filter"}
+            {chips.length > 0 ? t("Edit filters") : t("Filter")}
             {chips.length === 0 ? <span className="o-kbd">F</span> : null}
           </PopoverTrigger>
           <PopoverContent
@@ -253,13 +269,13 @@ export function ScopeBar({
       </div>
       <span className="o-grow" />
       <span className="sp-scope-end">
-        {fetching ? <Spinner label="Updating the report" /> : null}
+        {fetching ? <Spinner label={t("Updating the report")} /> : null}
         {report ? (
           <span className="sp-dates">
             {formatPeriod(report.range.startDate, report.range.endDate)}
             <span className="sp-vs">
               {" "}
-              vs{" "}
+              {t("vs")}{" "}
               {formatPeriod(
                 report.range.prevStartDate,
                 report.range.prevEndDate,

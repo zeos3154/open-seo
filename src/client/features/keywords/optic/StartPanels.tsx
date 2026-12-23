@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -25,8 +26,12 @@ import { normalizeKeyword } from "@/shared/keyword-text";
 
 // Most suggestions are the site's own topics, so only Search Console's are named.
 const REASON_NOTES: Record<KeywordSuggestionReason, string | null> = {
-  [KeywordSuggestionReason.CloseToTopThree]: "Close to top 3",
-  [KeywordSuggestionReason.CloseToPageOne]: "Close to page 1",
+  get [KeywordSuggestionReason.CloseToTopThree]() {
+    return translateCurrent("Close to top 3");
+  },
+  get [KeywordSuggestionReason.CloseToPageOne]() {
+    return translateCurrent("Close to page 1");
+  },
   [KeywordSuggestionReason.FromYourSite]: null,
 };
 
@@ -56,6 +61,7 @@ export function StartPanels({
   controller: KeywordResearchControllerState;
   projectId: string;
 }) {
+  const t = useT();
   const suggestionsQuery = useQuery(keywordSuggestionsQueryOptions(projectId));
   const searched = new Set(
     controller.history.map((item) => normalizeKeyword(item.keyword)),
@@ -85,7 +91,7 @@ export function StartPanels({
             ) : (
               <ClockCounterClockwiseIcon aria-hidden />
             )}
-            {firstVisit ? "Try a search" : "Recent searches"}
+            {firstVisit ? t("Try a search") : t("Recent searches")}
           </h2>
         </div>
         {firstVisit ? (
@@ -143,7 +149,9 @@ export function StartPanels({
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn o-remove"
-                  aria-label={`Remove ${item.keyword} from recent searches`}
+                  aria-label={t("Remove {arg0} from recent searches", {
+                    arg0: item.keyword,
+                  })}
                   onClick={() => controller.removeHistoryItem(item.timestamp)}
                 >
                   <XIcon aria-hidden />
@@ -165,18 +173,18 @@ export function StartPanels({
               id="suggested-title"
             >
               <LightbulbIcon className="size-4 text-(--o-ink-3)" aria-hidden />
-              Suggested for your site
+              {t("Suggested for your site")}
             </h2>
           </div>
           {suggestionsQuery.isPending ? (
-            <SkeletonRows label="Loading suggestions" rows={3} />
+            <SkeletonRows label={t("Loading suggestions")} rows={3} />
           ) : suggestionsQuery.isError ? (
             <div className="o-msg o-compact" role="alert">
-              <h3>Couldn't load suggestions</h3>
+              <h3>{t("Couldn't load suggestions")}</h3>
               <p>
                 {getStandardErrorMessage(
                   suggestionsQuery.error,
-                  "Something went wrong.",
+                  t("Something went wrong."),
                 )}
               </p>
               <div className="o-actions">
@@ -186,7 +194,7 @@ export function StartPanels({
                   onClick={() => void suggestionsQuery.refetch()}
                   disabled={suggestionsQuery.isFetching}
                 >
-                  Try again
+                  {t("Try again")}
                 </button>
               </div>
             </div>
@@ -231,6 +239,7 @@ export function StartPanels({
 }
 
 function GenerateSuggestions({ projectId }: { projectId: string }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const generate = useMutation({
     mutationFn: () => generateKeywordSuggestions({ data: { projectId } }),
@@ -249,17 +258,21 @@ function GenerateSuggestions({ projectId }: { projectId: string }) {
       <span className="o-ic">
         <SparkleIcon aria-hidden />
       </span>
-      <h3>Get suggestions from your website</h3>
+      <h3>{t("Get suggestions from your website")}</h3>
       <p>
         {isHostedClientAuthMode()
-          ? "We read your site and suggest topics to research. Uses a small amount of credits."
-          : "We read your site and suggest topics to research."}
+          ? t(
+              "We read your site and suggest topics to research. Uses a small amount of credits.",
+            )
+          : t("We read your site and suggest topics to research.")}
       </p>
       {generate.isError ? (
         <p className="mt-2 text-(--o-bad)" role="alert">
           {outOfCredits
-            ? "You're out of credits."
-            : "We couldn't generate suggestions. Check that your website loads, then try again."}
+            ? t("You're out of credits.")
+            : t(
+                "We couldn't generate suggestions. Check that your website loads, then try again.",
+              )}
         </p>
       ) : null}
       <div className="o-actions">
@@ -273,7 +286,7 @@ function GenerateSuggestions({ projectId }: { projectId: string }) {
             onClick={() => generate.mutate()}
           >
             {generate.isPending ? <Spinner size="xs" /> : null}
-            Generate suggestions
+            {t("Generate suggestions")}
           </button>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { CopyButton } from "@/client/components/optic";
 import {
@@ -10,6 +11,7 @@ export const helpLinkClassName = "o-ws-link";
 
 /** A terminal command with a copy button on its centre line. */
 export function CommandBlock({ command }: { command: string }) {
+  const t = useT();
   return (
     <div className="o-ws-cmd">
       <pre>
@@ -17,8 +19,8 @@ export function CommandBlock({ command }: { command: string }) {
       </pre>
       <CopyButton
         value={command}
-        successMessage="Command copied"
-        label="Copy command"
+        successMessage={t("Command copied")}
+        label={t("Copy command")}
         variant="quiet"
         iconOnly
       />
@@ -52,13 +54,16 @@ export function SecretHelpPage({
   dashboardPasteStep: ReactNode;
   terminalPromptHint: ReactNode;
 }) {
+  const t = useT();
   const everyApp = isEveryAppClientAuthMode();
   return (
     <WorkspacePage title={title} description={everyApp ? everyAppIntro : intro}>
       <Section
-        title="Get the key"
+        title={t("Get the key")}
         description={
-          everyApp ? "Not an owner or admin? Send this page to one." : undefined
+          everyApp
+            ? t("Not an owner or admin? Send this page to one.")
+            : undefined
         }
       >
         <ol className="o-ws-steps o-ws-help-steps">
@@ -67,23 +72,24 @@ export function SecretHelpPage({
       </Section>
 
       {everyApp ? null : (
-        <Section title="Add it to Cloudflare Workers">
+        <Section title={t("Add it to Cloudflare Workers")}>
           <ol className="o-ws-steps o-ws-help-steps">
             <li>
-              In Cloudflare, go to <code>Compute</code> →{" "}
-              <code>Workers &amp; Pages</code> and open your OpenSEO Worker.
+              {t("In Cloudflare, go to")} <code>{t("Compute")}</code> →{" "}
+              <code>{t("Workers &amp; Pages")}</code> and open your OpenSEO
+              Worker.
             </li>
             <li>
-              Open <code>Settings</code>.
+              {t("Open")} <code>{t("Settings")}</code>.
             </li>
             <li>
-              Go to <code>Variables &amp; Secrets</code> and add a new secret
-              named <code>{secretName}</code>.
+              {t("Go to")} <code>{t("Variables &amp; Secrets")}</code>{" "}
+              {t("and add a new secret named")} <code>{secretName}</code>.
             </li>
             <li>{dashboardPasteStep}</li>
           </ol>
           <div className="o-ws-help-alt">
-            <p>Or set the same secret from your terminal:</p>
+            <p>{t("Or set the same secret from your terminal:")}</p>
             <CommandBlock command={`npx wrangler secret put ${secretName}`} />
             <p className="o-ws-faint">{terminalPromptHint}</p>
           </div>

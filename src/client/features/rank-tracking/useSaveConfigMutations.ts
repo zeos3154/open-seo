@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
 import {
@@ -43,6 +44,7 @@ export function useSaveConfigMutations(input: {
   onCreated: (configId: string, meta: { copiedFromSource: boolean }) => void;
   onUpdated: () => void;
 }) {
+  const t = useT();
   const { projectId, existingConfig, isAddLocation, onCreated, onUpdated } =
     input;
 
@@ -62,21 +64,30 @@ export function useSaveConfigMutations(input: {
       const copiedFromSource = Boolean(fields.copyKeywordsFromConfigId);
       if (copiedFromSource && result.copiedKeywords > 0) {
         toast.success(
-          `Location added with ${result.copiedKeywords} keyword${result.copiedKeywords === 1 ? "" : "s"}`,
+          t("Location added with {arg0} keyword{arg1}", {
+            arg0: result.copiedKeywords,
+            arg1: result.copiedKeywords === 1 ? "" : "s",
+          }),
         );
       } else if (isAddLocation) {
-        toast.success("Location added");
+        toast.success(t("Location added"));
       } else {
-        toast.success("Domain added for rank tracking");
+        toast.success(t("Domain added for rank tracking"));
       }
       if (result.overLimit) {
         const { notAdded, limit } = result.overLimit;
         toast.warning(
-          `${notAdded} keyword${notAdded === 1 ? "" : "s"} not copied. ${keywordLimitMessage(limit)}`,
+          t("{arg0} keyword{arg1} not copied. {arg2}", {
+            arg0: notAdded,
+            arg1: notAdded === 1 ? "" : "s",
+            arg2: keywordLimitMessage(limit),
+          }),
         );
       }
       if (result.checkScheduledSoon) {
-        toast.info("The scheduled check within the hour covers these keywords");
+        toast.info(
+          t("The scheduled check within the hour covers these keywords"),
+        );
       }
       onCreated(result.id, { copiedFromSource });
     },
@@ -97,7 +108,7 @@ export function useSaveConfigMutations(input: {
       }),
     onSuccess: () => {
       captureClientEvent("rank_tracking:config_update");
-      toast.success("Configuration updated");
+      toast.success(t("Configuration updated"));
       onUpdated();
     },
   });

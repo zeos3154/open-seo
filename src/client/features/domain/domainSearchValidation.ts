@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { parseResearchTarget } from "@/shared/researchScope";
 import { createFormValidationErrors } from "@/client/lib/forms";
 import type { DomainControlsValues } from "@/client/features/domain/types";
@@ -6,7 +7,7 @@ export function getDomainSearchValidationErrors(value: DomainControlsValues) {
   if (!value.domain.trim()) {
     return createFormValidationErrors({
       fields: {
-        domain: "Please enter a domain",
+        domain: translateCurrent("Please enter a domain"),
       },
     });
   }
@@ -35,7 +36,7 @@ export function getDomainSearchChangeValidationErrors(
 
     return createFormValidationErrors({
       fields: {
-        domain: "Please enter a domain",
+        domain: translateCurrent("Please enter a domain"),
       },
     });
   }

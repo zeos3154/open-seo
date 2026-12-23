@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -38,6 +39,7 @@ export function DashboardSetupAction({
   domain: string | null;
   onComplete: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
@@ -47,9 +49,9 @@ export function DashboardSetupAction({
   if (step === "competitor")
     return (
       <StepInputForm
-        label="Competitor website"
+        label={t("Competitor website")}
         placeholder="competitor.com"
-        submitLabel="Explore competitor"
+        submitLabel={t("Explore competitor")}
         validate={validateDomain}
         onSubmit={(value) => {
           onComplete();
@@ -64,11 +66,11 @@ export function DashboardSetupAction({
   if (step === "keywords")
     return (
       <StepInputForm
-        label="Seed keyword"
-        placeholder="e.g. running shoes"
-        submitLabel="Get keyword ideas"
+        label={t("Seed keyword")}
+        placeholder={t("e.g. running shoes")}
+        submitLabel={t("Get keyword ideas")}
         validate={(value) =>
-          value.trim() ? undefined : "Enter a keyword to start from"
+          value.trim() ? undefined : t("Enter a keyword to start from")
         }
         onSubmit={(value) => {
           onComplete();
@@ -83,10 +85,10 @@ export function DashboardSetupAction({
   if (step === "audit")
     return (
       <StepInputForm
-        label="Site URL"
+        label={t("Site URL")}
         placeholder="https://example.com"
         defaultValue={domain ? `https://${domain}` : ""}
-        submitLabel="Set up audit"
+        submitLabel={t("Set up audit")}
         validate={validateDomain}
         onSubmit={(value) => {
           onComplete();
@@ -101,7 +103,7 @@ export function DashboardSetupAction({
   if (step === "mcp")
     return (
       <div className="o-dash-action">
-        <p>{AGENT_SETUP_DESCRIPTION}</p>
+        <p>{t(AGENT_SETUP_DESCRIPTION)}</p>
         <div className="o-dash-action-row">
           <CopyButton
             variant="primary"
@@ -110,8 +112,8 @@ export function DashboardSetupAction({
                 ? "https://app.openseo.so"
                 : window.location.origin,
             )}
-            label="Copy setup prompt"
-            successMessage="Setup prompt copied"
+            label={t("Copy setup prompt")}
+            successMessage={t("Setup prompt copied")}
             onCopy={() =>
               captureClientEvent("onboarding:setup_prompt_copy", {
                 source: "dashboard",
@@ -124,7 +126,7 @@ export function DashboardSetupAction({
             target="_blank"
             rel="noreferrer"
           >
-            Manual setup
+            {t("Manual setup")}
           </a>
         </div>
       </div>
@@ -142,10 +144,10 @@ export function DashboardSetupAction({
       <div className="o-dash-action">
         <p>
           {org.isPending
-            ? "Checking workspace permissions…"
+            ? t("Checking workspace permissions…")
             : org.isError
               ? getStandardErrorMessage(org.error)
-              : "Ask an organization owner or admin to help with this step."}
+              : t("Ask an organization owner or admin to help with this step.")}
         </p>
       </div>
     );
@@ -153,9 +155,9 @@ export function DashboardSetupAction({
     return (
       <div className="o-dash-action">
         <p>
-          Keep each website’s research, rankings, and connections in its own
-          project. Use the project switcher in the sidebar → New project
-          anytime.
+          {t(
+            "Keep each website’s research, rankings, and connections in its own project. Use the project switcher in the sidebar → New project anytime.",
+          )}
         </p>
         <div className="o-dash-action-row">
           <button
@@ -163,27 +165,27 @@ export function DashboardSetupAction({
             className="o-btn o-btn-primary o-sm"
             onClick={() => setShowModal(true)}
           >
-            Create another project
+            {t("Create another project")}
           </button>
         </div>
         <Collapsible.Root className="o-dash-disclose o-dash-boxed">
           <Collapsible.Trigger className="o-dash-disclose-t">
             <CaretRightIcon className="o-chev" aria-hidden />
-            Have a list of websites? Let your agent set them up.
+            {t("Have a list of websites? Let your agent set them up.")}
           </Collapsible.Trigger>
           <Collapsible.Panel className="o-dash-disclose-body">
             <p>
               <Link to="/ai" className="o-dash-inline-link">
-                Connect your agent
+                {t("Connect your agent")}
               </Link>
-              , then paste this prompt with your list of websites.
+              {t(", then paste this prompt with your list of websites.")}
             </p>
             <pre className="o-dash-prompt">{projectPrompt}</pre>
             <div className="o-dash-action-row">
               <CopyButton
                 value={projectPrompt}
-                label="Copy project prompt"
-                successMessage="Project prompt copied"
+                label={t("Copy project prompt")}
+                successMessage={t("Project prompt copied")}
               />
             </div>
           </Collapsible.Panel>
@@ -201,7 +203,7 @@ export function DashboardSetupAction({
           className="o-btn o-btn-primary o-sm"
           onClick={() => setShowModal(true)}
         >
-          Invite a teammate
+          {t("Invite a teammate")}
         </button>
       </div>
       {showModal && (
@@ -227,6 +229,7 @@ function getSkillsSetupPrompt(domain: string | null) {
 }
 
 function DashboardSkillsAction({ domain }: { domain: string | null }) {
+  const t = useT();
   const connections = useQuery({
     queryKey: ["mcpConnections"],
     queryFn: () => listMcpConnections(),
@@ -241,11 +244,14 @@ function DashboardSkillsAction({ domain }: { domain: string | null }) {
   return (
     <div className="o-dash-action o-wide">
       <p>
-        Skills guide your agent through complete SEO workflows and save results
-        as reports.{" "}
+        {t(
+          "Skills guide your agent through complete SEO workflows and save results as reports.",
+        )}{" "}
         {chats.length > 0
-          ? "Open a chat to check your skills setup and pick one to try."
-          : "Paste this prompt into your agent to check your skills setup and pick one to try."}
+          ? t("Open a chat to check your skills setup and pick one to try.")
+          : t(
+              "Paste this prompt into your agent to check your skills setup and pick one to try.",
+            )}
       </p>
       <pre className="o-dash-prompt">{prompt}</pre>
       <div className="o-dash-action-row">
@@ -267,13 +273,13 @@ function DashboardSkillsAction({ domain }: { domain: string | null }) {
             }
           >
             <Icon aria-hidden />
-            Open in {name}
+            {t("Open in")} {name}
           </a>
         ))}
         <CopyButton
           value={prompt}
-          label="Copy prompt"
-          successMessage="Prompt copied"
+          label={t("Copy prompt")}
+          successMessage={t("Prompt copied")}
           variant={chats.length === 0 ? "primary" : "secondary"}
           onCopy={() => captureClientEvent("dashboard:skills_prompt_copy")}
         />
@@ -282,7 +288,7 @@ function DashboardSkillsAction({ domain }: { domain: string | null }) {
           search={{ tab: "skills" }}
           className="o-btn o-btn-quiet o-sm"
         >
-          Browse skills
+          {t("Browse skills")}
         </Link>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { formatModelLabel } from "@/shared/prompt-explorer-labels";
 import type { PromptExplorerModel } from "@/types/schemas/ai-search";
 import { Comparison } from "./PromptExplorerResults";
@@ -17,13 +18,14 @@ export function PromptExplorerLoadingState({
   models: PromptExplorerModel[];
   brand: string;
 }) {
+  const t = useT();
   return (
     <>
       <p className="o-sr" role="status">
-        Asking{" "}
+        {t("Asking")}{" "}
         {models.length === 1
           ? formatModelLabel(models[0])
-          : `${models.length} models`}
+          : t("{arg0} models", { arg0: models.length })}
       </p>
       {models.length > 1 ? (
         <Comparison
@@ -35,7 +37,7 @@ export function PromptExplorerLoadingState({
       <section
         className="o-panel pe-reader o-thick o-cast"
         aria-busy
-        aria-label="Answer"
+        aria-label={t("Answer")}
       >
         <div className="pe-reader-main">
           {models.length > 1 ? (

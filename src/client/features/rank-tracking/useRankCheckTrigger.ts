@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -25,6 +26,7 @@ export function useRankCheckTrigger({
   resultsUpdatedAt: number;
   projectId: string;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const configId = config.id;
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -66,7 +68,7 @@ export function useRankCheckTrigger({
       }),
     onError: (error) => {
       if (getErrorCode(error) === "VALIDATION_ERROR") {
-        toast.error("The price changed. Review the new estimate.");
+        toast.error(t("The price changed. Review the new estimate."));
         refreshEstimate();
         return;
       }
@@ -78,12 +80,12 @@ export function useRankCheckTrigger({
         queryKey: ["rankTrackingLatestRun", projectId, configId],
       });
       if (!result.ok) {
-        toast.info("A rank check is already running");
+        toast.info(t("A rank check is already running"));
         return;
       }
 
       captureClientEvent("rank_tracking:check_trigger");
-      toast.success("Rank check started");
+      toast.success(t("Rank check started"));
     },
   });
 

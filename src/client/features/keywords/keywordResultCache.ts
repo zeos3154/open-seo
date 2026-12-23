@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { z } from "zod";
 import {
   KEYWORD_CACHE_VERSION,
@@ -46,7 +47,10 @@ async function openResultCache<T>(
     const bytes = new TextEncoder().encode(
       JSON.stringify([KEYWORD_CACHE_VERSION, ...queryKey]),
     );
-    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    const digest = await crypto.subtle.digest(
+      translateCurrent("SHA-256"),
+      bytes,
+    );
     const hash = Array.from(new Uint8Array(digest), (b) =>
       b.toString(16).padStart(2, "0"),
     ).join("");

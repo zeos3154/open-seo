@@ -1,6 +1,7 @@
 import { researchMessages } from "@/client/lib/i18n/research";
 import { trackingMessages } from "@/client/lib/i18n/tracking";
 import { workbenchMessages } from "@/client/lib/i18n/workbench";
+import { dynamicMessages } from "@/client/lib/i18n/dynamic-messages";
 
 /**
  * Simplified Chinese UI strings, keyed by their English source text. Keys are
@@ -16,6 +17,7 @@ export const zhCN: Record<string, string> = {
   ...researchMessages,
   ...trackingMessages,
   ...workbenchMessages,
+  ...dynamicMessages,
 
   // Sidebar navigation (src/client/navigation/items.ts)
   Dashboard: "仪表盘",
@@ -40,6 +42,10 @@ export const zhCN: Record<string, string> = {
   "AI Tools": "AI 工具",
   "Help & Community": "帮助与社区",
   "Main navigation": "主导航",
+  "Google Search": "Google 搜索",
+  Explorer: "探索",
+  Tracking: "追踪",
+  "Search Console": "Search Console",
   "Open account menu": "打开账户菜单",
   Organization: "组织",
   Billing: "账单",

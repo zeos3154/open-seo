@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { CheckIcon, ArrowSquareOutIcon } from "@phosphor-icons/react";
@@ -9,6 +10,7 @@ import {
 } from "@/client/lib/exportToSheets";
 
 export function ExportToSheetsModal() {
+  const t = useT();
   const state = useExportToSheetsModalState();
   // Close any stale modal when the user navigates away mid-flow. Deps must
   // be `[pathname]` only — adding `isOpen` would close the modal the instant
@@ -38,13 +40,14 @@ export function ExportToSheetsModal() {
           <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
             <CheckIcon className="size-4" aria-hidden />
           </span>
-          Copied {rowCount} row{rowCount === 1 ? "" : "s"} to your clipboard
+          {t("Copied")} {rowCount} {t("row")}
+          {rowCount === 1 ? "" : "s"} {t("to your clipboard")}
         </span>
       }
-      description="Open a new Google Sheet and paste to fill it."
+      description={t("Open a new Google Sheet and paste to fill it.")}
       actions={
         <Btn variant="primary" onClick={handleOpenSheet}>
-          Open new Google Sheet
+          {t("Open new Google Sheet")}
           <ArrowSquareOutIcon aria-hidden />
         </Btn>
       }

@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import {
   ChartLineIcon,
   ChatCenteredIcon,
@@ -23,30 +24,56 @@ export enum Tool {
 
 export const toolTabs = {
   [Tool.Keywords]: [
-    { label: "Research", to: "/p/$projectId/keywords", icon: null },
-    { label: "Saved Keywords", to: "/p/$projectId/saved", icon: null },
+    {
+      get label() {
+        return translateCurrent("Research");
+      },
+      to: "/p/$projectId/keywords",
+      icon: null,
+    },
+    {
+      get label() {
+        return translateCurrent("Saved Keywords");
+      },
+      to: "/p/$projectId/saved",
+      icon: null,
+    },
   ],
   [Tool.RankTracking]: [
     {
-      label: "Google Search",
+      get label() {
+        return translateCurrent("Google Search");
+      },
       to: "/p/$projectId/rank-tracking",
       icon: MagnifyingGlassIcon,
     },
-    { label: "Google Maps", to: "/p/$projectId/local-seo", icon: MapPinIcon },
+    {
+      get label() {
+        return translateCurrent("Google Maps");
+      },
+      to: "/p/$projectId/local-seo",
+      icon: MapPinIcon,
+    },
   ],
   [Tool.AiVisibility]: [
     {
-      label: "Research",
+      get label() {
+        return translateCurrent("Research");
+      },
       to: "/p/$projectId/ai-visibility/research",
       icon: MagnifyingGlassIcon,
     },
     {
-      label: "Explorer",
+      get label() {
+        return translateCurrent("Explorer");
+      },
       to: "/p/$projectId/prompt-explorer",
       icon: ChatCenteredIcon,
     },
     {
-      label: "Tracking",
+      get label() {
+        return translateCurrent("Tracking");
+      },
       to: "/p/$projectId/ai-visibility",
       icon: ChartLineIcon,
     },
@@ -91,20 +118,20 @@ export function getProjectNavGroups(
       label: null,
       items: linkOptions([
         {
-          label: "Dashboard",
+          label: translateCurrent("Dashboard"),
           to: "/p/$projectId",
           params,
           icon: SquaresFourIcon,
           activeOptions: { exact: true },
         },
         {
-          label: "Agent",
+          label: translateCurrent("Agent"),
           to: "/agent",
           search: { project: projectId },
           icon: ChatsCircleIcon,
         },
         {
-          label: "Reports",
+          label: translateCurrent("Reports"),
           to: "/p/$projectId/reports",
           params,
           icon: FileTextIcon,
@@ -112,10 +139,10 @@ export function getProjectNavGroups(
       ]).filter((item) => item.to !== "/agent" || hasAgentAccess),
     },
     {
-      label: "My Site",
+      label: translateCurrent("My Site"),
       items: linkOptions([
         {
-          label: "Search Console",
+          label: translateCurrent("Search Console"),
           to: "/p/$projectId/search-performance",
           params,
           icon: GoogleGlyphMuted,
@@ -127,7 +154,7 @@ export function getProjectNavGroups(
           icon: TrendUpIcon,
         },
         {
-          label: "Site Audit",
+          label: translateCurrent("Site Audit"),
           to: "/p/$projectId/audit",
           params,
           icon: ClipboardTextIcon,
@@ -135,7 +162,7 @@ export function getProjectNavGroups(
       ]),
     },
     {
-      label: "Research",
+      label: translateCurrent("Research"),
       items: linkOptions([
         {
           label: Tool.Keywords,
@@ -150,13 +177,13 @@ export function getProjectNavGroups(
           icon: SparkScanIcon,
         },
         {
-          label: "Domain Overview",
+          label: translateCurrent("Domain Overview"),
           to: "/p/$projectId/domain",
           params,
           icon: GlobeIcon,
         },
         {
-          label: "Backlinks",
+          label: translateCurrent("Backlinks"),
           to: "/p/$projectId/backlinks",
           params,
           icon: LinkIcon,

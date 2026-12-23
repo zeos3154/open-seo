@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Tool } from "@/client/navigation/items";
 import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { createFileRoute, Outlet, useMatch } from "@tanstack/react-router";
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/_app/p/$projectId/ai-visibility")({
 });
 
 function AiVisibilityLayout() {
+  const t = useT();
   const { projectId } = Route.useParams();
   const research = useMatch({
     from: "/_app/p/$projectId/ai-visibility/research",
@@ -37,7 +39,7 @@ function AiVisibilityLayout() {
   const gateHead = (
     <ToolPageHead
       tool={Tool.AiVisibility}
-      description={research ? RESEARCH_DESCRIPTION : TRACKING_DESCRIPTION}
+      description={research ? t(RESEARCH_DESCRIPTION) : t(TRACKING_DESCRIPTION)}
     />
   );
   return (
@@ -51,7 +53,7 @@ function AiVisibilityLayout() {
             intro={
               research
                 ? {
-                    title: "Find the prompts worth tracking",
+                    title: t("Find the prompts worth tracking"),
                     body: "We’ll research your brand, then suggest the questions people ask AI about your market and the sites the answers cite.",
                   }
                 : undefined

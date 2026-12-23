@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -39,6 +40,7 @@ export const Route = createFileRoute("/_auth/sign-in")({
 });
 
 function SignInPage() {
+  const t = useT();
   const search = Route.useSearch();
   const navigate = useNavigate();
   const {
@@ -152,7 +154,7 @@ function SignInPage() {
 
   return (
     <AuthPageCard
-      title="Sign in"
+      title={t("Sign in")}
       footer={
         emailOnly ? (
           <p>
@@ -229,10 +231,10 @@ function SignInPage() {
             <form.AppField name="email">
               {(field) => (
                 <field.TextField
-                  label="Email address"
+                  label={t("Email address")}
                   hideLabel
                   type="email"
-                  placeholder="Email address..."
+                  placeholder={t("Email address...")}
                   autoComplete="email"
                   required
                 />
@@ -241,10 +243,10 @@ function SignInPage() {
             <form.AppField name="password">
               {(field) => (
                 <field.TextField
-                  label="Password"
+                  label={t("Password")}
                   hideLabel
                   type="password"
-                  placeholder="Password..."
+                  placeholder={t("Password...")}
                   autoComplete="current-password"
                   required
                 />
@@ -270,7 +272,7 @@ function SignInPage() {
                       className="w-full"
                       pending={isSubmitting}
                     >
-                      {isSubmitting ? "Signing in..." : "Sign in"}
+                      {isSubmitting ? "Signing in..." : t("Sign in")}
                     </Btn>
                   </>
                 );

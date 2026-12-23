@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMemo } from "react";
 import { divIcon, type LatLngBoundsExpression } from "leaflet";
 import { MapContainer, Marker } from "react-leaflet";
@@ -24,6 +25,7 @@ export default function LocalListingMap({
   selected: number;
   onSelectedChange: (index: number) => void;
 }) {
+  const t = useT();
   const bounds = useMemo<LatLngBoundsExpression>(
     () =>
       listings.map(({ business }) => [business.latitude, business.longitude]),
@@ -36,7 +38,7 @@ export default function LocalListingMap({
       scrollWheelZoom={false}
       attributionControl={false}
       className="o-ls-leaflet"
-      aria-label="Matching listings on a Google Maps basemap"
+      aria-label={t("Matching listings on a Google Maps basemap")}
     >
       <GoogleMapsTiles projectId={projectId} />
       {listings.map(({ business }, index) => (

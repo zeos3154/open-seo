@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import {
   WarningIcon,
@@ -39,6 +40,7 @@ export function Reader({
   onRetry: () => void;
   retrying: boolean;
 }) {
+  const t = useT();
   const label = formatModelLabel(entry.model);
   const head = (
     <header className="pe-reader-head">
@@ -48,7 +50,11 @@ export function Reader({
         <span className="pe-model-id">{entry.modelName}</span>
       ) : null}
       <span className="o-grow" />
-      {answered ? <span className="pe-when">Answered {answered}</span> : null}
+      {answered ? (
+        <span className="pe-when">
+          {t("Answered")} {answered}
+        </span>
+      ) : null}
       {entry.status === "success" && entry.text.trim() ? (
         <button
           type="button"
@@ -56,7 +62,7 @@ export function Reader({
           onClick={() => void copyAnswer(label, entry.text)}
         >
           <CopyIcon aria-hidden />
-          Copy answer
+          {t("Copy answer")}
         </button>
       ) : null}
     </header>
@@ -73,7 +79,11 @@ export function Reader({
         <SectionMessage
           icon={skipped ? SkipForwardIcon : WarningIcon}
           tone={skipped ? "neutral" : "bad"}
-          title={skipped ? `${label} was skipped` : `${label} didn't answer`}
+          title={
+            skipped
+              ? t("{arg0} was skipped", { arg0: label })
+              : t("{arg0} didn't answer", { arg0: label })
+          }
           divider
           actions={
             skipped ? null : (
@@ -88,7 +98,7 @@ export function Reader({
                 ) : (
                   <ArrowClockwiseIcon aria-hidden />
                 )}
-                Ask again
+                {t("Ask again")}
               </button>
             )
           }
@@ -114,23 +124,31 @@ export function Reader({
           <MarkdownAnswer text={entry.text} />
         </div>
       </div>
-      <aside className="pe-reader-side" aria-label={`${label}'s sources`}>
+      <aside
+        className="pe-reader-side"
+        aria-label={t("{arg0}'s sources", { arg0: label })}
+      >
         <div className="o-sub-head">
           <h3 className="o-sub-title">
-            Sources
+            {t("Sources")}
             <span className="o-hint o-tnum">{entry.citations.length}</span>
           </h3>
           {matches > 0 ? (
             <span className="pe-match-count">
-              {matches} match {brand}
+              {matches} {t("match")} {brand}
             </span>
           ) : null}
         </div>
         {entry.citations.length === 0 ? (
           <p className="pe-side-empty">
             {entry.webSearch
-              ? `${label} searched the web but cited no sources.`
-              : `${label} answered from what it already knew, so it cites no sources.`}
+              ? t("{arg0} searched the web but cited no sources.", {
+                  arg0: label,
+                })
+              : t(
+                  "{arg0} answered from what it already knew, so it cites no sources.",
+                  { arg0: label },
+                )}
           </p>
         ) : (
           <ol className="o-serp-list pe-sources">
@@ -148,7 +166,7 @@ export function Reader({
           <>
             <div className="o-sub-head pe-side-gap">
               <h3 className="o-sub-title">
-                Searched for
+                {t("Searched for")}
                 <span className="o-hint o-tnum">
                   {entry.fanOutQueries.length}
                 </span>
@@ -162,7 +180,9 @@ export function Reader({
                     to="/p/$projectId/keywords"
                     params={{ projectId }}
                     search={{ q: query }}
-                    title={`Research “${query}” in Keyword Research`}
+                    title={t("Research “{arg0}” in Keyword Research", {
+                      arg0: query,
+                    })}
                   >
                     <MagnifyingGlassIcon aria-hidden />
                     <span className="o-url">{query}</span>
@@ -228,8 +248,8 @@ function SourceRow({
 async function copyAnswer(model: string, text: string) {
   try {
     await copyText(text);
-    toast.success(`Copied ${model}'s answer`);
+    toast.success(translateCurrent("Copied {arg0}'s answer", { arg0: model }));
   } catch {
-    toast.error("Couldn't copy to the clipboard");
+    toast.error(translateCurrent("Couldn't copy to the clipboard"));
   }
 }

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { getAuditCapabilities } from "@/serverFunctions/audit";
 import { parseDbTimestamp } from "@/client/lib/db-timestamp";
@@ -44,6 +45,7 @@ export function BotProtectionAdvice({
   /** Whether this audit already rendered JavaScript. */
   rendered: boolean;
 }) {
+  const t = useT();
   const canRender =
     useAuditCapabilities(projectId).data?.canRenderJavaScript === true;
   const desktopCrawlers = (
@@ -53,15 +55,15 @@ export function BotProtectionAdvice({
         target="_blank"
         rel="noreferrer"
       >
-        LibreCrawl
+        {t("LibreCrawl")}
       </a>{" "}
-      or{" "}
+      {t("or")}{" "}
       <a
         href="https://www.screamingfrog.co.uk/seo-spider/"
         target="_blank"
         rel="noreferrer"
       >
-        Screaming Frog
+        {t("Screaming Frog")}
       </a>
     </>
   );
@@ -69,15 +71,17 @@ export function BotProtectionAdvice({
   if (!rendered && canRender) {
     return (
       <>
-        Turn on Render JavaScript and run the audit again. To avoid the extra
-        cost, use a free desktop crawler like {desktopCrawlers}.
+        {t(
+          "Turn on Render JavaScript and run the audit again. To avoid the extra cost, use a free desktop crawler like",
+        )}{" "}
+        {desktopCrawlers}.
       </>
     );
   }
   return (
     <>
-      {rendered ? "Rendering couldn't get past it. " : null}
-      Try a free desktop crawler like {desktopCrawlers}.
+      {rendered ? t("Rendering couldn't get past it.") : null}
+      {t("Try a free desktop crawler like")} {desktopCrawlers}.
     </>
   );
 }

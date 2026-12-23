@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { CountryFlag } from "@/client/components/CountryFlag";
 import { useMemo, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
@@ -66,6 +67,7 @@ export function TrackerPage({
   onEdit: (keywordCount: number) => void;
   onAddLocation: (keywordCount: number) => void;
 }) {
+  const t = useT();
   const planStatus = useHostedPlanGate();
   const money = useMoney();
   const [addOpen, setAddOpen] = useState(false);
@@ -249,7 +251,7 @@ export function TrackerPage({
             <SectionMessage
               icon={WarningIcon}
               tone="bad"
-              title="Couldn't load the rankings"
+              title={t("Couldn't load the rankings")}
               actions={
                 <button
                   type="button"
@@ -262,13 +264,13 @@ export function TrackerPage({
                   ) : (
                     <ArrowClockwiseIcon aria-hidden />
                   )}
-                  Try again
+                  {t("Try again")}
                 </button>
               }
             >
               {getStandardErrorMessage(
                 resultsQuery.error,
-                "Something went wrong. Try again in a moment.",
+                t("Something went wrong. Try again in a moment."),
               )}
             </SectionMessage>
           </section>
@@ -333,7 +335,12 @@ export function TrackerPage({
               refetchError={
                 resultsQuery.isError && resultsQuery.data ? (
                   <RefetchErrorStrip
-                    message={`${getStandardErrorMessage(resultsQuery.error, "Couldn't refresh the rankings.")} Showing the last loaded results.`}
+                    message={t("{arg0} Showing the last loaded results.", {
+                      arg0: getStandardErrorMessage(
+                        resultsQuery.error,
+                        t("Couldn't refresh the rankings."),
+                      ),
+                    })}
                     retrying={resultsQuery.isFetching}
                     onRetry={() => void resultsQuery.refetch()}
                   />

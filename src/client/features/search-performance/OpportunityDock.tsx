@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import { useAgentAccess } from "@/client/features/agent/useAgentAccess";
 import type { FilterInput } from "./searchPerformanceQueries";
@@ -26,6 +27,7 @@ export function OpportunityDock({
   picked: Set<string>;
   onPickedChange: (next: Set<string>) => void;
 }) {
+  const t = useT();
   const queries = [...picked];
   const access = useAgentAccess(projectId);
   const scope = [
@@ -55,7 +57,7 @@ export function OpportunityDock({
     <SelectionDock
       count={picked.size}
       total={opportunities.length}
-      noun={{ one: "query selected", many: "queries selected" }}
+      noun={{ one: t("query selected"), many: t("queries selected") }}
       onSelectAll={() =>
         onPickedChange(new Set(opportunities.map((row) => row.query)))
       }
@@ -67,22 +69,22 @@ export function OpportunityDock({
             type="button"
             className="o-btn o-btn-quiet"
             disabled
-            title="Select fewer queries to investigate"
-            aria-label="Select fewer queries to investigate"
+            title={t("Select fewer queries to investigate")}
+            aria-label={t("Select fewer queries to investigate")}
           >
             <MagnifyingGlassIcon aria-hidden />
-            <span className="o-t">Investigate</span>
+            <span className="o-t">{t("Investigate")}</span>
           </button>
         ) : (
           <Link
             className="o-btn o-btn-quiet"
             to="/agent"
             search={{ project: projectId }}
-            aria-label="Investigate"
+            aria-label={t("Investigate")}
             state={{ agentRequest: { projectId, text } }}
           >
             <MagnifyingGlassIcon aria-hidden />
-            <span className="o-t">Investigate</span>
+            <span className="o-t">{t("Investigate")}</span>
           </Link>
         ))}
       <button
@@ -91,7 +93,7 @@ export function OpportunityDock({
         onClick={() => void copyQueries(queries)}
       >
         <CopyIcon aria-hidden />
-        <span className="o-t">Copy</span>
+        <span className="o-t">{t("Copy")}</span>
       </button>
       <button
         type="button"
@@ -104,7 +106,7 @@ export function OpportunityDock({
         ) : (
           <FloppyDiskIcon aria-hidden />
         )}
-        <span className="o-t">Save as keywords</span>
+        <span className="o-t">{t("Save as keywords")}</span>
       </button>
       <TrackRankingsMenu
         projectId={projectId}

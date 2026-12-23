@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { DataGrid, fmtInt, type GridColumn } from "@/client/components/optic";
 import type {
@@ -32,10 +33,11 @@ export function DomainPagesTable({
   onSort,
   rowActions,
 }: Props) {
+  const t = useT();
   const columns: GridColumn<PageRow>[] = [
     {
       id: "page",
-      header: "Page",
+      header: t("Page"),
       // The path stops growing, so wide screens leave no gap before Traffic.
       width: "minmax(140px, 640px)",
       cell: (row) => (
@@ -48,11 +50,11 @@ export function DomainPagesTable({
     },
     {
       id: "traffic",
-      header: "Traffic",
+      header: t("Traffic"),
       width: "88px",
       align: "end",
       sortable: true,
-      help: "Estimated organic visits a month to this page",
+      help: t("Estimated organic visits a month to this page"),
       cell: (row) =>
         row.organicTraffic == null ? (
           <span className="o-nil">–</span>
@@ -64,10 +66,10 @@ export function DomainPagesTable({
       ? [
           {
             id: "share",
-            header: "Share",
+            header: t("Share"),
             width: "80px",
             align: "end" as const,
-            help: "The page's share of the site's estimated organic traffic",
+            help: t("The page's share of the site's estimated organic traffic"),
             hideBelow: 520,
             cell: (row: PageRow) => (
               <span className="o-dom-pct">
@@ -79,7 +81,7 @@ export function DomainPagesTable({
       : []),
     {
       id: "keywords",
-      header: "Keywords",
+      header: t("Keywords"),
       width: "96px",
       align: "end",
       sortable: true,
@@ -96,7 +98,7 @@ export function DomainPagesTable({
     <DataGrid
       loading={loading ? 10 : false}
       virtualize
-      label="Top pages"
+      label={t("Top pages")}
       columns={columns}
       rows={rows}
       getRowId={(row) => row.page}

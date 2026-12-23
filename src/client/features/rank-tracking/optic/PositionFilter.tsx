@@ -1,7 +1,8 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { rangeText } from "@/client/components/optic";
 
 export function positionText(min: string, max: string) {
-  if (max.trim() === "0") return "Not ranking";
+  if (max.trim() === "0") return translateCurrent("Not ranking");
   return rangeText(min, max, (n) => String(n));
 }
 
@@ -28,19 +29,20 @@ export function PositionFilter({
   max: string;
   onChange: (min: string, max: string) => void;
 }) {
+  const t = useT();
   const ranked = positions.filter((p): p is number => p !== null);
   const count = (lo: number, hi: number) =>
     ranked.filter((p) => p >= lo && p <= hi).length;
   const bands = [
-    { label: "Top 3", min: "", max: "3", n: count(1, 3) },
-    { label: "Top 10", min: "", max: "10", n: count(1, 10) },
+    { label: t("Top 3"), min: "", max: "3", n: count(1, 3) },
+    { label: t("Top 10"), min: "", max: "10", n: count(1, 10) },
     { label: "11–20", min: "11", max: "20", n: count(11, 20) },
     // A tracker that looks at the top 20 can't see below it.
     ...(depth > 20
-      ? [{ label: "Below 20", min: "21", max: "", n: count(21, Infinity) }]
+      ? [{ label: t("Below 20"), min: "21", max: "", n: count(21, Infinity) }]
       : []),
     {
-      label: "Not ranking",
+      label: t("Not ranking"),
       min: "",
       max: "0",
       n: Math.max(0, checked - ranked.length),
@@ -54,11 +56,11 @@ export function PositionFilter({
       <div className="o-fgroup-h">
         <b>{title}</b>
         <span className="o-hint o-tnum">
-          {active ? positionText(min, max) : "Any"}
+          {active ? positionText(min, max) : t("Any")}
         </span>
         {active ? (
           <button type="button" onClick={() => onChange("", "")}>
-            Clear
+            {t("Clear")}
           </button>
         ) : null}
       </div>
@@ -87,8 +89,8 @@ export function PositionFilter({
           <input
             inputMode="numeric"
             value={notRanking ? "" : min}
-            placeholder="From"
-            aria-label={`${title}, from`}
+            placeholder={t("From")}
+            aria-label={t("{arg0}, from", { arg0: title })}
             onChange={(event) =>
               onChange(
                 event.target.value.replace(/\D/g, ""),
@@ -102,8 +104,8 @@ export function PositionFilter({
           <input
             inputMode="numeric"
             value={notRanking ? "" : max}
-            placeholder="To"
-            aria-label={`${title}, to`}
+            placeholder={t("To")}
+            aria-label={t("{arg0}, to", { arg0: title })}
             onChange={(event) =>
               onChange(
                 notRanking ? "" : min,

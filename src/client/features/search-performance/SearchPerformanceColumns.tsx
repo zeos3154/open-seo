@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import type { GridColumn } from "@/client/components/optic";
 import { safeHttpUrl } from "@/shared/safe-url";
@@ -65,6 +66,7 @@ export function PageLink({ url }: { url: string }) {
 
 /** A page as the row's name, with a way out to the page itself on hover. */
 function PageKey({ url }: { url: string }) {
+  const t = useT();
   const href = safeHttpUrl(url);
   return (
     <span className="sp-key-line">
@@ -77,8 +79,8 @@ function PageKey({ url }: { url: string }) {
           href={href}
           target="_blank"
           rel="noreferrer"
-          aria-label={`Open ${url}`}
-          title="Open the page"
+          aria-label={t("Open {arg0}", { arg0: url })}
+          title={t("Open the page")}
           tabIndex={-1}
           onClick={(event) => event.stopPropagation()}
         >
@@ -110,7 +112,7 @@ export function dimensionColumns(
     },
     {
       id: "clicks",
-      header: "Clicks",
+      header: translateCurrent("Clicks"),
       width: "96px",
       align: "end",
       sortable: true,
@@ -118,11 +120,13 @@ export function dimensionColumns(
     },
     {
       id: "change",
-      header: "Change",
+      header: translateCurrent("Change"),
       width: "96px",
       align: "end",
       sortable: true,
-      help: "Clicks against the previous period of the same length",
+      help: translateCurrent(
+        "Clicks against the previous period of the same length",
+      ),
       cell: (row) => (
         <ClickChange
           change={row.prevClicks === null ? null : row.clicks - row.prevClicks}
@@ -131,7 +135,7 @@ export function dimensionColumns(
     },
     {
       id: "impressions",
-      header: "Impressions",
+      header: translateCurrent("Impressions"),
       width: "116px",
       align: "end",
       sortable: true,
@@ -140,24 +144,28 @@ export function dimensionColumns(
     },
     {
       id: "ctr",
-      header: "CTR",
+      header: translateCurrent("CTR"),
       width: "84px",
       align: "end",
       sortable: true,
       hideBelow: 680,
-      help: "Click-through rate: clicks divided by impressions",
+      help: translateCurrent(
+        "Click-through rate: clicks divided by impressions",
+      ),
       cell: (row) => formatCtr(row.ctr),
     },
     ...(showPosition
       ? [
           {
             id: "position",
-            header: "Position",
+            header: translateCurrent("Position"),
             width: "96px",
             align: "end" as const,
             sortable: true,
             hideBelow: 460,
-            help: "Average position in Google's results. Lower is better: 1 is the top result.",
+            help: translateCurrent(
+              "Average position in Google's results. Lower is better: 1 is the top result.",
+            ),
             cell: (row: SearchPerformanceTableRow) =>
               formatPosition(row.position),
           },
@@ -170,7 +178,7 @@ export function opportunityColumns(): GridColumn<OpportunityRow>[] {
   return [
     {
       id: "query",
-      header: "Query",
+      header: translateCurrent("Query"),
       width: "minmax(140px, 1fr)",
       cell: (row) => (
         <span className="sp-key" title={row.query}>
@@ -180,15 +188,15 @@ export function opportunityColumns(): GridColumn<OpportunityRow>[] {
     },
     {
       id: "page",
-      header: "Page to improve",
+      header: translateCurrent("Page to improve"),
       width: "minmax(160px, 0.9fr)",
       hideBelow: 720,
-      help: "Your best-ranking page for the query",
+      help: translateCurrent("Your best-ranking page for the query"),
       cell: (row) => <PageLink url={row.page} />,
     },
     {
       id: "impressions",
-      header: "Impressions",
+      header: translateCurrent("Impressions"),
       width: "104px",
       align: "end",
       sortable: true,
@@ -196,7 +204,7 @@ export function opportunityColumns(): GridColumn<OpportunityRow>[] {
     },
     {
       id: "clicks",
-      header: "Clicks",
+      header: translateCurrent("Clicks"),
       width: "88px",
       align: "end",
       sortable: true,
@@ -205,11 +213,13 @@ export function opportunityColumns(): GridColumn<OpportunityRow>[] {
     },
     {
       id: "position",
-      header: "Position",
+      header: translateCurrent("Position"),
       width: "84px",
       align: "end",
       sortable: true,
-      help: "Average position in Google's results. Lower is better: 1 is the top result.",
+      help: translateCurrent(
+        "Average position in Google's results. Lower is better: 1 is the top result.",
+      ),
       cell: (row) => formatPosition(row.position),
     },
   ];

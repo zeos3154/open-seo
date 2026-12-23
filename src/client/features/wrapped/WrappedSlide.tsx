@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode, Ref } from "react";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { fmtCompact, fmtInt } from "@/client/components/optic";
@@ -69,6 +70,7 @@ export function WrappedSlide({
   total: number;
   slideRef?: Ref<HTMLDivElement>;
 }) {
+  const t = useT();
   const sheet = SHEETS[kind];
   const shade = DARK_TONES.has(sheet.tone) ? "white" : "black";
   return (
@@ -100,7 +102,7 @@ export function WrappedSlide({
             {deck.project.domain ?? deck.project.name} ·{" "}
             {periodLabel(deck.period)}
           </span>
-          <span>openseo.so</span>
+          <span>{t("openseo.so")}</span>
         </footer>
       </div>
     </div>
@@ -114,6 +116,7 @@ function SlideBody({
   kind: WrappedSlideKind;
   deck: WrappedDeckData;
 }) {
+  const t = useT();
   const { search, rankings, activity, period } = deck;
   switch (kind) {
     case WrappedSlideKind.Intro:
@@ -121,11 +124,11 @@ function SlideBody({
         <>
           <h2 className="wr-title">{headline(deck)}</h2>
           <p className="wr-lede">
-            Your {period.endDate.slice(0, 4)} SEO Wrapped
+            {t("Your")} {period.endDate.slice(0, 4)} {t("SEO Wrapped")}
             {/* "Default" is the auto-created project's placeholder name. */}
             {deck.project.name === "Default"
-              ? "."
-              : ` for ${deck.project.name}.`}
+              ? t(".")
+              : t("for {arg0}.", { arg0: deck.project.name })}
           </p>
         </>
       );
@@ -191,7 +194,7 @@ function SlideBody({
           </figure>
           {position ? (
             <div className="wr-position">
-              <span className="wr-position-label">Average position</span>
+              <span className="wr-position-label">{t("Average position")}</span>
               <ClimbTrack from={position.from} to={position.to} width={460} />
               <span className="wr-axis">
                 <span>#1</span>
@@ -222,11 +225,11 @@ function SlideBody({
             )}
             <p className="wr-label">
               {kind === WrappedSlideKind.Query
-                ? "was your breakout search"
-                : "was your fastest-growing page"}
+                ? t("was your breakout search")
+                : t("was your fastest-growing page")}
             </p>
             <p className="wr-change" data-direction="up">
-              +{fmtInt(gain.clicks - gain.prevClicks)} clicks
+              +{fmtInt(gain.clicks - gain.prevClicks)} {t("clicks")}
             </p>
           </div>
           <figure className="wr-figure">
@@ -239,7 +242,7 @@ function SlideBody({
             />
             <div className="wr-compare">
               <span>
-                <small>Before</small>
+                <small>{t("Before")}</small>
                 {fmtInt(gain.prevClicks)}
               </span>
               <ArrowRightIcon aria-hidden />
@@ -300,15 +303,18 @@ function SlideBody({
             />
           </figure>
           <dl className="wr-tally">
-            <Tally count={activity.audits} label="Site audits">
+            <Tally count={activity.audits} label={t("Site audits")}>
               {activity.pagesCrawled > 0
-                ? `${fmtCompact(activity.pagesCrawled)} pages`
+                ? t("{arg0} pages", { arg0: fmtCompact(activity.pagesCrawled) })
                 : null}
             </Tally>
-            <Tally count={activity.rankChecks} label="Rank checks" />
-            <Tally count={activity.aiChecks} label="AI visibility checks" />
-            <Tally count={activity.reports} label="Reports" />
-            <Tally count={activity.savedKeywords} label="Keywords saved" />
+            <Tally count={activity.rankChecks} label={t("Rank checks")} />
+            <Tally
+              count={activity.aiChecks}
+              label={t("AI visibility checks")}
+            />
+            <Tally count={activity.reports} label={t("Reports")} />
+            <Tally count={activity.savedKeywords} label={t("Keywords saved")} />
           </dl>
         </>
       );
@@ -316,7 +322,8 @@ function SlideBody({
       return (
         <>
           <h2 className="wr-heading">
-            {deck.project.domain ?? deck.project.name}, wrapped
+            {deck.project.domain ?? deck.project.name}
+            {t(", wrapped")}
           </h2>
           <div className="wr-bento">
             <SummaryTiles deck={deck} />
@@ -335,14 +342,23 @@ function Change({
   previous: number;
   period: WrappedDeckData["period"];
 }) {
+  const t = useT();
   const change = describeChange(current, previous);
   if (change === null)
-    return <p className="wr-change">Up from none in {baselineLabel(period)}</p>;
+    return (
+      <p className="wr-change">
+        {t("Up from none in")} {baselineLabel(period)}
+      </p>
+    );
   return (
     <p className="wr-change" data-direction={change.direction}>
       {change.direction === "flat"
-        ? `Level with ${baselineLabel(period)}`
-        : `${change.direction === "up" ? "Up" : "Down"} ${change.amount} on ${baselineLabel(period)}`}
+        ? t("Level with {arg0}", { arg0: baselineLabel(period) })
+        : t("{arg0} {arg1} on {arg2}", {
+            arg0: change.direction === "up" ? "Up" : "Down",
+            arg1: change.amount,
+            arg2: baselineLabel(period),
+          })}
     </p>
   );
 }

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Spinner } from "@/client/components/optic";
 
 /**
@@ -17,6 +18,7 @@ export function SaveDock({
   onSave: () => void;
   onDiscard: () => void;
 }) {
+  const t = useT();
   const open = count > 0 || pending;
   return (
     <div className="o-dock" data-selecting={open ? "" : undefined}>
@@ -24,17 +26,18 @@ export function SaveDock({
         className="o-selbar o-lens o-cx-savebar"
         data-off={open ? undefined : ""}
         role="toolbar"
-        aria-label="Unsaved changes"
+        aria-label={t("Unsaved changes")}
         aria-hidden={open ? undefined : true}
       >
         <span className="o-count" aria-live="polite">
           <i className="o-cx-dot" aria-hidden />
           <span>
             {pending ? (
-              "Saving"
+              t("Saving")
             ) : (
               <>
-                <b>{count}</b> unsaved {count === 1 ? "change" : "changes"}
+                <b>{count}</b> {t("unsaved")}{" "}
+                {count === 1 ? t("change") : "changes"}
               </>
             )}
           </span>
@@ -47,18 +50,18 @@ export function SaveDock({
           tabIndex={open ? undefined : -1}
           onClick={onDiscard}
         >
-          Discard
+          {t("Discard")}
         </button>
         <button
           type="button"
           className="o-btn o-btn-primary"
           disabled={pending}
           tabIndex={open ? undefined : -1}
-          title="Save changes (⌘S)"
+          title={t("Save changes (⌘S)")}
           onClick={onSave}
         >
           {pending ? <Spinner size="xs" /> : null}
-          Save changes
+          {t("Save changes")}
         </button>
       </div>
     </div>

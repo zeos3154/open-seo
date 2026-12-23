@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useLayoutEffect, useRef } from "react";
 import { Btn, Spinner, SectionMessage } from "@/client/components/optic";
 import type { ChatCursor, ChatReference } from "@/types/schemas/agent";
@@ -15,6 +16,7 @@ export function Match({
   latest: () => void;
   reply: (turn: ChatReference) => void;
 }) {
+  const t = useT();
   const history = useHistory(projectId, { from: target });
   if (history.isPending)
     return (
@@ -26,8 +28,8 @@ export function Match({
     return (
       <div className="agent-loading">
         <SectionMessage
-          title="Couldn’t open this message"
-          actions={<Btn onClick={latest}>Back to latest</Btn>}
+          title={t("Couldn’t open this message")}
+          actions={<Btn onClick={latest}>{t("Back to latest")}</Btn>}
         />
       </div>
     );
@@ -56,6 +58,7 @@ export function Messages({
   retry?: Retry;
   reply: (turn: ChatReference) => void;
 }) {
+  const t = useT();
   const viewport = useRef<HTMLDivElement>(null);
   const anchor = useRef<{ id: string; top: number } | null>(null);
   // Keep the reply in view when a multiline draft or a mobile keyboard
@@ -114,8 +117,8 @@ export function Messages({
             pending={history.isFetchingNextPage}
           >
             {history.isFetchNextPageError
-              ? "Retry loading earlier results"
-              : "Load earlier results"}
+              ? t("Retry loading earlier results")
+              : t("Load earlier results")}
           </Btn>
         )}
         <Conversation
@@ -132,8 +135,8 @@ export function Messages({
             pending={history.isFetchingPreviousPage}
           >
             {history.isFetchPreviousPageError
-              ? "Retry newer messages"
-              : "Newer messages"}
+              ? t("Retry newer messages")
+              : t("Newer messages")}
           </Btn>
         )}
       </div>

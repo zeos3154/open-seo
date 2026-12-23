@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Fragment, type ComponentType, type ReactNode } from "react";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { Popover } from "@base-ui/react/popover";
@@ -116,12 +117,13 @@ export function Delta({
   /** What the change is measured against, for screen readers and the tooltip. */
   label?: string;
 }) {
+  const t = useT();
   if (change == null)
-    return <span className="o-delta o-flat">No earlier data</span>;
+    return <span className="o-delta o-flat">{t("No earlier data")}</span>;
   if (change === 0)
     return (
       <span className="o-delta o-flat" title={label}>
-        No change
+        {t("No change")}
       </span>
     );
   const better = lowerIsBetter ? change < 0 : change > 0;
@@ -130,7 +132,9 @@ export function Delta({
   return (
     <span className={cn("o-delta", better ? "o-up" : "o-down")} title={label}>
       <Icon aria-hidden />
-      <span className="o-sr">{better ? "Improved" : "Worse"} by </span>
+      <span className="o-sr">
+        {better ? t("Improved") : t("Worse")} {t("by")}{" "}
+      </span>
       {fmtDelta(Math.abs(change))}
       {unit}
     </span>
@@ -195,16 +199,17 @@ export function Freshness({
   stale: boolean;
   refreshError: string | null;
 }) {
+  const t = useT();
   if (!stale && !refreshError) return null;
   return (
     <p role="status" className="o-dash-fresh">
-      Showing saved results
+      {t("Showing saved results")}
       {refreshError
-        ? `. ${getStandardErrorMessage(new Error(refreshError), "Could not update.")}`
+        ? `. ${getStandardErrorMessage(new Error(refreshError), t("Could not update."))}`
         : ""}
       {refreshError === "INSUFFICIENT_CREDITS" ? (
         <Link to="/billing" className="o-dash-inline-link">
-          Add credits
+          {t("Add credits")}
         </Link>
       ) : null}
     </p>
@@ -302,6 +307,7 @@ export function PanelError({
   retrying?: boolean;
   icon?: ComponentType<{ "aria-hidden"?: boolean }>;
 }) {
+  const t = useT();
   return (
     <div className="o-msg o-compact o-dash-fill" role="alert">
       {Icon ? (
@@ -311,7 +317,7 @@ export function PanelError({
       ) : null}
       <h3>{title}</h3>
       {error ? (
-        <p>{getStandardErrorMessage(error, "Something went wrong.")}</p>
+        <p>{getStandardErrorMessage(error, t("Something went wrong."))}</p>
       ) : null}
       {onRetry ? (
         <div className="o-actions">
@@ -321,7 +327,7 @@ export function PanelError({
             disabled={retrying}
             onClick={onRetry}
           >
-            Try again
+            {t("Try again")}
           </button>
         </div>
       ) : null}

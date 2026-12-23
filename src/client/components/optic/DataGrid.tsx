@@ -6,6 +6,7 @@ import {
   CaretRightIcon,
 } from "@phosphor-icons/react";
 import { cn } from "cn";
+import { useT } from "@/client/lib/i18n";
 import { Checkbox } from "./controls";
 import { cssVars } from "./format";
 
@@ -101,6 +102,7 @@ export function DataGrid<T>({
   /** Fixed-height rows in a PageFrame. */
   virtualize?: boolean;
 }) {
+  const t = useT();
   const boxRef = useRef<HTMLDivElement>(null);
 
   const anchor = useRef<string | null>(null);
@@ -190,7 +192,7 @@ export function DataGrid<T>({
               <span className="o-ghost" style={{ width: 16, height: 16 }} />
             ) : (
               <Checkbox
-                label={allHere ? "Clear selection" : "Select all rows"}
+                label={allHere ? t("Clear selection") : t("Select all rows")}
                 checked={allHere}
                 indeterminate={selectedHere > 0 && !allHere}
                 onChange={() => {
@@ -214,7 +216,9 @@ export function DataGrid<T>({
                   className={cn("o-th o-static", end && "o-num")}
                   title={column.help}
                 >
-                  {column.header}
+                  {typeof column.header === "string"
+                    ? t(column.header)
+                    : column.header}
                 </span>
               </span>
             );
@@ -236,7 +240,9 @@ export function DataGrid<T>({
                 onClick={() => onSort(column.id)}
               >
                 {end ? <ArrowDownIcon aria-hidden /> : null}
-                {column.header}
+                {typeof column.header === "string"
+                  ? t(column.header)
+                  : column.header}
                 {end ? null : <ArrowDownIcon aria-hidden />}
               </button>
             </span>
@@ -244,7 +250,7 @@ export function DataGrid<T>({
         })}
         {rowActions ? (
           <span role="columnheader">
-            <span className="o-sr">Actions</span>
+            <span className="o-sr">{t("Actions")}</span>
           </span>
         ) : null}
       </div>
@@ -339,7 +345,7 @@ export function DataGrid<T>({
                   {selection ? (
                     <span className="o-cell o-cb" role="cell">
                       <Checkbox
-                        label="Select row"
+                        label={t("Select row")}
                         checked={checked}
                         onChange={(next, event) =>
                           toggle(id, next, event.shiftKey)
@@ -388,13 +394,14 @@ export function Pager({
   pageCount: number;
   onPage: (page: number) => void;
 }) {
+  const t = useT();
   if (pageCount <= 1) return null;
   return (
     <div className="o-pager">
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn"
-        aria-label="Previous page"
+        aria-label={t("Previous page")}
         disabled={page <= 1}
         onClick={() => onPage(page - 1)}
       >
@@ -406,7 +413,7 @@ export function Pager({
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn"
-        aria-label="Next page"
+        aria-label={t("Next page")}
         disabled={page >= pageCount}
         onClick={() => onPage(page + 1)}
       >

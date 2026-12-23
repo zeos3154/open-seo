@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { GoogleGlyph } from "@/client/features/gsc/GoogleGlyph";
@@ -26,16 +27,17 @@ export function GoogleProjectEmptyState({
   onLink: () => void;
   children?: ReactNode;
 }) {
+  const t = useT();
   const description = hasGrant
     ? `Choose a ${name} property to finish connecting this project.`
     : `Connect ${name} to see this project’s data.`;
   const label = disabled
-    ? "Opening Google…"
+    ? t("Opening Google…")
     : canManage
       ? hasGrant
-        ? "Choose property"
+        ? t("Choose property")
         : "Connect"
-      : "Manage Google accounts";
+      : t("Manage Google accounts");
   const canAct = canManage || hasGrant;
   const onClick = hasGrant ? onChoose : onLink;
   const showGlyph = !disabled && !hasGrant;
@@ -72,7 +74,9 @@ export function GoogleProjectEmptyState({
         <p className="o-ws-gcard-desc">
           {hasGrant
             ? description
-            : `Read-only. Brings this project’s ${name} data into OpenSEO.`}
+            : t("Read-only. Brings this project’s {arg0} data into OpenSEO.", {
+                arg0: name,
+              })}
         </p>
         <div className="o-ws-gcard-actions">
           {children}

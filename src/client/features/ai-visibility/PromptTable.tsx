@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useRef, useState } from "react";
 import {
   ArrowDownIcon,
@@ -63,13 +64,14 @@ export function PromptFilters({
   branded: BrandedFilter;
   onBranded: (value: BrandedFilter) => void;
 }) {
+  const t = useT();
   return (
     <>
       <label className="o-field av-search">
         <MagnifyingGlassIcon aria-hidden />
         <input
-          aria-label="Search tracked prompts"
-          placeholder="Search prompts"
+          aria-label={t("Search tracked prompts")}
+          placeholder={t("Search prompts")}
           value={search}
           onChange={(event) => onSearch(event.target.value)}
         />
@@ -77,7 +79,7 @@ export function PromptFilters({
           <button
             type="button"
             className="av-field-clear"
-            aria-label="Clear search"
+            aria-label={t("Clear search")}
             onClick={() => onSearch("")}
           >
             <XIcon aria-hidden />
@@ -85,13 +87,13 @@ export function PromptFilters({
         ) : null}
       </label>
       <Seg
-        label="Branded prompts"
+        label={t("Branded prompts")}
         value={branded}
         onChange={onBranded}
         options={[
-          { value: BrandedFilter.All, label: "All" },
-          { value: BrandedFilter.NonBranded, label: "Non-branded" },
-          { value: BrandedFilter.Branded, label: "Branded" },
+          { value: BrandedFilter.All, label: t("All") },
+          { value: BrandedFilter.NonBranded, label: t("Non-branded") },
+          { value: BrandedFilter.Branded, label: t("Branded") },
         ]}
       />
     </>
@@ -134,6 +136,7 @@ export function PromptTable({
   loading: boolean;
   onClearFilters: () => void;
 }) {
+  const t = useT();
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const [sort, setSort] = useState<Sort>(null);
   const [archiving, setArchiving] = useState<{
@@ -211,11 +214,11 @@ export function PromptTable({
         <span className="o-ic">
           <MagnifyingGlassIcon aria-hidden />
         </span>
-        <h3>No prompts match</h3>
+        <h3>{t("No prompts match")}</h3>
         <p>
           {search
-            ? `Nothing tracked contains “${search}”.`
-            : "No tracked prompts match this filter."}
+            ? t("Nothing tracked contains “{arg0}”.", { arg0: search })
+            : t("No tracked prompts match this filter.")}
         </p>
         <div className="o-actions">
           <button
@@ -223,7 +226,7 @@ export function PromptTable({
             className="o-btn o-btn-secondary o-sm"
             onClick={onClearFilters}
           >
-            Clear filters
+            {t("Clear filters")}
           </button>
         </div>
       </div>
@@ -257,12 +260,12 @@ export function PromptTable({
         ref={boxRef}
         className="o-tbl av-ptbl"
         role="table"
-        aria-label="Tracked prompts"
+        aria-label={t("Tracked prompts")}
         style={cssVars({ "--cols": tracks })}
       >
         <div className="o-thead" role="row">
           <span role="columnheader">
-            <span className="o-th o-static av-prompt-th">Prompt</span>
+            <span className="o-th o-static av-prompt-th">{t("Prompt")}</span>
           </span>
           {engines.map((engine) => (
             <span key={engine} role="columnheader" className="av-eng-th">
@@ -280,26 +283,26 @@ export function PromptTable({
           ))}
           {header(
             "mentioned",
-            width >= 560 ? "Mentioned" : "Named",
-            "Share of answers in the latest run that name your brand",
+            width >= 560 ? t("Mentioned") : t("Named"),
+            t("Share of answers in the latest run that name your brand"),
           )}
           {columns.cited
             ? header(
                 "cited",
                 "Cited",
-                "Share of answers in the latest run that cite your site",
+                t("Share of answers in the latest run that cite your site"),
               )
             : null}
           {columns.competitors
             ? header(
                 "competitors",
-                "Competitors",
-                "Competitors the latest answers name",
+                t("Competitors"),
+                t("Competitors the latest answers name"),
               )
             : null}
           {edit && (
             <span role="columnheader">
-              <span className="o-sr">Actions</span>
+              <span className="o-sr">{t("Actions")}</span>
             </span>
           )}
         </div>
@@ -380,8 +383,8 @@ export function PromptTable({
       )}
       {edit && archiving && (
         <ConfirmAction
-          title={`Archive ${archiving.kind}?`}
-          confirmLabel="Archive"
+          title={t("Archive {arg0}?", { arg0: archiving.kind })}
+          confirmLabel={t("Archive")}
           onConfirm={() => {
             edit.onReduce({ archivePromptIds: archiving.promptIds });
             setArchiving(null);
@@ -389,10 +392,13 @@ export function PromptTable({
           onClose={() => setArchiving(null)}
         >
           {archiving.kind === "topic"
-            ? `This stops tracking every prompt in "${archiving.name}".`
-            : `This stops tracking "${archiving.name}".`}{" "}
-          You can't view archived prompts yet. Their answer history is kept and
-          returns if you add the same prompt again.
+            ? t('This stops tracking every prompt in "{arg0}".', {
+                arg0: archiving.name,
+              })
+            : t('This stops tracking "{arg0}".', { arg0: archiving.name })}{" "}
+          {t(
+            "You can't view archived prompts yet. Their answer history is kept and returns if you add the same prompt again.",
+          )}
         </ConfirmAction>
       )}
     </>

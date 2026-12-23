@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, useRef } from "react";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
@@ -18,6 +19,7 @@ export function LocalListingChoices({
   selected: number;
   onSelectedChange: (index: number) => void;
 }) {
+  const t = useT();
   const list = useRef<HTMLDivElement>(null);
   // A pin picked on the map brings its listing into view.
   useEffect(() => {
@@ -28,7 +30,7 @@ export function LocalListingChoices({
   return (
     <RadioGroup
       ref={list}
-      aria-label="Google Maps listings"
+      aria-label={t("Google Maps listings")}
       value={selected}
       onValueChange={(value) => onSelectedChange(Number(value))}
       className="o-ls-listings"
@@ -45,7 +47,7 @@ export function LocalListingChoices({
           </span>
           <span className="o-ls-listing-main">
             <b>{listing.business.title}</b>
-            <small>{listing.business.address ?? "No public address"}</small>
+            <small>{listing.business.address ?? t("No public address")}</small>
             {listing.rating != null || listing.category ? (
               <small className="o-ls-listing-meta">
                 {listing.rating != null ? (

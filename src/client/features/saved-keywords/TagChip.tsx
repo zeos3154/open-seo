@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { resolveTagColor } from "@/shared/tag-colors";
 import type { SavedKeywordTag } from "@/types/keywords";
 
@@ -20,6 +21,7 @@ export function TagChip({
   pressed: boolean;
   onClick: () => void;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -28,8 +30,8 @@ export function TagChip({
       aria-pressed={pressed}
       title={
         pressed
-          ? `Stop filtering by “${tag.name}”`
-          : `Show keywords tagged “${tag.name}”`
+          ? t("Stop filtering by “{arg0}”", { arg0: tag.name })
+          : t("Show keywords tagged “{arg0}”", { arg0: tag.name })
       }
       onClick={(event) => {
         event.stopPropagation();

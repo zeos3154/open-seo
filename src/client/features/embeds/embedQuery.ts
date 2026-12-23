@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import type { z } from "zod";
 import type { EmbedReads } from "@/server/features/embeds/embedReads";
 import { embedDataPath } from "@/shared/embeds";
@@ -25,7 +26,9 @@ export function embedQuery<Q extends keyof EmbedReads>(
         body: JSON.stringify({ query, input }),
       });
       if (!response.ok)
-        throw new Error("Couldn’t load this report. Refresh to try again.");
+        throw new Error(
+          translateCurrent("Couldn’t load this report. Refresh to try again."),
+        );
       return response.json();
     },
     retry: false,

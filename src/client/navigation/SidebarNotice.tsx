@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { XIcon } from "@phosphor-icons/react";
 import {
   useIsMutating,
@@ -18,6 +19,7 @@ const expires = rollout + 14 * 24 * 60 * 60 * 1000;
 const mutationKey = ["dismissSidebarNotice"];
 
 export function SidebarNotice({ projectId }: { projectId: string }) {
+  const t = useT();
   const { setOpenMobile } = useSidebar();
   const client = useQueryClient();
   const [expired, setExpired] = useState(() => Date.now() >= expires);
@@ -50,7 +52,7 @@ export function SidebarNotice({ projectId }: { projectId: string }) {
       );
     },
     onError: () =>
-      toast.error("Couldn’t dismiss the sidebar update. Try again."),
+      toast.error(t("Couldn’t dismiss the sidebar update. Try again.")),
   });
   if (!visible || dismissing) return null;
 
@@ -78,14 +80,14 @@ export function SidebarNotice({ projectId }: { projectId: string }) {
   ]);
 
   return (
-    <section className="o-sidebar-notice" aria-label="Sidebar update">
+    <section className="o-sidebar-notice" aria-label={t("Sidebar update")}>
       <div className="flex items-center justify-between pb-2">
-        <h2 className="font-semibold">We moved a few tools</h2>
+        <h2 className="font-semibold">{t("We moved a few tools")}</h2>
         <Btn
           variant="quiet"
           size="sm"
           className="o-icon-btn -mr-1"
-          aria-label="Dismiss sidebar update"
+          aria-label={t("Dismiss sidebar update")}
           onClick={() => dismiss.mutate()}
         >
           <XIcon aria-hidden />

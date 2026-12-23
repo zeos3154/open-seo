@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChartLineIcon } from "@phosphor-icons/react";
@@ -32,6 +33,7 @@ export function TrackRankingsMenu({
   /** A quiet button in the selection dock, or a secondary one in the drawer. */
   trigger?: "dock" | "button";
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const configsQuery = useQuery({
     queryKey: ["rankTrackingConfigs", projectId],
@@ -70,10 +72,19 @@ export function TrackRankingsMenu({
       });
       const skipped = queries.length - result.added;
       toast.success(
-        `Tracking ${result.added} new keyword${result.added === 1 ? "" : "s"}${skipped > 0 ? ` (${skipped} already tracked, too long, or over the limit)` : ""}`,
+        t("Tracking {arg0} new keyword{arg1}{arg2}", {
+          arg0: result.added,
+          arg1: result.added === 1 ? "" : "s",
+          arg2:
+            skipped > 0
+              ? ` (${skipped} already tracked, too long, or over the limit)`
+              : "",
+        }),
       );
       if (result.checkScheduledSoon) {
-        toast.info("The scheduled check within the hour covers these keywords");
+        toast.info(
+          t("The scheduled check within the hour covers these keywords"),
+        );
       }
       onAdded?.();
     },
@@ -96,7 +107,7 @@ export function TrackRankingsMenu({
       >
         {add.isPending ? <Spinner size="xs" /> : <ChartLineIcon aria-hidden />}
         <span className={trigger === "dock" ? "o-t" : undefined}>
-          Track rankings
+          {t("Track rankings")}
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -113,13 +124,13 @@ export function TrackRankingsMenu({
             }
           >
             {configsQuery.isLoading
-              ? "Loading rank trackers…"
-              : "Set up rank tracking first"}
+              ? t("Loading rank trackers…")
+              : t("Set up rank tracking first")}
           </DropdownMenuItem>
         ) : (
           // Base UI needs a label inside a group.
           <DropdownMenuGroup>
-            <DropdownMenuLabel>Add to rank tracker</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("Add to rank tracker")}</DropdownMenuLabel>
             {configs.map((config) => (
               <DropdownMenuItem
                 key={config.id}

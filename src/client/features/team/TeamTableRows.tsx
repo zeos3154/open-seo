@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import {
   CrownIcon,
   FolderLockIcon,
@@ -16,9 +17,15 @@ import {
 import { hasOrgPermission } from "@/lib/org-permissions";
 
 const ROLE_LABELS: Record<string, string> = {
-  owner: "Owner",
-  admin: "Admin",
-  member: "Member",
+  get owner() {
+    return translateCurrent("Owner");
+  },
+  get admin() {
+    return translateCurrent("Admin");
+  },
+  get member() {
+    return translateCurrent("Member");
+  },
 };
 
 function formatRole(role: string) {
@@ -65,7 +72,7 @@ function pickedProjects(
   });
   const hidden = names.length - NAMED_PROJECTS;
   return names.length === 0
-    ? "No projects"
+    ? translateCurrent("No projects")
     : names.slice(0, NAMED_PROJECTS).join(", ") +
         (hidden > 0 ? ` +${hidden} more` : "");
 }
@@ -111,7 +118,7 @@ export function teamColumns(
   return [
     {
       id: "member",
-      header: "Member",
+      header: translateCurrent("Member"),
       width: "minmax(240px, 1fr)",
       cell: (row) => {
         if (row.kind === "invitation") {
@@ -143,7 +150,7 @@ export function teamColumns(
     },
     {
       id: "role",
-      header: "Role",
+      header: translateCurrent("Role"),
       width: "120px",
       cell: (row) => (
         <span className="o-ws-tag">
@@ -157,7 +164,7 @@ export function teamColumns(
     },
     {
       id: "status",
-      header: "Status",
+      header: translateCurrent("Status"),
       width: "minmax(150px, 200px)",
       hideBelow: 560,
       cell: (row) =>
@@ -217,6 +224,7 @@ export function MemberMenu({
   onEditAccess: () => void;
   onTransferOwnership: () => void;
 }) {
+  const t = useT();
   const memberIsOwner = hasOrgPermission(member.role, {
     billing: ["manage"],
   });
@@ -229,17 +237,17 @@ export function MemberMenu({
   if (!canRemove) return null;
 
   return (
-    <RowMenu label={`Actions for ${member.user.email}`}>
+    <RowMenu label={t("Actions for {arg0}", { arg0: member.user.email })}>
       {canEditAccess ? (
         <DropdownMenuItem onClick={onEditAccess}>
           <FolderLockIcon />
-          Edit access
+          {t("Edit access")}
         </DropdownMenuItem>
       ) : null}
       {canTransferOwnership ? (
         <DropdownMenuItem onClick={onTransferOwnership}>
           <CrownIcon />
-          Transfer ownership
+          {t("Transfer ownership")}
         </DropdownMenuItem>
       ) : null}
       <DropdownMenuItem
@@ -248,7 +256,7 @@ export function MemberMenu({
         onClick={onRemove}
       >
         <TrashIcon />
-        Remove member
+        {t("Remove member")}
       </DropdownMenuItem>
     </RowMenu>
   );
@@ -268,11 +276,16 @@ export function InvitationMenu({
   /** Opens the cancel confirmation. */
   onCancel: () => void;
 }) {
+  const t = useT();
   return (
-    <RowMenu label={`Actions for the invitation to ${invitation.email}`}>
+    <RowMenu
+      label={t("Actions for the invitation to {arg0}", {
+        arg0: invitation.email,
+      })}
+    >
       <DropdownMenuItem disabled={isResending} onClick={onResend}>
         <PaperPlaneRightIcon />
-        Resend invitation
+        {t("Resend invitation")}
       </DropdownMenuItem>
       <DropdownMenuItem
         variant="destructive"
@@ -280,7 +293,7 @@ export function InvitationMenu({
         onClick={onCancel}
       >
         <TrashIcon />
-        Cancel invitation
+        {t("Cancel invitation")}
       </DropdownMenuItem>
     </RowMenu>
   );

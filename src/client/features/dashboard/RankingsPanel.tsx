@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { rankSummariesQueryOptions } from "@/client/features/rank-tracking/queries";
 import { useQuery } from "@tanstack/react-query";
 import { sort } from "remeda";
@@ -129,6 +130,7 @@ export function RankingsPanel({
   projectId: string;
   domain: string | null;
 }) {
+  const t = useT();
   const summariesQuery = useQuery(rankSummariesQueryOptions(projectId));
   const configs = (summariesQuery.data ?? []).filter(
     (config) => config.isActive,
@@ -150,12 +152,12 @@ export function RankingsPanel({
   const device = config.devices === "mobile" ? "mobile" : "desktop";
   const data = resultsQuery.data;
   const summary = data ? summarise(data.rows, device, config.serpDepth) : null;
-  const vs = "vs a week earlier";
+  const vs = t("vs a week earlier");
 
   return (
     <DashPanel
       id="rankings"
-      title="Rankings"
+      title={t("Rankings")}
       icon={<TrendUpIcon className="o-dash-src-ic" aria-hidden />}
       meta={
         <MetaParts
@@ -170,21 +172,21 @@ export function RankingsPanel({
       action={
         configs.length > 1 ? (
           <PanelLink to="/p/$projectId/rank-tracking" params={{ projectId }}>
-            All {configs.length} sites
+            {t("All")} {configs.length} {t("sites")}
           </PanelLink>
         ) : (
           <PanelLink
             to="/p/$projectId/rank-tracking/$configId"
             params={{ projectId, configId: config.id }}
           >
-            Rank tracking
+            {t("Rank tracking")}
           </PanelLink>
         )
       }
     >
       {resultsQuery.isError ? (
         <PanelError
-          title="Couldn't load rankings"
+          title={t("Couldn't load rankings")}
           error={resultsQuery.error}
           icon={WarningIcon}
           retrying={resultsQuery.isFetching}
@@ -212,23 +214,24 @@ export function RankingsPanel({
         </div>
       ) : !summary.checked ? (
         <div className="o-msg o-compact o-dash-fill">
-          <h3>Waiting for the first check</h3>
+          <h3>{t("Waiting for the first check")}</h3>
           <p>
-            Positions for {fmtInt(config.keywordCount)} keywords appear here
-            once {config.domain} has been checked.
+            {t("Positions for")} {fmtInt(config.keywordCount)}{" "}
+            {t("keywords appear here once")} {config.domain}{" "}
+            {t("has been checked.")}
           </p>
         </div>
       ) : (
         <div className="o-dash-body">
           <dl className="o-dash-stats">
-            <Stat label="In the top 3" value={fmtInt(summary.top3)}>
+            <Stat label={t("In the top 3")} value={fmtInt(summary.top3)}>
               <Delta change={summary.top3Change} unit="" label={vs} />
             </Stat>
-            <Stat label="In the top 10" value={fmtInt(summary.top10)}>
+            <Stat label={t("In the top 10")} value={fmtInt(summary.top10)}>
               <Delta change={summary.top10Change} unit="" label={vs} />
             </Stat>
             <Stat
-              label="Average position"
+              label={t("Average position")}
               value={summary.avg == null ? "–" : summary.avg.toFixed(1)}
               nil={summary.avg == null}
             >
@@ -241,21 +244,21 @@ export function RankingsPanel({
             </Stat>
           </dl>
           <div className="o-dash-chart-head">
-            <h3 className="o-sub-title">Biggest moves</h3>
+            <h3 className="o-sub-title">{t("Biggest moves")}</h3>
             {summary.hasPrevious ? (
               <span className="o-hint o-tnum">
-                {fmtInt(summary.up)} up · {fmtInt(summary.down)} down of{" "}
-                {fmtInt(data?.rows.length ?? 0)}
+                {fmtInt(summary.up)} {t("up ·")} {fmtInt(summary.down)}{" "}
+                {t("down of")} {fmtInt(data?.rows.length ?? 0)}
               </span>
             ) : null}
           </div>
           {!summary.hasPrevious ? (
             <p className="o-dash-quiet">
-              Moves show after the next check, compared with this one.
+              {t("Moves show after the next check, compared with this one.")}
             </p>
           ) : summary.moves.length === 0 ? (
             <p className="o-dash-quiet">
-              No measured position changes this week.
+              {t("No measured position changes this week.")}
             </p>
           ) : (
             <ul className="o-dash-list o-dash-moves">
@@ -277,16 +280,17 @@ export function RankingsPanel({
 }
 
 function MoveLabel({ move }: { move: Move }) {
+  const t = useT();
   if (move.previous == null)
-    return <span className="o-delta o-up o-dash-move">New</span>;
+    return <span className="o-delta o-up o-dash-move">{t("New")}</span>;
   const Icon = move.change > 0 ? ArrowUpIcon : ArrowDownIcon;
   return (
     <span
       className={cn("o-delta o-dash-move", move.change > 0 ? "o-up" : "o-down")}
-      title={`Was #${move.previous}`}
+      title={t("Was #{arg0}", { arg0: move.previous })}
     >
       <Icon aria-hidden />
-      <span className="o-sr">{move.change > 0 ? "Up" : "Down"} </span>
+      <span className="o-sr">{move.change > 0 ? t("Up") : t("Down")} </span>
       {Math.abs(move.change)}
     </span>
   );

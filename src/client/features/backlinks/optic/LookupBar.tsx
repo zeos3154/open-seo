@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, useState } from "react";
 import { useForm, useStore } from "@tanstack/react-form";
 import {
@@ -63,6 +64,7 @@ export function LookupBar({
   onSubmit: (values: Draft) => void;
   inputRef: React.RefObject<HTMLInputElement | null>;
 }) {
+  const t = useT();
   const [scopePicked, setScopePicked] = useState(false);
   const form = useForm({
     defaultValues: initialValues,
@@ -88,7 +90,7 @@ export function LookupBar({
     <form
       noValidate
       role="search"
-      aria-label="Backlinks lookup"
+      aria-label={t("Backlinks lookup")}
       onSubmit={(event) => {
         event.preventDefault();
         void form.handleSubmit();
@@ -103,8 +105,8 @@ export function LookupBar({
                 ref={inputRef}
                 className="bl-q-input"
                 value={field.state.value}
-                placeholder="Enter a domain or page URL, like example.com"
-                aria-label="Domain or URL"
+                placeholder={t("Enter a domain or page URL, like example.com")}
+                aria-label={t("Domain or URL")}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? "bl-target-error" : undefined}
                 autoComplete="off"
@@ -136,7 +138,7 @@ export function LookupBar({
             )}
           </form.Field>
           <button type="submit" className="o-btn o-btn-primary">
-            Search
+            {t("Search")}
           </button>
         </div>
       </div>
@@ -158,6 +160,7 @@ function ScopeMenu({
   value: ResearchScope;
   onChange: (scope: ResearchScope) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const Icon = SCOPE_ICONS[value];
   return (
@@ -167,7 +170,9 @@ function ScopeMenu({
           <button
             type="button"
             className="o-btn o-btn-quiet bl-scope-btn"
-            aria-label={`Scope: ${RESEARCH_SCOPE_LABELS[value]}`}
+            aria-label={t("Scope: {arg0}", {
+              arg0: RESEARCH_SCOPE_LABELS[value],
+            })}
           />
         }
       >
@@ -181,10 +186,10 @@ function ScopeMenu({
         className="o-pop o-area-backlinks bl-scope-pop gap-0"
       >
         <div className="o-pop-h">
-          <b>Which links count</b>
-          <span>Applies to your next search</span>
+          <b>{t("Which links count")}</b>
+          <span>{t("Applies to your next search")}</span>
         </div>
-        <div className="o-radio-list" role="radiogroup" aria-label="Scope">
+        <div className="o-radio-list" role="radiogroup" aria-label={t("Scope")}>
           {RESEARCH_SCOPES.map((scope) => {
             const ItemIcon = SCOPE_ICONS[scope];
             return (

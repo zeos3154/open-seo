@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { TrashIcon } from "@phosphor-icons/react";
 
@@ -17,6 +18,7 @@ export function RemoveButton({
   pending: boolean;
   onConfirm: () => void;
 }) {
+  const t = useT();
   const [confirming, setConfirming] = useState(false);
 
   if (confirming) {
@@ -27,7 +29,7 @@ export function RemoveButton({
           className="o-btn o-btn-quiet o-sm"
           onClick={() => setConfirming(false)}
         >
-          Cancel
+          {t("Cancel")}
         </button>
         <button
           type="button"

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
@@ -28,6 +29,7 @@ export function TableFoot({
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
 }) {
+  const t = useT();
   const rawPageCount =
     totalCount != null ? Math.max(1, Math.ceil(totalCount / pageSize)) : null;
   const pageCount =
@@ -73,18 +75,23 @@ export function TableFoot({
     <footer className="o-res-foot">
       <span className="o-tnum">
         {totalCount == null
-          ? `Page ${fmtInt(current)}`
+          ? t("Page {arg0}", { arg0: fmtInt(current) })
           : pageCount === 1
             ? `${fmtInt(totalCount)} ${totalCount === 1 ? noun.one : noun.many}`
-            : `${fmtInt(start)}–${fmtInt(end)} of ${fmtInt(totalCount)} ${noun.many}`}
+            : t("{arg0}–{arg1} of {arg2} {arg3}", {
+                arg0: fmtInt(start),
+                arg1: fmtInt(end),
+                arg2: fmtInt(totalCount),
+                arg3: noun.many,
+              })}
       </span>
       <div className="o-right">
         {showSizes ? (
           <>
-            <span>Rows</span>
+            <span>{t("Rows")}</span>
             <Seg<number>
               size="sm"
-              label="Rows per page"
+              label={t("Rows per page")}
               value={pageSize}
               onChange={onPageSizeChange}
               options={DOMAIN_KEYWORDS_PAGE_SIZES.map((size) => ({
@@ -99,7 +106,7 @@ export function TableFoot({
             <PageLink
               page={current - 1}
               disabled={current <= 1 || loading}
-              label="Previous page"
+              label={t("Previous page")}
               onPageChange={goTo}
             >
               <CaretLeftIcon aria-hidden />
@@ -111,7 +118,7 @@ export function TableFoot({
             <PageLink
               page={current + 1}
               disabled={!canNext || loading}
-              label="Next page"
+              label={t("Next page")}
               onPageChange={goTo}
             >
               <CaretRightIcon aria-hidden />

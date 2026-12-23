@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
@@ -36,7 +37,7 @@ export function CopyButton({
   value,
   successMessage,
   label = "Copy",
-  loadFailed = "Couldn't load the text to copy. Try again.",
+  loadFailed = translateCurrent("Couldn't load the text to copy. Try again."),
   variant = "secondary",
   size = "sm",
   iconOnly = false,
@@ -59,6 +60,7 @@ export function CopyButton({
   onCopy?: () => void;
   className?: string;
 }) {
+  const t = useT();
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -82,7 +84,9 @@ export function CopyButton({
           )
         : false;
       setState("idle");
-      toast.error(buildFailed ? loadFailed : "Couldn't copy to the clipboard");
+      toast.error(
+        buildFailed ? loadFailed : t("Couldn't copy to the clipboard"),
+      );
       return;
     }
     if (successMessage) toast.success(successMessage);
@@ -116,7 +120,7 @@ export function CopyButton({
       </button>
       {!successMessage && (
         <span className="o-sr" role="status">
-          {state === "done" ? "Copied" : null}
+          {state === "done" ? t("Copied") : null}
         </span>
       )}
     </>

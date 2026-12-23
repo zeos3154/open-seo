@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { ExportMenu } from "@/client/components/optic";
@@ -33,6 +34,7 @@ export function VisibilityExport({
   brand: AiBrand | undefined;
   trend: AiTrend | undefined;
 }) {
+  const t = useT();
   const [snapshot, setSnapshot] = useState<AiTrend>();
   const [report, setReport] = useState(Report.Visibility);
   const query = useQuery({
@@ -54,13 +56,13 @@ export function VisibilityExport({
   const tables = {
     [Report.Visibility]: {
       name: "Visibility over time",
-      detail: "Daily mention and citation rates",
+      detail: t("Daily mention and citation rates"),
       headers: [
         "Date",
-        "Brand mentions (%)",
-        "Owned citations (%)",
-        "Answers collected",
-        "Answers expected",
+        t("Brand mentions (%)"),
+        t("Owned citations (%)"),
+        t("Answers collected"),
+        t("Answers expected"),
       ],
       rows:
         snapshot &&
@@ -75,19 +77,19 @@ export function VisibilityExport({
     [Report.Share]: {
       name: "Share of voice",
       detail: brands?.length
-        ? "Non-branded prompts only"
-        : "No non-branded answers",
+        ? t("Non-branded prompts only")
+        : t("No non-branded answers"),
       headers: [
         "Domain",
         "Owner",
-        "Share of voice (%)",
-        "Mentions",
-        "Citations",
+        t("Share of voice (%)"),
+        t("Mentions"),
+        t("Citations"),
         "Answers",
       ],
       rows: brands?.map((row) => [
         row.domain,
-        row.own ? "Your brand" : "Competitor",
+        row.own ? t("Your brand") : t("Competitor"),
         row.share,
         row.mentions,
         row.citations,
@@ -97,15 +99,15 @@ export function VisibilityExport({
     [Report.Pages]: {
       name: "Top cited pages",
       detail: pages?.length
-        ? "All prompts, up to 100 URLs"
-        : "No citations in this period",
-      headers: ["Cited URL", "Answers", "Prompts"],
+        ? t("All prompts, up to 100 URLs")
+        : t("No citations in this period"),
+      headers: [t("Cited URL"), "Answers", "Prompts"],
       rows: pages?.map((row) => [row.url, row.answers, row.prompts]),
     },
   };
   return (
     <ExportMenu
-      label="Export AI visibility"
+      label={t("Export AI visibility")}
       disabled={!trend?.current.coverage.runs}
       onOpenChange={(open) => {
         setSnapshot(open ? trend : undefined);
@@ -116,18 +118,18 @@ export function VisibilityExport({
         if (!snapshot || !rows) return;
         const from = localDate(new Date(snapshot.current.start));
         const to = localDate(new Date(snapshot.current.end));
-        const brandName = brand ? aiBrandLabel(brand) : "Your brand";
+        const brandName = brand ? aiBrandLabel(brand) : t("Your brand");
         void exportRows({
           feature: "ai_visibility",
           format,
           filename: `${brand?.domain ?? "ai-visibility"}-${report}-${from}-${to}`,
-          headers: ["Tracked brand", "From", "To", ...headers],
+          headers: [t("Tracked brand"), "From", "To", ...headers],
           rows: rows.map((row) => [brandName, from, to, ...row]),
         });
       }}
     >
       <DropdownMenuRadioGroup
-        aria-label="Table"
+        aria-label={t("Table")}
         value={report}
         onValueChange={setReport}
       >
@@ -143,7 +145,11 @@ export function VisibilityExport({
               <span>
                 {name}
                 <span className="o-hint block">
-                  {rows ? detail : query.isError ? "Unavailable" : "Loading…"}
+                  {rows
+                    ? detail
+                    : query.isError
+                      ? t("Unavailable")
+                      : t("Loading…")}
                 </span>
               </span>
             </DropdownMenuRadioItem>
@@ -156,7 +162,7 @@ export function VisibilityExport({
           disabled={query.isFetching}
           onClick={() => void query.refetch()}
         >
-          Retry loading reports
+          {t("Retry loading reports")}
         </DropdownMenuItem>
       )}
       <DropdownMenuSeparator />

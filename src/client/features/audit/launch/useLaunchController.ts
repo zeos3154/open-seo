@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useAuditSchedule, scheduleRefresh } from "../useAuditSchedule";
 import { AuditStatus } from "@/shared/audit-status";
 import { useRef, useState } from "react";
@@ -42,7 +43,7 @@ function getUrlError(
   validate: { url: boolean; scope: boolean },
 ) {
   if (!value.url.trim()) {
-    return validate.url ? "Please enter a URL." : null;
+    return validate.url ? translateCurrent("Please enter a URL.") : null;
   }
   if (
     validate.scope &&
@@ -81,7 +82,9 @@ function getExcludePathsError(value: LaunchFormValues) {
     /^https?:\/\//i.test(url) ? url : `https://${url}`,
   );
   return excludingPath
-    ? `"${excludingPath}" excludes the URL the audit starts from.`
+    ? translateCurrent('"{arg0}" excludes the URL the audit starts from.', {
+        arg0: excludingPath,
+      })
     : null;
 }
 
@@ -96,6 +99,7 @@ export function useLaunchController({
   isFreePlan: boolean;
   onAuditStarted: (auditId: string) => void;
 }) {
+  const t = useT();
   const scheduleQuery = useAuditSchedule(projectId);
   const historyQuery = useQuery({
     queryKey: ["audit-history", projectId],
@@ -139,15 +143,15 @@ export function useLaunchController({
           excludePaths: splitExcludePathsInput(value.excludePathsInput),
         });
         if (result.alreadyRunning) {
-          toast.info("A scheduled audit is running.", {
+          toast.info(t("A scheduled audit is running."), {
             action: {
-              label: "View audit",
+              label: t("View audit"),
               onClick: () => onAuditStarted(result.auditId),
             },
           });
           return;
         }
-        toast.success("Audit started!");
+        toast.success(t("Audit started!"));
         onAuditStarted(result.auditId);
       } catch (error) {
         // Starting an audit refuses for credits only when the rendering hold
@@ -158,7 +162,7 @@ export function useLaunchController({
         setOutOfCredits(creditsShort);
         const message = creditsShort
           ? renderingCreditsNeededText(effectiveMaxPages)
-          : getStandardErrorMessage(error, "Failed to start audit");
+          : getStandardErrorMessage(error, t("Failed to start audit"));
         return message;
       }
     },
@@ -259,6 +263,7 @@ export function useAuditFields(
 }
 
 function useLaunchMutations({ projectId }: { projectId: string }) {
+  const t = useT();
   const queryClient = useQueryClient();
   // Invalidate rather than refetch: starting an audit navigates away from the
   // list, so the stale mark is what makes it reload when the user comes back.
@@ -291,7 +296,7 @@ function useLaunchMutations({ projectId }: { projectId: string }) {
       deleteAudit({ data: { projectId, auditId } }),
     onSuccess: () => {
       void invalidateHistory();
-      toast.success("Audit deleted");
+      toast.success(t("Audit deleted"));
     },
   });
 

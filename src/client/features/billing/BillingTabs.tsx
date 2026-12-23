@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Seg } from "@/client/components/optic";
 import { BillingInvoices } from "@/client/features/billing/BillingInvoices";
 import { BillingUsage } from "@/client/features/billing/BillingUsage";
@@ -18,15 +19,16 @@ export function BillingTabs({
   /** Null hides the Invoices tab. */
   invoiceEmailsEnabled: boolean | null;
 }) {
+  const t = useT();
   const showInvoices = invoiceEmailsEnabled !== null && tab === "invoices";
 
   return (
     <Section
-      title={showInvoices ? "Invoices" : "Usage"}
+      title={showInvoices ? t("Invoices") : t("Usage")}
       actions={
         invoiceEmailsEnabled !== null ? (
           <Seg
-            label="Billing history"
+            label={t("Billing history")}
             size="sm"
             value={tab}
             onChange={onTabChange}

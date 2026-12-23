@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { InfoIcon } from "@phosphor-icons/react";
 
 /**
@@ -5,6 +6,7 @@ import { InfoIcon } from "@phosphor-icons/react";
  * carries. Only the person can update their skills, so the page says so.
  */
 export function OutdatedSkillsNote() {
+  const t = useT();
   return (
     <div className="o-rd-note" role="note">
       <InfoIcon aria-hidden />
@@ -18,7 +20,7 @@ export function OutdatedSkillsNote() {
         target="_blank"
         rel="noreferrer"
       >
-        Update skills
+        {t("Update skills")}
       </a>
     </div>
   );

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useId, useState } from "react";
 import { Btn, GlassDialog } from "@/client/components/optic";
 import { Field, FieldLabel } from "@/client/components/ui/field";
@@ -13,11 +14,12 @@ export function RenameTopicDialog({
   onClose: () => void;
   onRename: (name: string) => void;
 }) {
+  const t = useT();
   const inputId = useId();
   const [name, setName] = useState(topic);
   const next = name.trim();
   return (
-    <GlassDialog title="Rename topic" closeButton onClose={onClose}>
+    <GlassDialog title={t("Rename topic")} closeButton onClose={onClose}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -25,7 +27,7 @@ export function RenameTopicDialog({
         }}
       >
         <Field>
-          <FieldLabel htmlFor={inputId}>Topic name</FieldLabel>
+          <FieldLabel htmlFor={inputId}>{t("Topic name")}</FieldLabel>
           <Input
             id={inputId}
             autoFocus
@@ -36,14 +38,14 @@ export function RenameTopicDialog({
         </Field>
         <div className="o-dialog-actions">
           <Btn variant="quiet" onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Btn>
           <Btn
             type="submit"
             variant="primary"
             disabled={!next || next === topic}
           >
-            Rename
+            {t("Rename")}
           </Btn>
         </div>
       </form>

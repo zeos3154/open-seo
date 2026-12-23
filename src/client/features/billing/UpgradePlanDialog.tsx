@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -18,7 +19,9 @@ function upgradeErrorMessage(error: unknown, fallback: string) {
   // A charge that got no answer may still land, so ask for a look before
   // another try. The standard message for the code is about auto-reload.
   if (getErrorCode(error) === "PAYMENT_ACTION_REQUIRED") {
-    return "Your bank needs more time or a confirmation for this charge. Check your plan on the Billing page in a minute before trying again.";
+    return translateCurrent(
+      "Your bank needs more time or a confirmation for this charge. Check your plan on the Billing page in a minute before trying again.",
+    );
   }
   return getStandardErrorMessage(error, fallback);
 }
@@ -36,6 +39,7 @@ export function UpgradePlanDialog({
   onClose: () => void;
   offer: PlanOffer;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   const previewQuery = useQuery({
     queryKey: ["billing", "upgrade-preview", offer.planId],
@@ -59,7 +63,7 @@ export function UpgradePlanDialog({
         queryKey: ["billing"],
         predicate: (query) => query.queryKey[1] !== "upgrade-preview",
       });
-      toast.success(`You're on the ${offer.name}`);
+      toast.success(t("You're on the {arg0}", { arg0: offer.name }));
       void navigate({ to: BILLING_ROUTE });
     },
   });
@@ -70,14 +74,16 @@ export function UpgradePlanDialog({
 
   return (
     <GlassDialog
-      title={`Upgrade to the ${offer.name}`}
-      description="Your plan starts over today. Credits you haven’t used carry over until it renews."
+      title={t("Upgrade to the {arg0}", { arg0: offer.name })}
+      description={t(
+        "Your plan starts over today. Credits you haven’t used carry over until it renews.",
+      )}
       busy={upgrading}
       onClose={onClose}
       actions={
         <>
           <Btn variant="quiet" disabled={upgrading} onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Btn>
           <Btn
             variant="primary"
@@ -85,7 +91,9 @@ export function UpgradePlanDialog({
             disabled={!preview}
             onClick={() => mutation.mutate()}
           >
-            {preview ? `Pay ${usd(preview.chargeUsd)} and upgrade` : "Upgrade"}
+            {preview
+              ? t("Pay {arg0} and upgrade", { arg0: usd(preview.chargeUsd) })
+              : t("Upgrade")}
           </Btn>
         </>
       }
@@ -96,22 +104,25 @@ export function UpgradePlanDialog({
           // are dollar amounts, so they must not read as one list.
           <dl className="o-plan-charge">
             <div>
-              <dt>Due today</dt>
+              <dt>{t("Due today")}</dt>
               <dd>
                 <b>{usd(preview.chargeUsd)}</b>
               </dd>
             </div>
             <div>
-              <dt>Then</dt>
-              <dd>{usd(preview.renewalUsd)}/month</dd>
+              <dt>{t("Then")}</dt>
+              <dd>
+                {usd(preview.renewalUsd)}
+                {t("/month")}
+              </dd>
             </div>
             <div className="o-plan-charge-credits">
               <dt>
-                Usage credits until {renewalDate(preview.renewsAt)}
+                {t("Usage credits until")} {renewalDate(preview.renewsAt)}
                 {preview.carriedUsd > 0 ? (
                   <small>
-                    {usd(offer.monthlyCreditsUsd)} plan +{" "}
-                    {usd(preview.carriedUsd)} unused
+                    {usd(offer.monthlyCreditsUsd)} {t("plan +")}{" "}
+                    {usd(preview.carriedUsd)} {t("unused")}
                   </small>
                 ) : null}
               </dt>
@@ -134,8 +145,10 @@ export function UpgradePlanDialog({
               {upgradeErrorMessage(
                 error,
                 mutation.error
-                  ? "We couldn't upgrade your plan. Please try again."
-                  : "We couldn't work out the price of this upgrade. Please try again.",
+                  ? t("We couldn't upgrade your plan. Please try again.")
+                  : t(
+                      "We couldn't work out the price of this upgrade. Please try again.",
+                    ),
               )}
             </p>
             {getErrorCode(error) === "PAYMENT_METHOD_REQUIRED" ? (

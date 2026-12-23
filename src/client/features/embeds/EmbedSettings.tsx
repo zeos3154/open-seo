@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState, useId } from "react";
 import {
   Select,
@@ -37,6 +38,7 @@ export function EmbedSettings({ projectId }: { projectId: string }) {
 }
 
 function EmbedSettingsCard({ projectId }: { projectId: string }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const switchId = useId();
 
@@ -55,22 +57,22 @@ function EmbedSettingsCard({ projectId }: { projectId: string }) {
   return (
     <Section
       id="embed-links"
-      title="Embed links"
-      description="Share live, read-only reports in a client dashboard."
+      title={t("Embed links")}
+      description={t("Share live, read-only reports in a client dashboard.")}
     >
       {linkQuery.isError ? (
         <LoadError
           error={linkQuery.error}
-          fallback="Couldn't load embed links."
+          fallback={t("Couldn't load embed links.")}
           onRetry={() => void linkQuery.refetch()}
           retrying={linkQuery.isFetching}
         />
       ) : (
         <>
           <Row
-            label="Show this project in another dashboard"
+            label={t("Show this project in another dashboard")}
             htmlFor={switchId}
-            description="Turning this off revokes all links."
+            description={t("Turning this off revokes all links.")}
           >
             <Switch
               id={switchId}
@@ -83,7 +85,7 @@ function EmbedSettingsCard({ projectId }: { projectId: string }) {
           {mutation.isError && (
             <LoadError
               error={mutation.error}
-              fallback="Couldn’t update embed links."
+              fallback={t("Couldn’t update embed links.")}
               onRetry={() => mutation.mutate(mutation.variables)}
               retrying={mutation.isPending}
             />
@@ -101,16 +103,17 @@ function EmbedLinkPicker({
   token: string;
   widgets: EmbedWidget[];
 }) {
-  const overview = { label: "Overview", value: embedPath(token) };
+  const t = useT();
+  const overview = { label: t("Overview"), value: embedPath(token) };
   const choices = [
     overview,
     ...widgets.flatMap((widget) => {
       const value = embedPath(token, widget);
       if (widget === EmbedWidget.SearchConsole)
         return [
-          { label: "Search Console · All search", value },
+          { label: t("Search Console · All search"), value },
           {
-            label: "Search Console · AI search",
+            label: t("Search Console · AI search"),
             value: value + "?scope=generativeAi",
           },
         ];
@@ -121,14 +124,14 @@ function EmbedLinkPicker({
   const view = choices.find((item) => item.value === selected) ?? overview;
   const url = window.location.origin + view.value;
   return (
-    <Row field label="Embed link">
+    <Row field label={t("Embed link")}>
       <div className="o-ws-embed">
         <Select
           items={choices}
           value={view.value}
           onValueChange={(value) => value && setSelected(value)}
         >
-          <SelectTrigger aria-label="Report" className="w-full">
+          <SelectTrigger aria-label={t("Report")} className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent side="top" alignItemWithTrigger={false}>
@@ -143,14 +146,14 @@ function EmbedLinkPicker({
           <input
             readOnly
             value={url}
-            aria-label="Embed link"
+            aria-label={t("Embed link")}
             className="o-input o-ws-mono"
             onFocus={(event) => event.currentTarget.select()}
           />
           <CopyButton
             key={url}
             value={url}
-            label="Copy link"
+            label={t("Copy link")}
             variant="quiet"
             iconOnly
           />

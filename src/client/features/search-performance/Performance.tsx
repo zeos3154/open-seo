@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { cn } from "cn";
 import { cssVars, Switch } from "@/client/components/optic";
@@ -35,6 +36,7 @@ function MetricTiles({
   onToggle: (key: MetricKey) => void;
   compact: boolean;
 }) {
+  const t = useT();
   const metrics = METRICS.filter(
     (metric) => showPosition || metric.key !== "position",
   );
@@ -42,7 +44,7 @@ function MetricTiles({
     <div
       className={cn("sp-tiles", compact && "sp-compact")}
       role="group"
-      aria-label="Metrics shown in the chart"
+      aria-label={t("Metrics shown in the chart")}
       style={cssVars({ "--n": String(metrics.length) })}
     >
       {metrics.map((metric) => {
@@ -62,8 +64,8 @@ function MetricTiles({
               on && active.length === 1
                 ? undefined
                 : on
-                  ? `Hide ${metric.noun} from the chart`
-                  : `Show ${metric.noun} in the chart`
+                  ? t("Hide {arg0} from the chart", { arg0: metric.noun })
+                  : t("Show {arg0} in the chart", { arg0: metric.noun })
             }
           >
             <span className="sp-tile-k">
@@ -77,7 +79,7 @@ function MetricTiles({
               <Delta change={change} />
               {change ? (
                 <span className="sp-tile-was" aria-hidden>
-                  vs {metric.format(prevTotals[metric.key])}
+                  {t("vs")} {metric.format(prevTotals[metric.key])}
                 </span>
               ) : null}
             </span>
@@ -96,7 +98,7 @@ function chartTitle(active: MetricKey[]) {
     nouns.length <= 1
       ? nouns[0]
       : `${nouns.slice(0, -1).join(", ")} and ${nouns.at(-1)}`;
-  return `Daily ${list}`;
+  return translateCurrent("Daily {arg0}", { arg0: list });
 }
 
 /**
@@ -122,6 +124,7 @@ export function Performance({
   /** The drawer's narrower version. */
   compact?: boolean;
 }) {
+  const t = useT();
   const [picked, setPicked] = useState<MetricKey[]>(initialMetrics);
   const [compare, setCompare] = useState(true);
   // A search type without position drops that line.
@@ -170,7 +173,7 @@ export function Performance({
           <span className="o-grow" />
           {noData ? null : (
             <label className="sp-compare">
-              <span>Previous period</span>
+              <span>{t("Previous period")}</span>
               <Switch checked={compare} onCheckedChange={setCompare} />
             </label>
           )}
@@ -180,8 +183,10 @@ export function Performance({
             className="sp-chart-empty"
             style={{ height: compact ? 180 : 220 }}
           >
-            <b>No search data for these dates</b>
-            <span>New sites and pages can take a few days to appear.</span>
+            <b>{t("No search data for these dates")}</b>
+            <span>
+              {t("New sites and pages can take a few days to appear.")}
+            </span>
           </div>
         ) : (
           <PerformanceChart

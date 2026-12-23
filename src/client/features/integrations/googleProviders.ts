@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import {
   queryOptions,
   type QueryClient,
@@ -102,7 +103,11 @@ function gscPropertyDisplay(
 }
 
 function ga4PropertyDetail(propertyId: string | null) {
-  return propertyId ? `ID ${propertyId.replace(/^properties\//, "")}` : null;
+  return propertyId
+    ? translateCurrent("ID {arg0}", {
+        arg0: propertyId.replace(/^properties\//, ""),
+      })
+    : null;
 }
 
 function gscPickerOptions(accounts: GscAccounts): PickerOptions {
@@ -142,11 +147,15 @@ function ga4PickerOptions(accounts: Ga4Accounts): PickerOptions {
 
 export const googleProviders: Record<GoogleProvider, ProviderConfig> = {
   gsc: {
-    title: "Google Search Console",
+    get title() {
+      return translateCurrent("Google Search Console");
+    },
     name: "Search Console",
     pitch: {
       icon: MagnifyingGlassIcon,
-      title: "See how people find you on Google",
+      get title() {
+        return translateCurrent("See how people find you on Google");
+      },
     },
     Logo: GoogleSearchConsoleLogo,
     docsUrl: GSC_SELF_HOSTED_SETUP_DOCS_URL,
@@ -197,11 +206,15 @@ export const googleProviders: Record<GoogleProvider, ProviderConfig> = {
     ],
   },
   ga4: {
-    title: "Google Analytics",
+    get title() {
+      return translateCurrent("Google Analytics");
+    },
     name: "Google Analytics",
     pitch: {
       icon: ChartLineIcon,
-      title: "See your organic traffic and conversions",
+      get title() {
+        return translateCurrent("See your organic traffic and conversions");
+      },
     },
     Logo: GoogleAnalyticsLogo,
     docsUrl: GA4_SELF_HOSTED_SETUP_DOCS_URL,

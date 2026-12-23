@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { CaretRightIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import {
   DataGrid,
@@ -85,14 +86,15 @@ const bareDomain = (domain: string | null) =>
 
 /** Follow or not, in one word: UGC and sponsored links are a kind of nofollow. */
 function FollowCell({ row }: { row: BacklinksRow }) {
+  const t = useT();
   if (row.isDofollow == null) return <span className="o-nil">–</span>;
   const word = row.relAttributes.includes("sponsored")
-    ? "Sponsored"
+    ? t("Sponsored")
     : row.relAttributes.includes("ugc")
       ? "UGC"
       : row.isDofollow
         ? "Follow"
-        : "Nofollow";
+        : t("Nofollow");
   return (
     <span
       className={row.isDofollow ? undefined : "bl-nofollow"}
@@ -114,20 +116,21 @@ function SourceCell({
   item: LinkDisplayRow;
   onToggle: ((domain: string) => void) | null;
 }) {
+  const t = useT();
   if (item.kind === "status") {
     return (
       <span className="bl-status" role="status">
         {item.status === "loading" ? (
           <>
             <Spinner size="xs" />
-            Loading the other links from {bareDomain(item.domain)}
+            {t("Loading the other links from")} {bareDomain(item.domain)}
           </>
         ) : item.status === "error" ? (
           <span className="bl-bad">
-            Couldn't load the other links from {bareDomain(item.domain)}.
+            {t("Couldn't load the other links from")} {bareDomain(item.domain)}.
           </span>
         ) : (
-          `No other links from ${bareDomain(item.domain)}.`
+          t("No other links from {arg0}.", { arg0: bareDomain(item.domain) })
         )}
       </span>
     );
@@ -150,7 +153,10 @@ function SourceCell({
           type="button"
           className="bl-chev"
           aria-expanded={item.expanded}
-          aria-label={`${item.expanded ? "Hide" : "Show"} all links from ${domain}`}
+          aria-label={t("{arg0} all links from {arg1}", {
+            arg0: item.expanded ? "Hide" : "Show",
+            arg1: domain,
+          })}
           tabIndex={-1}
           onClick={(event) => {
             event.stopPropagation();
@@ -169,10 +175,15 @@ function SourceCell({
           </span>
         ) : null}
       </span>
-      {row.isLost ? <span className="bl-flag bl-flag-bad">Lost</span> : null}
+      {row.isLost ? (
+        <span className="bl-flag bl-flag-bad">{t("Lost")}</span>
+      ) : null}
       {row.isBroken ? (
-        <span className="bl-flag" title="This link points to a broken page">
-          Broken
+        <span
+          className="bl-flag"
+          title={t("This link points to a broken page")}
+        >
+          {t("Broken")}
         </span>
       ) : null}
     </span>
@@ -180,6 +191,7 @@ function SourceCell({
 }
 
 function AnchorCell({ row }: { row: BacklinksRow }) {
+  const t = useT();
   const type =
     row.itemType && row.itemType !== "anchor"
       ? row.itemType.charAt(0).toUpperCase() + row.itemType.slice(1)
@@ -192,12 +204,14 @@ function AnchorCell({ row }: { row: BacklinksRow }) {
           {row.anchor}
         </span>
       ) : (
-        <span className="o-nil">No anchor text</span>
+        <span className="o-nil">{t("No anchor text")}</span>
       )}
       {row.linksCount != null && row.linksCount > 1 ? (
         <span
           className="bl-times"
-          title={`This page links here ${row.linksCount} times`}
+          title={t("This page links here {arg0} times", {
+            arg0: row.linksCount,
+          })}
         >
           ×{row.linksCount}
         </span>
@@ -226,6 +240,7 @@ export function LinksTable({
   expansion: BacklinksDomainExpansion | null;
   onLookUp: (domain: string) => void;
 }) {
+  const t = useT();
   const displayRows = buildDisplayRows(rows, expansion);
   const toggle = expansion?.toggleDomain ?? null;
   const linkCell =
@@ -236,7 +251,7 @@ export function LinksTable({
   const columns: GridColumn<LinkDisplayRow>[] = [
     {
       id: "source",
-      header: "Linking page",
+      header: t("Linking page"),
       // Wide enough on a laptop for a typical site name and a path stub;
       // phones narrow it (backlinks.css) to keep a second column in view.
       width: "minmax(var(--bl-site-min, 220px), 2.4fr)",
@@ -244,13 +259,13 @@ export function LinksTable({
     },
     {
       id: "anchor",
-      header: "Anchor text",
+      header: t("Anchor text"),
       width: "minmax(120px, 1.2fr)",
       cell: linkCell((row) => <AnchorCell row={row} />),
     },
     {
       id: "target",
-      header: "Links to",
+      header: t("Links to"),
       width: "minmax(90px, 0.9fr)",
       cell: linkCell((row) =>
         row.urlTo ? (
@@ -264,37 +279,44 @@ export function LinksTable({
     },
     {
       id: "follow",
-      header: "Follow",
-      help: "Follow links pass authority to the page. Nofollow, UGC and sponsored links ask search engines not to.",
+      header: t("Follow"),
+      help: t(
+        "Follow links pass authority to the page. Nofollow, UGC and sponsored links ask search engines not to.",
+      ),
       width: "96px",
       cell: linkCell((row) => <FollowCell row={row} />),
     },
     {
       id: "domainRank",
-      header: "Domain authority",
-      help: `Authority of the linking site. ${AUTHORITY_HELP}`,
+      header: t("Domain authority"),
+      help: t("Authority of the linking site. {arg0}", {
+        arg0: t(AUTHORITY_HELP),
+      }),
       width: "136px",
       align: "end",
       sortable: true,
       cell: linkCell((row) => (
-        <Authority value={row.domainFromRank} label="Domain authority" />
+        <Authority value={row.domainFromRank} label={t("Domain authority")} />
       )),
     },
     {
       id: "rank",
-      header: "Link authority",
-      help: `Authority this one link carries, from the linking page's own authority and how many links it gives out. ${AUTHORITY_HELP}`,
+      header: t("Link authority"),
+      help: t(
+        "Authority this one link carries, from the linking page's own authority and how many links it gives out. {arg0}",
+        { arg0: t(AUTHORITY_HELP) },
+      ),
       width: "124px",
       align: "end",
       sortable: true,
       cell: linkCell((row) => (
-        <Authority value={row.rank} label="Link authority" />
+        <Authority value={row.rank} label={t("Link authority")} />
       )),
     },
     {
       id: "spamScore",
-      header: "Spam",
-      help: `Spam score of the link, 0–100. ${SPAM_HELP}`,
+      header: t("Spam"),
+      help: t("Spam score of the link, 0–100. {arg0}", { arg0: t(SPAM_HELP) }),
       width: "72px",
       align: "end",
       sortable: true,
@@ -302,8 +324,8 @@ export function LinksTable({
     },
     {
       id: "firstSeen",
-      header: "First seen",
-      help: "When the crawler first found this link",
+      header: t("First seen"),
+      help: t("When the crawler first found this link"),
       width: "104px",
       align: "end",
       sortable: true,
@@ -312,7 +334,7 @@ export function LinksTable({
           value={row.firstSeen}
           title={
             row.lastSeen
-              ? `${row.isLost ? "Lost" : "Last seen"} ${row.lastSeen.slice(0, 10)}`
+              ? `${row.isLost ? "Lost" : t("Last seen")} ${row.lastSeen.slice(0, 10)}`
               : undefined
           }
         />
@@ -325,7 +347,7 @@ export function LinksTable({
       loading={loading ? 10 : false}
       virtualize
       scrollX
-      label="Links"
+      label={t("Links")}
       actionsWidth="72px"
       columns={columns}
       rows={displayRows}
@@ -348,15 +370,20 @@ export function LinksTable({
               <button
                 type="button"
                 className="o-btn o-btn-quiet o-sm o-icon-btn"
-                aria-label={`Look up links to ${bareDomain(item.row.domainFrom)}`}
-                title="Look up this site's backlinks in a new tab"
+                aria-label={t("Look up links to {arg0}", {
+                  arg0: bareDomain(item.row.domainFrom),
+                })}
+                title={t("Look up this site's backlinks in a new tab")}
                 tabIndex={-1}
                 onClick={() => onLookUp(bareDomain(item.row.domainFrom))}
               >
                 <MagnifyingGlassIcon aria-hidden />
               </button>
             )}
-            <OpenLink url={item.row.urlFrom} label="Open the linking page" />
+            <OpenLink
+              url={item.row.urlFrom}
+              label={t("Open the linking page")}
+            />
           </>
         ) : null
       }

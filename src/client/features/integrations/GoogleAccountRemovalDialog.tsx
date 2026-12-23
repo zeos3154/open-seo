@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { toast } from "sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
@@ -20,6 +21,7 @@ export function GoogleAccountRemovalDialog({
   onClose: () => void;
   onRemoved: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const impact = useQuery({
     queryKey: ["googleAccountRemovalImpact", provider, accountId],
@@ -57,19 +59,19 @@ export function GoogleAccountRemovalDialog({
       await Promise.all(
         keys.map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
       );
-      toast.success("Google account removed");
+      toast.success(t("Google account removed"));
       onRemoved();
     },
   });
-  const name = provider === "gsc" ? "Search Console" : "Google Analytics";
+  const name = provider === "gsc" ? t("Search Console") : t("Google Analytics");
   return (
     <GlassDialog
       size="sm"
-      title="Remove Google account?"
+      title={t("Remove Google account?")}
       description={
         <>
-          This removes the account’s {name} connection from OpenSEO. You can
-          reconnect it anytime.
+          {t("This removes the account’s")} {name} connection from OpenSEO. You
+          can reconnect it anytime.
         </>
       }
       busy={removal.isPending}
@@ -77,7 +79,7 @@ export function GoogleAccountRemovalDialog({
       actions={
         <>
           <Btn variant="quiet" disabled={removal.isPending} onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Btn>
           <Btn
             variant="destroy"
@@ -86,7 +88,7 @@ export function GoogleAccountRemovalDialog({
             }
             onClick={() => removal.mutate()}
           >
-            {removal.isPending ? "Removing…" : "Remove account"}
+            {removal.isPending ? t("Removing…") : t("Remove account")}
           </Btn>
         </>
       }
@@ -95,28 +97,31 @@ export function GoogleAccountRemovalDialog({
         <p className="break-all font-medium">{label}</p>
         {impact.isPending ? (
           <p role="status" className="text-muted-foreground">
-            Checking connected projects…
+            {t("Checking connected projects…")}
           </p>
         ) : impact.isError ? (
           <div role="alert" className="flex flex-wrap items-center gap-2">
             <p className="text-destructive">
-              Couldn't check connected projects.
+              {t("Couldn't check connected projects.")}
             </p>
             <Btn
               variant="quiet"
               size="sm"
               onClick={() => void impact.refetch()}
             >
-              Try again
+              {t("Try again")}
             </Btn>
           </div>
         ) : impact.data.projectCount > 0 ? (
           <p className="font-medium">
-            This will also disconnect {name} from {impact.data.projectCount}{" "}
-            project{impact.data.projectCount === 1 ? "" : "s"}.
+            {t("This will also disconnect")} {name} {t("from")}{" "}
+            {impact.data.projectCount} {t("project")}
+            {impact.data.projectCount === 1 ? "" : "s"}.
           </p>
         ) : (
-          <p className="text-muted-foreground">No projects will be affected.</p>
+          <p className="text-muted-foreground">
+            {t("No projects will be affected.")}
+          </p>
         )}
         {removal.isError ? (
           <p role="alert" className="text-destructive">

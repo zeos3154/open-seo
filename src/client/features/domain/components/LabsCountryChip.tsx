@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMemo } from "react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { CountryFlag } from "@/client/components/CountryFlag";
@@ -45,6 +46,7 @@ export function LabsCountryChip({
   value: number;
   onChange: (locationCode: number) => void;
 }) {
+  const t = useT();
   const selected =
     LABS_LOCATION_OPTIONS.find((option) => option.code === value) ?? null;
   const groups = useMemo<Group[]>(() => {
@@ -58,7 +60,7 @@ export function LabsCountryChip({
       },
     ].filter((group) => group.items.length > 0);
   }, [selected]);
-  const label = selected?.label ?? "Select country";
+  const label = selected?.label ?? t("Select country");
 
   return (
     <Combobox
@@ -72,7 +74,7 @@ export function LabsCountryChip({
       }}
     >
       <ComboboxTrigger
-        aria-label={`Country: ${label}`}
+        aria-label={t("Country: {arg0}", { arg0: label })}
         render={
           <button type="button" className="o-btn o-btn-quiet o-country" />
         }
@@ -88,14 +90,14 @@ export function LabsCountryChip({
       >
         <ComboboxInput
           showTrigger={false}
-          placeholder="Search"
-          aria-label="Search countries"
+          placeholder={t("Search")}
+          aria-label={t("Search countries")}
         >
           <InputGroupAddon>
             <MagnifyingGlassIcon />
           </InputGroupAddon>
         </ComboboxInput>
-        <ComboboxEmpty>No countries match.</ComboboxEmpty>
+        <ComboboxEmpty>{t("No countries match.")}</ComboboxEmpty>
         <ComboboxList>
           {(group: Group) => (
             <ComboboxGroup key={group.value} items={group.items}>

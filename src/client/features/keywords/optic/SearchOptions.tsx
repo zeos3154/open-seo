@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useId, useRef } from "react";
 import { CheckIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
 import {
@@ -16,23 +17,39 @@ import { Seg, Switch } from "@/client/components/optic";
 const MODE_ITEMS: { value: KeywordMode; label: string; help: string }[] = [
   {
     value: "auto",
-    label: "Auto",
-    help: "Phrase matches and category ideas, blended",
+    get label() {
+      return translateCurrent("Auto");
+    },
+    get help() {
+      return translateCurrent("Phrase matches and category ideas, blended");
+    },
   },
   {
     value: "suggestions",
-    label: "Phrase match",
-    help: "Keywords that contain your words",
+    get label() {
+      return translateCurrent("Phrase match");
+    },
+    get help() {
+      return translateCurrent("Keywords that contain your words");
+    },
   },
   {
     value: "ideas",
-    label: "Category ideas",
-    help: "Keywords from the same topic category",
+    get label() {
+      return translateCurrent("Category ideas");
+    },
+    get help() {
+      return translateCurrent("Keywords from the same topic category");
+    },
   },
   {
     value: "related",
-    label: "People also search for",
-    help: "Searches Google shows as related",
+    get label() {
+      return translateCurrent("People also search for");
+    },
+    get help() {
+      return translateCurrent("Searches Google shows as related");
+    },
   },
 ];
 
@@ -45,6 +62,7 @@ export function SearchOptions({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const t = useT();
   const {
     controlsForm,
     preferredGroupKeywords: groupKeywords,
@@ -77,14 +95,16 @@ export function SearchOptions({
                   className="o-btn o-btn-quiet"
                   aria-label={
                     changedCount > 0
-                      ? `Search options, ${changedCount} changed`
-                      : "Search options"
+                      ? t("Search options, {arg0} changed", {
+                          arg0: changedCount,
+                        })
+                      : t("Search options")
                   }
                 />
               }
             >
               <SlidersHorizontalIcon aria-hidden />
-              <span className="o-lbl">Options</span>
+              <span className="o-lbl">{t("Options")}</span>
               {changedCount > 0 ? (
                 <span className="o-badge">{changedCount}</span>
               ) : null}
@@ -99,17 +119,19 @@ export function SearchOptions({
               initialFocus={(type) => type === "keyboard" || popupRef.current}
             >
               <div className="o-pop-h">
-                <b>Search options</b>
-                <span>Apply to your next search</span>
+                <b>{t("Search options")}</b>
+                <span>{t("Apply to your next search")}</span>
               </div>
 
               <div className="o-pop-field">
-                <span className="o-pop-label">Keyword ideas to fetch</span>
+                <span className="o-pop-label">
+                  {t("Keyword ideas to fetch")}
+                </span>
                 <controlsForm.Field name="resultLimit">
                   {(field) => (
                     <Seg
                       block
-                      label="Keyword ideas to fetch"
+                      label={t("Keyword ideas to fetch")}
                       value={field.state.value}
                       onChange={(limit) => field.handleChange(limit)}
                       options={RESULT_LIMITS.map((limit) => ({
@@ -123,7 +145,8 @@ export function SearchOptions({
 
               <div className="o-pop-field">
                 <span className="o-pop-label" id={`${clickstreamId}-source`}>
-                  Keyword source{labs ? "" : ` · ${GOOGLE_ADS_ONLY_NOTE}`}
+                  {t("Keyword source")}
+                  {labs ? "" : ` · ${GOOGLE_ADS_ONLY_NOTE}`}
                 </span>
                 <controlsForm.Field name="mode">
                   {(field) => (
@@ -164,13 +187,15 @@ export function SearchOptions({
                 {(field) => (
                   <ToggleRow
                     id={clickstreamId}
-                    label="Clickstream-refined volumes"
+                    label={t("Clickstream-refined volumes")}
                     help={
                       !labs
                         ? GOOGLE_ADS_ONLY_NOTE
                         : local
-                          ? "Not available for local results."
-                          : "Google reports one combined volume for similar keywords. This estimates each keyword's own. Uses 2× the credits."
+                          ? t("Not available for local results.")
+                          : t(
+                              "Google reports one combined volume for similar keywords. This estimates each keyword's own. Uses 2× the credits.",
+                            )
                     }
                     // The saved choice returns when the option applies again.
                     checked={labs && !local && field.state.value}
@@ -181,10 +206,12 @@ export function SearchOptions({
               </controlsForm.Field>
               <ToggleRow
                 id={groupId}
-                label="Group similar keywords"
+                label={t("Group similar keywords")}
                 help={
                   labs
-                    ? "Keywords that share one reported volume sit under the first of them."
+                    ? t(
+                        "Keywords that share one reported volume sit under the first of them.",
+                      )
                     : GOOGLE_ADS_ONLY_NOTE
                 }
                 checked={labs && groupKeywords}

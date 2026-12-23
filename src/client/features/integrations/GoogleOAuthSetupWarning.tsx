@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { WarningIcon, InfoIcon } from "@phosphor-icons/react";
 import { SafeExternalLink } from "@/client/components/SafeExternalLink";
 import { isEveryAppClientAuthMode } from "@/lib/auth-mode";
@@ -12,6 +13,7 @@ export function GoogleOAuthSetupWarning({
   integrationName: string;
   docsUrl: string;
 }) {
+  const t = useT();
   if (isEveryAppClientAuthMode()) {
     // Google connects through the gateway, which holds the Google client;
     // OpenSEO holds none here (server/features/google/googleAccess.ts).
@@ -20,23 +22,27 @@ export function GoogleOAuthSetupWarning({
         <InfoIcon aria-hidden />
         <div className="o-ws-note-text">
           <p>
-            <b>Add Google to Every App first.</b> An owner or admin does this
-            once: create a Google OAuth client with the redirect URI{" "}
+            <b>Add Google to Every App first.</b>{" "}
+            {t(
+              "An owner or admin does this once: create a Google OAuth client with the redirect URI",
+            )}{" "}
             <code>
               https://&lt;your gateway&gt;/connect/google-workspace/callback
             </code>
-            , then paste its client ID and secret in Every App under Manage
-            workspace → Providers, or run{" "}
+            {t(
+              ", then paste its client ID and secret in Every App under Manage workspace → Providers, or run",
+            )}{" "}
             <code>
-              pnpm everyapp secret set GOOGLE_WORKSPACE_CLIENT_ID
-              GOOGLE_WORKSPACE_CLIENT_SECRET
+              {t(
+                "pnpm everyapp secret set GOOGLE_WORKSPACE_CLIENT_ID GOOGLE_WORKSPACE_CLIENT_SECRET",
+              )}
             </code>
-            . Then connect {integrationName} here.
+            {t(". Then connect")} {integrationName} {t("here.")}
           </p>
           <p>
             <SafeExternalLink
               url={EVERY_APP_GOOGLE_SETUP_URL}
-              label="How to add a provider"
+              label={t("How to add a provider")}
               className="o-ws-ext"
             />
           </p>
@@ -56,7 +62,7 @@ export function GoogleOAuthSetupWarning({
         <p>
           <SafeExternalLink
             url={docsUrl}
-            label="Open setup guide"
+            label={t("Open setup guide")}
             className="o-ws-ext"
           />
         </p>

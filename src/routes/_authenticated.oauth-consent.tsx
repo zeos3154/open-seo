@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { CheckIcon, UserIcon } from "@phosphor-icons/react";
@@ -49,6 +50,7 @@ function redirectTarget(redirectUri: string) {
 }
 
 function OAuthConsentPage() {
+  const t = useT();
   const query = window.location.search;
   const requestQuery = useQuery({
     queryKey: ["mcpConsentRequest", query],
@@ -65,7 +67,7 @@ function OAuthConsentPage() {
       <QueryState
         query={requestQuery}
         errorFallback="We couldn't load this request."
-        loading={<Spinner label="Loading" />}
+        loading={<Spinner label={t("Loading")} />}
       >
         {(request) => <ConsentRequest query={query} request={request} />}
       </QueryState>
@@ -80,6 +82,7 @@ function ConsentRequest({
   query: string;
   request: Awaited<ReturnType<typeof getMcpConsentRequest>>;
 }) {
+  const t = useT();
   const { data: session } = useSession();
   const queryClient = useQueryClient();
   const { data: organizationContext } = useQuery(
@@ -168,7 +171,9 @@ function ConsentRequest({
 
   return (
     <AuthPageCard
-      title={`Allow ${request.clientName ?? "this app"} to access your OpenSEO account?`}
+      title={t("Allow {arg0} to access your OpenSEO account?", {
+        arg0: request.clientName ?? "this app",
+      })}
       footer={showPrompt ? <ConsentStarterPrompt /> : null}
     >
       <div className="flex items-center gap-3">
@@ -294,6 +299,7 @@ function ConsentRequest({
 }
 
 function ConsentStarterPrompt() {
+  const t = useT();
   const { question, prompt } = getAgentStarterPrompt(null);
   return (
     <div className="o-consent-prompt">
@@ -302,8 +308,8 @@ function ConsentStarterPrompt() {
         <CopyButton
           variant="quiet"
           value={`${prompt} If you don’t know which site I mean, ask me for the domain first.`}
-          label="Copy prompt"
-          successMessage="Prompt copied"
+          label={t("Copy prompt")}
+          successMessage={t("Prompt copied")}
           onCopy={() => captureClientEvent("mcp:consent_prompt_copy")}
         />
       </div>

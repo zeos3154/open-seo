@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, useState } from "react";
 import { CircleIcon, CheckCircleIcon } from "@phosphor-icons/react";
 import { Spinner } from "@/client/components/optic";
@@ -15,10 +16,11 @@ export function WebsiteResearchProgress({
   missingCompetitors: boolean;
   note?: string;
 }) {
+  const t = useT();
   const steps = [
-    ...(missingOverview ? ["Researching your website"] : []),
-    ...(missingCompetitors ? ["Finding competitors"] : []),
-    "Preparing topics and prompts",
+    ...(missingOverview ? [t("Researching your website")] : []),
+    ...(missingCompetitors ? [t("Finding competitors")] : []),
+    t("Preparing topics and prompts"),
   ];
   const [current, setCurrent] = useState(0);
   useEffect(() => {
@@ -46,6 +48,7 @@ export function ResearchProgress({
   steps: string[];
   note: string;
 }) {
+  const t = useT();
   return (
     <div className="flex flex-col items-center gap-5 py-12 text-center">
       {steps.length > 1 && (
@@ -54,7 +57,7 @@ export function ResearchProgress({
           aria-atomic="true"
           className="text-xs font-medium text-muted-foreground"
         >
-          Step {current + 1} of {steps.length}
+          {t("Step")} {current + 1} {t("of")} {steps.length}
           <span className="sr-only">: {steps[current]}</span>
         </p>
       )}

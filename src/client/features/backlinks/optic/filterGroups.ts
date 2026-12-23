@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { fmtCompact, rangeText } from "@/client/components/optic";
 import type {
   BacklinksTabFilterValues,
@@ -51,8 +52,20 @@ const AUTHORITY_PRESETS: Preset[] = [
   { label: "60+", min: "60", max: "" },
 ];
 const SPAM_PRESETS: Preset[] = [
-  { label: "Under 10", min: "", max: "9" },
-  { label: "Under 40", min: "", max: "39" },
+  {
+    get label() {
+      return translateCurrent("Under 10");
+    },
+    min: "",
+    max: "9",
+  },
+  {
+    get label() {
+      return translateCurrent("Under 40");
+    },
+    min: "",
+    max: "39",
+  },
   { label: "40+", min: "40", max: "" },
 ];
 const COUNT_PRESETS: Preset[] = [
@@ -66,15 +79,23 @@ export const LINK_GROUPS: FilterGroup<BacklinksTabFilterValues>[] = [
     kind: "terms",
     include: "include",
     exclude: "exclude",
-    what: "Linking page URL",
-    includePlaceholder: "blog, news",
-    excludePlaceholder: "forum, directory",
+    get what() {
+      return translateCurrent("Linking page URL");
+    },
+    get includePlaceholder() {
+      return translateCurrent("blog, news");
+    },
+    get excludePlaceholder() {
+      return translateCurrent("forum, directory");
+    },
   },
   {
     kind: "range",
     min: "minDomainRank",
     max: "maxDomainRank",
-    title: "Domain authority",
+    get title() {
+      return translateCurrent("Domain authority");
+    },
     scale: "score",
     presets: AUTHORITY_PRESETS,
   },
@@ -82,7 +103,9 @@ export const LINK_GROUPS: FilterGroup<BacklinksTabFilterValues>[] = [
     kind: "range",
     min: "minLinkAuthority",
     max: "maxLinkAuthority",
-    title: "Link authority",
+    get title() {
+      return translateCurrent("Link authority");
+    },
     scale: "score",
     presets: AUTHORITY_PRESETS,
   },
@@ -90,7 +113,9 @@ export const LINK_GROUPS: FilterGroup<BacklinksTabFilterValues>[] = [
     kind: "range",
     min: "minSpamScore",
     max: "maxSpamScore",
-    title: "Spam score",
+    get title() {
+      return translateCurrent("Spam score");
+    },
     scale: "score",
     presets: SPAM_PRESETS,
   },
@@ -107,15 +132,23 @@ export const DOMAIN_GROUPS: FilterGroup<ReferringDomainsFilterValues>[] = [
     kind: "terms",
     include: "include",
     exclude: "exclude",
-    what: "Domain",
-    includePlaceholder: "blog, .edu",
-    excludePlaceholder: "forum, directory",
+    get what() {
+      return translateCurrent("Domain");
+    },
+    get includePlaceholder() {
+      return translateCurrent("blog, .edu");
+    },
+    get excludePlaceholder() {
+      return translateCurrent("forum, directory");
+    },
   },
   {
     kind: "range",
     min: "minBacklinks",
     max: "maxBacklinks",
-    title: "Backlinks",
+    get title() {
+      return translateCurrent("Backlinks");
+    },
     scale: "count",
     presets: COUNT_PRESETS,
   },
@@ -123,7 +156,9 @@ export const DOMAIN_GROUPS: FilterGroup<ReferringDomainsFilterValues>[] = [
     kind: "range",
     min: "minRank",
     max: "maxRank",
-    title: "Domain authority",
+    get title() {
+      return translateCurrent("Domain authority");
+    },
     scale: "score",
     presets: AUTHORITY_PRESETS,
   },
@@ -131,7 +166,9 @@ export const DOMAIN_GROUPS: FilterGroup<ReferringDomainsFilterValues>[] = [
     kind: "range",
     min: "minSpamScore",
     max: "maxSpamScore",
-    title: "Spam score",
+    get title() {
+      return translateCurrent("Spam score");
+    },
     scale: "score",
     presets: SPAM_PRESETS,
   },
@@ -142,7 +179,9 @@ export const PAGE_GROUPS: FilterGroup<TopPagesFilterValues>[] = [
     kind: "terms",
     include: "include",
     exclude: "exclude",
-    what: "Page URL",
+    get what() {
+      return translateCurrent("Page URL");
+    },
     includePlaceholder: "/blog, /docs",
     excludePlaceholder: "/tag, /author",
   },
@@ -150,7 +189,9 @@ export const PAGE_GROUPS: FilterGroup<TopPagesFilterValues>[] = [
     kind: "range",
     min: "minBacklinks",
     max: "maxBacklinks",
-    title: "Backlinks",
+    get title() {
+      return translateCurrent("Backlinks");
+    },
     scale: "count",
     presets: COUNT_PRESETS,
   },
@@ -158,7 +199,9 @@ export const PAGE_GROUPS: FilterGroup<TopPagesFilterValues>[] = [
     kind: "range",
     min: "minReferringDomains",
     max: "maxReferringDomains",
-    title: "Referring domains",
+    get title() {
+      return translateCurrent("Referring domains");
+    },
     scale: "count",
     presets: COUNT_PRESETS,
   },
@@ -166,7 +209,9 @@ export const PAGE_GROUPS: FilterGroup<TopPagesFilterValues>[] = [
     kind: "range",
     min: "minRank",
     max: "maxRank",
-    title: "Page authority",
+    get title() {
+      return translateCurrent("Page authority");
+    },
     scale: "score",
     presets: AUTHORITY_PRESETS,
   },
@@ -221,7 +266,9 @@ export function filterChips<T extends Record<string, string>>(
           id: group.linkType,
           name: "",
           value:
-            type === "dofollow" ? "Follow links only" : "Nofollow links only",
+            type === "dofollow"
+              ? translateCurrent("Follow links only")
+              : translateCurrent("Nofollow links only"),
           keys: [group.linkType],
         });
       if (values[group.hideLost] === "true")

@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { safeHttpUrl } from "@/shared/safe-url";
 import {
@@ -15,10 +16,29 @@ export const ROW_NOUN: Record<
   BacklinksTab | "allLinks",
   { one: string; many: string }
 > = {
-  backlinks: { one: "linking domain", many: "linking domains" },
+  backlinks: {
+    get one() {
+      return translateCurrent("linking domain");
+    },
+    get many() {
+      return translateCurrent("linking domains");
+    },
+  },
   allLinks: { one: "link", many: "links" },
-  domains: { one: "referring domain", many: "referring domains" },
-  pages: { one: "page", many: "pages" },
+  domains: {
+    get one() {
+      return translateCurrent("referring domain");
+    },
+    get many() {
+      return translateCurrent("referring domains");
+    },
+  },
+  pages: {
+    one: "page",
+    get many() {
+      return translateCurrent("pages");
+    },
+  },
 };
 
 export function rowNoun(tab: BacklinksTab, allLinks: boolean) {

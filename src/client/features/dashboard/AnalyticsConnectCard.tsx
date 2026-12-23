@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ChartLineIcon } from "@phosphor-icons/react";
@@ -16,6 +17,7 @@ import { DashPanel } from "./parts";
 
 /** Asks which analytics the site uses, then runs that provider's setup. */
 export function AnalyticsConnectCard({ projectId }: { projectId: string }) {
+  const t = useT();
   const queryClient = useQueryClient();
   // Back from Google's consent screen, the person already chose GA4: open
   // its property picker instead of asking again.
@@ -27,9 +29,10 @@ export function AnalyticsConnectCard({ projectId }: { projectId: string }) {
   const dismissMutation = useMutation({
     mutationFn: () => dismissDashboardAnalyticsCard({ data: { projectId } }),
     onSuccess: () => {
-      toast.success("Use another analytics provider?", {
-        description:
+      toast.success(t("Use another analytics provider?"), {
+        description: t(
           "Connect its MCP server to your AI agent to work with your analytics data.",
+        ),
         duration: 10000,
       });
       void queryClient.invalidateQueries({
@@ -52,12 +55,14 @@ export function AnalyticsConnectCard({ projectId }: { projectId: string }) {
   return (
     <DashPanel
       id="traffic"
-      title="Organic traffic"
+      title={t("Organic traffic")}
       icon={<ChartLineIcon className="size-4" aria-hidden />}
     >
       <div className="o-msg o-dash-fill">
-        <h3>Which analytics do you use?</h3>
-        <p>Bring your organic traffic and conversions into your dashboard.</p>
+        <h3>{t("Which analytics do you use?")}</h3>
+        <p>
+          {t("Bring your organic traffic and conversions into your dashboard.")}
+        </p>
         <div className="o-actions">
           {ANALYTICS_PROVIDER_ORDER.map((provider) => {
             const { name, Logo } = ANALYTICS_PROVIDERS[provider];
@@ -86,7 +91,7 @@ export function AnalyticsConnectCard({ projectId }: { projectId: string }) {
               dismissMutation.mutate();
             }}
           >
-            Dismiss
+            {t("Dismiss")}
           </Btn>
         </div>
       </div>

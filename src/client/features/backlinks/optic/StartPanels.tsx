@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import {
   CaretRightIcon,
@@ -36,6 +37,7 @@ function ago(timestamp: number) {
 
 /** The project's own site and its saved competitors, as one-click lookups. */
 function useSuggestedSites(projectId: string) {
+  const t = useT();
   const projectsQuery = useQuery(projectsQueryOptions());
   const contextQuery = useQuery({
     queryKey: projectContextQueryKey(projectId),
@@ -45,28 +47,47 @@ function useSuggestedSites(projectId: string) {
     (project) => project.id === projectId,
   )?.domain;
   return [
-    ...(ownDomain ? [{ domain: ownDomain, note: "Your website" }] : []),
+    ...(ownDomain ? [{ domain: ownDomain, note: t("Your website") }] : []),
     ...(contextQuery.data?.competitors ?? [])
       .slice(0, MAX_COMPETITORS)
-      .map((competitor) => ({ domain: competitor.domain, note: "Competitor" })),
+      .map((competitor) => ({
+        domain: competitor.domain,
+        note: t("Competitor"),
+      })),
   ];
 }
 
 const WHAT_YOU_GET = [
   {
     icon: LinkIcon,
-    title: "Who links to a site",
-    note: "Every linking site and link, with authority and anchor text",
+    get title() {
+      return translateCurrent("Who links to a site");
+    },
+    get note() {
+      return translateCurrent(
+        "Every linking site and link, with authority and anchor text",
+      );
+    },
   },
   {
     icon: TrendUpIcon,
-    title: "Links won and lost",
-    note: "A year of growth, month by month",
+    get title() {
+      return translateCurrent("Links won and lost");
+    },
+    get note() {
+      return translateCurrent("A year of growth, month by month");
+    },
   },
   {
     icon: SparkleIcon,
-    title: "Pages that earn links",
-    note: "The site's most linked pages, to learn from or reclaim",
+    get title() {
+      return translateCurrent("Pages that earn links");
+    },
+    get note() {
+      return translateCurrent(
+        "The site's most linked pages, to learn from or reclaim",
+      );
+    },
   },
 ];
 
@@ -84,6 +105,7 @@ export function StartPanels({
   onRemove: (timestamp: number) => void;
   onLookUp: (values: { target: string; scope: ResearchScope }) => void;
 }) {
+  const t = useT();
   const suggested = useSuggestedSites(projectId);
   const firstVisit = historyLoaded && history.length === 0;
 
@@ -103,7 +125,7 @@ export function StartPanels({
             ) : (
               <ClockCounterClockwiseIcon aria-hidden />
             )}
-            {firstVisit ? "What a lookup shows" : "Recent lookups"}
+            {firstVisit ? t("What a lookup shows") : t("Recent lookups")}
           </h2>
         </div>
         {firstVisit ? (
@@ -141,7 +163,9 @@ export function StartPanels({
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn o-remove"
-                  aria-label={`Remove ${item.target} from recent lookups`}
+                  aria-label={t("Remove {arg0} from recent lookups", {
+                    arg0: item.target,
+                  })}
                   onClick={() => onRemove(item.timestamp)}
                 >
                   <XIcon aria-hidden />
@@ -160,7 +184,7 @@ export function StartPanels({
           <div className="o-sub-head">
             <h2 className="o-sub-title bl-title-ic" id="bl-suggested-title">
               <SparkleIcon aria-hidden />
-              Your site and competitors
+              {t("Your site and competitors")}
             </h2>
           </div>
           <ul className="o-tiles">

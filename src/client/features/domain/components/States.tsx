@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { CSSProperties } from "react";
 import { WarningIcon } from "@phosphor-icons/react";
 import { PaidSearchActions } from "@/client/features/billing/PaidSearchActions";
@@ -55,6 +56,7 @@ export function FailedMessage({
   /** A hairline above, when the message follows a panel head. */
   divider?: boolean;
 }) {
+  const t = useT();
   const outOfCredits = getErrorCode(error) === "INSUFFICIENT_CREDITS";
   const message = getStandardErrorMessage(error, fallback);
   const action = (
@@ -79,7 +81,7 @@ export function FailedMessage({
       <span className={outOfCredits ? "o-ic o-warn" : "o-ic o-bad"}>
         <WarningIcon aria-hidden />
       </span>
-      <h3>{outOfCredits ? "You're out of credits" : title}</h3>
+      <h3>{outOfCredits ? t("You're out of credits") : title}</h3>
       <p>{message}</p>
       <div className="o-actions">{action}</div>
     </div>

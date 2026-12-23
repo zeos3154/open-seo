@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -26,20 +27,26 @@ type Credential = Awaited<ReturnType<typeof listCrawlerCredentials>>[number];
 const COLUMNS: GridColumn<Credential>[] = [
   {
     id: "host",
-    header: "Domain",
+    get header() {
+      return translateCurrent("Domain");
+    },
     width: "minmax(180px, 1fr)",
     cell: (credential) => <span className="o-ws-mono">{credential.host}</span>,
   },
   {
     id: "type",
-    header: "Type",
+    get header() {
+      return translateCurrent("Type");
+    },
     width: "150px",
     hideBelow: 560,
     cell: () => <span className="o-ws-muted">Shopify signature</span>,
   },
   {
     id: "added",
-    header: "Added",
+    get header() {
+      return translateCurrent("Added");
+    },
     width: "110px",
     hideBelow: 640,
     cell: (credential) => (
@@ -48,7 +55,9 @@ const COLUMNS: GridColumn<Credential>[] = [
   },
   {
     id: "expires",
-    header: "Expires",
+    get header() {
+      return translateCurrent("Expires");
+    },
     width: "150px",
     cell: (credential) =>
       isCrawlerAccessExpired(credential.expiresAt) ? (
@@ -58,7 +67,9 @@ const COLUMNS: GridColumn<Credential>[] = [
         </span>
       ) : (
         <span className="o-ws-muted">
-          {credential.expiresAt ? formatDate(credential.expiresAt) : "Unknown"}
+          {credential.expiresAt
+            ? formatDate(credential.expiresAt)
+            : translateCurrent("Unknown")}
         </span>
       ),
   },
@@ -70,6 +81,7 @@ const COLUMNS: GridColumn<Credential>[] = [
  * the same host pick them up too.
  */
 export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const [isAdding, setIsAdding] = useState(false);
   const [removing, setRemoving] = useState<Credential | null>(null);
@@ -87,7 +99,7 @@ export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
         queryKey: crawlerCredentialsQueryKey,
       });
       setRemoving(null);
-      toast.success("Crawler access removed");
+      toast.success(t("Crawler access removed"));
     },
   });
 
@@ -97,11 +109,11 @@ export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
 
   return (
     <Section
-      title="Shopify"
-      description="Let the audit crawler through Shopify's bot protection."
+      title={t("Shopify")}
+      description={t("Let the audit crawler through Shopify's bot protection.")}
       actions={
         <Btn size="sm" onClick={() => setIsAdding((value) => !value)}>
-          {isAdding ? "Cancel" : "Connect"}
+          {isAdding ? t("Cancel") : t("Connect")}
         </Btn>
       }
       flush
@@ -111,9 +123,9 @@ export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
           {isAdding ? (
             <div className="o-ws-shopify-form">
               <p className="o-ws-muted">
-                Paste the signature you created in Shopify admin under Online
-                Store → Preferences → Crawler access. Every audit of that domain
-                in your organization sends it with each request.
+                {t(
+                  "Paste the signature you created in Shopify admin under Online Store → Preferences → Crawler access. Every audit of that domain in your organization sends it with each request.",
+                )}
               </p>
               <CrawlerAccessForm
                 projectId={projectId}
@@ -125,13 +137,13 @@ export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
           {credentialsQuery.isError ? (
             <LoadError
               error={credentialsQuery.error}
-              fallback="We couldn't load your crawler access."
+              fallback={t("We couldn't load your crawler access.")}
               onRetry={() => void credentialsQuery.refetch()}
               retrying={credentialsQuery.isFetching}
             />
           ) : credentials.length > 0 ? (
             <DataGrid
-              label="Shopify crawler access"
+              label={t("Shopify crawler access")}
               columns={COLUMNS}
               rows={credentials}
               getRowId={(credential) => credential.id}
@@ -140,8 +152,10 @@ export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn"
-                  aria-label={`Remove crawler access for ${credential.host}`}
-                  title="Remove"
+                  aria-label={t("Remove crawler access for {arg0}", {
+                    arg0: credential.host,
+                  })}
+                  title={t("Remove")}
                   disabled={deleteMutation.isPending}
                   onClick={() => setRemoving(credential)}
                 >
@@ -154,14 +168,18 @@ export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
       ) : null}
       {removing ? (
         <ConfirmAction
-          title={`Remove crawler access for ${removing.host}?`}
-          confirmLabel="Remove"
+          title={t("Remove crawler access for {arg0}?", {
+            arg0: removing.host,
+          })}
+          confirmLabel={t("Remove")}
           pending={deleteMutation.isPending}
           onClose={() => setRemoving(null)}
           onConfirm={() => deleteMutation.mutate(removing.id)}
         >
-          Audits of {removing.host} stop sending this signature, so Shopify may
-          block the crawler again.
+          {t("Audits of")} {removing.host}{" "}
+          {t(
+            "stop sending this signature, so Shopify may block the crawler again.",
+          )}
         </ConfirmAction>
       ) : null}
     </Section>

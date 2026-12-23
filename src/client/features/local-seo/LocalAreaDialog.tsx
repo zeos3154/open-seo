@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { WarningIcon } from "@phosphor-icons/react";
 import { useAppForm } from "@/client/components/form/useAppForm";
@@ -31,6 +32,7 @@ export function LocalAreaDialog({
   checkActive: boolean;
   onClose: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const current = {
     area: localAreaOf(tracker),
@@ -72,20 +74,26 @@ export function LocalAreaDialog({
   return (
     <GlassDialog
       className="o-area-local-seo"
-      title="Change area"
-      description="New checks search this area. Earlier results keep the points they searched."
+      title={t("Change area")}
+      description={t(
+        "New checks search this area. Earlier results keep the points they searched.",
+      )}
       onClose={onClose}
       busy={save.isPending}
       note={
         <form.Subscribe selector={(state) => state.values.area}>
           {(area) => {
             if (checkActive)
-              return "Wait for the current check to finish before saving your area changes.";
+              return t(
+                "Wait for the current check to finish before saving your area changes.",
+              );
             if (!keywordCount) return null;
             const searches = keywordCount * gridFor(area).gridSize ** 2;
             return tracker.scheduleInterval !== "manual"
               ? scheduledEstimateNote(tracker.scheduleInterval, searches)
-              : `Each check: ${plural(searches, "search", "searches")}.`;
+              : t("Each check: {arg0}.", {
+                  arg0: plural(searches, "search", "searches"),
+                });
           }}
         </form.Subscribe>
       }
@@ -97,7 +105,7 @@ export function LocalAreaDialog({
             disabled={save.isPending}
             onClick={onClose}
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <form.Subscribe selector={(state) => state.isDefaultValue}>
             {(unchanged) => (
@@ -108,7 +116,7 @@ export function LocalAreaDialog({
                 disabled={unchanged || checkActive || save.isPending}
               >
                 {save.isPending ? <Spinner size="xs" /> : null}
-                Save area
+                {t("Save area")}
               </button>
             )}
           </form.Subscribe>
@@ -145,7 +153,10 @@ export function LocalAreaDialog({
         <p className="o-error-strip o-ls-strip" role="alert">
           <WarningIcon aria-hidden />
           <span>
-            {getStandardErrorMessage(save.error, "Could not save this area.")}
+            {getStandardErrorMessage(
+              save.error,
+              t("Could not save this area."),
+            )}
           </span>
         </p>
       ) : null}

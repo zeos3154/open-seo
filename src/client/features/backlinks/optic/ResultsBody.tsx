@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { WarningIcon, MagnifyingGlassMinusIcon } from "@phosphor-icons/react";
 import { getErrorCode } from "@/client/lib/error-messages";
@@ -54,11 +55,12 @@ export function ResultsBody({
   onClearFilters: () => void;
   children: ReactNode;
 }) {
+  const t = useT();
   if (status.budgetError) {
     return (
       <Message
         tone="warn"
-        title="Too many filters for one request"
+        title={t("Too many filters for one request")}
         text={status.budgetError}
         actions={
           <button
@@ -66,7 +68,7 @@ export function ResultsBody({
             className="o-btn o-btn-secondary o-sm"
             onClick={openFilters}
           >
-            Edit filters
+            {t("Edit filters")}
           </button>
         }
       />
@@ -76,7 +78,7 @@ export function ResultsBody({
     return (
       <>
         <span role="status" className="o-sr">
-          Loading {noun.many}
+          {t("Loading")} {noun.many}
         </span>
         {children}
       </>
@@ -97,8 +99,8 @@ export function ResultsBody({
         tone={outOfCredits ? "warn" : "bad"}
         title={
           outOfCredits
-            ? "You're out of credits"
-            : `Couldn't load the ${noun.many}`
+            ? t("You're out of credits")
+            : t("Couldn't load the {arg0}", { arg0: noun.many })
         }
         text={status.errorMessage}
         actions={actions}
@@ -109,7 +111,7 @@ export function ResultsBody({
     return filtered ? (
       <Message
         icon={MagnifyingGlassMinusIcon}
-        title={`No ${noun.many} match these filters`}
+        title={t("No {arg0} match these filters", { arg0: noun.many })}
         text="Try a wider range or fewer words."
         actions={
           <>
@@ -118,14 +120,14 @@ export function ResultsBody({
               className="o-btn o-btn-secondary o-sm"
               onClick={openFilters}
             >
-              Edit filters
+              {t("Edit filters")}
             </button>
             <button
               type="button"
               className="o-btn o-btn-quiet o-sm"
               onClick={onClearFilters}
             >
-              Clear all filters
+              {t("Clear all filters")}
             </button>
           </>
         }
@@ -133,7 +135,7 @@ export function ResultsBody({
     ) : spamHidden ? (
       <Message
         icon={MagnifyingGlassMinusIcon}
-        title={`No ${noun.many} without likely spam`}
+        title={t("No {arg0} without likely spam", { arg0: noun.many })}
         text={`Links with a spam score of ${DEFAULT_BACKLINKS_SPAM_THRESHOLD} or more are hidden.`}
         actions={
           <button
@@ -141,18 +143,20 @@ export function ResultsBody({
             className="o-btn o-btn-secondary o-sm"
             onClick={onShowSpam}
           >
-            Show likely spam
+            {t("Show likely spam")}
           </button>
         }
       />
     ) : (
       <Message
         icon={MagnifyingGlassMinusIcon}
-        title={`No ${noun.many} found`}
+        title={t("No {arg0} found", { arg0: noun.many })}
         text={
           tab === "pages"
-            ? "No page on this site has links from other sites yet."
-            : "The crawler hasn't found links to this site yet. New sites can take a few weeks to show up."
+            ? t("No page on this site has links from other sites yet.")
+            : t(
+                "The crawler hasn't found links to this site yet. New sites can take a few weeks to show up.",
+              )
         }
       />
     );
@@ -229,6 +233,7 @@ export function ResultsFooter({
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
 }) {
+  const t = useT();
   const { page, pageSize, totalCount, hasMore } = pagination;
   const start = (page - 1) * pageSize + 1;
   const end = start + shown - 1;
@@ -241,13 +246,18 @@ export function ResultsFooter({
   return (
     <footer className="o-res-foot">
       <span className="bl-foot-count o-tnum">
-        {refreshing ? <Spinner size="xs" label="Updating" /> : null}
+        {refreshing ? <Spinner size="xs" label={t("Updating")} /> : null}
         {shown === 0
           ? totalCount != null
             ? `${fmtInt(totalCount)} ${plural(totalCount, noun)}`
             : ""
           : totalCount != null && totalCount > shown
-            ? `${fmtInt(start)}–${fmtInt(end)} of ${fmtInt(totalCount)} ${noun.many}`
+            ? t("{arg0}–{arg1} of {arg2} {arg3}", {
+                arg0: fmtInt(start),
+                arg1: fmtInt(end),
+                arg2: fmtInt(totalCount),
+                arg3: noun.many,
+              })
             : totalCount == null && (hasMore || page > 1)
               ? `${fmtInt(start)}–${fmtInt(end)} ${noun.many}`
               : `${fmtInt(shown)} ${plural(shown, noun)}`}
@@ -255,10 +265,10 @@ export function ResultsFooter({
       <div className="o-right">
         {showSizes ? (
           <>
-            <span>Rows</span>
+            <span>{t("Rows")}</span>
             <Seg
               size="sm"
-              label="Rows per page"
+              label={t("Rows per page")}
               value={pageSize}
               onChange={onPageSizeChange}
               options={BACKLINKS_PAGE_SIZES.map((size) => ({

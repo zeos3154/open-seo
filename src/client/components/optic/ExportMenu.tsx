@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import {
   BracketsCurlyIcon,
@@ -23,9 +24,24 @@ const FORMATS: Record<
   Format,
   { label: string; icon: typeof DownloadSimpleIcon }
 > = {
-  csv: { label: "Download CSV", icon: DownloadSimpleIcon },
-  excel: { label: "Download for Excel", icon: FileXlsIcon },
-  sheets: { label: "Open in Google Sheets", icon: TableIcon },
+  csv: {
+    get label() {
+      return translateCurrent("Download CSV");
+    },
+    icon: DownloadSimpleIcon,
+  },
+  excel: {
+    get label() {
+      return translateCurrent("Download for Excel");
+    },
+    icon: FileXlsIcon,
+  },
+  sheets: {
+    get label() {
+      return translateCurrent("Open in Google Sheets");
+    },
+    icon: TableIcon,
+  },
 };
 
 /**
@@ -58,6 +74,7 @@ export function ExportMenu({
   trigger?: "button" | "dock" | "icon";
   disabled?: boolean;
 }) {
+  const t = useT();
   const triggerEl =
     trigger === "button" ? (
       <button
@@ -80,7 +97,7 @@ export function ExportMenu({
         <DownloadSimpleIcon aria-hidden />
         {trigger === "icon" ? null : (
           <span className={trigger === "dock" ? "o-t" : "o-export-label"}>
-            Export
+            {t("Export")}
           </span>
         )}
         {trigger === "button" ? <CaretDownIcon aria-hidden /> : null}
@@ -106,7 +123,7 @@ export function ExportMenu({
           {onJson ? (
             <DropdownMenuItem onClick={onJson}>
               <BracketsCurlyIcon aria-hidden />
-              Download JSON
+              {t("Download JSON")}
             </DropdownMenuItem>
           ) : null}
           {onCopy ? (

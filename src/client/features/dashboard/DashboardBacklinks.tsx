@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { WarningIcon } from "@phosphor-icons/react";
@@ -15,16 +16,43 @@ import {
 import { SiteTable, type TableColumn, type TableFilter } from "./SiteTable";
 
 const KINDS = [
-  { value: "new", label: "New this week" },
-  { value: "lost", label: "Lost links" },
-  { value: "all", label: "Active links" },
+  {
+    value: "new",
+    get label() {
+      return translateCurrent("New this week");
+    },
+  },
+  {
+    value: "lost",
+    get label() {
+      return translateCurrent("Lost links");
+    },
+  },
+  {
+    value: "all",
+    get label() {
+      return translateCurrent("Active links");
+    },
+  },
 ] as const;
 type Kind = (typeof KINDS)[number]["value"];
 
 const DESCRIPTIONS: Record<Kind, string> = {
-  new: "Links to your website found in the past week. A link may be older than the date it was found.",
-  lost: "Links that were found before but are no longer there. Last checked is when we last checked the link, not when it disappeared.",
-  all: "Recently found links that still point to your website.",
+  get new() {
+    return translateCurrent(
+      "Links to your website found in the past week. A link may be older than the date it was found.",
+    );
+  },
+  get lost() {
+    return translateCurrent(
+      "Links that were found before but are no longer there. Last checked is when we last checked the link, not when it disappeared.",
+    );
+  },
+  get all() {
+    return translateCurrent(
+      "Recently found links that still point to your website.",
+    );
+  },
 };
 
 type Backlink = Awaited<
@@ -42,6 +70,7 @@ export function DashboardBacklinks({
   projectId: string;
   domain: string;
 }) {
+  const t = useT();
   const [kind, setKind] = useState<Kind>("new");
   const query = useQuery({
     queryKey: ["dashboardBacklinks", projectId, domain, kind],
@@ -50,14 +79,14 @@ export function DashboardBacklinks({
     retry: false,
   });
   const outOfCredits = getErrorCode(query.error) === "INSUFFICIENT_CREDITS";
-  const dateLabel = kind === "lost" ? "Last checked" : "First found";
+  const dateLabel = kind === "lost" ? t("Last checked") : t("First found");
   const dateOf = (row: Backlink) =>
     (kind === "lost" ? row.lastSeen : row.firstSeen) ?? null;
 
   const columns: TableColumn<Backlink>[] = [
     {
       id: "urlFrom",
-      header: "Referring page",
+      header: t("Referring page"),
       width: "minmax(160px, 1.2fr)",
       cell: (row) => (
         <span className="o-kw">
@@ -69,7 +98,7 @@ export function DashboardBacklinks({
     },
     {
       id: "anchor",
-      header: "Anchor",
+      header: t("Anchor"),
       width: "minmax(120px, 1fr)",
       hideBelow: 640,
       cell: (row) =>
@@ -83,14 +112,14 @@ export function DashboardBacklinks({
     },
     {
       id: "urlTo",
-      header: "Target page",
+      header: t("Target page"),
       width: "minmax(140px, 1fr)",
       hideBelow: 820,
       cell: (row) => <ExternalPage url={row.urlTo} label={pathOf(row.urlTo)} />,
     },
     {
       id: "follow",
-      header: "Link type",
+      header: t("Link type"),
       width: "96px",
       hideBelow: 960,
       cell: (row) =>
@@ -99,26 +128,26 @@ export function DashboardBacklinks({
         ) : row.isDofollow ? (
           "Follow"
         ) : (
-          <span className="o-dash-quiet-cell">Nofollow</span>
+          <span className="o-dash-quiet-cell">{t("Nofollow")}</span>
         ),
     },
     {
       id: "domainFromRank",
-      header: "Domain rank",
+      header: t("Domain rank"),
       width: "112px",
       align: "end",
       hideBelow: 520,
-      help: "How strong the linking site is, from 0 to 1,000.",
+      help: t("How strong the linking site is, from 0 to 1,000."),
       cell: (row) => fmtInt(row.domainFromRank),
       sortValue: (row) => row.domainFromRank,
     },
     {
       id: "spamScore",
-      header: "Spam score",
+      header: t("Spam score"),
       width: "104px",
       align: "end",
       hideBelow: 760,
-      help: "How likely the link is to be spam, from 0 to 100.",
+      help: t("How likely the link is to be spam, from 0 to 100."),
       cell: (row) => fmtInt(row.spamScore),
       sortValue: (row) => row.spamScore,
     },
@@ -141,28 +170,28 @@ export function DashboardBacklinks({
   const filters: TableFilter<Backlink>[] = [
     {
       id: "urlFrom",
-      label: "Referring page",
+      label: t("Referring page"),
       kind: "text",
       get: (row) => `${row.domainFrom ?? ""} ${row.urlFrom ?? ""}`,
-      placeholder: "blog, news",
+      placeholder: t("blog, news"),
     },
     {
       id: "anchor",
-      label: "Anchor text",
+      label: t("Anchor text"),
       kind: "text",
       get: (row) => row.anchor ?? "",
-      placeholder: "brand name",
+      placeholder: t("brand name"),
     },
     {
       id: "urlTo",
-      label: "Target page",
+      label: t("Target page"),
       kind: "text",
       get: (row) => row.urlTo ?? "",
       placeholder: "/pricing",
     },
     {
       id: "domainFromRank",
-      label: "Domain rank",
+      label: t("Domain rank"),
       kind: "range",
       get: (row) => row.domainFromRank,
       stops: RANK_STOPS,
@@ -174,38 +203,38 @@ export function DashboardBacklinks({
     },
     {
       id: "spamScore",
-      label: "Spam score",
+      label: t("Spam score"),
       kind: "range",
       get: (row) => row.spamScore,
       stops: SPAM_STOPS,
       format: (n) => String(n),
       presets: [
-        { label: "Under 30", min: "", max: "29" },
+        { label: t("Under 30"), min: "", max: "29" },
         { label: "30+", min: "30", max: "" },
       ],
     },
     {
       id: "follow",
-      label: "Link type",
+      label: t("Link type"),
       kind: "choice",
       get: (row) =>
         row.isDofollow == null ? "" : row.isDofollow ? "follow" : "nofollow",
       options: [
-        { value: "follow", label: "Follow" },
-        { value: "nofollow", label: "Nofollow" },
+        { value: "follow", label: t("Follow") },
+        { value: "nofollow", label: t("Nofollow") },
       ],
     },
   ];
 
   return (
     <SiteTable
-      label="Backlinks"
+      label={t("Backlinks")}
       noun={{ one: "link", many: "links" }}
       resetKey={kind}
       views={
         <Seg
           size="sm"
-          label="Backlink list"
+          label={t("Backlink list")}
           value={kind}
           onChange={setKind}
           options={[...KINDS]}
@@ -232,15 +261,17 @@ export function DashboardBacklinks({
               <span className="o-ic o-warn">
                 <WarningIcon aria-hidden />
               </span>
-              <h3>You're out of credits</h3>
-              <p>Backlink lists are refreshed once a day, using credits.</p>
+              <h3>{t("You're out of credits")}</h3>
+              <p>
+                {t("Backlink lists are refreshed once a day, using credits.")}
+              </p>
               <div className="o-actions">
                 <GetCreditsButton />
               </div>
             </div>
           ) : (
             <PanelError
-              title="Couldn't load backlinks"
+              title={t("Couldn't load backlinks")}
               error={query.error}
               icon={WarningIcon}
               retrying={query.isFetching}
@@ -252,10 +283,10 @@ export function DashboardBacklinks({
       empty={{
         title:
           kind === "new"
-            ? "No new backlinks this week"
+            ? t("No new backlinks this week")
             : kind === "lost"
-              ? "No lost backlinks found"
-              : "No active backlinks found yet",
+              ? t("No lost backlinks found")
+              : t("No active backlinks found yet"),
       }}
     />
   );

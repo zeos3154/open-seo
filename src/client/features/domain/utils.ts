@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import type {
   DomainSortMode,
   KeywordRow,
@@ -81,7 +82,11 @@ export function keywordsToTable(rows: KeywordRow[], money: Money): ExportTable {
 
 export function pagesToTable(rows: PageRow[]): ExportTable {
   return {
-    headers: ["Page", "Organic Traffic", "Keywords"],
+    headers: [
+      "Page",
+      translateCurrent("Organic Traffic"),
+      translateCurrent("Keywords"),
+    ],
     rows: rows.map((row) => [row.page, row.organicTraffic, row.keywords]),
   };
 }

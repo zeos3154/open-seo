@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { WarningCircleIcon } from "@phosphor-icons/react";
 import { Btn, SectionMessage } from "@/client/components/optic";
@@ -27,6 +28,7 @@ export function ErrorState({
   action?: ReactNode;
   variant?: "inline" | "card" | "page";
 }) {
+  const t = useT();
   const button =
     action ??
     (onRetry ? (
@@ -36,7 +38,7 @@ export function ErrorState({
         pending={isRetrying}
         onClick={onRetry}
       >
-        Try again
+        {t("Try again")}
       </Btn>
     ) : null);
 
@@ -45,7 +47,7 @@ export function ErrorState({
       <SectionMessage
         icon={WarningCircleIcon}
         tone="bad"
-        title={title ?? "Something went wrong"}
+        title={title ?? t("Something went wrong")}
         actions={button}
       >
         {message}

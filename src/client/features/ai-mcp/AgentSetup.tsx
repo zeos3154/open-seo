@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, useEffectEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRightIcon, CheckIcon } from "@phosphor-icons/react";
@@ -19,6 +20,7 @@ export function AgentSetup({
   onFinish: () => void;
   onBack: () => void;
 }) {
+  const t = useT();
   const { data: connection } = useQuery({
     queryKey: ["onboardingAgent"],
     queryFn: () => getOnboardingAgent(),
@@ -39,7 +41,7 @@ export function AgentSetup({
         <FirstTask {...connection} />
       ) : (
         <>
-          <h1 className="o-ob-title">Connect your agent</h1>
+          <h1 className="o-ob-title">{t("Connect your agent")}</h1>
           <p className="o-ob-lede">
             When connected to OpenSEO, your agent can perform complex SEO tasks.
           </p>
@@ -53,7 +55,7 @@ export function AgentSetup({
           onBack={connection ? undefined : onBack}
           continueAction={
             <Btn variant="quiet" onClick={onFinish}>
-              Go to dashboard <ArrowRightIcon aria-hidden />
+              {t("Go to dashboard")} <ArrowRightIcon aria-hidden />
             </Btn>
           }
         />
@@ -66,6 +68,7 @@ function FirstTask({
   webChat,
   domain,
 }: NonNullable<Awaited<ReturnType<typeof getOnboardingAgent>>>) {
+  const t = useT();
   const chat = ONE_CLICK_INSTALLS.find(({ agent }) => agent === webChat);
   const { question, prompt } = getAgentStarterPrompt(domain);
 
@@ -73,9 +76,11 @@ function FirstTask({
     <>
       <p className="o-ob-connected" role="status">
         <CheckIcon className="size-5 text-(--o-good)" aria-hidden />
-        {chat ? `Connected to ${chat.name}` : "Your agent is connected"}
+        {chat
+          ? t("Connected to {arg0}", { arg0: chat.name })
+          : t("Your agent is connected")}
       </p>
-      <h1 className="o-ob-title">Now try it out</h1>
+      <h1 className="o-ob-title">{t("Now try it out")}</h1>
       <p className="o-ob-question">{question}</p>
       <div className="mt-6 flex flex-col">
         {chat ? (
@@ -91,15 +96,15 @@ function FirstTask({
             }
           >
             <chat.Icon aria-hidden />
-            Open in {chat.name}
+            {t("Open in")} {chat.name}
           </a>
         ) : (
           <CopyButton
             variant="primary"
             size="lg"
             value={prompt}
-            label="Copy prompt"
-            successMessage="Prompt copied"
+            label={t("Copy prompt")}
+            successMessage={t("Prompt copied")}
             onCopy={() => captureClientEvent("onboarding:agent_prompt_copy")}
           />
         )}

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { queryClient as appQueryClient } from "@/client/tanstack-db/queryClient";
 import { rankConfigsQueryOptions } from "@/client/features/rank-tracking/queries";
 import { useState } from "react";
@@ -36,6 +37,7 @@ export const Route = createFileRoute(
 });
 
 function RankTrackingConfigRoute() {
+  const t = useT();
   const { projectId, configId } = Route.useParams();
   const navigate = useNavigate();
   const search = Route.useSearch();
@@ -68,7 +70,7 @@ function RankTrackingConfigRoute() {
             <SectionMessage
               icon={WarningIcon}
               tone="bad"
-              title="Couldn't load this tracker"
+              title={t("Couldn't load this tracker")}
               actions={
                 <button
                   type="button"
@@ -81,7 +83,7 @@ function RankTrackingConfigRoute() {
                   ) : (
                     <ArrowClockwiseIcon aria-hidden />
                   )}
-                  Try again
+                  {t("Try again")}
                 </button>
               }
             >
@@ -93,7 +95,7 @@ function RankTrackingConfigRoute() {
           ) : (
             <SectionMessage
               icon={MagnifyingGlassMinusIcon}
-              title="This tracker isn't here"
+              title={t("This tracker isn't here")}
               actions={
                 <Link
                   className="o-btn o-btn-secondary o-sm"

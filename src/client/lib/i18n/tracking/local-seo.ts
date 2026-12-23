@@ -154,4 +154,132 @@ export const localSeoMessages: Record<string, string> = {
   "Delete business": "删除商家",
   "Business deleted": "已删除商家",
   "{count} points across {distance}": "{count} 个点，覆盖 {distance}",
+
+  // Synced after upstream v0.1.37
+  ", this project's country.": "，即此项目的国家/地区。",
+  "Add a business": "添加商家",
+  "Add keywords to check": "添加要检查的关键词",
+  "Add keywords to start checking rankings.": "添加关键词以开始检查排名。",
+  "All businesses": "全部商家",
+  "Average rank": "平均排名",
+  "Average rank per check": "每次检查的平均排名",
+  "Average rank where found, per check": "每次检查中已找到位置的平均排名",
+  "Change area": "更改区域",
+  "Change time": "更改时间",
+  "Checking now": "正在检查",
+  "Choose keywords and an area": "选择关键词和区域",
+  "Cities in": "城市，位于",
+  "Couldn't load your businesses": "无法加载你的商家",
+  "Couldn't look up this business.": "无法查询此商家。",
+  "Day of the week": "星期几",
+  "Drag the pin, or click the map, to move the grid.":
+    "拖动图钉或点击地图以移动网格。",
+  "Enter the searches customers use to find this business.":
+    "输入客户用于查找此商家的搜索词。",
+  "Est. monthly": "预计每月",
+  "Find the listing": "查找商家信息",
+  "Found at": "找到于",
+  "Grid center": "网格中心",
+  "Grid center: drag to move": "网格中心：拖动以移动",
+  "in all.": "总计。",
+  "Its keywords and ranking history are deleted too. This can't be undone.":
+    "其关键词和排名历史也会被删除。此操作无法撤销。",
+  "keywords ×": "个关键词 ×",
+  "Keywords view": "关键词视图",
+  "Loading businesses": "正在加载商家",
+  "Map unavailable": "地图不可用",
+  "New checks search this area. Earlier results keep the points they searched.":
+    "新检查会搜索此区域。之前的结果会保留其搜索的点。",
+  Next: "下一步",
+  "No businesses listed here": "此处没有列出商家",
+  "No ranking was saved for this point.": "此点未保存排名。",
+  "No rankings yet": "还没有排名",
+  "Not searched yet": "尚未搜索",
+  Pending: "待处理",
+  "Per check": "每次检查",
+  "Pin colours": "图钉颜色",
+  points: "个点",
+  "points, for every keyword:": "个点，每个关键词：",
+  "Rankings are only checked when you press Check rankings.":
+    "仅当你点击“检查排名”时才会检查排名。",
+  "Results didn't load": "结果未加载",
+  "Results here": "此处结果",
+  "Run check": "运行检查",
+  "Save area": "保存区域",
+  "Scheduled checks need a paid plan.": "定时检查需要付费套餐。",
+  "Scheduled checks start once you add keywords.":
+    "添加关键词后即开始定时检查。",
+  Searches: "搜索词",
+  "Set up tracking": "设置追踪",
+  Takes: "耗时",
+  "The last scheduled check was skipped.": "上次定时检查已跳过。",
+  "The searches customers use to find this business.":
+    "客户用于查找此商家的搜索词。",
+  "There weren't enough credits for": "积分不足：",
+  "There weren't enough credits for it.": "没有足够积分执行它。",
+  "This search failed": "此搜索失败",
+  "Tracked keywords": "已追踪关键词",
+  "Tracker settings": "追踪器设置",
+  "Try again above.": "请在上方重试。",
+  "Try loading the map again": "请重试加载地图",
+  "up to": "最多",
+  "Which listing is yours?": "哪条商家信息是你的？",
+  "while our maps data provider recovers from an outage. They catch up on their own once it's back.":
+    "此时我们的地图数据提供商正在从故障中恢复。恢复后它们会自动补上。",
+
+  // Synced after upstream v0.1.37
+  "Add keywords now or later. Nothing is checked until you run a check.":
+    "现在或稍后添加关键词。运行检查前不会检查任何内容。",
+  "Add keywords to check rankings": "添加要检查排名的关键词",
+  "At the center": "位于中心",
+  "Average position where the business was found": "找到商家位置的平均排名",
+  "Each check runs one search per keyword at every point.":
+    "每次检查都会在每个点对每个关键词运行一次搜索。",
+  "Earlier check": "上次检查",
+  "From a neighborhood to a whole metro area.": "从街区到整个都市圈。",
+  "In top 3": "进入前 3",
+  "Latest results": "最新结果",
+  "of points": "个点",
+  "Points where the business was in the top 20": "商家进入前 20 的点",
+  "Search the business name and its city.": "搜索商家名称及其所在城市。",
+  "See where each business shows up on Google Maps, point by point across the area around it.":
+    "逐点查看每个商家在其周边区域的 Google Maps 展示位置。",
+  "Share of points where the business ranked 1 to 3":
+    "商家排名 1 到 3 的点占比",
+  "The last scheduled check was skipped: no keywords tracked":
+    "上次定时检查已跳过：未追踪关键词",
+  "The last scheduled check was skipped: not enough credits":
+    "上次定时检查已跳过：积分不足",
+  "The last scheduled check was skipped: scheduled checks need a paid plan":
+    "上次定时检查已跳过：定时检查需要付费套餐",
+  "This listing has no public address, so Google's location for it may differ.":
+    "此商家信息没有公开地址，因此 Google 为其确定的位置可能不同。",
+  "Wait for the check to finish": "等待检查完成",
+  "Wait for the current check to finish, then delete this business.":
+    "等待当前检查完成后，再删除此商家。",
+  Waiting: "等待中",
+  "where found": "找到位置",
+
+  // Synced after upstream v0.1.37 (UI help and labels)
+  "a few minutes": "几分钟",
+  "Changes saved": "更改已保存",
+  "Could not save these settings.": "无法保存这些设置。",
+  "Could not save this area.": "无法保存该区域。",
+  "Couldn't load this check's results.": "无法加载此检查的结果。",
+  "Couldn't open this business": "无法开通该业务",
+  "Each check": "每张支票",
+  "Each scheduled check": "每次预定检查",
+  "It may have been deleted, or the link is from another project.":
+    "它可能已被删除，或者该链接来自另一个项目。",
+  "Metro area": "都会区",
+  Neighborhood: "邻里",
+  "Rank at each point": "每个点的排名",
+  "scheduled check": "定期检查",
+  "Search area": "搜索范围",
+  "search point": "搜索点",
+  "The check couldn't start. Please try again.": "检查无法启动。请再试一次。",
+  "This business isn't tracked in this project": "此项目中未跟踪此业务",
+  Town: "镇",
+  "Wait for the current check to finish before saving your area changes.":
+    "等待当前检查完成，然后再保存区域更改。",
 };

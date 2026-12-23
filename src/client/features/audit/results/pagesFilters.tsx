@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getAuditPages } from "@/serverFunctions/audit";
@@ -15,25 +16,90 @@ import {
 } from "@/client/features/audit/results/filterParts";
 
 const STATUS_CHOICES = [
-  { value: "all", label: "Any" },
-  { value: "ok", label: "2xx" },
-  { value: "redirect", label: "3xx" },
-  { value: "error", label: "4xx and 5xx" },
-  { value: "missing", label: "No status" },
+  {
+    value: "all",
+    get label() {
+      return translateCurrent("Any");
+    },
+  },
+  {
+    value: "ok",
+    get label() {
+      return translateCurrent("2xx");
+    },
+  },
+  {
+    value: "redirect",
+    get label() {
+      return translateCurrent("3xx");
+    },
+  },
+  {
+    value: "error",
+    get label() {
+      return translateCurrent("4xx and 5xx");
+    },
+  },
+  {
+    value: "missing",
+    get label() {
+      return translateCurrent("No status");
+    },
+  },
 ] as const;
 
 const FETCH_CHOICES = [
-  { value: "all", label: "Any" },
-  { value: "ok", label: "Read" },
-  { value: "error", label: "Failed" },
-  { value: "blocked", label: "Blocked" },
-  { value: "rate_limited", label: "Rate limited" },
+  {
+    value: "all",
+    get label() {
+      return translateCurrent("Any");
+    },
+  },
+  {
+    value: "ok",
+    get label() {
+      return translateCurrent("Read");
+    },
+  },
+  {
+    value: "error",
+    get label() {
+      return translateCurrent("Failed");
+    },
+  },
+  {
+    value: "blocked",
+    get label() {
+      return translateCurrent("Blocked");
+    },
+  },
+  {
+    value: "rate_limited",
+    get label() {
+      return translateCurrent("Rate limited");
+    },
+  },
 ] as const;
 
 const ALT_CHOICES = [
-  { value: "all", label: "Any" },
-  { value: "yes", label: "Missing alt text" },
-  { value: "no", label: "All have alt text" },
+  {
+    value: "all",
+    get label() {
+      return translateCurrent("Any");
+    },
+  },
+  {
+    value: "yes",
+    get label() {
+      return translateCurrent("Missing alt text");
+    },
+  },
+  {
+    value: "no",
+    get label() {
+      return translateCurrent("All have alt text");
+    },
+  },
 ] as const;
 
 function labelOf<T extends string>(
@@ -46,7 +112,7 @@ function labelOf<T extends string>(
 function rangeLabel(min: string, max: string, unit: string) {
   if (min && max) return `${min}–${max}${unit}`;
   if (min) return `${min}${unit}+`;
-  return `up to ${max}${unit}`;
+  return translateCurrent("up to {arg0}{arg1}", { arg0: max, arg1: unit });
 }
 
 export function chipsFor(
@@ -105,6 +171,7 @@ export function PagesFilterSheet({
   totalCount: number;
   onApply: (filters: PagesFilters) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   // The sheet edits a draft; the table changes when it closes.
   const [draft, setDraft] = useState(filters);
@@ -126,8 +193,8 @@ export function PagesFilterSheet({
 
   return (
     <AuditFilterSheet
-      title="pages"
-      noun="pages"
+      title={t("pages")}
+      noun={t("pages")}
       open={open}
       hasChips={hasChips}
       active={draftChips > 0}
@@ -144,31 +211,31 @@ export function PagesFilterSheet({
       onClear={() => setDraft({ ...EMPTY_PAGES_FILTERS, query: draft.query })}
     >
       <ChoiceGroup
-        title="Status"
+        title={t("Status")}
         choices={STATUS_CHOICES}
         value={draft.status}
         onChange={(status) => set({ status })}
       />
       <ChoiceGroup
-        title="Crawl result"
+        title={t("Crawl result")}
         choices={FETCH_CHOICES}
         value={draft.fetchClass}
         onChange={(fetchClass) => set({ fetchClass })}
       />
       <ChoiceGroup
-        title="Images"
+        title={t("Images")}
         choices={ALT_CHOICES}
         value={draft.missingAlt}
         onChange={(missingAlt) => set({ missingAlt })}
       />
       <NumberRange
-        title="Words"
+        title={t("Words")}
         min={draft.minWords}
         max={draft.maxWords}
         onChange={(minWords, maxWords) => set({ minWords, maxWords })}
       />
       <NumberRange
-        title="Response time"
+        title={t("Response time")}
         unit="ms"
         min={draft.minResponseMs}
         max={draft.maxResponseMs}
@@ -183,11 +250,12 @@ export function PagesFilterSheet({
 const GHOST = [44, 30, 52, 38, 48, 34];
 
 export function PagesGhost() {
+  const t = useT();
   return (
     <div
       className="o-tbl o-skeleton o-pages-ghost"
       aria-busy
-      aria-label="Loading pages"
+      aria-label={t("Loading pages")}
     >
       {GHOST.map((width, index) => (
         <div key={index} className="o-row" aria-hidden>

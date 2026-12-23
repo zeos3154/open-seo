@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { RefObject } from "react";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { Btn } from "@/client/components/optic";
@@ -38,6 +39,7 @@ export function ShareSteps({
   copied: boolean | null;
   onClose: () => void;
 }) {
+  const t = useT();
   const network = NETWORKS[target];
   return (
     <Popover
@@ -54,27 +56,27 @@ export function ShareSteps({
         className="wr-menu wr-share-steps w-72 gap-4 p-4"
       >
         <PopoverTitle className="text-base font-semibold">
-          Share on {network}
+          {t("Share on")} {network}
         </PopoverTitle>
         <ol className="o-ws-steps">
           <Step
             done={copied !== null}
             title={
               copied === null
-                ? "Copying the slide…"
+                ? t("Copying the slide…")
                 : copied
-                  ? "Slide copied"
-                  : "Slide downloaded"
+                  ? t("Slide copied")
+                  : t("Slide downloaded")
             }
           />
-          <Step title={`Open ${network}`}>
-            <p>Your post is already written.</p>
+          <Step title={t("Open {arg0}", { arg0: network })}>
+            <p>{t("Your post is already written.")}</p>
           </Step>
           <Step
             title={
               copied === false
-                ? "Attach the downloaded slide"
-                : "Paste the slide into your post"
+                ? t("Attach the downloaded slide")
+                : t("Paste the slide into your post")
             }
           />
         </ol>
@@ -92,7 +94,7 @@ export function ShareSteps({
             onClose();
           }}
         >
-          Open {network}
+          {t("Open")} {network}
           <ArrowSquareOutIcon aria-hidden />
         </Btn>
       </PopoverContent>

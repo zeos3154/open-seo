@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Btn, btnClass, GlassDialog } from "@/client/components/optic";
 import { SUPPORT_EMAIL } from "@/client/lib/support";
 
@@ -13,21 +14,23 @@ export function AnnualPlanDialog({
   planName: string;
   annualPriceUsd: number;
 }) {
+  const t = useT();
   return (
     <GlassDialog
-      title="Switching to yearly is set up by email for now"
+      title={t("Switching to yearly is set up by email for now")}
       description={
         <>
-          Email {SUPPORT_EMAIL} and we&rsquo;ll move you to the {planName} at $
-          {annualPriceUsd.toLocaleString()}/year. We&rsquo;ll credit the rest of
-          your month toward it.
+          {t("Email")} {SUPPORT_EMAIL} {t("and we&rsquo;ll move you to the")}{" "}
+          {planName} {t("at $")}
+          {annualPriceUsd.toLocaleString()}
+          {t("/year. We&rsquo;ll credit the rest of your month toward it.")}
         </>
       }
       onClose={onClose}
       actions={
         <>
           <Btn variant="quiet" onClick={onClose}>
-            Close
+            {t("Close")}
           </Btn>
           <a
             className={btnClass("primary")}
@@ -35,7 +38,7 @@ export function AnnualPlanDialog({
               `Yearly ${planName}`,
             )}`}
           >
-            Email us
+            {t("Email us")}
           </a>
         </>
       }

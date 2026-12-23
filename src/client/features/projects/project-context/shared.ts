@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { updateProjectContext } from "@/serverFunctions/projectContext";
@@ -18,6 +19,7 @@ export function projectContextQueryKey(projectId: string) {
  * stands after the patch, which becomes the new cache entry — no refetch.
  */
 export function useContextUpdate(projectId: string) {
+  const t = useT();
   const queryClient = useQueryClient();
   const queryKey = projectContextQueryKey(projectId);
 
@@ -29,7 +31,7 @@ export function useContextUpdate(projectId: string) {
     onMutate: () => queryClient.cancelQueries({ queryKey }),
     onSuccess: (context) => {
       queryClient.setQueryData(queryKey, context);
-      toast.success("Project context updated");
+      toast.success(t("Project context updated"));
     },
     // The page instantiates this mutation per section, so two concurrent
     // patches can settle out of order and the slower (earlier-snapshotted)

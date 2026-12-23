@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import { CopyIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import {
@@ -50,10 +51,11 @@ export function SavedKeywordsTable({
   /** Ghost rows in the table's own columns while the first page loads. */
   loading?: boolean | number;
 }) {
+  const t = useT();
   const columns: GridColumn<SavedKeywordRow>[] = [
     {
       id: "keyword",
-      header: "Keyword",
+      header: t("Keyword"),
       width: "minmax(120px, 340px)",
       sortable: true,
       cell: (row) => (
@@ -64,26 +66,28 @@ export function SavedKeywordsTable({
     },
     {
       id: "searchVolume",
-      header: "Volume",
+      header: t("Volume"),
       width: compact ? "72px" : "88px",
       align: "end",
       sortable: true,
-      help: "Average monthly searches",
+      help: t("Average monthly searches"),
       cell: (row) =>
         row.searchVolume == null ? nil : fmtInt(row.searchVolume),
     },
     {
       id: "keywordDifficulty",
-      header: compact ? "KD" : "Difficulty",
+      header: compact ? "KD" : t("Difficulty"),
       width: compact ? "64px" : "108px",
       align: "end",
       sortable: true,
-      help: "Organic ranking difficulty, 0–100. Higher means harder to reach Google's top 10.",
+      help: t(
+        "Organic ranking difficulty, 0–100. Higher means harder to reach Google's top 10.",
+      ),
       cell: (row) => <Difficulty value={row.keywordDifficulty} />,
     },
     {
       id: "cpc",
-      header: "CPC",
+      header: t("CPC"),
       width: "76px",
       align: "end",
       sortable: true,
@@ -93,18 +97,20 @@ export function SavedKeywordsTable({
     },
     {
       id: "competition",
-      header: "Competition",
+      header: t("Competition"),
       width: "108px",
       align: "end",
       sortable: true,
-      help: "Paid-search competition from Google Ads, 0–1. Higher means more advertisers bidding.",
+      help: t(
+        "Paid-search competition from Google Ads, 0–1. Higher means more advertisers bidding.",
+      ),
       hideBelow: 1240,
       cell: (row) =>
         row.competition == null ? nil : fmtDecimal(row.competition),
     },
     {
       id: "intent",
-      header: "Intent",
+      header: t("Intent"),
       width: "124px",
       hideBelow: 960,
       cell: (row) => {
@@ -114,15 +120,15 @@ export function SavedKeywordsTable({
     },
     {
       id: "fetchedAt",
-      header: "Updated",
+      header: t("Updated"),
       width: "84px",
       align: "end",
       sortable: true,
-      help: "When volume, difficulty and CPC were last fetched",
+      help: t("When volume, difficulty and CPC were last fetched"),
       hideBelow: 1080,
       cell: (row) =>
         row.fetchedAt == null ? (
-          <span className="o-nil" title="Not fetched yet">
+          <span className="o-nil" title={t("Not fetched yet")}>
             –
           </span>
         ) : (
@@ -136,7 +142,7 @@ export function SavedKeywordsTable({
     },
     {
       id: "tags",
-      header: "Tags",
+      header: t("Tags"),
       width: "minmax(150px, 1fr)",
       hideBelow: 600,
       cell: (row) => (
@@ -152,7 +158,7 @@ export function SavedKeywordsTable({
   return (
     <DataGrid
       virtualize
-      label="Saved keywords"
+      label={t("Saved keywords")}
       columns={showTags ? columns : columns.filter((c) => c.id !== "tags")}
       rows={rows}
       getRowId={(row) => row.id}
@@ -173,8 +179,8 @@ export function SavedKeywordsTable({
                   params={{ projectId }}
                   search={{ q: row.keyword, loc: row.locationCode }}
                   className="o-btn o-btn-quiet o-sm o-icon-btn"
-                  aria-label={`Research ${row.keyword}`}
-                  title="Research this keyword"
+                  aria-label={t("Research {arg0}", { arg0: row.keyword })}
+                  title={t("Research this keyword")}
                   tabIndex={-1}
                 >
                   <MagnifyingGlassIcon aria-hidden />
@@ -182,8 +188,8 @@ export function SavedKeywordsTable({
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn"
-                  aria-label={`Copy ${row.keyword}`}
-                  title="Copy keyword"
+                  aria-label={t("Copy {arg0}", { arg0: row.keyword })}
+                  title={t("Copy keyword")}
                   tabIndex={-1}
                   onClick={() => void copyLines([row.keyword])}
                 >

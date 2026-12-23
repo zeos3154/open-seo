@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useWidth } from "@/client/hooks/useWidth";
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -19,6 +20,7 @@ import { ReportState } from "./ReportState";
 
 const [pageSize] = SAVED_KEYWORD_PAGE_SIZES;
 export function SavedReport({ token }: { token: string }) {
+  const t = useT();
   const root = useRef<HTMLDivElement>(null);
   const width = useWidth(root);
   const [sort, setSort] = useState<GridSort>();
@@ -39,7 +41,7 @@ export function SavedReport({ token }: { token: string }) {
     <div ref={root} className="o-area-saved-keywords">
       <Panel className="o-results o-sk-panel">
         <PanelHead
-          title="Keywords"
+          title={t("Keywords")}
           count={count}
           actions={
             tagIds.length > 0 && (
@@ -51,7 +53,7 @@ export function SavedReport({ token }: { token: string }) {
                   setPage(1);
                 }}
               >
-                Clear tags
+                {t("Clear tags")}
               </button>
             )
           }
@@ -61,8 +63,8 @@ export function SavedReport({ token }: { token: string }) {
             divider
             title={
               tagIds.length
-                ? "No keywords match these tags"
-                : "No saved keywords yet"
+                ? t("No keywords match these tags")
+                : t("No saved keywords yet")
             }
           />
         ) : (

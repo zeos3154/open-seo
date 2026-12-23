@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { toast } from "sonner";
 import { copyText } from "@/client/lib/clipboard";
 
@@ -13,10 +14,13 @@ export async function copyLines(
     await copyText(lines.join("\n"));
     toast.success(
       lines.length === 1
-        ? `Copied “${lines[0]}”`
-        : `Copied ${lines.length} ${lines.length === 1 ? noun.one : noun.many}`,
+        ? translateCurrent("Copied “{arg0}”", { arg0: lines[0] })
+        : translateCurrent("Copied {arg0} {arg1}", {
+            arg0: lines.length,
+            arg1: lines.length === 1 ? noun.one : noun.many,
+          }),
     );
   } catch {
-    toast.error("Couldn't copy to the clipboard");
+    toast.error(translateCurrent("Couldn't copy to the clipboard"));
   }
 }

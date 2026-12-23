@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useId } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -23,12 +24,13 @@ export const saveCrawlerCredentialMutationKey = ["save-crawler-credential"];
  * and the Shopify crawl warning say how to set it instead of failing on save.
  */
 export function CrawlerAccessSetupHint() {
+  const t = useT();
   if (isEveryAppClientAuthMode()) {
     return (
       <>
-        An admin sets <code>CRAWLER_ACCESS_SECRET</code> with{" "}
+        {t("An admin sets")} <code>CRAWLER_ACCESS_SECRET</code> {t("with")}{" "}
         <code>
-          pnpm everyapp secret set CRAWLER_ACCESS_SECRET --app openseo
+          {t("pnpm everyapp secret set CRAWLER_ACCESS_SECRET --app openseo")}
         </code>
         .
       </>
@@ -36,8 +38,10 @@ export function CrawlerAccessSetupHint() {
   }
   return (
     <>
-      An admin sets <code>CRAWLER_ACCESS_SECRET</code> to at least 32 random
-      characters in the deployment's environment, then redeploys.
+      {t("An admin sets")} <code>CRAWLER_ACCESS_SECRET</code>{" "}
+      {t(
+        "to at least 32 random characters in the deployment's environment, then redeploys.",
+      )}
     </>
   );
 }
@@ -76,6 +80,7 @@ export function CrawlerAccessForm({
   lockHost?: boolean;
   onSaved?: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
 
   const saveMutation = useMutation({
@@ -89,7 +94,9 @@ export function CrawlerAccessForm({
       await queryClient.invalidateQueries({
         queryKey: crawlerCredentialsQueryKey,
       });
-      toast.success(`Crawler access saved for ${result.credential.host}`);
+      toast.success(
+        t("Crawler access saved for {arg0}", { arg0: result.credential.host }),
+      );
       onSaved?.();
     },
   });
@@ -121,7 +128,7 @@ export function CrawlerAccessForm({
   if (useCrawlerAccessNeedsSetup(projectId)) {
     return (
       <p className="text-sm text-(--o-ink-2)">
-        Crawler access isn't set up yet. <CrawlerAccessSetupHint />
+        {t("Crawler access isn't set up yet.")} <CrawlerAccessSetupHint />
       </p>
     );
   }
@@ -132,26 +139,31 @@ export function CrawlerAccessForm({
         {!lockHost ? (
           <form.AppField name="host">
             {() => (
-              <SignatureField label="Domain" placeholder="store.example.com" />
+              <SignatureField
+                label={t("Domain")}
+                placeholder="store.example.com"
+              />
             )}
           </form.AppField>
         ) : null}
         <form.AppField name="signatureInput">
           {() => (
             <SignatureField
-              label="Signature-Input"
+              label={t("Signature-Input")}
               secret
-              placeholder="sig1=(...);expires=..."
+              placeholder={t("sig1=(...);expires=...")}
             />
           )}
         </form.AppField>
         <form.AppField name="signature">
           {() => (
             <SignatureField
-              label="Signature"
+              label={t("Signature")}
               secret
-              placeholder="sig1=:...:"
-              hint="Shopify also shows a Signature-Agent value. You don't need to paste it: OpenSEO sends it with every request."
+              placeholder={t("sig1=:...:")}
+              hint={t(
+                "Shopify also shows a Signature-Agent value. You don't need to paste it: OpenSEO sends it with every request.",
+              )}
             />
           )}
         </form.AppField>
@@ -164,7 +176,7 @@ export function CrawlerAccessForm({
                 disabled={!projectId || isSubmitting}
               >
                 {isSubmitting ? <Spinner size="xs" /> : null}
-                Save signature
+                {t("Save signature")}
               </button>
             </div>
           )}

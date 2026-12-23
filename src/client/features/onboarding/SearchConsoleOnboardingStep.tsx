@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import * as React from "react";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -37,13 +38,14 @@ type NavigationProps = {
 };
 
 export function SearchConsoleOnboardingStep(props: NavigationProps) {
+  const t = useT();
   const projectsQuery = useQuery(projectsQueryOptions());
   const project = projectsQuery.data?.[0];
 
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="o-ob-title">Connect Google Search Console</h1>
+        <h1 className="o-ob-title">{t("Connect Google Search Console")}</h1>
         <p className="o-ob-lede">
           See which Google searches bring people to your site.
         </p>
@@ -56,7 +58,7 @@ export function SearchConsoleOnboardingStep(props: NavigationProps) {
           {projectsQuery.isError ? (
             <LoadError
               error={projectsQuery.error}
-              fallback="Couldn't load your project."
+              fallback={t("Couldn't load your project.")}
               onRetry={() => void projectsQuery.refetch()}
               retrying={projectsQuery.isFetching}
             />
@@ -66,8 +68,8 @@ export function SearchConsoleOnboardingStep(props: NavigationProps) {
           <WizardFooter
             onBack={props.onBack}
             onSkip={props.onSkip}
-            skipLabel="Skip for now"
-            continueLabel="Save and continue"
+            skipLabel={t("Skip for now")}
+            continueLabel={t("Save and continue")}
           />
         </>
       )}
@@ -82,6 +84,7 @@ function GscConnect({
   onBack,
   onSkip,
 }: { projectId: string } & NavigationProps) {
+  const t = useT();
   const queryClient = useQueryClient();
   const linking = useGoogleLinkPending();
   const [selection, setSelection] =
@@ -168,7 +171,7 @@ function GscConnect({
         />
       ) : connected ? (
         <Note tone="ok">
-          Connected to{" "}
+          {t("Connected to")}{" "}
           <span className="font-mono break-all">{connection?.property}</span>.
         </Note>
       ) : (
@@ -190,9 +193,11 @@ function GscConnect({
                 <WizardFooter
                   onBack={onBack}
                   onSkip={onSkip}
-                  skipLabel="Skip for now"
+                  skipLabel={t("Skip for now")}
                   continueLabel={
-                    setSiteMutation.isPending ? "Saving…" : "Save and continue"
+                    setSiteMutation.isPending
+                      ? t("Saving…")
+                      : t("Save and continue")
                   }
                   continueAction={save ? undefined : null}
                   continueDisabled={save?.disabled}
@@ -213,7 +218,7 @@ function GscConnect({
               pending={linking}
               icon={<GoogleGlyph />}
             >
-              {linking ? "Opening Google…" : "Connect with Google"}
+              {linking ? t("Opening Google…") : t("Connect with Google")}
             </Btn>
           )}
         </div>
@@ -222,7 +227,7 @@ function GscConnect({
         <WizardFooter
           onBack={onBack}
           onSkip={connected ? undefined : onSkip}
-          skipLabel="Skip for now"
+          skipLabel={t("Skip for now")}
           onContinue={onNext}
           // Until it's connected, the step's own button is the way forward.
           continueAction={connected ? undefined : null}

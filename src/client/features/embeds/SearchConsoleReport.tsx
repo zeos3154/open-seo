@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, Seg } from "@/client/components/optic";
@@ -15,6 +16,7 @@ import { embedQuery } from "./embedQuery";
 import { ReportState } from "./ReportState";
 
 export function SearchConsoleReport({ token }: { token: string }) {
+  const t = useT();
   const [search, setSearch] = useState<SearchPerformanceSearch>(() =>
     new URLSearchParams(window.location.search).get("scope") === "generativeAi"
       ? { scope: "generativeAi" }
@@ -51,7 +53,7 @@ export function SearchConsoleReport({ token }: { token: string }) {
       {!data ? (
         <ReportState
           error={report.isError}
-          empty={report.data ? "Search Console isn’t connected" : undefined}
+          empty={report.data ? t("Search Console isn’t connected") : undefined}
         />
       ) : (
         <>
@@ -69,18 +71,18 @@ export function SearchConsoleReport({ token }: { token: string }) {
             <header className="o-res-head">
               {hasQueries ? (
                 <Seg
-                  label="Breakdown"
+                  label={t("Breakdown")}
                   value={dimension}
                   options={[
-                    { value: "query" as const, label: "Queries" },
-                    { value: "page" as const, label: "Pages" },
+                    { value: "query" as const, label: t("Queries") },
+                    { value: "page" as const, label: t("Pages") },
                   ]}
                   onChange={(value) =>
                     change({ tab: value === "query" ? "queries" : "pages" })
                   }
                 />
               ) : (
-                <h3 className="o-panel-title">Pages</h3>
+                <h3 className="o-panel-title">{t("Pages")}</h3>
               )}
             </header>
             <DimensionTable

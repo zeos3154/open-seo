@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useRef, type ReactNode } from "react";
 import { ClockCounterClockwiseIcon } from "@phosphor-icons/react";
 import {
@@ -63,6 +64,7 @@ export function BacklinksLayout({
   preview: ReactNode;
   results: ReactNode;
 }) {
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   usePageShortcuts({
     "/": () => {
@@ -83,7 +85,7 @@ export function BacklinksLayout({
         head={
           looking ? (
             <PageHead
-              title="Backlinks"
+              title={t("Backlinks")}
               tabs={
                 <SearchTabs
                   projectId={projectId}
@@ -101,14 +103,16 @@ export function BacklinksLayout({
                   onClick={onShowRecent}
                 >
                   <ClockCounterClockwiseIcon aria-hidden />
-                  Recent lookups
+                  {t("Recent lookups")}
                 </button>
               }
             />
           ) : (
             <PageHead
-              title="Backlinks"
-              description="See who links to a site, the links it won and lost, and which of its pages earn them."
+              title={t("Backlinks")}
+              description={t(
+                "See who links to a site, the links it won and lost, and which of its pages earn them.",
+              )}
             />
           )
         }
@@ -143,7 +147,7 @@ export function BacklinksLayout({
               <LookupError
                 error={overview.error}
                 message={
-                  overview.errorMessage ?? "Please try again in a moment."
+                  overview.errorMessage ?? t("Please try again in a moment.")
                 }
                 onRetry={overview.onRetry}
                 retrying={overview.retrying}

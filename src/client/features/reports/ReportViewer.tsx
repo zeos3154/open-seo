@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { ArrowsInIcon } from "@phosphor-icons/react";
 import { REPORT_IFRAME_SANDBOX } from "@/shared/report-sandbox";
@@ -36,8 +37,13 @@ export function ReportViewer({ src, title }: { src: string; title: string }) {
 
 /** The report's opening screen in outline: title, byline, verdict, plan. */
 export function SheetPlaceholder() {
+  const t = useT();
   return (
-    <div className="o-rp-sheet-wait" aria-busy aria-label="Loading the report">
+    <div
+      className="o-rp-sheet-wait"
+      aria-busy
+      aria-label={t("Loading the report")}
+    >
       <i style={{ width: "42%", height: 36 }} />
       <i style={{ width: "30%", marginTop: 22 }} />
       <i style={{ width: "58%", height: 16, marginTop: 52 }} />
@@ -68,6 +74,7 @@ export function FullScreenReport({
   title: string;
   onExit: () => void;
 }) {
+  const t = useT();
   const exitRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -95,8 +102,8 @@ export function FullScreenReport({
             onClick={onExit}
           >
             <ArrowsInIcon aria-hidden />
-            Exit full screen
-            <kbd className="o-kbd">Esc</kbd>
+            {t("Exit full screen")}
+            <kbd className="o-kbd">{t("Esc")}</kbd>
           </button>
         </div>
         <ReportViewer src={`/r/${reportId}`} title={title} />

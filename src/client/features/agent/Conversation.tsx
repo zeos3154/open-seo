@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { Fragment, memo } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -109,16 +110,25 @@ function Reports({ turn }: { turn: Turn }) {
 
 function failedText(turn: Turn) {
   if (turn.status === TurnStatus.Interrupted)
-    return "The reply was interrupted. Check any work already started before continuing.";
-  if (turn.status === TurnStatus.Stopped) return "You stopped this reply.";
+    return translateCurrent(
+      "The reply was interrupted. Check any work already started before continuing.",
+    );
+  if (turn.status === TurnStatus.Stopped)
+    return translateCurrent("You stopped this reply.");
   if (turn.status !== TurnStatus.Failed) return null;
   switch (turn.error) {
     case "INSUFFICIENT_CREDITS":
-      return "There weren't enough credits to finish this turn.";
+      return translateCurrent(
+        "There weren't enough credits to finish this turn.",
+      );
     case "AUTH_CONFIG_MISSING":
-      return "Chat needs an OpenRouter connection. Ask your workspace owner to set it up.";
+      return translateCurrent(
+        "Chat needs an OpenRouter connection. Ask your workspace owner to set it up.",
+      );
     case "INTERNAL_ERROR":
-      return "I couldn’t finish this reply. Try again in a moment.";
+      return translateCurrent(
+        "I couldn’t finish this reply. Try again in a moment.",
+      );
     default:
       return getStandardErrorMessage(new Error(turn.error ?? "INTERNAL_ERROR"));
   }
@@ -143,7 +153,7 @@ const monthDay = new Intl.DateTimeFormat("en-US", {
 
 function dayLabel(date: Date, daysAgo: number) {
   if (daysAgo === 0) return "Today";
-  if (daysAgo === 1) return "Yesterday";
+  if (daysAgo === 1) return translateCurrent("Yesterday");
   if (daysAgo > 1 && daysAgo < 7) return weekday.format(date);
   return monthDay.format(date);
 }
@@ -197,6 +207,7 @@ const Exchange = memo(function Exchange({
   retry?: Retry;
   reply: (turn: ChatReference) => void;
 }) {
+  const t = useT();
   const issue = failedText(turn);
   const canContinue =
     turn.error === "INSUFFICIENT_CREDITS" &&
@@ -243,10 +254,10 @@ const Exchange = memo(function Exchange({
           {turn.answer ? (
             <CopyButton
               value={copyReply(turn)}
-              label="Copy reply"
+              label={t("Copy reply")}
               variant="quiet"
               iconOnly
-              successMessage="Reply copied"
+              successMessage={t("Reply copied")}
             />
           ) : null}
           {turn.answer && (
@@ -254,8 +265,8 @@ const Exchange = memo(function Exchange({
               variant="quiet"
               size="sm"
               className="o-icon-btn"
-              title="Reply to this message"
-              aria-label="Reply to this message"
+              title={t("Reply to this message")}
+              aria-label={t("Reply to this message")}
               onClick={() => reply(turn)}
             >
               <ArrowBendUpLeftIcon />
@@ -272,7 +283,11 @@ const Exchange = memo(function Exchange({
                 retry(canContinue ? "continue" : { text: turn.question, skill })
               }
             >
-              {canContinue ? "Continue" : skill ? "Retry" : "Edit and retry"}
+              {canContinue
+                ? t("Continue")
+                : skill
+                  ? t("Retry")
+                  : t("Edit and retry")}
             </Btn>
           ) : null}
         </div>

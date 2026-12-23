@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { cssVars } from "./format";
 
 /**
@@ -22,6 +23,7 @@ export function JobMeter({
   /** What the job covers and how long it usually takes. */
   title?: string;
 }) {
+  const t = useT();
   const percent = total ? Math.min(100, (done / total) * 100) : 0;
   return (
     <div
@@ -31,14 +33,18 @@ export function JobMeter({
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={done}
-      aria-valuetext={`${done.toLocaleString()} of ${total.toLocaleString()} ${unit} done`}
+      aria-valuetext={t("{arg0} of {arg1} {arg2} done", {
+        arg0: done.toLocaleString(),
+        arg1: total.toLocaleString(),
+        arg2: unit,
+      })}
       title={title}
       style={cssVars({ "--o-done": `${percent}%` })}
     >
       <span className="o-meter-label">
         {label}
         <span className="o-meter-count o-tnum">
-          {done.toLocaleString()} of {total.toLocaleString()}
+          {done.toLocaleString()} {t("of")} {total.toLocaleString()}
         </span>
       </span>
     </div>

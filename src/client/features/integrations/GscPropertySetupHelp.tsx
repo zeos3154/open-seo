@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Btn, btnClass } from "@/client/components/optic";
 import { Note } from "@/client/features/settings/optic/layout";
 import type { GooglePickerAccount } from "./GooglePropertyPicker";
@@ -7,11 +8,12 @@ export function GscPropertySetupHelp({
 }: {
   accounts: GooglePickerAccount[];
 }) {
+  const t = useT();
   return (
     <Note>
-      <h2 className="font-medium">We couldn’t find your website</h2>
+      <h2 className="font-medium">{t("We couldn’t find your website")}</h2>
       <p className="break-words">
-        We checked{" "}
+        {t("We checked")}{" "}
         {accounts
           .map(
             (account) =>
@@ -24,9 +26,9 @@ export function GscPropertySetupHelp({
       <p>
         Add your site to Search Console, or ask whoever manages it to give
         {accounts.length === 1
-          ? " this account"
-          : " one of these accounts"}{" "}
-        access.
+          ? t("this account")
+          : t("one of these accounts")}{" "}
+        {t("access.")}
       </p>
       <div className="flex flex-wrap gap-x-4 gap-y-2">
         <a
@@ -35,7 +37,7 @@ export function GscPropertySetupHelp({
           rel="noopener noreferrer"
           className="o-ws-link"
         >
-          Open Search Console ↗
+          {t("Open Search Console ↗")}
         </a>
         <a
           href="https://openseo.so/blogs/google-search-console-setup"
@@ -43,7 +45,7 @@ export function GscPropertySetupHelp({
           rel="noopener noreferrer"
           className="o-ws-link"
         >
-          Setup guide
+          {t("Setup guide")}
         </a>
       </div>
     </Note>
@@ -71,10 +73,11 @@ export function GscSetupActions({
   onRetry: () => void;
   onReconnect: () => void;
 }) {
+  const t = useT();
   return (
     <>
       <Btn variant="primary" size="sm" onClick={onRetry} disabled={busy}>
-        Refresh
+        {t("Refresh")}
       </Btn>
       {!canSwitchAccount ? null : manageAccountsUrl ? (
         <a
@@ -93,7 +96,7 @@ export function GscSetupActions({
           disabled={busy}
           pending={linking}
         >
-          {linking ? "Opening Google…" : "Use a different Google account"}
+          {linking ? t("Opening Google…") : t("Use a different Google account")}
         </Btn>
       )}
     </>

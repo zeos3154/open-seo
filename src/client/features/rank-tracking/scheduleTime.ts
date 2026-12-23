@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { parseDbTimestamp } from "@/client/lib/db-timestamp";
 import type {
   RankCheckScheduleTime,
@@ -72,7 +73,10 @@ export function browserTimeZoneLabel(): string {
 export function describeSchedule(
   interval: Exclude<RankTrackingConfig["scheduleInterval"], "manual">,
   time: LocalScheduleTime,
-  translate: (key: string, vars?: Record<string, string | number>) => string,
+  translate: (
+    key: string,
+    vars?: Record<string, string | number | null | undefined>,
+  ) => string,
 ): string {
   const date = nextLocalOccurrence(time);
   const localTime = date.toLocaleTimeString([], {
@@ -91,7 +95,10 @@ export function describeSchedule(
       : "";
   const vars = { time: localTime, utc: `${utcWeekday}${utcTime}` };
   if (interval === "daily") {
-    return translate("Runs daily at {time} ({utc} UTC)", vars);
+    return translate(
+      translateCurrent("Runs daily at {time} ({utc} UTC)"),
+      vars,
+    );
   }
   if (interval === "weekly") {
     // The English plural weekday is part of the key ("...on Mondays..."), so
@@ -103,7 +110,9 @@ export function describeSchedule(
     );
   }
   return translate(
-    "Runs on the last day of each month at {time} ({utc} UTC)",
+    translateCurrent(
+      "Runs on the last day of each month at {time} ({utc} UTC)",
+    ),
     vars,
   );
 }

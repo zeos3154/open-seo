@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Tool } from "@/client/navigation/items";
 import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { useRef, type ReactNode } from "react";
@@ -46,6 +47,7 @@ export function KeywordResearchLayout({
   onResearch,
   onShowRecentSearches,
 }: Props) {
+  const t = useT();
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   usePageShortcuts({
@@ -71,7 +73,9 @@ export function KeywordResearchLayout({
         head={
           <ToolPageHead
             tool={Tool.Keywords}
-            description="Find keyword ideas, how often people search for them, and who ranks today."
+            description={t(
+              "Find keyword ideas, how often people search for them, and who ranks today.",
+            )}
             tabs={
               controller.hasSearched && (
                 <SearchTabs
@@ -93,7 +97,7 @@ export function KeywordResearchLayout({
                   onClick={onShowRecentSearches}
                 >
                   <ClockCounterClockwiseIcon aria-hidden />
-                  Recent searches
+                  {t("Recent searches")}
                 </button>
               )
             }
@@ -120,6 +124,7 @@ function Results({
   controller: KeywordResearchControllerState;
   onResearch: (keyword: string) => void;
 }): ReactNode {
+  const t = useT();
   if (controller.isLoading) return <LoadingPanels controller={controller} />;
   const error = controller.researchError;
   if (controller.rows.length === 0) {
@@ -155,7 +160,7 @@ function Results({
       {controller.partialResults ? (
         <p className="o-notice o-notice-info" role="status">
           <InfoIcon aria-hidden />
-          Results may be partial since a keyword source timed out.
+          {t("Results may be partial since a keyword source timed out.")}
         </p>
       ) : null}
       <ResultsPanel controller={controller} onResearch={onResearch} />
@@ -168,12 +173,16 @@ function SaveDialog({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const t = useT();
   if (!controller.showSaveDialog) return null;
   const count = controller.selectedKeywordRows.length;
   return (
     <ConfirmAction
-      title={`Save ${fmtInt(count)} ${count === 1 ? "keyword" : "keywords"}`}
-      confirmLabel="Save keywords"
+      title={t("Save {arg0} {arg1}", {
+        arg0: fmtInt(count),
+        arg1: count === 1 ? "keyword" : "keywords",
+      })}
+      confirmLabel={t("Save keywords")}
       tone="default"
       pending={controller.savePending}
       onClose={() => controller.setShowSaveDialog(false)}
@@ -181,13 +190,13 @@ function SaveDialog({
       extra={
         controller.locationName ? (
           <p className="o-dialog-body">
-            Saved keywords show national numbers. The local volume for{" "}
-            {formatLocationLabel(controller.locationName)} isn't saved.
+            {t("Saved keywords show national numbers. The local volume for")}{" "}
+            {formatLocationLabel(controller.locationName)} {t("isn't saved.")}
           </p>
         ) : null
       }
     >
-      They go to Saved keywords in this project.
+      {t("They go to Saved keywords in this project.")}
     </ConfirmAction>
   );
 }

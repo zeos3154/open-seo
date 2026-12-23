@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { OnboardingCard } from "./OnboardingCard";
 import { ONBOARDING_STEPS } from "./onboardingModel";
@@ -34,12 +35,13 @@ export function PostSignupOnboarding({
   accountMenu,
   suggestedDomain,
 }: PostSignupOnboardingProps) {
+  const t = useT();
   return (
     <>
       {accountMenu}
       <OnboardingCard
         step={step + 1}
-        steps={["Website", "Search Console", "Preferences", "Agent"]}
+        steps={["Website", t("Search Console"), t("Preferences"), "Agent"]}
         onStepChange={onStepChange}
         disabled={isSaving || isComplete}
       >

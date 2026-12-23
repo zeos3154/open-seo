@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Panel, PanelHead } from "@/client/components/optic";
@@ -14,6 +15,7 @@ import { embedQuery } from "./embedQuery";
 import { ReportState } from "./ReportState";
 
 export function PromptReport({ token }: { token: string }) {
+  const t = useT();
   const [search, setSearch] = useState("");
   const [branded, setBranded] = useState<BrandedFilter>(BrandedFilter.All);
   const { data, isError } = useQuery(embedQuery(token, "prompts", {}));
@@ -21,7 +23,7 @@ export function PromptReport({ token }: { token: string }) {
     return (
       <ReportState
         error={isError}
-        empty={data ? "No tracked prompts yet" : undefined}
+        empty={data ? t("No tracked prompts yet") : undefined}
       />
     );
   return (
@@ -30,19 +32,19 @@ export function PromptReport({ token }: { token: string }) {
         {data.lastRun && (
           <TrackingOverview
             trendOptions={(days) => embedQuery(token, "visibility", { days })}
-            brand={data.brand ?? "Your brand"}
+            brand={data.brand ?? t("Your brand")}
             collecting={data.collecting}
             share={data.share}
           />
         )}
         <Panel className="o-results av-view">
           <PanelHead
-            title="Tracked prompts"
+            title={t("Tracked prompts")}
             count={data.prompts.length}
             actions={
               data.lastRun && (
                 <span className="o-hint">
-                  Latest run {aiDate(data.lastRun)}
+                  {t("Latest run")} {aiDate(data.lastRun)}
                 </span>
               )
             }

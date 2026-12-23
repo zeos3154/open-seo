@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { Tool } from "@/client/navigation/items";
 import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { paidSearchOptions } from "@/client/lib/paidSearchOptions";
@@ -66,18 +67,36 @@ export const EXPLORER_DESCRIPTION =
 const GATE_FEATURES = [
   {
     icon: ColumnsIcon,
-    title: "Four models side by side",
-    body: "Run one prompt across ChatGPT, Claude, Gemini, and Perplexity and compare answers in a single view.",
+    get title() {
+      return translateCurrent("Four models side by side");
+    },
+    get body() {
+      return translateCurrent(
+        "Run one prompt across ChatGPT, Claude, Gemini, and Perplexity and compare answers in a single view.",
+      );
+    },
   },
   {
     icon: SealCheckIcon,
-    title: "See what the models cite",
-    body: "Every answer lists the sources it drew from, so you can audit where each model gets its information.",
+    get title() {
+      return translateCurrent("See what the models cite");
+    },
+    get body() {
+      return translateCurrent(
+        "Every answer lists the sources it drew from, so you can audit where each model gets its information.",
+      );
+    },
   },
   {
     icon: SparkleIcon,
-    title: "Check brand mentions",
-    body: "Highlight a brand to see whether it shows up in the answer text or the cited sources.",
+    get title() {
+      return translateCurrent("Check brand mentions");
+    },
+    get body() {
+      return translateCurrent(
+        "Highlight a brand to see whether it shows up in the answer text or the cited sources.",
+      );
+    },
   },
 ];
 
@@ -85,15 +104,19 @@ const GATE_FEATURES = [
 function promptTabLabel(input: SearchTabInput) {
   if (input.type !== "prompt") return "";
   return input.models.length > 1
-    ? `${input.prompt} · ${input.models.length} models`
+    ? translateCurrent("{arg0} · {arg1} models", {
+        arg0: input.prompt,
+        arg1: input.models.length,
+      })
     : input.prompt;
 }
 
 export function PromptExplorerPage(props: Props) {
+  const t = useT();
   return (
     <PlanGate
       projectId={props.projectId}
-      feature="Prompt Explorer"
+      feature={t("Prompt Explorer")}
       description="Ask one prompt across ChatGPT, Claude, Gemini, and Perplexity at the same time and compare their answers, including which sources each model cites."
       features={GATE_FEATURES}
     >
@@ -109,6 +132,7 @@ function PromptExplorer({
   onSubmit,
   onClear,
 }: Props) {
+  const t = useT();
   const planStatus = useHostedPlanGate();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [form, setForm] = useState<PromptExplorerSearch>(urlState);
@@ -234,7 +258,7 @@ function PromptExplorer({
     event.preventDefault();
     const trimmed = form.prompt.trim();
     if (trimmed.length === 0) {
-      setValidationError("Enter a prompt to ask.");
+      setValidationError(t("Enter a prompt to ask."));
       inputRef.current?.focus();
       return;
     }
@@ -246,7 +270,7 @@ function PromptExplorer({
       return;
     }
     if (form.models.length === 0) {
-      setValidationError("Choose at least one model.");
+      setValidationError(t("Choose at least one model."));
       return;
     }
     setValidationError(null);
@@ -261,7 +285,7 @@ function PromptExplorer({
     hasActivePrompt && exploreQuery.isError
       ? getStandardErrorMessage(
           exploreQuery.error,
-          "We couldn't get answers for this prompt.",
+          t("We couldn't get answers for this prompt."),
         )
       : null;
   const result = hasActivePrompt ? (exploreQuery.data ?? partial) : undefined;
@@ -272,7 +296,7 @@ function PromptExplorer({
       head={
         <ToolPageHead
           tool={Tool.AiVisibility}
-          description={EXPLORER_DESCRIPTION}
+          description={t(EXPLORER_DESCRIPTION)}
           tabs={
             hasActivePrompt && (
               <SearchTabs
@@ -296,7 +320,7 @@ function PromptExplorer({
                 }}
               >
                 <ClockCounterClockwiseIcon aria-hidden />
-                Recent searches
+                {t("Recent searches")}
               </button>
             )
           }
@@ -336,9 +360,11 @@ function PromptExplorer({
         <>
           {errorMessage ? (
             <SearchError
-              title="The models couldn't be asked"
+              title={t("The models couldn't be asked")}
               error={exploreQuery.error}
-              message={`${errorMessage} Showing the answers that arrived.`}
+              message={t("{arg0} Showing the answers that arrived.", {
+                arg0: errorMessage,
+              })}
               onRetry={retry}
               retrying={exploreQuery.isFetching}
               inline
@@ -355,7 +381,7 @@ function PromptExplorer({
         </>
       ) : errorMessage ? (
         <SearchError
-          title="The models couldn't be asked"
+          title={t("The models couldn't be asked")}
           error={exploreQuery.error}
           message={errorMessage}
           onRetry={retry}

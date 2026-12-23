@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useRef } from "react";
 import { ExportMenu, fmtInt, Seg } from "@/client/components/optic";
 import type {
@@ -63,6 +64,7 @@ export function Results({
   onExport: (format: ExportFormat) => void;
   exporting: boolean;
 }) {
+  const t = useT();
   const opportunitiesData = opportunitiesQuery.data?.connected
     ? opportunitiesQuery.data
     : null;
@@ -107,14 +109,14 @@ export function Results({
       <header className="o-res-head">
         <h2 className="o-sr" id="sp-results-title">
           {tab === "striking"
-            ? "Opportunities"
+            ? t("Opportunities")
             : tab === "queries"
-              ? "Queries"
-              : "Pages"}
+              ? t("Queries")
+              : t("Pages")}
         </h2>
         {hasQueries ? (
           <Seg
-            label="Table"
+            label={t("Table")}
             value={tab}
             onChange={onTab}
             options={[
@@ -122,7 +124,7 @@ export function Results({
                 value: "striking",
                 label: (
                   <span className="sp-tab-label">
-                    Opportunities
+                    {t("Opportunities")}
                     {opportunitiesData ? (
                       <span className="sp-tab-n">
                         {opportunitiesHasMore
@@ -133,13 +135,13 @@ export function Results({
                   </span>
                 ),
               },
-              { value: "queries", label: "Queries" },
-              { value: "pages", label: "Pages" },
+              { value: "queries", label: t("Queries") },
+              { value: "pages", label: t("Pages") },
             ]}
           />
         ) : (
           <span className="o-panel-title" aria-hidden>
-            Pages
+            {t("Pages")}
           </span>
         )}
         {hasQueries && tab === "striking" ? (
@@ -153,8 +155,17 @@ export function Results({
           disabled={exportDisabled}
           label={
             tab === "striking"
-              ? `Export ${opportunitiesHasMore ? "top " : ""}${fmtInt(opportunities.length)} ${opportunities.length === 1 ? "opportunity" : "opportunities"}`
-              : `Export ${tab === "queries" ? "queries" : "pages"}, up to 1,000`
+              ? t("Export {arg0}{arg1} {arg2}", {
+                  arg0: opportunitiesHasMore ? "top " : "",
+                  arg1: fmtInt(opportunities.length),
+                  arg2:
+                    opportunities.length === 1
+                      ? "opportunity"
+                      : "opportunities",
+                })
+              : t("Export {arg0}, up to 1,000", {
+                  arg0: tab === "queries" ? "queries" : "pages",
+                })
           }
           onExport={onExport}
         />

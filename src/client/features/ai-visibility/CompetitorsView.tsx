@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { UsersIcon } from "@phosphor-icons/react";
@@ -40,6 +41,7 @@ export function CompetitorsView({
   collecting: boolean;
   views: ReactNode;
 }) {
+  const t = useT();
   const [selected, setSelected] = useState<AiEngine[] | null>(null);
   const engines = selected ?? state.engines;
   // Narrow panels drop the per-model columns, then citations and position.
@@ -78,13 +80,21 @@ export function CompetitorsView({
         </span>
         <h3>
           {competitors.length
-            ? `${competitors.length} ${competitors.length === 1 ? "competitor" : "competitors"} saved`
-            : "No competitors saved yet"}
+            ? t("{arg0} {arg1} saved", {
+                arg0: competitors.length,
+                arg1: competitors.length === 1 ? "competitor" : "competitors",
+              })
+            : t("No competitors saved yet")}
         </h3>
         <p>
           {competitors.length
-            ? `${competitors.map((brand) => brand.name).join(", ")}. Run your prompts to see how often AI answers name and cite each one.`
-            : "Add the brands you compete with in project context, then run your prompts to compare."}
+            ? t(
+                "{arg0}. Run your prompts to see how often AI answers name and cite each one.",
+                { arg0: competitors.map((brand) => brand.name).join(", ") },
+              )
+            : t(
+                "Add the brands you compete with in project context, then run your prompts to compare.",
+              )}
         </p>
       </div>
     );
@@ -100,12 +110,14 @@ export function CompetitorsView({
     body = (
       <div className="o-msg o-msg-divider o-compact">
         <h3>
-          {collecting ? "Collecting answers" : "No answers match this filter"}
+          {collecting
+            ? t("Collecting answers")
+            : t("No answers match this filter")}
         </h3>
         <p>
           {collecting
-            ? "Brands appear here as answers arrive."
-            : "Choose more AI models to compare brands."}
+            ? t("Brands appear here as answers arrive.")
+            : t("Choose more AI models to compare brands.")}
         </p>
       </div>
     );
@@ -114,27 +126,27 @@ export function CompetitorsView({
       <div
         className="o-tbl av-ctbl"
         role="table"
-        aria-label="Brands in AI answers"
+        aria-label={t("Brands in AI answers")}
         style={cssVars({ "--cols": tracks })}
       >
         <div className="o-thead" role="row">
-          <Th>Brand</Th>
+          <Th>{t("Brand")}</Th>
           <Th help="This brand's share of every tracked brand's mentions">
-            Share of voice
+            {t("Share of voice")}
           </Th>
           <Th end help="Answers that name the brand">
-            Mentioned
+            {t("Mentioned")}
           </Th>
           {columns.detail ? (
             <>
               <Th end help="Answers that cite the brand's site">
-                Cited
+                {t("Cited")}
               </Th>
               <Th
                 end
                 help="Where answers name the brand, on average (1 = first)"
               >
-                Avg. position
+                {t("Avg. position")}
               </Th>
             </>
           ) : null}
@@ -169,7 +181,7 @@ export function CompetitorsView({
     <Panel className="o-results av-view" labelledBy="av-view-title">
       <header className="o-res-head">
         <h2 className="o-sr" id="av-view-title">
-          Competitors
+          {t("Competitors")}
         </h2>
         {views}
         <span className="o-grow" />
@@ -178,19 +190,19 @@ export function CompetitorsView({
           params={{ projectId }}
           className="o-btn o-btn-secondary o-sm"
         >
-          Manage competitors
+          {t("Manage competitors")}
         </Link>
       </header>
       {runId && state.engines.length > 1 ? (
         <div className="av-toolbar">
           <EngineFilter
-            label="Filter AI models"
+            label={t("Filter AI models")}
             engines={state.engines}
             value={engines}
             onChange={setSelected}
           />
           <span className="av-toolbar-note">
-            Non-branded prompts in the latest run
+            {t("Non-branded prompts in the latest run")}
           </span>
         </div>
       ) : null}
@@ -240,6 +252,7 @@ function BrandRow({
   detail: boolean;
   perEngine: Map<AiEngine, Map<string, AiBrandSummary>>;
 }) {
+  const t = useT();
   const share = pct(brand.mentions, total) ?? 0;
   return (
     <div
@@ -252,7 +265,9 @@ function BrandRow({
         <span className="av-brand">
           <Favicon domain={brand.domain} />
           <span className="av-brand-name">{aiBrandLabel(brand)}</span>
-          {brand.own ? <span className="av-pill av-pill-you">You</span> : null}
+          {brand.own ? (
+            <span className="av-pill av-pill-you">{t("You")}</span>
+          ) : null}
         </span>
       </span>
       <span className="o-cell" role="cell">
@@ -266,7 +281,10 @@ function BrandRow({
       <span
         className="o-cell o-num"
         role="cell"
-        title={`${brand.mentions} of ${brand.answers} answers`}
+        title={t("{arg0} of {arg1} answers", {
+          arg0: brand.mentions,
+          arg1: brand.answers,
+        })}
       >
         {pct(brand.mentions, brand.answers) ?? "–"}
         {brand.answers ? "%" : ""}
@@ -276,7 +294,10 @@ function BrandRow({
           <span
             className="o-cell o-num"
             role="cell"
-            title={`${brand.citations} of ${brand.answers} answers`}
+            title={t("{arg0} of {arg1} answers", {
+              arg0: brand.citations,
+              arg1: brand.answers,
+            })}
           >
             {pct(brand.citations, brand.answers) ?? "–"}
             {brand.answers ? "%" : ""}
@@ -301,8 +322,12 @@ function BrandRow({
             style={cssVars({ "--v": String(value ?? 0) })}
             title={
               summary
-                ? `${AI_ENGINE_LABELS[engine]}: ${summary.mentions} of ${summary.answers} answers`
-                : `${AI_ENGINE_LABELS[engine]}: no answers`
+                ? t("{arg0}: {arg1} of {arg2} answers", {
+                    arg0: AI_ENGINE_LABELS[engine],
+                    arg1: summary.mentions,
+                    arg2: summary.answers,
+                  })
+                : t("{arg0}: no answers", { arg0: AI_ENGINE_LABELS[engine] })
             }
           >
             {value == null ? <span className="o-nil">–</span> : `${value}%`}

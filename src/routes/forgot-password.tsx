@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { Btn } from "@/client/components/optic";
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/forgot-password")({
 });
 
 function ForgotPasswordPage() {
+  const t = useT();
   const search = Route.useSearch();
   const redirectTo = normalizeAuthRedirect(search.redirect);
   const isHostedMode = isHostedClientAuthMode();
@@ -122,9 +124,9 @@ function ForgotPasswordPage() {
                     <form.AppField name="email">
                       {(field) => (
                         <field.TextField
-                          label="Email address"
+                          label={t("Email address")}
                           type="email"
-                          placeholder="Email address..."
+                          placeholder={t("Email address...")}
                           autoComplete="email"
                           disabled={!isHostedMode}
                           required

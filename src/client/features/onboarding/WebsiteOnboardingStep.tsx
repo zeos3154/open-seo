@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { revalidateLogic } from "@tanstack/react-form";
 import { cn } from "cn";
@@ -38,14 +39,15 @@ export function WebsiteOnboardingStep({
   onSkip: () => void;
   suggestedDomain?: string;
 }) {
+  const t = useT();
   const projectsQuery = useQuery(projectsQueryOptions());
   const project = projectsQuery.data?.[0];
 
   return (
     <div>
       <div className="mb-8">
-        <h1 className="o-ob-title">What’s your website?</h1>
-        <p className="o-ob-lede">We’ll start a site audit for you.</p>
+        <h1 className="o-ob-title">{t("What’s your website?")}</h1>
+        <p className="o-ob-lede">{t("We’ll start a site audit for you.")}</p>
       </div>
       {project ? (
         <WebsiteForm
@@ -58,7 +60,7 @@ export function WebsiteOnboardingStep({
       ) : projectsQuery.isError ? (
         <LoadError
           error={projectsQuery.error}
-          fallback="Couldn't load your project."
+          fallback={t("Couldn't load your project.")}
           onRetry={() => void projectsQuery.refetch()}
           retrying={projectsQuery.isFetching}
         />
@@ -85,6 +87,7 @@ function WebsiteForm({
   onNext: () => void;
   onSkip: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const saveMutation = useMutation({
     mutationFn: (values: z.infer<typeof websiteSchema>) =>
@@ -133,7 +136,7 @@ function WebsiteForm({
         if (errorCode === "VALIDATION_ERROR")
           formApi.setErrorMap({
             onSubmit: {
-              fields: { domain: "Enter a valid domain, like acme.com." },
+              fields: { domain: t("Enter a valid domain, like acme.com.") },
             },
           });
         else toast.error(getStandardErrorMessage(error));
@@ -147,7 +150,7 @@ function WebsiteForm({
         <form.AppField name="domain">
           {(field) => (
             <field.TextField
-              label="Website"
+              label={t("Website")}
               hideLabel
               placeholder="example.com"
               maxLength={255}
@@ -157,7 +160,7 @@ function WebsiteForm({
         <Collapsible>
           <CollapsibleTrigger className="o-ob-disclosure">
             <CaretDownIcon aria-hidden />
-            Choose default country &amp; language
+            {t("Choose default country &amp; language")}
           </CollapsibleTrigger>
           <CollapsibleContent keepMounted className="pt-4">
             <form.Field name="market">
@@ -173,7 +176,7 @@ function WebsiteForm({
         <WizardFooter
           className="o-ob-foot-tight"
           onSkip={onSkip}
-          skipLabel="Skip for now"
+          skipLabel={t("Skip for now")}
           continueAction={
             // Enabled while empty: submitting without a website skips this step.
             <form.Subscribe selector={(state) => state.isSubmitting}>
@@ -191,7 +194,7 @@ function WebsiteForm({
                       submitting && "invisible",
                     )}
                   >
-                    Save and continue <ArrowRightIcon aria-hidden />
+                    {t("Save and continue")} <ArrowRightIcon aria-hidden />
                   </span>
                   {submitting ? (
                     <span className="absolute inset-0 flex items-center justify-center">

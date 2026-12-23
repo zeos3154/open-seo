@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMemo, type ReactElement } from "react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { CountryFlag } from "@/client/components/CountryFlag";
@@ -64,10 +65,11 @@ export function LocationChipSelect({
   /** The trigger element. */
   trigger: ReactElement;
 }) {
+  const t = useT();
   const selected =
     LOCATION_OPTIONS.find((option) => option.code === value) ?? null;
   const groups = useMemo(() => groupLocationOptions(selected), [selected]);
-  const label = selected?.label ?? "Select country";
+  const label = selected?.label ?? t("Select country");
 
   return (
     <Combobox
@@ -80,21 +82,24 @@ export function LocationChipSelect({
         if (option) onChange(option.code);
       }}
     >
-      <ComboboxTrigger aria-label={`Country: ${label}`} render={trigger}>
+      <ComboboxTrigger
+        aria-label={t("Country: {arg0}", { arg0: label })}
+        render={trigger}
+      >
         <CountryFlag locationCode={value} />
         <span className="truncate">{label}</span>
       </ComboboxTrigger>
       <ComboboxContent className="w-64">
         <ComboboxInput
           showTrigger={false}
-          placeholder="Search"
-          aria-label="Search countries"
+          placeholder={t("Search")}
+          aria-label={t("Search countries")}
         >
           <InputGroupAddon>
             <MagnifyingGlassIcon />
           </InputGroupAddon>
         </ComboboxInput>
-        <ComboboxEmpty>No countries match.</ComboboxEmpty>
+        <ComboboxEmpty>{t("No countries match.")}</ComboboxEmpty>
         <ComboboxList>
           {(group: LocationGroup) => (
             <ComboboxGroup key={group.value} items={group.items}>

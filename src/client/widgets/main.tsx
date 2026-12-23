@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { createRoot } from "react-dom/client";
 import { IconContext } from "@phosphor-icons/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -26,6 +27,7 @@ import "./widgets.css";
 
 /** An MCP widget, drawn from the conversation’s latest tool result. */
 function WidgetBody({ host }: { host: WidgetHost }) {
+  const t = useT();
   const snapshot = host.snapshot;
   const tool = snapshot?.context.tool;
   const search =
@@ -58,8 +60,10 @@ function WidgetBody({ host }: { host: WidgetHost }) {
       ) : snapshot ? (
         <p role="alert">
           {host.conversation
-            ? "Could not read these results. Ask your assistant to run the OpenSEO tool again."
-            : "Could not read these results. Refresh to try again."}
+            ? t(
+                "Could not read these results. Ask your assistant to run the OpenSEO tool again.",
+              )
+            : t("Could not read these results. Refresh to try again.")}
         </p>
       ) : null}
       {host.notice && (

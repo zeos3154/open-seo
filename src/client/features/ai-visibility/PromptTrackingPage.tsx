@@ -1,3 +1,5 @@
+/* eslint-disable max-lines -- UI copy wrappers push this page over the stock line limit. */
+import { useT } from "@/client/lib/i18n";
 import { Tool } from "@/client/navigation/items";
 import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { useEffect, useState } from "react";
@@ -60,6 +62,7 @@ export function PromptTrackingPage({
   projectId: string;
   tab: PromptTrackingTab;
 }) {
+  const t = useT();
   const query = useAiVisibilityTracker(projectId);
   const projects = useQuery(projectsQueryOptions());
   const project = projects.data?.find((item) => item.id === projectId);
@@ -69,12 +72,12 @@ export function PromptTrackingPage({
     return (
       <PageFrame
         head={
-          <ToolPageHead tool={Tool.AiVisibility} description={DESCRIPTION} />
+          <ToolPageHead tool={Tool.AiVisibility} description={t(DESCRIPTION)} />
         }
       >
         <Panel>
           <AiLoadFailed
-            title="Prompt Tracking didn't load"
+            title={t("Prompt Tracking didn't load")}
             error={failed.error}
             retry={() => void failed.refetch()}
             retrying={failed.isFetching}
@@ -107,6 +110,7 @@ function PromptTrackingContent({
   state: AiTrackerState;
   defaultMarket: ProjectMarket;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const [editorMode, setEditorMode] = useState<TrackerEditorMode | null>(null);
   const [managingTracking, setManagingTracking] = useState(false);
@@ -136,7 +140,7 @@ function PromptTrackingContent({
     setEditingPrompt(null);
     setChange(null);
     if (run) setSelectedRun(run);
-    toast.success(run ? "Run started" : "Prompt tracking saved");
+    toast.success(run ? t("Run started") : t("Prompt tracking saved"));
   };
   const pauseSchedule = useMutation({
     mutationFn: () =>
@@ -146,7 +150,7 @@ function PromptTrackingContent({
     onSuccess: (result) => {
       saved(result.state);
       setManagingTracking(false);
-      toast.success("Tracking paused");
+      toast.success(t("Tracking paused"));
     },
     onError: (error) => toast.error(getStandardErrorMessage(error)),
   });
@@ -206,7 +210,7 @@ function PromptTrackingContent({
               state.configured ? (
                 <StatusLine run={liveRun} tracker={tracker} />
               ) : (
-                DESCRIPTION
+                t(DESCRIPTION)
               )
             }
             actions={
@@ -218,7 +222,7 @@ function PromptTrackingContent({
                     onClick={() => setEditorMode(TrackerEditorMode.Settings)}
                   >
                     <SlidersHorizontalIcon aria-hidden />
-                    Tracking settings
+                    {t("Tracking settings")}
                   </button>
                   <RunNowAction
                     run={liveRun}
@@ -237,7 +241,7 @@ function PromptTrackingContent({
           <Panel>
             <SectionMessage
               icon={ChatCenteredTextIcon}
-              title="Add the questions your customers ask AI"
+              title={t("Add the questions your customers ask AI")}
               actions={
                 <button
                   type="button"
@@ -245,11 +249,11 @@ function PromptTrackingContent({
                   onClick={() => setEditorMode(TrackerEditorMode.Prompts)}
                 >
                   <PlusIcon aria-hidden />
-                  Add prompts
+                  {t("Add prompts")}
                 </button>
               }
             >
-              We run them on a schedule.
+              {t("We run them on a schedule.")}
             </SectionMessage>
           </Panel>
         ) : (
@@ -263,20 +267,21 @@ function PromptTrackingContent({
               <Panel>
                 <SectionMessage
                   icon={ChatCenteredTextIcon}
-                  title="No answers yet"
+                  title={t("No answers yet")}
                 >
-                  Use Run now to ask {engineList(state)} your{" "}
+                  {t("Use Run now to ask")} {engineList(state)} {t("your")}{" "}
                   {activePrompts.length}{" "}
-                  {activePrompts.length === 1 ? "prompt" : "prompts"} and see
-                  which answers name or cite you. Tracking settings can run them
-                  on a schedule.
+                  {activePrompts.length === 1 ? t("prompt") : "prompts"}{" "}
+                  {t(
+                    "and see which answers name or cite you. Tracking settings can run them on a schedule.",
+                  )}
                 </SectionMessage>
               </Panel>
             )}
             {liveRun && (
               <TrackingOverview
                 trendOptions={(days) => aiTrendQueryOptions(projectId, days)}
-                brand={ownBrand ? aiBrandLabel(ownBrand) : "Your brand"}
+                brand={ownBrand ? aiBrandLabel(ownBrand) : t("Your brand")}
                 collecting={busy}
                 share={share}
                 renderExport={(trend) => (
@@ -371,10 +376,10 @@ function PromptTrackingContent({
             });
             toast.success(
               run
-                ? "Run started"
+                ? t("Run started")
                 : tracker.enabled
-                  ? "Tracking schedule saved"
-                  : "Tracking scheduled",
+                  ? t("Tracking schedule saved")
+                  : t("Tracking scheduled"),
             );
           }}
         />

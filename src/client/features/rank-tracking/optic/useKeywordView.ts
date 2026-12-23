@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { keywordLimitMessage } from "@/shared/rank-tracking";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -10,6 +11,7 @@ export function useRemoveKeywords(
   configId: string,
   onDone: () => void,
 ) {
+  const t = useT();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (keywordIds: string[]) =>
@@ -23,7 +25,10 @@ export function useRemoveKeywords(
         queryKey: ["rankTrackingCostEstimate", projectId, configId],
       });
       toast.success(
-        `${result.removed} keyword${result.removed !== 1 ? "s" : ""} removed`,
+        t("{arg0} keyword{arg1} removed", {
+          arg0: result.removed,
+          arg1: result.removed !== 1 ? "s" : "",
+        }),
       );
     },
   });
@@ -36,6 +41,7 @@ export function useKeywordsAdded(
   paid: boolean,
   onDone: () => void,
 ) {
+  const t = useT();
   const queryClient = useQueryClient();
   return (result: AddKeywordsResult) => {
     for (const key of [
@@ -51,19 +57,28 @@ export function useKeywordsAdded(
     captureClientEvent("rank_tracking:keywords_add");
     if (result.added > 0 || !result.overLimit) {
       toast.success(
-        `${result.added} keyword${result.added !== 1 ? "s" : ""} added`,
+        t("{arg0} keyword{arg1} added", {
+          arg0: result.added,
+          arg1: result.added !== 1 ? "s" : "",
+        }),
       );
     }
     if (result.overLimit) {
       const { notAdded, limit } = result.overLimit;
       toast.warning(
-        `${notAdded} keyword${notAdded !== 1 ? "s" : ""} not added. ${keywordLimitMessage(limit)}`,
+        t("{arg0} keyword{arg1} not added. {arg2}", {
+          arg0: notAdded,
+          arg1: notAdded !== 1 ? "s" : "",
+          arg2: keywordLimitMessage(limit),
+        }),
       );
     }
     if (result.checkScheduledSoon) {
-      toast.info("The scheduled check within the hour covers these keywords");
+      toast.info(
+        t("The scheduled check within the hour covers these keywords"),
+      );
     } else if (!result.checkTriggered && result.added > 0 && paid) {
-      toast.info("Use “Check now” to check these keywords");
+      toast.info(t("Use “Check now” to check these keywords"));
     }
   };
 }

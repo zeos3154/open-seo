@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import {
   ArchiveIcon,
   DotsThreeIcon,
@@ -33,6 +34,7 @@ export function PromptActionsMenu({
   onTogglePause: () => void;
   onArchive: () => void;
 }) {
+  const t = useT();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -50,7 +52,7 @@ export function PromptActionsMenu({
         {onEdit && (
           <DropdownMenuItem onClick={onEdit}>
             <PencilSimpleIcon />
-            {kind === "topic" ? "Rename topic" : "Edit prompt"}
+            {kind === "topic" ? t("Rename topic") : t("Edit prompt")}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem
@@ -58,7 +60,9 @@ export function PromptActionsMenu({
           onClick={onTogglePause}
         >
           {paused ? <PlayIcon /> : <PauseIcon />}
-          {paused ? `Resume ${kind}` : `Pause ${kind}`}
+          {paused
+            ? t("Resume {arg0}", { arg0: kind })
+            : t("Pause {arg0}", { arg0: kind })}
         </DropdownMenuItem>
         <DropdownMenuItem
           variant="destructive"
@@ -66,7 +70,7 @@ export function PromptActionsMenu({
           onClick={onArchive}
         >
           <ArchiveIcon />
-          Archive {kind}
+          {t("Archive")} {kind}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

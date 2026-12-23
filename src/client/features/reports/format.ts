@@ -1,10 +1,15 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import type { ReportListItem } from "@/serverFunctions/reports";
 
 const ACRONYMS: Record<string, string> = {
   ai: "AI",
   ga4: "GA4",
-  gsc: "GSC",
-  seo: "SEO",
+  get gsc() {
+    return translateCurrent("GSC");
+  },
+  get seo() {
+    return translateCurrent("SEO");
+  },
   serp: "SERP",
 };
 

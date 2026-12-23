@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { ONE_CLICK_INSTALLS } from "./agentInstalls";
 import { btnClass, CopyButton } from "@/client/components/optic";
@@ -14,6 +15,7 @@ export const AGENT_SETUP_DESCRIPTION =
   "Copy the setup prompt and paste it into your agent. It configures OpenSEO for you.";
 
 export function AgentSetupPanel({ prompt }: { prompt: string }) {
+  const t = useT();
   return (
     <div className="mt-6 flex flex-col gap-3">
       {ONE_CLICK_INSTALLS.map(({ agent, name, href, Icon }) => (
@@ -28,7 +30,7 @@ export function AgentSetupPanel({ prompt }: { prompt: string }) {
           }
         >
           <Icon aria-hidden />
-          Add to {name}
+          {t("Add to")} {name}
         </a>
       ))}
       <Collapsible>
@@ -37,13 +39,15 @@ export function AgentSetupPanel({ prompt }: { prompt: string }) {
           Other agents (Claude Code, Codex, Grok Bot, etc.)
         </CollapsibleTrigger>
         <CollapsibleContent className="pt-3">
-          <p className="o-auth-text">Paste the setup prompt into your agent.</p>
+          <p className="o-auth-text">
+            {t("Paste the setup prompt into your agent.")}
+          </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <CopyButton
               size="md"
               value={prompt}
-              label="Copy setup prompt"
-              successMessage="Setup prompt copied"
+              label={t("Copy setup prompt")}
+              successMessage={t("Setup prompt copied")}
               onCopy={() => captureClientEvent("onboarding:setup_prompt_copy")}
             />
             <a
@@ -52,7 +56,7 @@ export function AgentSetupPanel({ prompt }: { prompt: string }) {
               rel="noreferrer"
               className={btnClass("quiet")}
             >
-              Manual setup
+              {t("Manual setup")}
             </a>
           </div>
         </CollapsibleContent>

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Tool } from "@/client/navigation/items";
 import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { rankSummariesQueryOptions } from "@/client/features/rank-tracking/queries";
@@ -54,6 +55,7 @@ export function TrackerListPage({
   onSearchChange: (next: RankTrackingListSearch) => void;
   onAddDomain: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [archiveTarget, setArchiveTarget] = useState<ConfigSummary | null>(
@@ -106,7 +108,7 @@ export function TrackerListPage({
       void queryClient.invalidateQueries({
         queryKey: ["rankTrackingConfigs", projectId],
       });
-      toast.success("Domain archived");
+      toast.success(t("Domain archived"));
     },
   });
 
@@ -144,7 +146,7 @@ export function TrackerListPage({
                 onClick={onAddDomain}
               >
                 <PlusIcon aria-hidden />
-                Add domain
+                {t("Add domain")}
               </button>
             )
           }
@@ -162,18 +164,21 @@ export function TrackerListPage({
         <Notice
           tone="warn"
           icon={WarningIcon}
-          title={`${plural(planSkips, "scheduled check")} ${planSkips === 1 ? "was" : "were"} skipped.`}
+          title={t("{arg0} {arg1} skipped.", {
+            arg0: plural(planSkips, t("scheduled check")),
+            arg1: planSkips === 1 ? "was" : "were",
+          })}
           action={
             <Link
               className="o-btn o-btn-secondary o-sm"
               to={SUBSCRIBE_ROUTE}
               search={{ upgrade: true }}
             >
-              Upgrade plan
+              {t("Upgrade plan")}
             </Link>
           }
         >
-          Scheduled checks need a paid plan.
+          {t("Scheduled checks need a paid plan.")}
         </Notice>
       ) : null}
 
@@ -183,7 +188,7 @@ export function TrackerListPage({
         <Panel className="rt-list" labelledBy="rt-list-title">
           <PanelHead
             id="rt-list-title"
-            title="Tracked domains"
+            title={t("Tracked domains")}
             count={
               summaries
                 ? activeFilterCount > 0
@@ -209,7 +214,7 @@ export function TrackerListPage({
               <span>
                 {getStandardErrorMessage(
                   summariesQuery.error,
-                  "Couldn't refresh tracked domains.",
+                  t("Couldn't refresh tracked domains."),
                 )}
               </span>
               <RetryButton
@@ -232,7 +237,7 @@ export function TrackerListPage({
               icon={WarningIcon}
               tone="bad"
               divider
-              title="Couldn't load tracked domains"
+              title={t("Couldn't load tracked domains")}
               actions={
                 <RetryButton
                   busy={summariesQuery.isFetching}
@@ -242,25 +247,25 @@ export function TrackerListPage({
             >
               {getStandardErrorMessage(
                 summariesQuery.error,
-                "Something went wrong. Try again in a moment.",
+                t("Something went wrong. Try again in a moment."),
               )}
             </SectionMessage>
           ) : shown.length === 0 ? (
             <SectionMessage
               icon={MagnifyingGlassMinusIcon}
               divider
-              title="No tracked domains match"
+              title={t("No tracked domains match")}
               actions={
                 <button
                   type="button"
                   className="o-btn o-btn-secondary o-sm"
                   onClick={clearFilters}
                 >
-                  Clear filters
+                  {t("Clear filters")}
                 </button>
               }
             >
-              Try another search, device or country.
+              {t("Try another search, device or country.")}
             </SectionMessage>
           ) : (
             <TrackerGrid

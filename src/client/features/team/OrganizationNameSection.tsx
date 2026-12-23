@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useId } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { revalidateLogic } from "@tanstack/react-form";
@@ -38,6 +39,7 @@ function NameForm({
   organizationId: string;
   name: string;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const nameId = useId();
 
@@ -49,7 +51,7 @@ function NameForm({
       });
       if (result.error) {
         throw new Error(
-          result.error.message || "Failed to rename the organization",
+          result.error.message || t("Failed to rename the organization"),
         );
       }
     },
@@ -57,7 +59,7 @@ function NameForm({
       await queryClient.invalidateQueries({
         queryKey: organizationContextQueryOptions().queryKey,
       });
-      toast.success("Organization renamed");
+      toast.success(t("Organization renamed"));
     },
   });
 
@@ -78,7 +80,7 @@ function NameForm({
     <form.AppForm>
       <form.Form>
         <Section
-          title="Organization"
+          title={t("Organization")}
           footer={
             <form.Subscribe
               selector={(state) => [state.isDefaultValue, state.isSubmitting]}
@@ -90,7 +92,7 @@ function NameForm({
                   disabled={isDefaultValue}
                   pending={isSubmitting}
                 >
-                  Save changes
+                  {t("Save changes")}
                 </Btn>
               )}
             </form.Subscribe>
@@ -102,7 +104,7 @@ function NameForm({
               return (
                 <Row
                   field
-                  label="Name"
+                  label={t("Name")}
                   htmlFor={nameId}
                   error={error}
                   hintId={`${nameId}-hint`}

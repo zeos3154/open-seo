@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { DEFAULT_TRACKER_DEPTH } from "@/shared/rank-tracking";
 import { useQuery } from "@tanstack/react-query";
 import { previewRankCheckCost } from "@/serverFunctions/rank-tracking";
@@ -75,6 +76,7 @@ export function LockedMarketRow({
   config: RankTrackingConfig;
   onAddLocation?: () => void;
 }) {
+  const t = useT();
   const country =
     LOCATION_OPTIONS.find((option) => option.code === config.locationCode)
       ?.label ?? String(config.locationCode);
@@ -83,25 +85,25 @@ export function LockedMarketRow({
       ?.label ?? config.languageCode;
   const searchArea = config.locationName
     ? marketLabel(config)
-    : "Whole country";
+    : t("Whole country");
 
   return (
     <FieldRow
-      label="Location & language"
+      label={t("Location & language")}
       hint={
         onAddLocation ? (
           <>
             <button type="button" className="rt-link" onClick={onAddLocation}>
-              Add a new location
+              {t("Add a new location")}
             </button>{" "}
-            to track somewhere else.
+            {t("to track somewhere else.")}
           </>
         ) : undefined
       }
     >
       <dl className="rt-cost rt-locked-market">
         <div>
-          <dt>Country</dt>
+          <dt>{t("Country")}</dt>
           <dd className="rt-locked-country">
             <CountryFlag
               locationCode={config.locationCode}
@@ -111,11 +113,11 @@ export function LockedMarketRow({
           </dd>
         </div>
         <div>
-          <dt>Language</dt>
+          <dt>{t("Language")}</dt>
           <dd>{language}</dd>
         </div>
         <div>
-          <dt>Where to search from</dt>
+          <dt>{t("Where to search from")}</dt>
           <dd title={config.locationName ?? undefined}>{searchArea}</dd>
         </div>
       </dl>
@@ -134,6 +136,7 @@ export function CopyKeywordsRow({
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) {
+  const t = useT();
   const label = `Copy ${plural(keywordCount, "keyword")} from ${marketLabel(sourceConfig)}`;
   return (
     <div className="rt-check-row" onClick={() => onChange(!checked)}>
@@ -141,8 +144,9 @@ export function CopyKeywordsRow({
       <span>
         <b>{label}</b>
         <small>
-          Keep the same keywords and pins, with local search volumes for this
-          location.
+          {t(
+            "Keep the same keywords and pins, with local search volumes for this location.",
+          )}
         </small>
       </span>
     </div>
@@ -158,6 +162,7 @@ export function CostEstimate({
   configId?: string;
   knownCount: number;
 }) {
+  const t = useT();
   const { data, isError, isPaused } = useQuery({
     queryKey: ["rankTrackingCostPreview", input, knownCount],
     queryFn: () => previewRankCheckCost({ data: input }),
@@ -168,8 +173,8 @@ export function CostEstimate({
   function displayCost(usd: number | undefined, keywords: number, checks = 1) {
     if (!isError && !isPaused) {
       return usd == null
-        ? "Estimating…"
-        : `up to ${formatRankCheckCost(usd * checks)}`;
+        ? t("Estimating…")
+        : t("up to {arg0}", { arg0: formatRankCheckCost(usd * checks) });
     }
     // A cached preview or a plain-keyword example is only an approximation.
     const approx =
@@ -184,12 +189,18 @@ export function CostEstimate({
   return (
     <dl className="rt-cost rt-cost-form">
       <div>
-        <dt>{count ? plural(count, "keyword") : "Each keyword"}, each check</dt>
+        <dt>
+          {count ? plural(count, "keyword") : t("Each keyword")}
+          {t(", each check")}
+        </dt>
         <dd>{displayCost(data?.perCheck, count || 1)}</dd>
       </div>
       {schedule !== "manual" ? (
         <div>
-          <dt>{plural(monthlyCount, "keyword")}, a month</dt>
+          <dt>
+            {plural(monthlyCount, "keyword")}
+            {t(", a month")}
+          </dt>
           <dd>
             {displayCost(
               data?.perScheduledCheck,

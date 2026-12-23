@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { Btn, Panel } from "@/client/components/optic";
@@ -58,25 +59,27 @@ export function useAuthPageState(redirect: string | undefined) {
 // Clickwrap: shown next to every button that can create an account, so
 // clicking it is the affirmative acceptance the signup hook records.
 export function TermsAgreementNotice({ action }: { action: string }) {
+  const t = useT();
   return (
     <p className="o-auth-foot">
-      {action}, you agree to our{" "}
+      {action}
+      {t(", you agree to our")}{" "}
       <a
         href={TERMS_URL}
         target="_blank"
         rel="noreferrer"
         className="o-auth-link"
       >
-        Terms
+        {t("Terms")}
       </a>{" "}
-      and{" "}
+      {t("and")}{" "}
       <a
         href={PRIVACY_URL}
         target="_blank"
         rel="noreferrer"
         className="o-auth-link"
       >
-        Privacy Policy
+        {t("Privacy Policy")}
       </a>
       .
     </p>
@@ -87,7 +90,7 @@ type SocialAuth = ReturnType<typeof useSocialAuth>;
 
 export function AuthMethodChooser({
   googleLabel,
-  emailLabel = "Continue with email",
+  emailLabel = translateCurrent("Continue with email"),
   disabled,
   google,
   chatGpt,
@@ -101,6 +104,7 @@ export function AuthMethodChooser({
   chatGpt?: SocialAuth;
   onContinueWithEmail: () => void;
 }) {
+  const t = useT();
   const anyBusy = google.isStarting || chatGpt?.isStarting;
   // Google's button is white and ChatGPT's black in both themes, so the two
   // read as different providers at a glance. Both are formats their owners
@@ -117,7 +121,7 @@ export function AuthMethodChooser({
         disabled={disabled || anyBusy}
         icon={<GoogleLogo />}
       >
-        {google.isStarting ? "Opening Google..." : googleLabel}
+        {google.isStarting ? t("Opening Google...") : googleLabel}
       </Btn>
 
       {chatGpt ? (
@@ -135,12 +139,14 @@ export function AuthMethodChooser({
           data-oai-siwc-button-client={CHATGPT_CLIENT_ID}
           icon={<ChatGptLogo />}
         >
-          {chatGpt.isStarting ? "Opening ChatGPT..." : "Continue with ChatGPT"}
+          {chatGpt.isStarting
+            ? t("Opening ChatGPT...")
+            : t("Continue with ChatGPT")}
         </Btn>
       ) : null}
 
       <div role="separator" className="o-auth-or">
-        or
+        {t("or")}
       </div>
 
       <Btn

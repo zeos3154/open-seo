@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import {
   Link,
   createFileRoute,
@@ -70,6 +71,7 @@ export const Route = createFileRoute("/_app/billing")({
 type BillingAction = "plan" | "topUp";
 
 function BillingPage() {
+  const t = useT();
   const { tab } = Route.useSearch();
   const navigate = useNavigate();
   const [topUpAmount, setTopUpAmount] = useState("20");
@@ -137,7 +139,10 @@ function BillingPage() {
   }
 
   return (
-    <WorkspacePage title="Billing" description="Payments run through Stripe.">
+    <WorkspacePage
+      title={t("Billing")}
+      description={t("Payments run through Stripe.")}
+    >
       {accountQuery.isPending ? (
         <BillingSummarySkeleton withCredits={canManageBilling} />
       ) : !account ? (
@@ -189,7 +194,7 @@ function BillingPage() {
                       search={{ upgrade: true }}
                       className={btnClass("primary")}
                     >
-                      Upgrade plan
+                      {t("Upgrade plan")}
                     </Link>
                   ) : (
                     <>
@@ -201,7 +206,9 @@ function BillingPage() {
                           void runAction(
                             "plan",
                             openPortal,
-                            "We couldn't open the billing portal. Please try again.",
+                            t(
+                              "We couldn't open the billing portal. Please try again.",
+                            ),
                           )
                         }
                       >
@@ -221,9 +228,9 @@ function BillingPage() {
           {/* Buying is owner-only and needs a paid plan; free plans see what
               one adds, so the base plan's credits aren't read as a cap. */}
           {canManageBilling ? (
-            <Section title="Get more credits">
+            <Section title={t("Get more credits")}>
               <BillingRow
-                label="Top-up credits"
+                label={t("Top-up credits")}
                 summary={
                   isFreePlan
                     ? "Need more than your monthly credits? On a paid plan, buy as many as you need. They never expire."
@@ -232,7 +239,7 @@ function BillingPage() {
                 action={
                   isFreePlan || buyingCredits ? null : (
                     <Btn size="sm" onClick={() => setBuyingCredits(true)}>
-                      Buy credits
+                      {t("Buy credits")}
                     </Btn>
                   )
                 }
@@ -251,7 +258,7 @@ function BillingPage() {
                           max={TOP_UP_MAX_USD}
                           step={1}
                           inputMode="numeric"
-                          aria-label="Top-up amount in USD"
+                          aria-label={t("Top-up amount in USD")}
                           aria-invalid={showTopUpError}
                           autoFocus
                           value={topUpAmount}
@@ -274,7 +281,9 @@ function BillingPage() {
                       >
                         {pendingAction === "topUp"
                           ? "Redirecting to Stripe…"
-                          : `Buy $${parsedTopUpAmount} of credits`}
+                          : t("Buy ${arg0} of credits", {
+                              arg0: parsedTopUpAmount,
+                            })}
                       </Btn>
                       <Btn
                         variant="quiet"
@@ -285,7 +294,7 @@ function BillingPage() {
                           setError((e) => (e?.action === "topUp" ? null : e));
                         }}
                       >
-                        Cancel
+                        {t("Cancel")}
                       </Btn>
                     </div>
                     {showTopUpError ? (
@@ -310,7 +319,7 @@ function BillingPage() {
                 <AutoReloadSettings />
               ) : (
                 <BillingRow
-                  label="Auto-reload"
+                  label={t("Auto-reload")}
                   summary="On a paid plan, buy more automatically when you run low, up to a monthly budget you set."
                 />
               )}
@@ -346,14 +355,15 @@ function BillingPage() {
  * doesn't move when the account lands.
  */
 function BillingSummarySkeleton({ withCredits }: { withCredits: boolean }) {
+  const t = useT();
   return (
     <>
       <BillingPairSkeleton />
       {withCredits ? (
-        <Section title="Get more credits">
+        <Section title={t("Get more credits")}>
           {[
-            { label: "Top-up credits", lines: [72, 40] },
-            { label: "Auto-reload", lines: [80] },
+            { label: t("Top-up credits"), lines: [72, 40] },
+            { label: t("Auto-reload"), lines: [80] },
           ].map((row) => (
             <BillingRow
               key={row.label}

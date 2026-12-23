@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   CommandBlock,
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/_app/help/openrouter-api-key")({
 });
 
 function OpenrouterApiKeyHelpPage() {
+  const t = useT();
   const accountStep = (
     <li>
       Create an account at{" "}
@@ -30,7 +32,7 @@ function OpenrouterApiKeyHelpPage() {
   );
   const keyStep = (
     <li>
-      Go to{" "}
+      {t("Go to")}{" "}
       <a
         className={helpLinkClassName}
         href={OPENROUTER_KEYS_URL}

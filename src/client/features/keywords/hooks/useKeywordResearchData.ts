@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { paidSearchOptions } from "@/client/lib/paidSearchOptions";
 import { openKeywordResultCache } from "../keywordResultCache";
 import type { KeywordResearchRow } from "@/types/keywords";
@@ -117,7 +118,7 @@ export async function keywordResearchQueryFn(
     },
   });
   if ("reuse" in response) {
-    if (!cached) throw new Error("Missing keyword results");
+    if (!cached) throw new Error(translateCurrent("Missing keyword results"));
     captureClientEvent("keyword_research:timing", {
       restored: true,
       browser_cache_ms: cacheMs,
@@ -151,6 +152,7 @@ export function useKeywordResearchData(
   input: KeywordResearchQueryInput,
   addSearch: (input: SearchHistoryInput) => void,
 ) {
+  const t = useT();
   const {
     clickstream,
     groupKeywords,
@@ -266,7 +268,7 @@ export function useKeywordResearchData(
   const rows = hasSearched ? (researchQuery.data?.rows ?? []) : [];
   const researchError =
     hasSearched && researchQuery.isError
-      ? getStandardErrorMessage(researchQuery.error, "Research failed.")
+      ? getStandardErrorMessage(researchQuery.error, t("Research failed."))
       : null;
 
   return {

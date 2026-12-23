@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useMemo, useState } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { MagnifyingGlassMinusIcon } from "@phosphor-icons/react";
@@ -23,8 +24,20 @@ export type TableQuery = UseQueryResult<
 >;
 
 const NOUN = {
-  query: { one: "query", many: "queries" },
-  page: { one: "page", many: "pages" },
+  query: {
+    get one() {
+      return translateCurrent("query");
+    },
+    get many() {
+      return translateCurrent("queries");
+    },
+  },
+  page: {
+    one: "page",
+    get many() {
+      return translateCurrent("pages");
+    },
+  },
 };
 
 function dimensionValue(row: SearchPerformanceTableRow, field: string) {
@@ -62,6 +75,7 @@ export function DimensionTable({
   current: DetailSelection | null;
   onOpen?: (selection: DetailSelection) => void;
 }) {
+  const t = useT();
   const [sort, setSort] = useState<GridSort>({ field: "clicks", dir: "desc" });
   const columns = useMemo(
     () => dimensionColumns(dimension, showPosition),
@@ -103,35 +117,35 @@ export function DimensionTable({
         {isPastEnd ? (
           <Message
             icon={MagnifyingGlassMinusIcon}
-            title="This page is past the end"
+            title={t("This page is past the end")}
             actions={
               <button
                 type="button"
                 className="o-btn o-btn-secondary o-sm"
                 onClick={() => onPage(1)}
               >
-                Go to the first page
+                {t("Go to the first page")}
               </button>
             }
           />
         ) : filtered ? (
           <Message
             icon={MagnifyingGlassMinusIcon}
-            title={`No ${noun.many} match these filters`}
+            title={t("No {arg0} match these filters", { arg0: noun.many })}
             actions={
               <button
                 type="button"
                 className="o-btn o-btn-secondary o-sm"
                 onClick={onClearFilters}
               >
-                Clear filters
+                {t("Clear filters")}
               </button>
             }
           />
         ) : (
           <Message
             icon={MagnifyingGlassMinusIcon}
-            title={`No ${noun.many} for these dates`}
+            title={t("No {arg0} for these dates", { arg0: noun.many })}
           >
             Search Console data can take a few days to appear for a new site.
           </Message>
@@ -151,7 +165,7 @@ export function DimensionTable({
       {error}
       <DataGrid
         virtualize
-        label={dimension === "query" ? "Queries" : "Pages"}
+        label={dimension === "query" ? t("Queries") : t("Pages")}
         columns={columns}
         rows={rows}
         getRowId={(row) => row.key}
@@ -171,7 +185,7 @@ export function DimensionTable({
             : data.totalCount > rows.length
               ? `${fmtInt(start)}–${fmtInt(end)} of ${fmtInt(data.totalCount)} ${noun.many}`
               : `${fmtInt(data.totalCount)} ${data.totalCount === 1 ? noun.one : noun.many}`
-        }${resorted ? " · sorted within this page" : ""}`}
+        }${resorted ? t("· sorted within this page") : ""}`}
         pageSize={pageSize}
         onPageSize={onPageSize}
         showSizes={page > 1 || data.hasNextPage}

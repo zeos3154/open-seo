@@ -1,3 +1,4 @@
+import { useT, translateCurrent } from "@/client/lib/i18n";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -24,7 +25,10 @@ export type ExportFormat = "csv" | "excel" | "sheets";
 type ExportTable = { filename: string; headers: string[]; rows: CsvValue[][] };
 
 function stamp(range: Report["range"]) {
-  return `${range.startDate}-to-${range.endDate}`;
+  return translateCurrent("{arg0}-to-{arg1}", {
+    arg0: range.startDate,
+    arg1: range.endDate,
+  });
 }
 
 function runExport(table: ExportTable, format: ExportFormat): Promise<void> {
@@ -54,6 +58,7 @@ export function useExportSearchPerformance({
   showPosition: boolean;
   isGenerativeAi: boolean;
 }) {
+  const t = useT();
   const [exporting, setExporting] = useState(false);
 
   const exportTable = async (format: ExportFormat) => {
@@ -77,7 +82,7 @@ export function useExportSearchPerformance({
         isGenerativeAi,
       });
     } catch (error) {
-      toast.error(getStandardErrorMessage(error, "Export failed"));
+      toast.error(getStandardErrorMessage(error, t("Export failed")));
     } finally {
       setExporting(false);
     }
@@ -94,7 +99,13 @@ function exportOpportunities(
   return runExport(
     {
       filename: `search-performance-striking-distance-${stamp(range)}`,
-      headers: ["Query", "Page", "Impressions", "Clicks", "Position"],
+      headers: [
+        "Query",
+        "Page",
+        translateCurrent("Impressions"),
+        "Clicks",
+        translateCurrent("Position"),
+      ],
       rows: rows.map((row) => [
         row.query,
         row.page,
@@ -134,9 +145,9 @@ function exportDimension({
       headers: [
         isPage ? "Page" : "Query",
         "Clicks",
-        "Impressions",
-        "CTR (%)",
-        ...(showPosition ? ["Position"] : []),
+        translateCurrent("Impressions"),
+        translateCurrent("CTR (%)"),
+        ...(showPosition ? [translateCurrent("Position")] : []),
       ],
       rows: rows.map((row) => [
         row.key,
@@ -160,10 +171,13 @@ export async function copyQueries(queries: string[]) {
       queries.map((query) => normalizeExportValue(query)).join("\n"),
     );
     toast.success(
-      `Copied ${queries.length} ${queries.length === 1 ? "keyword" : "keywords"}`,
+      translateCurrent("Copied {arg0} {arg1}", {
+        arg0: queries.length,
+        arg1: queries.length === 1 ? "keyword" : "keywords",
+      }),
     );
   } catch {
-    toast.error("Couldn't copy to clipboard");
+    toast.error(translateCurrent("Couldn't copy to clipboard"));
   }
 }
 
@@ -172,6 +186,7 @@ export function useSaveQueriesAsKeywords(
   projectId: string,
   onSaved?: () => void,
 ) {
+  const t = useT();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (keywords: string[]) =>
@@ -185,7 +200,10 @@ export function useSaveQueriesAsKeywords(
         queryKey: ["savedKeywords", projectId],
       });
       toast.success(
-        `Saved ${keywords.length} ${keywords.length === 1 ? "keyword" : "keywords"}`,
+        t("Saved {arg0} {arg1}", {
+          arg0: keywords.length,
+          arg1: keywords.length === 1 ? "keyword" : "keywords",
+        }),
       );
       onSaved?.();
     },

@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useState, type ReactNode } from "react";
 import { useQuery, type UseQueryOptions } from "@tanstack/react-query";
 import { InfoIcon, WarningIcon } from "@phosphor-icons/react";
@@ -18,9 +19,13 @@ type ShareOfVoice = { share: number; rank: number; brands: number };
 function notice(trend: AiTrend) {
   switch (trend.comparison) {
     case "incomplete":
-      return "Fewer than 90% of planned answers were collected in one period, so no change is shown.";
+      return translateCurrent(
+        "Fewer than 90% of planned answers were collected in one period, so no change is shown.",
+      );
     case "scope_changed":
-      return "No prompt and AI model has answers for the same market and brand in both periods. The tracked scope changed, so the periods can't be compared.";
+      return translateCurrent(
+        "No prompt and AI model has answers for the same market and brand in both periods. The tracked scope changed, so the periods can't be compared.",
+      );
     default:
       return null;
   }
@@ -48,6 +53,7 @@ export function TrackingOverview<K extends readonly unknown[]>({
   share: ShareOfVoice | null | undefined;
   renderExport?: (trend: AiTrend | undefined) => ReactNode;
 }) {
+  const t = useT();
   const [days, setDays] = useState<Days>(DEFAULT_AI_TREND_DAYS);
   const query = useQuery(trendOptions(days));
   const trend = query.data;
@@ -76,14 +82,14 @@ export function TrackingOverview<K extends readonly unknown[]>({
               {brand}
             </h2>
             <Seg
-              label="Period"
+              label={t("Period")}
               size="sm"
               value={days}
               onChange={setDays}
               options={[
-                { value: 7, label: "7 days" },
-                { value: 28, label: "28 days" },
-                { value: 90, label: "90 days" },
+                { value: 7, label: t("7 days") },
+                { value: 28, label: t("28 days") },
+                { value: 90, label: t("90 days") },
               ]}
             />
             {renderExport?.(query.isError ? undefined : trend)}
@@ -93,7 +99,7 @@ export function TrackingOverview<K extends readonly unknown[]>({
               <SectionMessage
                 icon={WarningIcon}
                 tone="bad"
-                title="Couldn’t load the visibility trend"
+                title={t("Couldn’t load the visibility trend")}
                 actions={
                   <button
                     className="o-btn o-btn-secondary o-sm"
@@ -101,7 +107,7 @@ export function TrackingOverview<K extends readonly unknown[]>({
                     disabled={query.isFetching}
                     onClick={() => void query.refetch()}
                   >
-                    Try again
+                    {t("Try again")}
                   </button>
                 }
               />
@@ -109,14 +115,14 @@ export function TrackingOverview<K extends readonly unknown[]>({
           ) : (
             <dl className="o-metrics">
               <Metric
-                label="Brand mentions"
+                label={t("Brand mentions")}
                 help="How often answers name your brand, averaged over prompts and AI models."
                 value={trend ? rate(trend.mentions.current) : undefined}
                 change={trend?.mentions}
                 compared={compared}
               />
               <Metric
-                label="Owned citations"
+                label={t("Owned citations")}
                 help="How often answers cite a page on your site."
                 value={trend ? rate(trend.citations.current) : undefined}
                 change={trend?.citations}
@@ -124,9 +130,11 @@ export function TrackingOverview<K extends readonly unknown[]>({
               />
               <div
                 className="o-metric"
-                title="Your share of every tracked brand's mentions in the latest run, non-branded prompts only."
+                title={t(
+                  "Your share of every tracked brand's mentions in the latest run, non-branded prompts only.",
+                )}
               >
-                <dt>Share of voice</dt>
+                <dt>{t("Share of voice")}</dt>
                 <dd>
                   {share === undefined ? (
                     <span className="o-ghost av-ghost-v" />
@@ -134,7 +142,8 @@ export function TrackingOverview<K extends readonly unknown[]>({
                     <>
                       <span className="o-v">{share.share}%</span>
                       <span className="o-u">
-                        #{share.rank} of {share.brands} · latest run
+                        #{share.rank} {t("of")} {share.brands}{" "}
+                        {t("· latest run")}
                       </span>
                     </>
                   ) : (
@@ -143,7 +152,7 @@ export function TrackingOverview<K extends readonly unknown[]>({
                 </dd>
               </div>
               <div className="o-metric">
-                <dt>Answers collected</dt>
+                <dt>{t("Answers collected")}</dt>
                 <dd>
                   {trend && !trend.current.coverage.expected ? (
                     <span className="o-v o-nil">–</span>
@@ -153,7 +162,7 @@ export function TrackingOverview<K extends readonly unknown[]>({
                         {trend.current.coverage.answered}
                       </span>
                       <span className="o-u">
-                        of {trend.current.coverage.expected}
+                        {t("of")} {trend.current.coverage.expected}
                       </span>
                     </>
                   ) : (
@@ -177,7 +186,7 @@ export function TrackingOverview<K extends readonly unknown[]>({
         <div className="o-trend-wrap">
           <div className="o-sub-head">
             <h3 className="o-sub-title">
-              Visibility over time
+              {t("Visibility over time")}
               {trend ? (
                 <span className="o-hint">
                   {aiDay(trend.current.start)} – {aiDay(trend.current.end)}
@@ -199,22 +208,26 @@ export function TrackingOverview<K extends readonly unknown[]>({
             </div>
           ) : query.isError ? (
             <div className="o-chart-empty av-chart-empty">
-              The trend isn't available right now.
+              {t("The trend isn't available right now.")}
             </div>
           ) : points.length ? (
             <>
               <VisibilityChart points={points} />
               {points.length === 1 ? (
                 <p className="av-chart-one">
-                  One run in this period. The line starts with the next run.
+                  {t(
+                    "One run in this period. The line starts with the next run.",
+                  )}
                 </p>
               ) : null}
             </>
           ) : (
             <div className="o-chart-empty av-chart-empty">
               {collecting
-                ? "The first points appear when this run finishes."
-                : `No finished runs in the last ${days} days.`}
+                ? t("The first points appear when this run finishes.")
+                : t("No finished runs in the last {arg0} days.", {
+                    arg0: days,
+                  })}
             </div>
           )}
         </div>
@@ -235,28 +248,28 @@ export function TrackingOverview<K extends readonly unknown[]>({
       ) : byModel ? (
         <div className="av-models">
           <div className="o-sub-head">
-            <h3 className="o-sub-title">By AI model</h3>
+            <h3 className="o-sub-title">{t("By AI model")}</h3>
             <span className="av-key av-key-sm" aria-hidden>
               {SERIES.map((series) => (
                 <span key={series.key} className={series.className}>
                   <i />
-                  {series.key === "mention" ? "Mentions" : "Citations"}
+                  {series.key === "mention" ? t("Mentions") : t("Citations")}
                 </span>
               ))}
             </span>
           </div>
-          <ul className="av-models-list" aria-label="Rates by AI model">
+          <ul className="av-models-list" aria-label={t("Rates by AI model")}>
             {byModel.map((row) => (
               <li key={row.engine}>
                 <EngineName engine={row.engine} />
                 <ModelBar
-                  label="Brand mentions"
+                  label={t("Brand mentions")}
                   className="av-s-mention"
                   metric={row.mentions}
                   compared={compared}
                 />
                 <ModelBar
-                  label="Owned citations"
+                  label={t("Owned citations")}
                   className="av-s-citation"
                   metric={row.citations}
                   compared={compared}
@@ -284,6 +297,7 @@ function Metric({
   change: AiTrendMetric | undefined;
   compared: boolean;
 }) {
+  const t = useT();
   return (
     <div className="o-metric" title={help}>
       <dt>{label}</dt>
@@ -298,7 +312,7 @@ function Metric({
             {compared ? (
               <Delta change={change?.change ?? null} />
             ) : (
-              <span className="o-u">no earlier period</span>
+              <span className="o-u">{t("no earlier period")}</span>
             )}
           </>
         )}
@@ -319,11 +333,12 @@ function ModelBar({
   metric: AiTrendMetric;
   compared: boolean;
 }) {
+  const t = useT();
   const value = rate(metric.current);
   return (
     <span
       className={`av-model-bar ${className}`}
-      title={`${label}: ${value == null ? "no answers" : `${value}%`}`}
+      title={`${label}: ${value == null ? t("no answers") : `${value}%`}`}
     >
       <RateBar value={value ?? 0} />
       <b>{value == null ? "–" : `${value}%`}</b>

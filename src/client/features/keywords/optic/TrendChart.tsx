@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { MonthlySearch } from "@/types/keywords";
@@ -39,6 +40,7 @@ export function TrendChart({
   trend: MonthlySearch[];
   label: string;
 }) {
+  const t = useT();
   const points = useMemo(() => toPoints(trend), [trend]);
   const [active, setActive] = useState(-1);
   const [tipAt, setTipAt] = useState<{ x: number; y: number } | null>(null);
@@ -89,7 +91,7 @@ export function TrendChart({
   if (points.length === 0) {
     return (
       <div className="o-chart-empty">
-        No monthly search data for this keyword.
+        {t("No monthly search data for this keyword.")}
       </div>
     );
   }
@@ -108,7 +110,13 @@ export function TrendChart({
       className="o-chart"
       tabIndex={0}
       role="img"
-      aria-label={`${label}, ${points[0]?.month} to ${points.at(-1)?.month}. Peak ${fmtInt(peak.value)} in ${peak.month}.`}
+      aria-label={t("{arg0}, {arg1} to {arg2}. Peak {arg3} in {arg4}.", {
+        arg0: label,
+        arg1: points[0]?.month,
+        arg2: points.at(-1)?.month,
+        arg3: fmtInt(peak.value),
+        arg4: peak.month,
+      })}
       onKeyDown={(event) => {
         const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
         if (!step) return;
@@ -159,14 +167,18 @@ export function TrendChart({
                   <span className="o-t-m">{point.month}</span>
                   <span className="o-t-v">
                     {fmtInt(point.value)}
-                    <small>searches</small>
+                    <small>{t("searches")}</small>
                   </span>
                   <span className="o-t-d">
                     {change == null
-                      ? "First month shown"
+                      ? t("First month shown")
                       : change === 0
-                        ? `Same as ${previousLabel}`
-                        : `${change > 0 ? "+" : "−"}${fmtInt(Math.abs(change))}% vs ${previousLabel}`}
+                        ? t("Same as {arg0}", { arg0: previousLabel })
+                        : t("{arg0}{arg1}% vs {arg2}", {
+                            arg0: change > 0 ? "+" : "−",
+                            arg1: fmtInt(Math.abs(change)),
+                            arg2: previousLabel,
+                          })}
                   </span>
                 </>
               ) : null}

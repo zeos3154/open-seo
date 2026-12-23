@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useId, useState, type ReactNode } from "react";
 import { MinusIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import {
@@ -45,6 +46,7 @@ export function FilterControls<T extends Record<string, string>>({
   /** Lays out the Filter button and the applied filters' chips. */
   children: (parts: { button: ReactNode; chips: ReactNode }) => ReactNode;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<T>(values);
   const [draftSpam, setDraftSpam] = useState(spamHidden ?? false);
@@ -85,8 +87,10 @@ export function FilterControls<T extends Record<string, string>>({
       className="o-area-backlinks bl-filter-pop"
     >
       <div className="o-pop-h">
-        <b>Filter {noun}</b>
-        <span>Applies when you close</span>
+        <b>
+          {t("Filter")} {noun}
+        </b>
+        <span>{t("Applies when you close")}</span>
       </div>
       <div className="o-filter-body">
         {groups.map((group) => (
@@ -113,7 +117,7 @@ export function FilterControls<T extends Record<string, string>>({
             setDraftSpam(false);
           }}
         >
-          Clear all
+          {t("Clear all")}
         </button>
         <BudgetNote used={used} max={max} />
         <button
@@ -122,7 +126,7 @@ export function FilterControls<T extends Record<string, string>>({
           disabled={over > 0}
           onClick={close}
         >
-          {changed ? "Apply filters" : "Done"}
+          {changed ? t("Apply filters") : t("Done")}
         </button>
       </div>
     </FilterSheet>
@@ -166,12 +170,14 @@ export function FilterControls<T extends Record<string, string>>({
  * each word and each range is one. Quiet until it matters.
  */
 function BudgetNote({ used, max }: { used: number; max: number }) {
+  const t = useT();
   const over = used - max;
   if (over > 0) {
     return (
       <span className="bl-budget bl-bad" role="status">
-        {over} {over === 1 ? "condition" : "conditions"} too many. Each word and
-        each range counts as one; {max} fit.
+        {over} {over === 1 ? "condition" : t("conditions")}{" "}
+        {t("too many. Each word and each range counts as one;")} {max}{" "}
+        {t("fit.")}
       </span>
     );
   }
@@ -179,8 +185,8 @@ function BudgetNote({ used, max }: { used: number; max: number }) {
     return (
       <span className="bl-budget" role="status">
         {max - used === 0
-          ? "No filter conditions left"
-          : "1 filter condition left"}
+          ? t("No filter conditions left")
+          : t("1 filter condition left")}
       </span>
     );
   }
@@ -198,6 +204,7 @@ function Group<T extends Record<string, string>>({
   patch: (next: Record<string, string>) => void;
   spam?: { hidden: boolean; onChange: (hidden: boolean) => void };
 }) {
+  const t = useT();
   const id = useId();
   if (group.kind === "terms") {
     const set =
@@ -206,7 +213,7 @@ function Group<T extends Record<string, string>>({
       <div className="o-fgroup">
         <div className="o-fgroup-h">
           <b>{group.what}</b>
-          <span className="o-hint">Separate words with commas</span>
+          <span className="o-hint">{t("Separate words with commas")}</span>
           {set ? (
             <button
               type="button"
@@ -214,13 +221,13 @@ function Group<T extends Record<string, string>>({
                 patch({ [group.include]: "", [group.exclude]: "" })
               }
             >
-              Clear
+              {t("Clear")}
             </button>
           ) : null}
         </div>
         <div className="o-terms">
           <label>
-            <span>Contains any of</span>
+            <span>{t("Contains any of")}</span>
             <span className="o-field">
               <MagnifyingGlassIcon aria-hidden />
               <input
@@ -233,7 +240,7 @@ function Group<T extends Record<string, string>>({
             </span>
           </label>
           <label>
-            <span>Contains none of</span>
+            <span>{t("Contains none of")}</span>
             <span className="o-field">
               <MinusIcon aria-hidden />
               <input
@@ -265,11 +272,11 @@ function Group<T extends Record<string, string>>({
   return (
     <div className="o-fgroup">
       <div className="o-fgroup-h">
-        <b>Which links</b>
+        <b>{t("Which links")}</b>
       </div>
       <Seg
         block
-        label="Follow"
+        label={t("Follow")}
         value={linkType}
         onChange={(value) =>
           patch({
@@ -277,16 +284,16 @@ function Group<T extends Record<string, string>>({
           })
         }
         options={[
-          { value: "all", label: "Any" },
-          { value: "dofollow", label: "Follow" },
-          { value: "nofollow", label: "Nofollow" },
+          { value: "all", label: t("Any") },
+          { value: "dofollow", label: t("Follow") },
+          { value: "nofollow", label: t("Nofollow") },
         ]}
       />
       <div className="bl-toggles">
         {spam ? (
           <ToggleRow
             id={`${id}-spam`}
-            label="Hide likely spam"
+            label={t("Hide likely spam")}
             help={`Spam score ${DEFAULT_BACKLINKS_SPAM_THRESHOLD} or higher`}
             checked={spam.hidden}
             onChange={spam.onChange}
@@ -294,7 +301,7 @@ function Group<T extends Record<string, string>>({
         ) : null}
         <ToggleRow
           id={`${id}-lost`}
-          label="Hide lost links"
+          label={t("Hide lost links")}
           help="Links the crawler no longer finds"
           checked={draft[group.hideLost] === "true"}
           onChange={(checked) =>
@@ -303,7 +310,7 @@ function Group<T extends Record<string, string>>({
         />
         <ToggleRow
           id={`${id}-broken`}
-          label="Hide broken links"
+          label={t("Hide broken links")}
           help="Links that point to a page that no longer loads"
           checked={draft[group.hideBroken] === "true"}
           onChange={(checked) =>

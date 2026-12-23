@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { InfoIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
@@ -22,6 +23,7 @@ type Props = {
  * edges line up with the panels below. Keyword · market · options · Search.
  */
 export function SearchBar({ controller, inputRef }: Props) {
+  const t = useT();
   const { controlsForm, handleSearchSubmit } = controller;
   const isMobile = useIsMobile();
 
@@ -29,7 +31,7 @@ export function SearchBar({ controller, inputRef }: Props) {
     <form
       noValidate
       role="search"
-      aria-label="Keyword research"
+      aria-label={t("Keyword research")}
       onSubmit={handleSearchSubmit}
     >
       <controlsForm.Field name="keyword">
@@ -53,10 +55,12 @@ export function SearchBar({ controller, inputRef }: Props) {
                     value={field.state.value}
                     placeholder={
                       isMobile
-                        ? "A keyword, or a pattern like best * tools"
-                        : "Enter a keyword, or a pattern like best * for dogs"
+                        ? t("A keyword, or a pattern like best * tools")
+                        : t(
+                            "Enter a keyword, or a pattern like best * for dogs",
+                          )
                     }
-                    aria-label="Keywords"
+                    aria-label={t("Keywords")}
                     aria-invalid={keywordError ? true : undefined}
                     aria-describedby={
                       keywordError ? "keyword-error" : undefined
@@ -80,7 +84,7 @@ export function SearchBar({ controller, inputRef }: Props) {
                   <span className="o-vsep" aria-hidden />
                   <SearchOptions controller={controller} />
                   <button type="submit" className="o-btn o-btn-primary">
-                    Search
+                    {t("Search")}
                   </button>
                 </div>
               </div>
@@ -167,6 +171,7 @@ function CityField({
   value: string | undefined;
   onChange: (name: string | undefined) => void;
 }) {
+  const t = useT();
   const [focused, setFocused] = useState(false);
   const countryCode = getIsoCountryCode(locationCode);
   usePrewarmSerpLocations(countryCode, focused);
@@ -174,13 +179,15 @@ function CityField({
     <div
       className="flex min-w-0 items-center"
       onFocus={() => setFocused(true)}
-      title="Search volume for one city, county or region. Leave empty for the whole country."
+      title={t(
+        "Search volume for one city, county or region. Leave empty for the whole country.",
+      )}
     >
       <SerpLocationChip
         value={value}
         onChange={onChange}
         countryCode={countryCode}
-        label="City"
+        label={t("City")}
         trigger={
           <button
             type="button"

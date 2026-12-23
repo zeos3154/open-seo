@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import {
   TerminalWindowIcon,
   ClipboardTextIcon,
@@ -19,53 +20,102 @@ export const setupSteps: {
 }[] = [
   {
     id: "competitor",
-    label: "Explore a competitor",
-    detail: "Find topics and links worth learning from.",
+    get label() {
+      return translateCurrent("Explore a competitor");
+    },
+    get detail() {
+      return translateCurrent("Find topics and links worth learning from.");
+    },
     icon: GlobeIcon,
-    skipLabel: "Skip for now",
+    get skipLabel() {
+      return translateCurrent("Skip for now");
+    },
   },
   {
     id: "keywords",
-    label: "Get keyword ideas",
-    detail: "Start from one keyword and see what people search for.",
+    get label() {
+      return translateCurrent("Get keyword ideas");
+    },
+    get detail() {
+      return translateCurrent(
+        "Start from one keyword and see what people search for.",
+      );
+    },
     icon: LightbulbIcon,
-    skipLabel: "Skip for now",
+    get skipLabel() {
+      return translateCurrent("Skip for now");
+    },
   },
   {
     id: "audit",
-    label: "Audit your site",
-    detail: "Crawl for broken links, missing tags, and indexability problems.",
+    get label() {
+      return translateCurrent("Audit your site");
+    },
+    get detail() {
+      return translateCurrent(
+        "Crawl for broken links, missing tags, and indexability problems.",
+      );
+    },
     icon: ClipboardTextIcon,
-    skipLabel: "Skip for now",
+    get skipLabel() {
+      return translateCurrent("Skip for now");
+    },
   },
   {
     id: "mcp",
-    label: "Connect your AI agent",
-    detail: "Use OpenSEO inside Claude or your favorite agent.",
+    get label() {
+      return translateCurrent("Connect your AI agent");
+    },
+    get detail() {
+      return translateCurrent(
+        "Use OpenSEO inside Claude or your favorite agent.",
+      );
+    },
     icon: TerminalWindowIcon,
-    skipLabel: "Skip for now",
+    get skipLabel() {
+      return translateCurrent("Skip for now");
+    },
   },
   {
     id: "skills",
-    label: "Try OpenSEO skills",
-    detail: "Give your agent repeatable SEO workflows.",
+    get label() {
+      return translateCurrent("Try OpenSEO skills");
+    },
+    get detail() {
+      return translateCurrent("Give your agent repeatable SEO workflows.");
+    },
     icon: SparkleIcon,
-    skipLabel: "Dismiss",
+    get skipLabel() {
+      return translateCurrent("Dismiss");
+    },
   },
   {
     id: "team",
-    label: "Invite a teammate",
-    detail: "Share the work, or keep things solo for now.",
+    get label() {
+      return translateCurrent("Invite a teammate");
+    },
+    get detail() {
+      return translateCurrent("Share the work, or keep things solo for now.");
+    },
     icon: UsersIcon,
-    skipLabel: "Skip",
+    get skipLabel() {
+      return translateCurrent("Skip");
+    },
   },
   {
     id: "project",
-    label: "Working on multiple websites?",
-    detail:
-      "Create another project, or let your AI agent set up a list of sites.",
+    get label() {
+      return translateCurrent("Working on multiple websites?");
+    },
+    get detail() {
+      return translateCurrent(
+        "Create another project, or let your AI agent set up a list of sites.",
+      );
+    },
     icon: FolderPlusIcon,
-    skipLabel: "I only need one project",
+    get skipLabel() {
+      return translateCurrent("I only need one project");
+    },
   },
 ];
 

@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import {
   useCallback,
   useEffect,
@@ -40,6 +41,7 @@ export function LocalPointResults({
   center: { latitude: number; longitude: number };
   businessTitle: string;
 }) {
+  const t = useT();
   const unit = useDistanceUnit();
   // Fade the last row while more of the list is below, so it reads as
   // scrollable, like Keyword Research's top results.
@@ -64,16 +66,16 @@ export function LocalPointResults({
   return (
     <PointColumn hint={searchedFrom(point, center, unit)}>
       {point.status === LocalPointStatus.Pending ? (
-        <PointMessage title="Not searched yet">
+        <PointMessage title={t("Not searched yet")}>
           Who Google Maps lists from this point appears here when its search
           finishes.
         </PointMessage>
       ) : point.status === LocalPointStatus.Failed ? (
-        <PointMessage title="This search failed">
-          No ranking was saved for this point.
+        <PointMessage title={t("This search failed")}>
+          {t("No ranking was saved for this point.")}
         </PointMessage>
       ) : results.length === 0 ? (
-        <PointMessage title="No businesses listed here" />
+        <PointMessage title={t("No businesses listed here")} />
       ) : (
         <div
           ref={scroller}
@@ -107,8 +109,10 @@ export function LocalPointResults({
             <p className="o-ls-results-end">
               <b>{businessTitle}</b>{" "}
               {results.length >= LOCAL_RANK_DEPTH
-                ? `isn't in the top ${LOCAL_RANK_DEPTH} here.`
-                : `isn't among the ${results.length} listings returned here.`}
+                ? t("isn't in the top {arg0} here.", { arg0: LOCAL_RANK_DEPTH })
+                : t("isn't among the {arg0} listings returned here.", {
+                    arg0: results.length,
+                  })}
             </p>
           )}
         </div>
@@ -125,11 +129,12 @@ export function PointColumn({
   hint?: ReactNode;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <aside className="o-serp o-ls-point" aria-labelledby="ls-point-title">
       <div className="o-sub-head">
         <h3 className="o-sub-title" id="ls-point-title">
-          Results here
+          {t("Results here")}
           {hint ? <span className="o-hint">{hint}</span> : null}
         </h3>
       </div>
@@ -190,11 +195,15 @@ function Rating({
   rating: number | null;
   reviews: number | null;
 }) {
+  const t = useT();
   if (rating == null) return <span className="o-ls-rating o-nil">–</span>;
   return (
     <span
       className="o-ls-rating"
-      title={`Rated ${rating} from ${fmtInt(reviews ?? 0)} reviews`}
+      title={t("Rated {arg0} from {arg1} reviews", {
+        arg0: rating,
+        arg1: fmtInt(reviews ?? 0),
+      })}
     >
       <StarIcon aria-hidden />
       <b className="o-tnum">{rating.toFixed(1)}</b>
@@ -216,5 +225,5 @@ function searchedFrom(
     east &&
       `${formatDistance(Math.abs(east), unit)} ${east > 0 ? "east" : "west"}`,
   ].filter(Boolean);
-  return parts.length ? parts.join(", ") : "At the center";
+  return parts.length ? parts.join(", ") : translateCurrent("At the center");
 }

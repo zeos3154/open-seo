@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { WarningIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { formatLocationLabel } from "@/shared/keyword-locations";
 import type { KeywordResearchRow } from "@/types/keywords";
@@ -31,6 +32,7 @@ export function OverviewPanel({
   /** Opens the keyword as its own search. */
   onResearch: (keyword: string) => void;
 }) {
+  const t = useT();
   const money = useMoney();
   const band = difficultyBand(keyword.keywordDifficulty);
   const competition = competitionLabel(keyword.competition);
@@ -68,10 +70,10 @@ export function OverviewPanel({
                 type="button"
                 className="o-btn o-btn-quiet o-sm"
                 onClick={() => onResearch(keyword.keyword)}
-                title="Research this keyword in a new tab"
+                title={t("Research this keyword in a new tab")}
               >
                 <MagnifyingGlassIcon aria-hidden />
-                Research this keyword
+                {t("Research this keyword")}
               </button>
             )}
           </div>
@@ -80,8 +82,9 @@ export function OverviewPanel({
             <p className="o-notice" role="status">
               <WarningIcon aria-hidden />
               <span>
-                No exact match for “{controller.searchedKeyword}”. These are the
-                closest related keywords.
+                {t("No exact match for “")}
+                {controller.searchedKeyword}
+                {t("”. These are the closest related keywords.")}
               </span>
             </p>
           ) : null}
@@ -91,15 +94,19 @@ export function OverviewPanel({
             data-result="overview"
           >
             <Metric
-              label={area ? `Monthly volume in ${area}` : "Monthly volume"}
+              label={
+                area
+                  ? t("Monthly volume in {arg0}", { arg0: area })
+                  : t("Monthly volume")
+              }
             >
               <span className="o-v">{fmtInt(keyword.searchVolume)}</span>
             </Metric>
-            <Metric label="Keyword difficulty">
+            <Metric label={t("Keyword difficulty")}>
               {keyword.keywordDifficulty == null || !band ? (
                 <span
                   className="o-v o-nil"
-                  title="Not available for this keyword or country"
+                  title={t("Not available for this keyword or country")}
                 >
                   –
                 </span>
@@ -118,12 +125,12 @@ export function OverviewPanel({
                 </>
               )}
             </Metric>
-            <Metric label="Cost per click">
+            <Metric label={t("Cost per click")}>
               <span className={keyword.cpc == null ? "o-v o-nil" : "o-v"}>
                 {formatUsd(keyword.cpc, money)}
               </span>
             </Metric>
-            <Metric label="Competition">
+            <Metric label={t("Competition")}>
               <span
                 className={keyword.competition == null ? "o-v o-nil" : "o-v"}
               >
@@ -136,13 +143,13 @@ export function OverviewPanel({
         <div className="o-trend-wrap">
           <div className="o-sub-head">
             <h3 className="o-sub-title">
-              Monthly searches
+              {t("Monthly searches")}
               {range ? <span className="o-hint">{range}</span> : null}
             </h3>
           </div>
           <TrendChart
             trend={keyword.trend}
-            label={`Monthly searches for ${keyword.keyword}`}
+            label={t("Monthly searches for {arg0}", { arg0: keyword.keyword })}
           />
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ComponentType, ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TerminalWindowIcon, XIcon } from "@phosphor-icons/react";
@@ -9,12 +10,15 @@ import { CopyButton } from "@/client/components/optic";
 
 // For people who haven't connected an agent.
 export function DashboardAgentCard({ projectId }: { projectId: string }) {
+  const t = useT();
   return (
     <AgentCard
       projectId={projectId}
       icons={ONE_CLICK_INSTALLS.map(({ Icon }) => Icon)}
-      title="Use OpenSEO in ChatGPT or Claude"
-      description="Research keywords and audit your site from the chatbot you already use."
+      title={t("Use OpenSEO in ChatGPT or Claude")}
+      description={t(
+        "Research keywords and audit your site from the chatbot you already use.",
+      )}
     >
       {ONE_CLICK_INSTALLS.map(({ agent, name, href, Icon }) => (
         <a
@@ -31,7 +35,7 @@ export function DashboardAgentCard({ projectId }: { projectId: string }) {
           }
         >
           <Icon aria-hidden />
-          Add to {name}
+          {t("Add to")} {name}
         </a>
       ))}
     </AgentCard>
@@ -47,6 +51,7 @@ export function DashboardAgentPromptCard({
   projectId: string;
   domain: string | null;
 }) {
+  const t = useT();
   const connections = useQuery({
     queryKey: ["mcpConnections"],
     queryFn: () => listMcpConnections(),
@@ -60,7 +65,7 @@ export function DashboardAgentPromptCard({
     ({ agent }) =>
       grants.length === 0 || grants.some((grant) => grant.webChat === agent),
   );
-  const prompt = `Use OpenSEO to audit ${domain ?? "my website"} and tell me the 3 most important next steps.`;
+  const prompt = `Use OpenSEO to audit ${domain ?? t("my website")} and tell me the 3 most important next steps.`;
 
   return (
     <AgentCard
@@ -68,8 +73,10 @@ export function DashboardAgentPromptCard({
       icons={
         chats.length > 0 ? chats.map(({ Icon }) => Icon) : [TerminalWindowIcon]
       }
-      title={`Ask ${chats.length === 1 ? chats[0].name : "your agent"} about your site`}
-      description={`Try: “${prompt}”`}
+      title={t("Ask {arg0} about your site", {
+        arg0: chats.length === 1 ? chats[0].name : t("your agent"),
+      })}
+      description={t("Try: “{arg0}”", { arg0: prompt })}
     >
       {chats.map(({ agent, name, newChatUrl, Icon }) => (
         <a
@@ -83,13 +90,13 @@ export function DashboardAgentPromptCard({
           }
         >
           <Icon aria-hidden />
-          Open in {name}
+          {t("Open in")} {name}
         </a>
       ))}
       <CopyButton
         value={prompt}
-        successMessage="Prompt copied"
-        label="Copy prompt"
+        successMessage={t("Prompt copied")}
+        label={t("Copy prompt")}
         onCopy={() => captureClientEvent("dashboard:agent_prompt_copy")}
       />
     </AgentCard>
@@ -109,6 +116,7 @@ function AgentCard({
   description: string;
   children: ReactNode;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const dismiss = useMutation({
     mutationFn: () => dismissDashboardAgentCard({ data: { projectId } }),
@@ -141,7 +149,7 @@ function AgentCard({
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn o-dash-agent-x"
-        aria-label="Dismiss chatbot card"
+        aria-label={t("Dismiss chatbot card")}
         disabled={dismiss.isPending}
         onClick={() => dismiss.mutate()}
       >

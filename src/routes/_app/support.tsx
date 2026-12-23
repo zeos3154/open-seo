@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowUpRightIcon,
@@ -20,16 +21,21 @@ export const Route = createFileRoute("/_app/support")({
 });
 
 function SupportPage() {
+  const t = useT();
   return (
     <WorkspacePage
-      title="Help & Community"
-      description="We're super open to feedback and want to learn how you work, so we can make OpenSEO better."
+      title={t("Help & Community")}
+      description={t(
+        "We're super open to feedback and want to learn how you work, so we can make OpenSEO better.",
+      )}
     >
       <div className="o-ws-channels">
         <Channel
           icon={<EnvelopeSimpleIcon aria-hidden />}
-          title="Email"
-          description="Send ideas, problems, questions, or feedback directly."
+          title={t("Email")}
+          description={t(
+            "Send ideas, problems, questions, or feedback directly.",
+          )}
           action={
             <CopyButton
               value={SUPPORT_EMAIL}
@@ -41,15 +47,17 @@ function SupportPage() {
         />
         <Channel
           icon={<ChatsIcon aria-hidden />}
-          title="Discord"
-          description="Ask for help, share ideas and learn from the community."
+          title={t("Discord")}
+          description={t(
+            "Ask for help, share ideas and learn from the community.",
+          )}
           href={DISCORD_URL}
           cta="Join the Discord"
         />
         <Channel
           icon={<GithubLogoIcon aria-hidden />}
-          title="GitHub Issues"
-          description="Report bugs or request features on GitHub."
+          title={t("GitHub Issues")}
+          description={t("Report bugs or request features on GitHub.")}
           href={`${GITHUB_URL}/issues`}
           cta="Open an issue"
         />

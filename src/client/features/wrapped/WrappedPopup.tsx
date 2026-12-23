@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
@@ -39,6 +40,7 @@ export function WrappedPopup({
   suppressed: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useT();
   const [closed, setClosed] = useState(false);
   const markedRef = useRef(false);
   const [viewing, setViewing] = useState(false);
@@ -86,7 +88,7 @@ export function WrappedPopup({
           showCloseButton={false}
           initialFocus={deckRef}
         >
-          <DialogTitle className="sr-only">SEO Wrapped</DialogTitle>
+          <DialogTitle className="sr-only">{t("SEO Wrapped")}</DialogTitle>
           <WrappedDeck
             deck={deck}
             slides={slides}
@@ -103,10 +105,10 @@ export function WrappedPopup({
           <WrappedTeaser deck={deck} />
           <div className="wr-invite-body">
             <DialogTitle className="wr-dialog-title">
-              Your SEO Wrapped is ready
+              {t("Your SEO Wrapped is ready")}
             </DialogTitle>
             <DialogDescription className="wr-dialog-desc">
-              See it later at {window.location.host}
+              {t("See it later at")} {window.location.host}
               {WRAPPED_LINK}
             </DialogDescription>
             <div className="o-dialog-actions">
@@ -115,7 +117,7 @@ export function WrappedPopup({
                 className="o-btn o-btn-quiet"
                 onClick={close}
               >
-                Not now
+                {t("Not now")}
               </button>
               <button
                 ref={viewRef}
@@ -126,7 +128,7 @@ export function WrappedPopup({
                   setViewing(true);
                 }}
               >
-                View your SEO Wrapped
+                {t("View your SEO Wrapped")}
               </button>
             </div>
           </div>

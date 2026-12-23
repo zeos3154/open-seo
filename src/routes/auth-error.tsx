@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { cn } from "cn";
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/auth-error")({
  * attributed to a specific flow return to the connect surface instead.
  */
 function AuthErrorPage() {
+  const t = useT();
   const { error } = Route.useSearch();
   const copy = googleAuthErrorCopy(error ?? "unknown");
 
@@ -37,7 +39,11 @@ function AuthErrorPage() {
         title={copy.title}
         helperText={copy.description}
         footer={
-          error ? <p className="o-auth-code">Code: {error}</p> : undefined
+          error ? (
+            <p className="o-auth-code">
+              {t("Code:")} {error}
+            </p>
+          ) : undefined
         }
       >
         <Link to="/" className={cn(btnClass("secondary", "lg"), "w-full")}>

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { RefObject } from "react";
 import { useStore } from "@tanstack/react-form";
 import { GlobeIcon, InfoIcon } from "@phosphor-icons/react";
@@ -27,11 +28,12 @@ export function LaunchBar({
   controller: Controller;
   inputRef: RefObject<HTMLInputElement | null>;
 }) {
+  const t = useT();
   const { launchForm } = controller;
   return (
     <form
       noValidate
-      aria-label="Start an audit"
+      aria-label={t("Start an audit")}
       onSubmit={(event) => {
         event.preventDefault();
         void launchForm.handleSubmit();
@@ -68,7 +70,7 @@ export function LaunchBar({
                     disabled={isSubmitting}
                   >
                     {isSubmitting ? <Spinner size="xs" /> : null}
-                    {isSubmitting ? "Starting" : "Start audit"}
+                    {isSubmitting ? t("Starting") : t("Start audit")}
                   </button>
                 )}
               </launchForm.Subscribe>
@@ -90,6 +92,7 @@ export function AuditUrl({
   inputRef?: RefObject<HTMLInputElement | null>;
   describedBy?: string;
 }) {
+  const t = useT();
   const { launchForm } = controller;
   return (
     <launchForm.Field name="url">
@@ -102,10 +105,10 @@ export function AuditUrl({
             inputMode="url"
             autoComplete="url"
             spellCheck={false}
-            aria-label="Site URL"
+            aria-label={t("Site URL")}
             aria-invalid={urlError ? true : undefined}
             aria-describedby={describedBy}
-            placeholder="Website to audit, like example.com"
+            placeholder={t("Website to audit, like example.com")}
             value={field.state.value}
             onBlur={field.handleBlur}
             onChange={(event) => {
@@ -124,6 +127,7 @@ export function AuditUrl({
 }
 
 function LaunchNote({ controller }: { controller: Controller }) {
+  const t = useT();
   const { launchForm, outOfCredits } = controller;
   const urlError = useStore(launchForm.store, (state) =>
     getFieldError(state.fieldMeta.url?.errors ?? []),
@@ -141,7 +145,9 @@ function LaunchNote({ controller }: { controller: Controller }) {
       <InfoIcon aria-hidden />
       <span>
         {urlError ??
-          (excludeError ? `Exclude paths: ${excludeError}` : submitError)}
+          (excludeError
+            ? t("Exclude paths: {arg0}", { arg0: excludeError })
+            : submitError)}
       </span>
       {submitError && outOfCredits && !urlError && !excludeError ? (
         <span className="o-note-action">

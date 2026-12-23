@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState, type ComponentType, type ReactNode } from "react";
 import { PencilSimpleIcon, PlusIcon } from "@phosphor-icons/react";
 import {
@@ -42,6 +43,7 @@ export function EntryPanel<T>({
   onRemove: (item: T) => void;
   pending: boolean;
 }) {
+  const t = useT();
   const [editing, setEditing] = useState<string | null>(null);
   const close = () => setEditing(null);
   const titleId = `${anchor}-title`;
@@ -91,14 +93,14 @@ export function EntryPanel<T>({
                     type="button"
                     className="o-btn o-btn-quiet o-sm o-icon-btn"
                     disabled={pending}
-                    aria-label={`Edit ${label}`}
-                    title="Edit"
+                    aria-label={t("Edit {arg0}", { arg0: label })}
+                    title={t("Edit")}
                     onClick={() => setEditing(id)}
                   >
                     <PencilSimpleIcon aria-hidden />
                   </button>
                   <RemoveButton
-                    label={`Remove ${label}`}
+                    label={t("Remove {arg0}", { arg0: label })}
                     pending={pending}
                     onConfirm={() => onRemove(item)}
                   />
@@ -122,6 +124,7 @@ export function FormActions({
   disabled: boolean;
   onCancel: () => void;
 }) {
+  const t = useT();
   return (
     <div className="o-cx-form-acts">
       <button
@@ -130,7 +133,7 @@ export function FormActions({
         disabled={pending}
         onClick={onCancel}
       >
-        Cancel
+        {t("Cancel")}
       </button>
       <button
         type="submit"
@@ -138,7 +141,7 @@ export function FormActions({
         disabled={pending || disabled}
       >
         {pending ? <Spinner size="xs" /> : null}
-        Save
+        {t("Save")}
       </button>
     </div>
   );

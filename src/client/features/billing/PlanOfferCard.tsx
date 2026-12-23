@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useT } from "@/client/lib/i18n";
 import { CheckIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import {
@@ -26,6 +27,7 @@ export function PlanOfferCard({
   highlighted?: boolean;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <Panel
       as="div"
@@ -47,7 +49,7 @@ export function PlanOfferCard({
         {features.map((item) => (
           <li key={item}>
             <CheckIcon aria-hidden />
-            {item}
+            {t(item)}
           </li>
         ))}
       </ul>

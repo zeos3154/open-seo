@@ -1,3 +1,4 @@
+import { useT, translateCurrent } from "@/client/lib/i18n";
 import type { KeywordIntent } from "@/types/keywords";
 import { cssVars } from "./format";
 
@@ -10,24 +11,24 @@ export function difficultyBand(value: number | null | undefined): Band | null {
   if (value == null) return null;
   if (value < 30)
     return {
-      label: "Easy",
+      label: translateCurrent("Easy"),
       color: "var(--o-kd-1)",
       text: "var(--o-kd-1-text)",
     };
   if (value < 50)
     return {
-      label: "Medium",
+      label: translateCurrent("Medium"),
       color: "var(--o-kd-2)",
       text: "var(--o-kd-2-text)",
     };
   if (value < 70)
     return {
-      label: "Hard",
+      label: translateCurrent("Hard"),
       color: "var(--o-kd-3)",
       text: "var(--o-kd-3-text)",
     };
   return {
-    label: "Very hard",
+    label: translateCurrent("Very hard"),
     color: "var(--o-kd-4)",
     text: "var(--o-kd-4-text)",
   };
@@ -36,17 +37,27 @@ export function difficultyBand(value: number | null | undefined): Band | null {
 /** Paid-search competition, 0–1. */
 export function competitionLabel(value: number | null | undefined) {
   if (value == null) return null;
-  if (value < 0.34) return "Low";
+  if (value < 0.34) return translateCurrent("Low");
   if (value < 0.67) return "Medium";
-  return "High";
+  return translateCurrent("High");
 }
 
 export const INTENT_LABEL: Record<KeywordIntent, string> = {
-  informational: "Informational",
-  commercial: "Commercial",
-  transactional: "Transactional",
-  navigational: "Navigational",
-  unknown: "Unknown",
+  get informational() {
+    return translateCurrent("Informational");
+  },
+  get commercial() {
+    return translateCurrent("Commercial");
+  },
+  get transactional() {
+    return translateCurrent("Transactional");
+  },
+  get navigational() {
+    return translateCurrent("Navigational");
+  },
+  get unknown() {
+    return translateCurrent("Unknown");
+  },
 };
 
 export function intentColor(intent: KeywordIntent) {
@@ -63,10 +74,11 @@ export function IntentLabel({ intent }: { intent: KeywordIntent }) {
 }
 
 export function Difficulty({ value }: { value: number | null }) {
+  const t = useT();
   const band = difficultyBand(value);
   if (value == null || !band) return <span className="o-nil">–</span>;
   return (
-    <span className="o-kd" title={`${band.label} to rank`}>
+    <span className="o-kd" title={t("{arg0} to rank", { arg0: band.label })}>
       <span className="o-mini" aria-hidden>
         <i
           style={{ width: `${Math.max(4, value)}%`, background: band.color }}

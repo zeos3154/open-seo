@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import {
   EMPTY_PERFORMANCE_FILTERS,
@@ -13,20 +14,50 @@ import {
 } from "@/client/features/audit/results/filterParts";
 
 const DEVICE_CHOICES = [
-  { value: "all", label: "Both" },
-  { value: "mobile", label: "Mobile" },
-  { value: "desktop", label: "Desktop" },
+  {
+    value: "all",
+    get label() {
+      return translateCurrent("Both");
+    },
+  },
+  {
+    value: "mobile",
+    get label() {
+      return translateCurrent("Mobile");
+    },
+  },
+  {
+    value: "desktop",
+    get label() {
+      return translateCurrent("Desktop");
+    },
+  },
 ] as const;
 
 const STATUS_CHOICES = [
-  { value: "all", label: "Any" },
-  { value: "ok", label: "Finished" },
-  { value: "failed", label: "Failed" },
+  {
+    value: "all",
+    get label() {
+      return translateCurrent("Any");
+    },
+  },
+  {
+    value: "ok",
+    get label() {
+      return translateCurrent("Finished");
+    },
+  },
+  {
+    value: "failed",
+    get label() {
+      return translateCurrent("Failed");
+    },
+  },
 ] as const;
 
 function range(min: string, max: string) {
   if (min && max) return `${min}–${max}`;
-  return min ? `${min}+` : `up to ${max}`;
+  return min ? `${min}+` : translateCurrent("up to {arg0}", { arg0: max });
 }
 
 export function chipsFor(
@@ -45,7 +76,7 @@ export function chipsFor(
     chips.push({
       id: "status",
       name: "Check",
-      value: filters.status === "ok" ? "Finished" : "Failed",
+      value: filters.status === "ok" ? translateCurrent("Finished") : "Failed",
       clear: () => set({ status: "all" }),
     });
   if (filters.minPerf || filters.maxPerf)
@@ -83,6 +114,7 @@ export function PerformanceFilterSheet({
   hasChips: boolean;
   onApply: (filters: PerformanceFilters) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(filters);
   const set = (patch: Partial<PerformanceFilters>) =>
@@ -92,8 +124,8 @@ export function PerformanceFilterSheet({
 
   return (
     <AuditFilterSheet
-      title="Lighthouse checks"
-      noun="checks"
+      title={t("Lighthouse checks")}
+      noun={t("checks")}
       open={open}
       hasChips={hasChips}
       active={draftChips > 0}
@@ -112,52 +144,52 @@ export function PerformanceFilterSheet({
       }
     >
       <ChoiceGroup
-        title="Device"
+        title={t("Device")}
         choices={DEVICE_CHOICES}
         value={draft.device}
         onChange={(device) => set({ device })}
       />
       <ChoiceGroup
-        title="Check"
+        title={t("Check")}
         choices={STATUS_CHOICES}
         value={draft.status}
         onChange={(status) => set({ status })}
       />
       <NumberRange
-        title="Performance score"
+        title={t("Performance score")}
         min={draft.minPerf}
         max={draft.maxPerf}
         onChange={(minPerf, maxPerf) => set({ minPerf, maxPerf })}
       />
       <NumberRange
-        title="SEO score"
+        title={t("SEO score")}
         min={draft.minSeo}
         max={draft.maxSeo}
         onChange={(minSeo, maxSeo) => set({ minSeo, maxSeo })}
       />
       <div className="o-fgroup">
         <div className="o-fgroup-h">
-          <b>Largest Contentful Paint</b>
+          <b>{t("Largest Contentful Paint")}</b>
           {draft.maxLcpSeconds ? (
             <button type="button" onClick={() => set({ maxLcpSeconds: "" })}>
-              Clear
+              {t("Clear")}
             </button>
           ) : null}
         </div>
         <label className="o-field o-lcp-field">
-          <span className="o-unit">At most</span>
+          <span className="o-unit">{t("At most")}</span>
           <input
             inputMode="decimal"
             value={draft.maxLcpSeconds}
             placeholder="2.5"
-            aria-label="Largest Contentful Paint, at most, in seconds"
+            aria-label={t("Largest Contentful Paint, at most, in seconds")}
             onChange={(event) =>
               set({
                 maxLcpSeconds: event.target.value.replace(/[^\d.]/g, ""),
               })
             }
           />
-          <span className="o-unit">seconds</span>
+          <span className="o-unit">{t("seconds")}</span>
         </label>
       </div>
     </AuditFilterSheet>

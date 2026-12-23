@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import * as React from "react";
 import { toast } from "sonner";
@@ -95,7 +96,8 @@ export async function updatePrivacyChoices(
   const result = await authClient.updateUser({
     analyticsOptedOut: !next.analytics,
   });
-  if (result.error) toast.error("We couldn't save your analytics setting.");
+  if (result.error)
+    toast.error(translateCurrent("We couldn't save your analytics setting."));
 }
 
 /** Starts and stops PostHog to match the current choices. */

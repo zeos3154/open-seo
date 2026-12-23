@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import * as React from "react";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { Link, useRouter } from "@tanstack/react-router";
@@ -64,6 +65,7 @@ export function ProjectSwitcher({
   ready: boolean;
   onCloseDrawer?: () => void;
 }) {
+  const t = useT();
   const router = useRouter();
   const [creating, setCreating] = React.useState(false);
   const canCreateProject = useOrgPermission({ project: ["create"] });
@@ -139,14 +141,14 @@ export function ProjectSwitcher({
             name gets the whole row and wraps rather than being cut. Project
             settings lives in its menu. */}
         <ComboboxTrigger
-          aria-label="Switch project"
+          aria-label={t("Switch project")}
           className="o-switcher"
           caret={CaretUpDownIcon}
         >
           {activeProject ? <ProjectMark project={activeProject} /> : null}
           <span className="o-switcher-text">
             <span className="o-switcher-name">
-              {activeProject?.name ?? "Select project"}
+              {activeProject?.name ?? t("Select project")}
             </span>
             {activeProject?.domain ? (
               <span className="o-switcher-domain">{activeProject.domain}</span>
@@ -157,13 +159,13 @@ export function ProjectSwitcher({
           {projects.length >= SEARCH_THRESHOLD ? (
             <ComboboxInput
               className="w-auto"
-              placeholder="Find project…"
-              aria-label="Filter projects"
+              placeholder={t("Find project…")}
+              aria-label={t("Filter projects")}
               showTrigger={false}
             />
           ) : null}
           {projects.length > 0 ? (
-            <ComboboxEmpty>No projects match.</ComboboxEmpty>
+            <ComboboxEmpty>{t("No projects match.")}</ComboboxEmpty>
           ) : null}
           <ComboboxList className="max-h-[min(60vh,21rem)]">
             {(project: ProjectSummary) => (
@@ -200,7 +202,7 @@ export function ProjectSwitcher({
                     }}
                   >
                     <GearSixIcon aria-hidden />
-                    Project settings
+                    {t("Project settings")}
                   </Link>
                 ) : null}
                 {canCreateProject ? (
@@ -213,7 +215,7 @@ export function ProjectSwitcher({
                       setCreating(true);
                     }}
                   >
-                    New project
+                    {t("New project")}
                   </Btn>
                 ) : null}
                 {canManageProjects ? (
@@ -226,7 +228,7 @@ export function ProjectSwitcher({
                     }}
                   >
                     <FoldersIcon aria-hidden />
-                    Manage projects
+                    {t("Manage projects")}
                   </Link>
                 ) : null}
               </div>

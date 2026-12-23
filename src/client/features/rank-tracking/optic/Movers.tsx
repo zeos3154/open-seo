@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMemo } from "react";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import type { RankTrackingRow } from "@/types/schemas/rank-tracking";
@@ -23,6 +24,7 @@ export function MoversColumn({
   compared: boolean;
   onOpenKeyword?: (row: RankTrackingRow) => void;
 }) {
+  const t = useT();
   const { gains, drops } = useMemo(
     () => biggestMoves(rows, device, depth, MOVER_LIMIT),
     [rows, device, depth],
@@ -33,28 +35,30 @@ export function MoversColumn({
     <div className="o-serp rt-movers">
       <div className="o-sub-head">
         <h3 className="o-sub-title">
-          Biggest moves
-          <span className="o-hint">since {since}</span>
+          {t("Biggest moves")}
+          <span className="o-hint">
+            {t("since")} {since}
+          </span>
         </h3>
       </div>
       <div className="o-serp-body">
         {!hasChecks ? (
           <p className="rt-movers-empty">
-            Moves show here once the keywords have been checked twice.
+            {t("Moves show here once the keywords have been checked twice.")}
           </p>
         ) : !compared ? (
           <p className="rt-movers-empty">
-            Nothing to compare yet. Moves show after the next check.
+            {t("Nothing to compare yet. Moves show after the next check.")}
           </p>
         ) : none ? (
           <p className="rt-movers-empty">
-            No measured position changes since {since}.
+            {t("No measured position changes since")} {since}.
           </p>
         ) : (
           <>
             {gains.length > 0 ? (
               <MoverGroup
-                title="Up"
+                title={t("Up")}
                 movers={gains}
                 device={device}
                 onOpenKeyword={onOpenKeyword}
@@ -62,7 +66,7 @@ export function MoversColumn({
             ) : null}
             {drops.length > 0 ? (
               <MoverGroup
-                title="Down"
+                title={t("Down")}
                 movers={drops}
                 device={device}
                 onOpenKeyword={onOpenKeyword}
@@ -86,6 +90,7 @@ function MoverGroup({
   device: Device;
   onOpenKeyword?: (row: RankTrackingRow) => void;
 }) {
+  const t = useT();
   return (
     <div className="rt-mover-group">
       <h4>{title}</h4>
@@ -101,7 +106,7 @@ function MoverGroup({
                 onClick={() => onOpenKeyword?.(row)}
                 title={
                   onOpenKeyword
-                    ? `${row.keyword}: position history`
+                    ? t("{arg0}: position history", { arg0: row.keyword })
                     : row.keyword
                 }
               >

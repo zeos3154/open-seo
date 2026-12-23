@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ComponentType, ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -45,6 +46,7 @@ export function ScheduledLocalChecksPausedNotice({
 }: {
   hasScheduledCheck: boolean;
 }) {
+  const t = useT();
   const affected = useHostedPlanGate() === "paid" && hasScheduledCheck;
   const { data: paused } = useQuery({
     queryKey: ["scheduledLocalChecksPaused"],
@@ -56,10 +58,11 @@ export function ScheduledLocalChecksPausedNotice({
     <LocalNotice
       tone="warn"
       icon={WarningIcon}
-      title="Scheduled checks are paused"
+      title={t("Scheduled checks are paused")}
     >
-      while our maps data provider recovers from an outage. They catch up on
-      their own once it's back.
+      {t(
+        "while our maps data provider recovers from an outage. They catch up on their own once it's back.",
+      )}
     </LocalNotice>
   );
 }
@@ -71,15 +74,16 @@ export function LocalTrackerSkipNotice({
   reason: string | null;
   onManageKeywords: (() => void) | null;
 }) {
+  const t = useT();
   if (reason === "insufficient_credits") {
     return (
       <LocalNotice
         tone="bad"
         icon={CreditCardIcon}
-        title="The last scheduled check was skipped."
+        title={t("The last scheduled check was skipped.")}
         action={<GetCreditsButton />}
       >
-        There weren't enough credits for it.
+        {t("There weren't enough credits for it.")}
       </LocalNotice>
     );
   }
@@ -88,18 +92,18 @@ export function LocalTrackerSkipNotice({
       <LocalNotice
         tone="warn"
         icon={LockIcon}
-        title="The last scheduled check was skipped."
+        title={t("The last scheduled check was skipped.")}
         action={
           <Link
             className="o-btn o-btn-secondary o-sm"
             to={SUBSCRIBE_ROUTE}
             search={{ upgrade: true }}
           >
-            Upgrade plan
+            {t("Upgrade plan")}
           </Link>
         }
       >
-        Scheduled checks need a paid plan.
+        {t("Scheduled checks need a paid plan.")}
       </LocalNotice>
     );
   }
@@ -108,7 +112,7 @@ export function LocalTrackerSkipNotice({
       <LocalNotice
         tone="warn"
         icon={WarningIcon}
-        title="The last scheduled check was skipped."
+        title={t("The last scheduled check was skipped.")}
         action={
           onManageKeywords ? (
             <button
@@ -116,12 +120,12 @@ export function LocalTrackerSkipNotice({
               className="o-btn o-btn-secondary o-sm"
               onClick={onManageKeywords}
             >
-              Add keywords
+              {t("Add keywords")}
             </button>
           ) : null
         }
       >
-        Add keywords to start checking rankings.
+        {t("Add keywords to start checking rankings.")}
       </LocalNotice>
     );
   }
@@ -135,34 +139,42 @@ export function LocalListSkipNotices({
   creditSkips: number;
   planSkips: number;
 }) {
+  const t = useT();
   return (
     <>
       {creditSkips > 0 ? (
         <LocalNotice
           tone="bad"
           icon={CreditCardIcon}
-          title={`${plural(creditSkips, "scheduled check")} ${creditSkips === 1 ? "was" : "were"} skipped.`}
+          title={t("{arg0} {arg1} skipped.", {
+            arg0: plural(creditSkips, t("scheduled check")),
+            arg1: creditSkips === 1 ? "was" : "were",
+          })}
           action={<GetCreditsButton />}
         >
-          There weren't enough credits for {creditSkips === 1 ? "it" : "them"}.
+          {t("There weren't enough credits for")}{" "}
+          {creditSkips === 1 ? "it" : "them"}.
         </LocalNotice>
       ) : null}
       {planSkips > 0 ? (
         <LocalNotice
           tone="warn"
           icon={LockIcon}
-          title={`${plural(planSkips, "scheduled check")} ${planSkips === 1 ? "was" : "were"} skipped.`}
+          title={t("{arg0} {arg1} skipped.", {
+            arg0: plural(planSkips, t("scheduled check")),
+            arg1: planSkips === 1 ? "was" : "were",
+          })}
           action={
             <Link
               className="o-btn o-btn-secondary o-sm"
               to={SUBSCRIBE_ROUTE}
               search={{ upgrade: true }}
             >
-              Upgrade plan
+              {t("Upgrade plan")}
             </Link>
           }
         >
-          Scheduled checks need a paid plan.
+          {t("Scheduled checks need a paid plan.")}
         </LocalNotice>
       ) : null}
     </>

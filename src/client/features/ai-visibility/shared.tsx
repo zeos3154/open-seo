@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, useRef } from "react";
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { WarningIcon, ArrowClockwiseIcon } from "@phosphor-icons/react";
@@ -185,16 +186,17 @@ export function AiQueryError({
   retry?: () => void;
   retrying?: boolean;
 }) {
+  const t = useT();
   const outOfCredits = getErrorCode(error) === "INSUFFICIENT_CREDITS";
   return (
     <div className="o-error-strip av-error" role="alert">
       <WarningIcon aria-hidden />
       <span>
         {outOfCredits
-          ? "You're out of credits."
+          ? t("You're out of credits.")
           : getStandardErrorMessage(
               error,
-              "Could not load AI visibility. Please try again.",
+              t("Could not load AI visibility. Please try again."),
             )}
       </span>
       {outOfCredits ? (
@@ -211,7 +213,7 @@ export function AiQueryError({
           ) : (
             <ArrowClockwiseIcon aria-hidden />
           )}
-          Try again
+          {t("Try again")}
         </button>
       ) : null}
     </div>
@@ -230,13 +232,14 @@ export function AiLoadFailed({
   retry: () => void;
   retrying?: boolean;
 }) {
+  const t = useT();
   if (getErrorCode(error) === "INSUFFICIENT_CREDITS")
     return (
       <div className="o-msg" role="alert">
         <span className="o-ic o-warn">
           <WarningIcon aria-hidden />
         </span>
-        <h3>You're out of credits</h3>
+        <h3>{t("You're out of credits")}</h3>
         <div className="o-actions">
           <GetCreditsButton />
         </div>
@@ -251,7 +254,7 @@ export function AiLoadFailed({
       <p>
         {getStandardErrorMessage(
           error,
-          "Could not load AI visibility. Please try again.",
+          t("Could not load AI visibility. Please try again."),
         )}
       </p>
       <div className="o-actions">
@@ -266,7 +269,7 @@ export function AiLoadFailed({
           ) : (
             <ArrowClockwiseIcon aria-hidden />
           )}
-          Try again
+          {t("Try again")}
         </button>
       </div>
     </div>
@@ -285,22 +288,24 @@ export function ScheduledCheckCost({
   estimate: AiCostEstimate;
   startWeekly?: boolean;
 }) {
+  const t = useT();
   return (
     <div className="av-review-box space-y-1">
       <p>
-        Each scheduled check collects <strong>{estimate.observations}</strong>{" "}
-        {estimate.observations === 1 ? "answer" : "answers"} for up to{" "}
-        <strong>{aiMoney(estimate.costUsd)}</strong>.
+        {t("Each scheduled check collects")}{" "}
+        <strong>{estimate.observations}</strong>{" "}
+        {estimate.observations === 1 ? t("answer") : t("answers")}{" "}
+        {t("for up to")} <strong>{aiMoney(estimate.costUsd)}</strong>.
       </p>
       <p>
-        The monthly estimate of{" "}
-        <strong>{aiMoney(estimate.monthlyCostUsd)}</strong> assumes{" "}
+        {t("The monthly estimate of")}{" "}
+        <strong>{aiMoney(estimate.monthlyCostUsd)}</strong> {t("assumes")}{" "}
         {estimate.checksPerMonth} {estimate.scheduleInterval}{" "}
-        {estimate.checksPerMonth === 1 ? "check" : "checks"}.
+        {estimate.checksPerMonth === 1 ? "check" : t("checks")}.
       </p>
       {startWeekly && estimate.baselineCostUsd != null && (
         <p>
-          Starting weekly tracking also runs a live check now for{" "}
+          {t("Starting weekly tracking also runs a live check now for")}{" "}
           <strong>{aiMoney(estimate.baselineCostUsd)}</strong>.
         </p>
       )}

@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { fmtInt, type GridColumn } from "@/client/components/optic";
 import type { PageRow } from "@/client/features/audit/results/AuditResultsTableFilterLogic";
@@ -28,7 +29,7 @@ export function pageColumns(
   return [
     {
       id: "url",
-      header: "Page",
+      header: translateCurrent("Page"),
       width: "minmax(140px, 1.1fr)",
       sortable: true,
       cell: (row) => (
@@ -47,7 +48,7 @@ export function pageColumns(
     },
     {
       id: "statusCode",
-      header: "Status",
+      header: translateCurrent("Status"),
       width: "84px",
       sortable: true,
       cell: (row) => (
@@ -56,7 +57,7 @@ export function pageColumns(
     },
     {
       id: "title",
-      header: "Title",
+      header: translateCurrent("Title"),
       width: "minmax(180px, 1.4fr)",
       sortable: true,
       hideBelow: 560,
@@ -67,7 +68,7 @@ export function pageColumns(
               →{" "}
               {row.redirectUrl
                 ? displayPath(row.redirectUrl, canonicalHost)
-                : "redirect"}
+                : translateCurrent("redirect")}
             </span>
           );
         }
@@ -84,8 +85,8 @@ export function pageColumns(
       ? [
           {
             id: "issues",
-            header: "Issues",
-            help: "Issues on this page, by severity",
+            header: translateCurrent("Issues"),
+            help: translateCurrent("Issues on this page, by severity"),
             width: "132px",
             cell: (row: PageRow) => {
               const counts = issueCounts.get(row.url);
@@ -101,7 +102,7 @@ export function pageColumns(
     {
       id: "h1Count",
       header: "H1",
-      help: "H1 headings on the page",
+      help: translateCurrent("H1 headings on the page"),
       width: "64px",
       align: "end",
       sortable: true,
@@ -115,7 +116,7 @@ export function pageColumns(
     },
     {
       id: "wordCount",
-      header: "Words",
+      header: translateCurrent("Words"),
       width: "84px",
       align: "end",
       sortable: true,
@@ -129,8 +130,10 @@ export function pageColumns(
     },
     {
       id: "images",
-      header: "Images",
-      help: "Images on the page; in amber, how many have no alt text",
+      header: translateCurrent("Images"),
+      help: translateCurrent(
+        "Images on the page; in amber, how many have no alt text",
+      ),
       width: "96px",
       align: "end",
       sortable: true,
@@ -140,7 +143,10 @@ export function pageColumns(
         return row.imagesMissingAlt > 0 ? (
           <span
             className="o-warn-text"
-            title={`${row.imagesMissingAlt} of ${row.imagesTotal} images have no alt text`}
+            title={translateCurrent(
+              "{arg0} of {arg1} images have no alt text",
+              { arg0: row.imagesMissingAlt, arg1: row.imagesTotal },
+            )}
           >
             {fmtInt(row.imagesMissingAlt)}
             <span className="o-of"> / {fmtInt(row.imagesTotal)}</span>
@@ -152,8 +158,8 @@ export function pageColumns(
     },
     {
       id: "responseTimeMs",
-      header: "Response",
-      help: "How long the server took to answer",
+      header: translateCurrent("Response"),
+      help: translateCurrent("How long the server took to answer"),
       width: "96px",
       align: "end",
       sortable: true,

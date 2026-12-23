@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PlugsIcon, WarningIcon } from "@phosphor-icons/react";
@@ -52,7 +53,7 @@ function metricChange(metric: {
           ? Math.round((metric.current - metric.previous) * 1000) / 10
           : null
       }
-      unit=" pts"
+      unit={translateCurrent("pts")}
       label={VS}
     />
   );
@@ -66,6 +67,7 @@ export function AnalyticsCard({
   projectId: string;
   provider: AnalyticsProvider | null;
 }) {
+  const t = useT();
   const reportQuery = useQuery({
     queryKey: ["dashboardAnalyticsReport", projectId, provider],
     queryFn: () => getAnalyticsDashboardReport({ data: { projectId } }),
@@ -87,14 +89,14 @@ export function AnalyticsCard({
   return (
     <DashPanel
       id="traffic"
-      title="Organic traffic"
+      title={t("Organic traffic")}
       icon={<Logo className="size-4" />}
-      meta={<MetaParts parts={[name, "last 28 days"]} />}
-      action={<PanelLink {...manage}>Manage</PanelLink>}
+      meta={<MetaParts parts={[name, t("last 28 days")]} />}
+      action={<PanelLink {...manage}>{t("Manage")}</PanelLink>}
     >
       {reportQuery.isError ? (
         <PanelError
-          title={`Couldn't load ${name} data`}
+          title={t("Couldn't load {arg0} data", { arg0: name })}
           error={reportQuery.error}
           icon={WarningIcon}
           retrying={reportQuery.isFetching}
@@ -118,10 +120,12 @@ export function AnalyticsCard({
         <SectionMessage
           icon={PlugsIcon}
           tone="warn"
-          title={`${name} stopped accepting this project's connection`}
+          title={t("{arg0} stopped accepting this project's connection", {
+            arg0: name,
+          })}
           actions={
             <Link {...manage} className={btnClass("secondary", "sm")}>
-              Reconnect in settings
+              {t("Reconnect in settings")}
             </Link>
           }
         />
@@ -130,7 +134,7 @@ export function AnalyticsCard({
         // period would otherwise draw a flat line in an empty box.
         <div className="o-dash-body">
           <div className="o-dash-chart-empty o-dash-fill">
-            No organic search traffic recorded in the last 28 days yet.
+            {t("No organic search traffic recorded in the last 28 days yet.")}
           </div>
         </div>
       ) : (
@@ -160,7 +164,9 @@ export function AnalyticsCard({
               },
             ]}
             data={report.trend}
-            label={`Daily organic ${report.trendLabel.toLowerCase()}`}
+            label={t("Daily organic {arg0}", {
+              arg0: report.trendLabel.toLowerCase(),
+            })}
           />
         </div>
       )}

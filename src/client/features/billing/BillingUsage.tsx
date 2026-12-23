@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { ChartBarIcon } from "@phosphor-icons/react";
 import type { BillingUsage as BillingUsageData } from "@/server/billing/usage";
@@ -11,6 +12,7 @@ const PROJECT_USAGE_COMPLETE_AT = Date.parse("2026-12-02T00:00:00Z");
 
 /** The billing Usage tab: the last 30 days by day, feature and project. */
 export function BillingUsage() {
+  const t = useT();
   const usageQuery = useBillingUsage();
 
   if (usageQuery.isPending) return <UsageSkeleton />;
@@ -19,7 +21,7 @@ export function BillingUsage() {
       <div className="o-ws-usage">
         <LoadError
           error={usageQuery.error}
-          fallback="Failed to load usage."
+          fallback={t("Failed to load usage.")}
           onRetry={() => void usageQuery.refetch()}
           retrying={usageQuery.isFetching}
         />
@@ -32,7 +34,7 @@ export function BillingUsage() {
         <div className="o-ws-usage-alert">
           <LoadError
             error={usageQuery.error}
-            fallback="Failed to refresh usage."
+            fallback={t("Failed to refresh usage.")}
             onRetry={() => void usageQuery.refetch()}
             retrying={usageQuery.isFetching}
           />
@@ -44,13 +46,18 @@ export function BillingUsage() {
 }
 
 function UsageReport({ usage }: { usage: BillingUsageData }) {
+  const t = useT();
   const totalUsd = usage.days.reduce((sum, day) => sum + day.usd, 0);
 
   // Every section would be empty, so one empty state stands for all three.
   if (totalUsd === 0) {
     return (
-      <SectionMessage compact icon={ChartBarIcon} title="No usage recorded yet">
-        Paid research shows up here by day, feature and project.
+      <SectionMessage
+        compact
+        icon={ChartBarIcon}
+        title={t("No usage recorded yet")}
+      >
+        {t("Paid research shows up here by day, feature and project.")}
       </SectionMessage>
     );
   }
@@ -59,7 +66,7 @@ function UsageReport({ usage }: { usage: BillingUsageData }) {
     <div className="o-ws-usage">
       <div className="o-ws-usage-top">
         <div>
-          <p className="o-ws-sum-label">Spent in the last 30 days</p>
+          <p className="o-ws-sum-label">{t("Spent in the last 30 days")}</p>
           <p className="o-ws-usage-total o-tnum">${totalUsd.toFixed(2)}</p>
         </div>
         <UsageChart days={usage.days} />
@@ -67,13 +74,15 @@ function UsageReport({ usage }: { usage: BillingUsageData }) {
 
       {Date.now() < PROJECT_USAGE_COMPLETE_AT ? (
         <Note>
-          Project tracking started Nov 1, so earlier usage shows as Workspace.
+          {t(
+            "Project tracking started Nov 1, so earlier usage shows as Workspace.",
+          )}
         </Note>
       ) : null}
 
       <div className="o-ws-breakdowns">
-        <Breakdown title="By feature" rows={usage.features} />
-        <Breakdown title="By project" rows={usage.projects} />
+        <Breakdown title={t("By feature")} rows={usage.features} />
+        <Breakdown title={t("By project")} rows={usage.projects} />
       </div>
     </div>
   );
@@ -81,6 +90,7 @@ function UsageReport({ usage }: { usage: BillingUsageData }) {
 
 /** Daily spend as bars; hovering or focusing a bar reads it out. */
 function UsageChart({ days }: { days: BillingUsageData["days"] }) {
+  const t = useT();
   const [active, setActive] = useState<number | null>(null);
   const max = Math.max(...days.map((day) => day.usd), 0.01);
   const shown = active === null ? null : days[active];
@@ -96,14 +106,17 @@ function UsageChart({ days }: { days: BillingUsageData["days"] }) {
           </>
         ) : (
           <>
-            Peak <b className="o-tnum">${max.toFixed(2)}</b> a day
+            {t("Peak")} <b className="o-tnum">${max.toFixed(2)}</b> {t("a day")}
           </>
         )}
       </p>
       <div
         className="o-ws-bars"
         role="img"
-        aria-label={`Daily spend over the last ${days.length} days, peaking at $${max.toFixed(2)}`}
+        aria-label={t(
+          "Daily spend over the last {arg0} days, peaking at ${arg1}",
+          { arg0: days.length, arg1: max.toFixed(2) },
+        )}
         onMouseLeave={() => setActive(null)}
       >
         {days.map((day, index) => (

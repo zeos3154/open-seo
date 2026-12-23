@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -19,35 +20,48 @@ type Status = Awaited<ReturnType<typeof getAccountDeletionStatus>>;
 function blockerText(blocker: Status["blockers"][number]) {
   const others =
     blocker.otherMemberCount === 1
-      ? "1 other member"
+      ? translateCurrent("1 other member")
       : `${blocker.otherMemberCount} other members`;
-  return `You own “${blocker.organizationName}”, which has ${others}. Deleting your account would leave them without an owner. Remove them in Organization settings, or email support@openseo.so to hand the workspace to one of them.`;
+  return translateCurrent(
+    "You own “{arg0}”, which has {arg1}. Deleting your account would leave them without an owner. Remove them in Organization settings, or email support@openseo.so to hand the workspace to one of them.",
+    { arg0: blocker.organizationName, arg1: others },
+  );
 }
 
 function billingText(charge: Status["billingToStop"][number]) {
   const stops = [
-    charge.renewingPlan ? "cancel its paid plan" : null,
-    charge.autoReload ? "turn off auto-reload" : null,
+    charge.renewingPlan ? translateCurrent("cancel its paid plan") : null,
+    charge.autoReload ? translateCurrent("turn off auto-reload") : null,
   ]
     .filter(Boolean)
     .join(" and ");
-  return `“${charge.organizationName}”: we'll ${stops}.`;
+  return translateCurrent("“{arg0}”: we'll {arg1}.", {
+    arg0: charge.organizationName,
+    arg1: stops,
+  });
 }
 
 function deletionErrorMessage(error: unknown) {
   switch (getErrorCode(error)) {
     case "FORBIDDEN":
-      return "For your security, sign out and sign back in, then try again.";
+      return translateCurrent(
+        "For your security, sign out and sign back in, then try again.",
+      );
     case "VALIDATION_ERROR":
-      return "Your account can't be deleted yet. Click Delete account again to see why.";
+      return translateCurrent(
+        "Your account can't be deleted yet. Click Delete account again to see why.",
+      );
     case "CONFLICT":
-      return "Your account is already scheduled for deletion.";
+      return translateCurrent(
+        "Your account is already scheduled for deletion.",
+      );
     default:
       return getStandardErrorMessage(error);
   }
 }
 
 export function DeleteAccountSettings() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const statusQuery = useQuery({
     queryKey: ["accountDeletionStatus"],
@@ -58,10 +72,15 @@ export function DeleteAccountSettings() {
   const status = statusQuery.data;
 
   return (
-    <Section title="Delete account">
+    <Section title={t("Delete account")}>
       <Row
-        label="Delete your account"
-        description={`Permanently delete your account, and every workspace where you are the only member, with all its projects and data. You are signed out right away and the deletion happens ${status ? `${status.deletionDelayDays} days` : "two weeks"} later.`}
+        label={t("Delete your account")}
+        description={t(
+          "Permanently delete your account, and every workspace where you are the only member, with all its projects and data. You are signed out right away and the deletion happens {arg0} later.",
+          {
+            arg0: status ? `${status.deletionDelayDays} days` : t("two weeks"),
+          },
+        )}
       >
         <Btn
           variant="danger"
@@ -69,7 +88,7 @@ export function DeleteAccountSettings() {
           disabled={!status}
           onClick={() => setOpen(true)}
         >
-          Delete account
+          {t("Delete account")}
         </Btn>
       </Row>
 
@@ -79,13 +98,14 @@ export function DeleteAccountSettings() {
         ) : !status.signedInRecently ? (
           <ConfirmAction
             tone="default"
-            title="Sign in again to continue"
-            confirmLabel="Sign out"
+            title={t("Sign in again to continue")}
+            confirmLabel={t("Sign out")}
             onClose={() => setOpen(false)}
             onConfirm={() => signOutAndRedirect()}
           >
-            For your security, sign out and sign back in before deleting your
-            account.
+            {t(
+              "For your security, sign out and sign back in before deleting your account.",
+            )}
           </ConfirmAction>
         ) : (
           <DeleteAccountDialog status={status} onClose={() => setOpen(false)} />
@@ -102,9 +122,10 @@ function BlockedDialog({
   status: Status;
   onClose: () => void;
 }) {
+  const t = useT();
   return (
     <GlassDialog
-      title="You can't delete your account yet"
+      title={t("You can't delete your account yet")}
       onClose={onClose}
       description={
         <ul>
@@ -115,7 +136,7 @@ function BlockedDialog({
       }
     >
       <div className="o-dialog-actions">
-        <Btn onClick={onClose}>Close</Btn>
+        <Btn onClick={onClose}>{t("Close")}</Btn>
       </div>
     </GlassDialog>
   );
@@ -128,6 +149,7 @@ function DeleteAccountDialog({
   status: Status;
   onClose: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const email = session?.user.email ?? "";
@@ -137,7 +159,9 @@ function DeleteAccountDialog({
       requestAccountDeletion({ data: { confirmEmail } }),
     onSuccess: ({ deleteAfter }) => {
       toast.success(
-        `Your account will be deleted on ${formatDeletionDate(deleteAfter)}.`,
+        t("Your account will be deleted on {arg0}.", {
+          arg0: formatDeletionDate(deleteAfter),
+        }),
       );
       signOutAndRedirect();
     },
@@ -154,8 +178,8 @@ function DeleteAccountDialog({
 
   return (
     <ConfirmAction
-      title="Delete your account?"
-      confirmLabel="Delete account"
+      title={t("Delete your account?")}
+      confirmLabel={t("Delete account")}
       pending={mutation.isPending}
       typeToConfirm={email}
       typeLabel="Type your email to confirm"
@@ -165,7 +189,7 @@ function DeleteAccountDialog({
         status.billingToStop.length > 0 ? (
           <Note tone="warn">
             <p>
-              <b>Deleting your account stops billing.</b>
+              <b>{t("Deleting your account stops billing.")}</b>
             </p>
             <ul className="o-ws-bullets">
               {status.billingToStop.map((charge) => (
@@ -173,16 +197,17 @@ function DeleteAccountDialog({
               ))}
             </ul>
             <p>
-              A canceled plan doesn&apos;t renew, and you keep its credits until
-              the deletion date.
+              {t(
+                "A canceled plan doesn&apos;t renew, and you keep its credits until the deletion date.",
+              )}
             </p>
           </Note>
         ) : null
       }
     >
-      You&apos;ll be signed out now, and any paid plan and auto-reload on the
-      workspaces deleted with your account are canceled. This can&apos;t be
-      undone after the deletion date.
+      {t(
+        "You&apos;ll be signed out now, and any paid plan and auto-reload on the workspaces deleted with your account are canceled. This can&apos;t be undone after the deletion date.",
+      )}
     </ConfirmAction>
   );
 }

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { keys } from "remeda";
 import { CaretRightIcon, CheckIcon } from "@phosphor-icons/react";
@@ -16,6 +17,7 @@ function Working({
   startedAt,
   updatedAt,
 }: Pick<Turn, "startedAt" | "updatedAt">) {
+  const t = useT();
   // Anchor once per turn. Stream updates can come from a different clock.
   const [start] = useState(
     () =>
@@ -35,10 +37,10 @@ function Working({
   return (
     <>
       <span className="sr-only" role="status">
-        Working
+        {t("Working")}
       </span>
       <span className="agent-pending" role="timer">
-        {startedAt ? "Working for " + duration(elapsed) : "Working"}
+        {startedAt ? "Working for " + duration(elapsed) : t("Working")}
       </span>
     </>
   );
@@ -95,6 +97,7 @@ function recentActions(activity: Activity[], running: boolean) {
 }
 
 export function Progress({ turn }: { turn: Turn }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDetailsElement>(null);
   useLayoutEffect(() => {
@@ -116,11 +119,11 @@ export function Progress({ turn }: { turn: Turn }) {
     <Working startedAt={turn.startedAt} updatedAt={turn.updatedAt} />
   ) : turn.startedAt && turn.status === TurnStatus.Complete ? (
     <span className="agent-duration">
-      Worked for{" "}
+      {t("Worked for")}{" "}
       {duration(Date.parse(turn.updatedAt) - Date.parse(turn.startedAt))}
     </span>
   ) : actions.some(projectChangeUrl) ? (
-    <span>Actions</span>
+    <span>{t("Actions")}</span>
   ) : null;
   if (!label || !actions.length) return label;
   return (
@@ -136,7 +139,7 @@ export function Progress({ turn }: { turn: Turn }) {
       {open && (
         <ul
           ref={list}
-          aria-label="Recent actions"
+          aria-label={t("Recent actions")}
           tabIndex={0}
           onScroll={(event) => {
             const node = event.currentTarget;
@@ -153,10 +156,10 @@ export function Progress({ turn }: { turn: Turn }) {
                   <span
                     className="agent-active-dot"
                     role="img"
-                    aria-label="In progress"
+                    aria-label={t("In progress")}
                   />
                 ) : (
-                  <CheckIcon aria-label="Done" />
+                  <CheckIcon aria-label={t("Done")} />
                 )}
                 <span className="agent-action-name truncate">
                   {url ? (

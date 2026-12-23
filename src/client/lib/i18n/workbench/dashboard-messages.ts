@@ -240,4 +240,110 @@ export const dashboardMessages: Record<string, string> = {
   "View backlinks": "查看外链",
   "View full GSC insights": "查看完整 GSC 洞察",
   "View GSC insights": "查看 GSC 洞察",
+
+  // Synced after upstream v0.1.37
+  "3 months": "3 个月",
+  "All backlinks": "全部外链",
+  "Anchor text": "锚文本",
+  "Backlink list": "外链列表",
+  "Backlink lists are refreshed once a day, using credits.":
+    "外链列表每天刷新一次，会消耗积分。",
+  "Biggest moves": "最大变动",
+  "blog, news": "博客、新闻",
+  "brand name": "品牌名称",
+  "Browse skills": "浏览技能",
+  by: "由",
+  completed: "已完成",
+  contains: "包含",
+  "Couldn't load backlinks": "无法加载外链",
+  "Couldn't load keywords": "无法加载关键词",
+  "Couldn't load new keywords": "无法加载新关键词",
+  "Couldn't load new links": "无法加载新链接",
+  "Couldn't load rankings": "无法加载排名",
+  "Couldn't load site health": "无法加载站点健康状态",
+  "Couldn't load your dashboard": "无法加载你的仪表盘",
+  done: "完成",
+  "down of": "下降，共",
+  "Found in the past week": "过去一周发现",
+  "GSC insights": "GSC 洞察",
+  "has been checked.": "已检查。",
+  "Impr.": "展示",
+  "In the top 10": "前 10 名",
+  "In the top 3": "前 3 名",
+  "Keyword list": "关键词列表",
+  "keywords appear here once": "个关键词会在这里出现一次",
+  "match these filters": "符合这些筛选条件",
+  "Moves show after the next check, compared with this one.":
+    "变动会在下次检查后显示，并与本次比较。",
+  New: "新",
+  "New backlinks are checked once a day, using a few credits.":
+    "新外链每天检查一次，会消耗少量积分。",
+  "No backlink data for": "没有外链数据：",
+  "No change": "无变化",
+  "No earlier data": "没有更早的数据",
+  "No issues found. Your site looks healthy.":
+    "未发现问题。你的站点看起来健康。",
+  "No measured position changes this week.": "本周未检测到排名变化。",
+  "No search data for this period yet.": "此时间段暂无搜索数据。",
+  "Positions for": "排名位置：",
+  "pricing, near me": "价格、附近",
+  "Rank tracking": "排名追踪",
+  Rankings: "排名",
+  "Reconnect in settings": "在设置中重新连接",
+  "saved for later": "留待稍后",
+  "See your existing searches under Top keywords.":
+    "在“热门关键词”下查看你现有的搜索。",
+  "Shared workspace migration": "共享工作区迁移",
+  sites: "站点",
+  "Skills guide your agent through complete SEO workflows and save results as reports.":
+    "技能可引导你的智能体完成完整的 SEO 工作流，并将结果保存为报告。",
+  "The backlink index only covers public websites. Check the address in project settings.":
+    "外链索引仅覆盖公开网站。请在项目设置中检查网址。",
+  "Top 10": "前 10",
+  "Top issues": "主要问题",
+  "Try a wider range, or fewer filters.": "请尝试更大的范围或减少筛选条件。",
+  "Under 30": "低于 30",
+  "up ·": "上升 ·",
+  "View all new backlinks": "查看所有新外链",
+  "View all new keywords": "查看所有新关键词",
+  "Waiting for the first check": "等待首次检查",
+  "We show new linking sites first.": "我们会优先显示新的链接来源站点。",
+  "What you see may be out of date.": "显示内容可能已过期。",
+  "When self-hosting on Cloudflare, there was a bug where each user had their own workspace. It was intended for all users to be in one workspace. Clicking the button below will migrate everyone&apos;s previous work into this shared workspace.":
+    "在 Cloudflare 上自托管时，曾出现每个用户拥有独立工作区的缺陷，而预期是所有用户共用一个工作区。点击下方按钮会将所有人的原工作迁移到此共享工作区。",
+  "Which analytics do you use?": "你使用哪种分析服务？",
+
+  // Synced after upstream v0.1.37
+  "Open a chat to check your skills setup and pick one to try.":
+    "打开对话以检查你的技能设置并选择一个试试。",
+  "Paste this prompt into your agent to check your skills setup and pick one to try.":
+    "将此提示词粘贴到你的智能体中，以检查技能设置并选择一个试试。",
+  "Use OpenSEO to set up a separate project for each website below. List my existing projects first and reuse matches so you don’t create duplicates. Set the country and language for each site, and ask me about anything missing. Replace this list with my websites: - Project name — website — country — language":
+    "使用 OpenSEO 为下方每个网站分别创建项目。先列出我已有的项目并复用匹配项，避免重复创建。为每个站点设置国家/地区和语言，如有缺失请询问我。用我的网站列表替换此列表：- 项目名称 — 网站 — 国家/地区 — 语言",
+  "vs the previous 28 days": "相比前 28 天",
+
+  // Synced after upstream v0.1.37 (UI help and labels)
+  "Ask an organization owner or admin to help with this step.":
+    "请组织所有者或管理员帮助完成此步骤。",
+  "Could not start your scan.": "无法开始扫描。",
+  "Could not update.": "无法更新。",
+  "Couldn't refresh your dashboard.": "无法刷新你的仪表板。",
+  "First found": "首次发现",
+  "Google hasn't reported searches for your website yet.":
+    "Google 尚未报告你网站的搜索量。",
+  "How likely the link is to be spam, from 0 to 100.":
+    "该链接是垃圾邮件的可能性有多大，从 0 到 100。",
+  "How strong the linking site is, from 0 to 1,000.":
+    "链接网站的强度，从 0 到 1,000。",
+  Improved: "改进",
+  "last 28 days": "过去 28 天",
+  "Loading backlinks": "加载反向链接",
+  "my website": "我的网站",
+  "Starting scan": "开始扫描",
+  "The latest scan didn't finish. Review the results or try again.":
+    "最新扫描未完成。查看结果或重试。",
+  "vs a week earlier": "与一周前相比",
+  Worse: "更糟糕的是",
+  "Your site refused our crawler, so the latest scan couldn't reach any pages.":
+    "你的网站拒绝了我们的抓取工具，因此最新的扫描无法到达任何页面。",
 };

@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cssVars, fmtInt } from "@/client/components/optic";
@@ -14,12 +15,27 @@ export type DistributionPoint = {
 };
 
 const BUCKETS = [
-  { key: "top3", label: "Top 3" },
+  {
+    key: "top3",
+    get label() {
+      return translateCurrent("Top 3");
+    },
+  },
   { key: "top4to10", label: "4–10" },
   { key: "top11to20", label: "11–20" },
-  { key: "notRanking", label: "Below 20" },
+  {
+    key: "notRanking",
+    get label() {
+      return translateCurrent("Below 20");
+    },
+  },
   // Missing data, not a ranking: hatched, so it never reads as lost positions.
-  { key: "notChecked", label: "Not checked" },
+  {
+    key: "notChecked",
+    get label() {
+      return translateCurrent("Not checked");
+    },
+  },
 ] as const;
 
 type BucketKey = (typeof BUCKETS)[number]["key"];
@@ -64,6 +80,7 @@ export function DistributionChart({
   points: DistributionPoint[];
   label: string;
 }) {
+  const t = useT();
   const [active, setActive] = useState(-1);
   const [tipAt, setTipAt] = useState<{ x: number; y: number } | null>(null);
   const plotRef = useRef<HTMLDivElement>(null);
@@ -75,7 +92,11 @@ export function DistributionChart({
   );
   const dense = points.length > 60;
   const barWidth =
-    points.length > 60 ? "100%" : points.length > 24 ? "72%" : "min(56%, 36px)";
+    points.length > 60
+      ? "100%"
+      : points.length > 24
+        ? "72%"
+        : t("min(56%, 36px)");
 
   const place = (index: number) => {
     setActive(index);
@@ -104,7 +125,11 @@ export function DistributionChart({
       role="img"
       aria-label={
         last
-          ? `${label}. Latest check, ${longDate(last.checkedAt)}: ${BUCKETS.map((b) => `${b.label} ${last[b.key]}`).join(", ")}.`
+          ? t("{arg0}. Latest check, {arg1}: {arg2}.", {
+              arg0: label,
+              arg1: longDate(last.checkedAt),
+              arg2: BUCKETS.map((b) => `${b.label} ${last[b.key]}`).join(", "),
+            })
           : label
       }
       data-dense={dense ? "" : undefined}
@@ -194,16 +219,17 @@ export function DistributionChart({
 }
 
 export function BucketLegend() {
+  const t = useT();
   return (
-    <ul className="rt-legend" aria-label="Position bands">
+    <ul className="rt-legend" aria-label={t("Position bands")}>
       {BUCKETS.map((bucket) => (
         <li
           key={bucket.key}
           title={
             bucket.key === "notChecked"
-              ? "No result from Google on this check"
+              ? t("No result from Google on this check")
               : bucket.key === "notRanking"
-                ? "Ranking below 20, or not in the results"
+                ? t("Ranking below 20, or not in the results")
                 : undefined
           }
         >

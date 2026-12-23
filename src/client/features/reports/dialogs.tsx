@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useId } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CopyIcon, ArrowSquareOutIcon } from "@phosphor-icons/react";
@@ -32,16 +33,18 @@ export function DeleteReportDialog({
   onClose: () => void;
   onConfirm: () => void;
 }) {
+  const t = useT();
   return (
     <ConfirmAction
-      title={`Delete “${title}”?`}
-      confirmLabel="Delete report"
+      title={t("Delete “{arg0}”?", { arg0: title })}
+      confirmLabel={t("Delete report")}
       pending={pending}
       onClose={onClose}
       onConfirm={onConfirm}
     >
-      The report and any public link to it are gone for good. This cannot be
-      undone.
+      {t(
+        "The report and any public link to it are gone for good. This cannot be undone.",
+      )}
     </ConfirmAction>
   );
 }
@@ -61,6 +64,7 @@ export function ShareReportDialog({
   >;
   onClose: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const id = useId();
   const { projectId, id: reportId } = report;
@@ -95,9 +99,9 @@ export function ShareReportDialog({
   const copy = async () => {
     try {
       await copyText(url);
-      toast.success("Link copied");
+      toast.success(t("Link copied"));
     } catch {
-      toast.error("Couldn't copy to the clipboard");
+      toast.error(t("Couldn't copy to the clipboard"));
     }
   };
 
@@ -113,7 +117,9 @@ export function ShareReportDialog({
         showCloseButton={false}
       >
         <div className="flex min-w-0 flex-col gap-1.5">
-          <DialogTitle className="o-rp-dlg-title">Share report</DialogTitle>
+          <DialogTitle className="o-rp-dlg-title">
+            {t("Share report")}
+          </DialogTitle>
           <DialogDescription className="o-dialog-body truncate">
             {report.title}
           </DialogDescription>
@@ -122,11 +128,13 @@ export function ShareReportDialog({
         <div className="o-rp-share">
           <div className="o-toggle-row">
             <span>
-              <b id={`${id}-label`}>Public link</b>
+              <b id={`${id}-label`}>{t("Public link")}</b>
               <small id={`${id}-help`}>
                 {shared
-                  ? "Anyone with the link can read it. No sign-in needed."
-                  : "Only members of your organization can open it. A link that was open can keep loading for up to a minute."}
+                  ? t("Anyone with the link can read it. No sign-in needed.")
+                  : t(
+                      "Only members of your organization can open it. A link that was open can keep loading for up to a minute.",
+                    )}
               </small>
             </span>
             {/* The toggle follows the click while the request is in flight;
@@ -148,7 +156,7 @@ export function ShareReportDialog({
                   <input
                     readOnly
                     value={url}
-                    aria-label="Share link"
+                    aria-label={t("Share link")}
                     onFocus={(event) => event.target.select()}
                   />
                 </div>
@@ -157,8 +165,8 @@ export function ShareReportDialog({
                   href={url}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label="Open link"
-                  title="Open link"
+                  aria-label={t("Open link")}
+                  title={t("Open link")}
                 >
                   <ArrowSquareOutIcon aria-hidden />
                 </a>
@@ -168,13 +176,17 @@ export function ShareReportDialog({
                   onClick={() => void copy()}
                 >
                   <CopyIcon aria-hidden />
-                  Copy link
+                  {t("Copy link")}
                 </button>
               </div>
               <p className="o-rp-share-note">
-                Shows the latest saved version. Hidden from search engines.
+                {t(
+                  "Shows the latest saved version. Hidden from search engines.",
+                )}
                 {report.sharedAt
-                  ? ` Link created ${formatRelativeTime(report.sharedAt)}.`
+                  ? t("Link created {arg0}.", {
+                      arg0: formatRelativeTime(report.sharedAt),
+                    })
                   : ""}
               </p>
             </div>
@@ -187,14 +199,14 @@ export function ShareReportDialog({
           <p className="o-rp-error" role="alert">
             {getStandardErrorMessage(
               mutation.error,
-              "Failed to update sharing",
+              t("Failed to update sharing"),
             )}
           </p>
         ) : null}
 
         <div className="o-dialog-actions">
           <button type="button" className="o-btn o-btn-quiet" onClick={onClose}>
-            Done
+            {t("Done")}
           </button>
         </div>
       </DialogContent>

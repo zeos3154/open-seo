@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { SparkleIcon } from "@phosphor-icons/react";
@@ -18,6 +19,7 @@ import { startAiResearchSetup } from "@/serverFunctions/ai-visibility";
  * research, and its review, again after a reload.
  */
 export function ProjectWebsiteSetup({ projectId }: { projectId: string }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const [website, setWebsite] = useState("");
   const start = useMutation({
@@ -44,13 +46,14 @@ export function ProjectWebsiteSetup({ projectId }: { projectId: string }) {
         <span className="o-ic">
           <SparkleIcon aria-hidden />
         </span>
-        <h3 id="website-setup-title">Set up AI visibility</h3>
+        <h3 id="website-setup-title">{t("Set up AI visibility")}</h3>
         <p>
-          We’ll research your brand and find the most relevant topics to
-          monitor.
+          {t(
+            "We’ll research your brand and find the most relevant topics to monitor.",
+          )}
         </p>
         <Field className="mt-4 max-w-[400px]">
-          <FieldLabel htmlFor="project-website">Website URL</FieldLabel>
+          <FieldLabel htmlFor="project-website">{t("Website URL")}</FieldLabel>
           <Input
             id="project-website"
             inputMode="url"
@@ -61,19 +64,22 @@ export function ProjectWebsiteSetup({ projectId }: { projectId: string }) {
             required
             // Spaces alone pass `required`; the browser stops those too.
             pattern=".*\S.*"
-            title="Enter your website, like example.com"
+            title={t("Enter your website, like example.com")}
           />
         </Field>
         {getErrorCode(start.error) === "INSUFFICIENT_CREDITS" ? (
           <div className="mt-4">
-            <InsufficientCreditsError title="We couldn’t research this website" />
+            <InsufficientCreditsError
+              title={t("We couldn’t research this website")}
+            />
           </div>
         ) : (
           start.isError && (
             <div className="mt-4">
               <Note tone="bad">
-                We couldn’t start researching this website. Check the URL, then
-                try again.
+                {t(
+                  "We couldn’t start researching this website. Check the URL, then try again.",
+                )}
               </Note>
             </div>
           )
@@ -86,12 +92,16 @@ export function ProjectWebsiteSetup({ projectId }: { projectId: string }) {
             disabled={start.isPending}
           >
             {start.isPending ? <Spinner size="xs" /> : null}
-            Start research
+            {t("Start research")}
           </button>
           <span className="o-setup-note">
             {isEveryAppClientAuthMode()
-              ? "Research and a first run of your prompts use the DataForSEO and OpenRouter keys on your Every App gateway."
-              : "Research and a first run of your prompts use usage credits."}
+              ? t(
+                  "Research and a first run of your prompts use the DataForSEO and OpenRouter keys on your Every App gateway.",
+                )
+              : t(
+                  "Research and a first run of your prompts use usage credits.",
+                )}
           </span>
         </div>
       </form>

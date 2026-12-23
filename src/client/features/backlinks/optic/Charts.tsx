@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cssVars, fmtCompact, fmtInt } from "@/client/components/optic";
@@ -106,9 +107,13 @@ function keyStep(
 export type GrowthMetric = "referringDomains" | "backlinks" | "rank";
 
 const GROWTH_UNIT: Record<GrowthMetric, string> = {
-  referringDomains: "referring domains",
+  get referringDomains() {
+    return translateCurrent("referring domains");
+  },
   backlinks: "backlinks",
-  rank: "of 100",
+  get rank() {
+    return translateCurrent("of 100");
+  },
 };
 
 /** A total at the end of each month, as bars with the value over each. */
@@ -121,6 +126,7 @@ export function GrowthChart({
   metric: GrowthMetric;
   label: string;
 }) {
+  const t = useT();
   const plotRef = useRef<HTMLDivElement>(null);
   const { active, at, place, clear } = useTip(plotRef);
   const points = trends.slice(-12).map((entry) => ({
@@ -130,7 +136,7 @@ export function GrowthChart({
   if (points.length === 0) {
     return (
       <div className="o-chart-empty bl-chart-empty">
-        No history for this site yet.
+        {t("No history for this site yet.")}
       </div>
     );
   }
@@ -148,7 +154,12 @@ export function GrowthChart({
       data-metric={metric}
       tabIndex={0}
       role="img"
-      aria-label={`${label}, ${monthYearOf(points[0].date)} to ${last ? monthYearOf(last.date) : ""}. Now ${fmtInt(last?.value)}.`}
+      aria-label={t("{arg0}, {arg1} to {arg2}. Now {arg3}.", {
+        arg0: label,
+        arg1: monthYearOf(points[0].date),
+        arg2: last ? monthYearOf(last.date) : "",
+        arg3: fmtInt(last?.value),
+      })}
       onKeyDown={(event) => keyStep(event, active, points.length, place)}
       onBlur={clear}
       onMouseLeave={clear}
@@ -181,17 +192,23 @@ export function GrowthChart({
       <Tip on={Boolean(point)} at={at}>
         {point ? (
           <>
-            <span className="o-t-m">End of {monthYearOf(point.date)}</span>
+            <span className="o-t-m">
+              {t("End of")} {monthYearOf(point.date)}
+            </span>
             <span className="o-t-v">
               {fmtInt(point.value)}
               <small>{GROWTH_UNIT[metric]}</small>
             </span>
             <span className="o-t-d">
               {change == null
-                ? "First month shown"
+                ? t("First month shown")
                 : change === 0
-                  ? `Same as ${monthOf(previous?.date ?? "")}`
-                  : `${change > 0 ? "+" : "−"}${fmtInt(Math.abs(change))} vs ${monthOf(previous?.date ?? "")}`}
+                  ? t("Same as {arg0}", { arg0: monthOf(previous?.date ?? "") })
+                  : t("{arg0}{arg1} vs {arg2}", {
+                      arg0: change > 0 ? "+" : "−",
+                      arg1: fmtInt(Math.abs(change)),
+                      arg2: monthOf(previous?.date ?? ""),
+                    })}
             </span>
           </>
         ) : null}
@@ -214,6 +231,7 @@ export function NewLostChart({
   rows: BacklinksOverviewData["newLostTrends"];
   grain: ChangeGrain;
 }) {
+  const t = useT();
   const plotRef = useRef<HTMLDivElement>(null);
   const { active, at, place, clear } = useTip(plotRef);
   const points = rows.slice(-12).map((entry) => ({
@@ -227,7 +245,7 @@ export function NewLostChart({
   if (points.length === 0) {
     return (
       <div className="o-chart-empty bl-chart-empty">
-        No history for this site yet.
+        {t("No history for this site yet.")}
       </div>
     );
   }
@@ -244,7 +262,11 @@ export function NewLostChart({
       className="o-chart bl-nl"
       tabIndex={0}
       role="img"
-      aria-label={`${noun} won and lost each month, ${monthYearOf(points[0].date)} to ${monthYearOf(points.at(-1)?.date ?? points[0].date)}.`}
+      aria-label={t("{arg0} won and lost each month, {arg1} to {arg2}.", {
+        arg0: noun,
+        arg1: monthYearOf(points[0].date),
+        arg2: monthYearOf(points.at(-1)?.date ?? points[0].date),
+      })}
       onKeyDown={(event) => keyStep(event, active, points.length, place)}
       onBlur={clear}
       onMouseLeave={clear}
@@ -289,11 +311,11 @@ export function NewLostChart({
             <span className="o-t-m">{monthYearOf(point.date)}</span>
             <span className="o-t-v bl-t-won">
               +{fmtInt(point.won)}
-              <small>won</small>
+              <small>{t("won")}</small>
             </span>
             <span className="o-t-v bl-t-lost">
               −{fmtInt(point.lost)}
-              <small>lost</small>
+              <small>{t("lost")}</small>
             </span>
           </>
         ) : null}

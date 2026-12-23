@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { toast } from "sonner";
 import type {
   AuditIssueRow,
@@ -29,11 +30,11 @@ async function fetchAllRows<T>(
 }
 
 async function withExportToast(run: () => Promise<void>) {
-  const toastId = toast.loading("Preparing export…");
+  const toastId = toast.loading(translateCurrent("Preparing export…"));
   try {
     await run();
   } catch {
-    toast.error("Could not export the audit results");
+    toast.error(translateCurrent("Could not export the audit results"));
   } finally {
     toast.dismiss(toastId);
   }

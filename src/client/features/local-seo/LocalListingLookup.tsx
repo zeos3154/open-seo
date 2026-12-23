@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { lazy, Suspense, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -33,6 +34,7 @@ export function ListingLookup({
   onClose: () => void;
   onSelect: (listing: Listing) => void;
 }) {
+  const t = useT();
   const market = useProjectMarket(projectId);
   const countryCode = market ? getIsoCountryCode(market.locationCode) : "us";
   // The city search only covers the project's country, so say which one.
@@ -57,8 +59,8 @@ export function ListingLookup({
     validationLogic: revalidateLogic(),
     validators: {
       onDynamic: z.object({
-        query: z.string().trim().min(2, "Enter the business name.").max(200),
-        locationName: z.string().min(1, "Pick the city the business is in."),
+        query: z.string().trim().min(2, t("Enter the business name.")).max(200),
+        locationName: z.string().min(1, t("Pick the city the business is in.")),
       }),
     },
     onSubmit: async ({ value }) => {
@@ -72,8 +74,10 @@ export function ListingLookup({
       <GlassDialog
         className="o-area-local-seo"
         size="wide"
-        title="Which listing is yours?"
-        description={`${listings.length} Google Maps listings match.`}
+        title={t("Which listing is yours?")}
+        description={t("{arg0} Google Maps listings match.", {
+          arg0: listings.length,
+        })}
         onClose={onClose}
         actions={
           <>
@@ -83,14 +87,14 @@ export function ListingLookup({
               onClick={() => lookup.reset()}
             >
               <ArrowLeftIcon aria-hidden />
-              Search again
+              {t("Search again")}
             </button>
             <button
               type="button"
               className="o-btn o-btn-primary"
               onClick={() => onSelect(listings[selected])}
             >
-              Use this listing
+              {t("Use this listing")}
             </button>
           </>
         }
@@ -118,17 +122,17 @@ export function ListingLookup({
   return (
     <GlassDialog
       className="o-area-local-seo"
-      title="Add a business"
+      title={t("Add a business")}
       onClose={onClose}
       note={
         lookup.isPending
-          ? "Searching Google Maps. This usually takes a few seconds."
+          ? t("Searching Google Maps. This usually takes a few seconds.")
           : undefined
       }
       actions={
         <>
           <button type="button" className="o-btn o-btn-quiet" onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="submit"
@@ -137,7 +141,7 @@ export function ListingLookup({
             disabled={lookup.isPending}
           >
             {lookup.isPending ? <Spinner size="xs" /> : null}
-            Find listing
+            {t("Find listing")}
           </button>
         </>
       }
@@ -149,7 +153,7 @@ export function ListingLookup({
               const error = field.state.meta.errors[0]?.message;
               return (
                 <FieldBlock
-                  label="Business name"
+                  label={t("Business name")}
                   htmlFor="local-business-name"
                   error={error}
                 >
@@ -162,7 +166,7 @@ export function ListingLookup({
                       id="local-business-name"
                       autoFocus
                       autoComplete="off"
-                      placeholder="e.g. Joe's Pizza"
+                      placeholder={t("e.g. Joe's Pizza")}
                       value={field.state.value}
                       aria-invalid={Boolean(error)}
                       onBlur={field.handleBlur}
@@ -184,13 +188,14 @@ export function ListingLookup({
                 description={
                   countryLabel ? (
                     <>
-                      Cities in {countryLabel}, this project's country.{" "}
+                      {t("Cities in")} {countryLabel}
+                      {t(", this project's country.")}{" "}
                       <Link
                         to="/p/$projectId/settings"
                         params={{ projectId }}
                         className="o-ls-link"
                       >
-                        Change
+                        {t("Change")}
                       </Link>
                     </>
                   ) : undefined
@@ -205,10 +210,10 @@ export function ListingLookup({
         <p className="o-error-strip o-ls-strip" role="alert">
           <WarningIcon aria-hidden />
           <span>
-            <b>Couldn't look up this business.</b>{" "}
+            <b>{t("Couldn't look up this business.")}</b>{" "}
             {getStandardErrorMessage(
               lookup.error,
-              "Please try again in a moment.",
+              t("Please try again in a moment."),
             )}
           </span>
         </p>

@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import type { CsvValue } from "@/client/lib/csv";
 import type { CategoryTab, LighthouseIssue } from "./types";
 
@@ -32,7 +33,7 @@ export function issuesToTable(issues: LighthouseIssue[]) {
 }
 
 export function categoryLabel(category: CategoryTab) {
-  if (category === "best-practices") return "Best practices";
+  if (category === "best-practices") return translateCurrent("Best practices");
   if (category === "all") return "All";
   if (category === "seo") return "SEO";
   return `${category.charAt(0).toUpperCase()}${category.slice(1)}`;

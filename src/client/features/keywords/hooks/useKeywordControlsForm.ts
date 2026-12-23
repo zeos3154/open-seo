@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { useEffect } from "react";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import {
@@ -41,7 +42,7 @@ function getKeywordSearchValidationErrors(
     if (!validateEmptyKeyword) return null;
     return createFormValidationErrors({
       fields: {
-        keyword: "Please enter at least one keyword.",
+        keyword: translateCurrent("Please enter at least one keyword."),
       },
     });
   }

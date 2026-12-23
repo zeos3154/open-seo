@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import {
   CopyIcon,
@@ -11,28 +12,46 @@ import { copyText } from "@/client/lib/clipboard";
 /** Prompts that make an agent write and save a report. */
 const PROMPTS = [
   {
-    text: "Audit my site and save the findings as a report",
-    note: "SEO audit",
+    get text() {
+      return translateCurrent(
+        "Audit my site and save the findings as a report",
+      );
+    },
+    get note() {
+      return translateCurrent("SEO audit");
+    },
   },
   {
-    text: "Compare my site with my biggest competitor and save a report",
-    note: "Competitor analysis",
+    get text() {
+      return translateCurrent(
+        "Compare my site with my biggest competitor and save a report",
+      );
+    },
+    get note() {
+      return translateCurrent("Competitor analysis");
+    },
   },
   {
-    text: "Find keywords I could rank for and save a report",
-    note: "Keyword research",
+    get text() {
+      return translateCurrent(
+        "Find keywords I could rank for and save a report",
+      );
+    },
+    get note() {
+      return translateCurrent("Keyword research");
+    },
   },
 ];
 
 /** No reports yet: how they get here, and the prompts that make one. */
 export function ReportsStart({ projectId }: { projectId: string }) {
-  // oxlint-disable-next-line unicorn/consistent-function-scoping -- existing nested helper
+  const t = useT();
   const copy = async (text: string) => {
     try {
       await copyText(text);
-      toast.success("Prompt copied. Paste it into your agent.");
+      toast.success(t("Prompt copied. Paste it into your agent."));
     } catch {
-      toast.error("Couldn't copy to the clipboard");
+      toast.error(t("Couldn't copy to the clipboard"));
     }
   };
   return (
@@ -41,7 +60,7 @@ export function ReportsStart({ projectId }: { projectId: string }) {
         <div className="o-sub-head">
           <h2 className="o-sub-title o-rp-sub" id="ask-title">
             <ChatCenteredTextIcon aria-hidden />
-            Ask your agent for a report
+            {t("Ask your agent for a report")}
           </h2>
         </div>
         <ul className="o-tiles">
@@ -50,7 +69,7 @@ export function ReportsStart({ projectId }: { projectId: string }) {
               <button
                 type="button"
                 className="o-tile o-rp-prompt"
-                title="Copy this prompt"
+                title={t("Copy this prompt")}
                 onClick={() => void copy(prompt.text)}
               >
                 <ChatCenteredTextIcon aria-hidden />
@@ -71,7 +90,7 @@ export function ReportsStart({ projectId }: { projectId: string }) {
         <div className="o-sub-head">
           <h2 className="o-sub-title o-rp-sub" id="connect-title">
             <PlugIcon aria-hidden />
-            Connect your agent
+            {t("Connect your agent")}
           </h2>
         </div>
         <p className="o-rp-lede">
@@ -80,17 +99,18 @@ export function ReportsStart({ projectId }: { projectId: string }) {
         </p>
         <div className="o-rp-actions">
           <Link className="o-btn o-btn-primary" to="/ai">
-            Set up your agent
+            {t("Set up your agent")}
           </Link>
         </div>
         <div className="o-rp-aside">
           <h3 className="o-sub-title o-rp-sub">
             <LayoutIcon aria-hidden />
-            Templates
+            {t("Templates")}
           </h3>
           <p className="o-rp-lede">
-            For reports you send often, a template tells the agent who it is
-            for, which sections it has and how it sounds.
+            {t(
+              "For reports you send often, a template tells the agent who it is for, which sections it has and how it sounds.",
+            )}
           </p>
           <div className="o-rp-actions">
             <Link
@@ -98,7 +118,7 @@ export function ReportsStart({ projectId }: { projectId: string }) {
               to="/p/$projectId/reports/templates"
               params={{ projectId }}
             >
-              Create a template
+              {t("Create a template")}
             </Link>
           </div>
         </div>

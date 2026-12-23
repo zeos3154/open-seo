@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import {
   CaretRightIcon,
@@ -24,18 +25,36 @@ const MAX_COMPETITORS = 3;
 const WHAT_YOU_GET = [
   {
     icon: TrendUpIcon,
-    title: "Organic traffic",
-    note: "Estimated visits a month from Google, and how many keywords rank",
+    get title() {
+      return translateCurrent("Organic traffic");
+    },
+    get note() {
+      return translateCurrent(
+        "Estimated visits a month from Google, and how many keywords rank",
+      );
+    },
   },
   {
     icon: KeyIcon,
-    title: "Top keywords",
-    note: "Each keyword's rank, traffic, volume and ranking page",
+    get title() {
+      return translateCurrent("Top keywords");
+    },
+    get note() {
+      return translateCurrent(
+        "Each keyword's rank, traffic, volume and ranking page",
+      );
+    },
   },
   {
     icon: FileTextIcon,
-    title: "Top pages",
-    note: "The pages that bring the most traffic, and their keywords",
+    get title() {
+      return translateCurrent("Top pages");
+    },
+    get note() {
+      return translateCurrent(
+        "The pages that bring the most traffic, and their keywords",
+      );
+    },
   },
 ];
 
@@ -53,6 +72,7 @@ function ago(timestamp: number) {
 
 /** The project's site and its saved competitors, as one-click lookups. */
 function useSuggestedSites(projectId: string) {
+  const t = useT();
   const projectsQuery = useQuery(projectsQueryOptions());
   const contextQuery = useQuery({
     queryKey: projectContextQueryKey(projectId),
@@ -62,10 +82,13 @@ function useSuggestedSites(projectId: string) {
     (project) => project.id === projectId,
   )?.domain;
   return [
-    ...(ownDomain ? [{ domain: ownDomain, note: "Your website" }] : []),
+    ...(ownDomain ? [{ domain: ownDomain, note: t("Your website") }] : []),
     ...(contextQuery.data?.competitors ?? [])
       .slice(0, MAX_COMPETITORS)
-      .map((competitor) => ({ domain: competitor.domain, note: "Competitor" })),
+      .map((competitor) => ({
+        domain: competitor.domain,
+        note: t("Competitor"),
+      })),
   ];
 }
 
@@ -85,6 +108,7 @@ export function StartPanels({
   onRemoveHistory: (timestamp: number) => void;
   onLookUp: (domain: string) => void;
 }) {
+  const t = useT();
   const looked = new Set(history.map((item) => item.domain));
   const sites = useSuggestedSites(projectId).filter(
     (site) => !looked.has(site.domain),
@@ -106,7 +130,7 @@ export function StartPanels({
             ) : (
               <MagnifyingGlassIcon aria-hidden />
             )}
-            {hasHistory ? "Recent searches" : "What a lookup shows"}
+            {hasHistory ? t("Recent searches") : t("What a lookup shows")}
           </h2>
         </div>
         {hasHistory ? (
@@ -139,7 +163,9 @@ export function StartPanels({
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn o-remove"
-                  aria-label={`Remove ${item.domain} from recent searches`}
+                  aria-label={t("Remove {arg0} from recent searches", {
+                    arg0: item.domain,
+                  })}
                   onClick={() => onRemoveHistory(item.timestamp)}
                 >
                   <XIcon aria-hidden />
@@ -173,7 +199,7 @@ export function StartPanels({
               id="dom-suggested-title"
             >
               <SparkleIcon aria-hidden />
-              Your site and competitors
+              {t("Your site and competitors")}
             </h2>
           </div>
           <ul className="o-tiles">

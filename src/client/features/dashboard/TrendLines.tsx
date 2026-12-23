@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cssVars, fmtInt } from "@/client/components/optic";
@@ -46,6 +47,7 @@ export function TrendLines({
   data: Point[];
   label: string;
 }) {
+  const t = useT();
   const [active, setActive] = useState(-1);
   const [tipAt, setTipAt] = useState<{ x: number; y: number } | null>(null);
   const plotRef = useRef<HTMLDivElement>(null);
@@ -89,7 +91,11 @@ export function TrendLines({
       className="o-dash-chart"
       tabIndex={0}
       role="img"
-      aria-label={`${label}, ${day(first.date)} to ${day(last.date)}.`}
+      aria-label={t("{arg0}, {arg1} to {arg2}.", {
+        arg0: label,
+        arg1: day(first.date),
+        arg2: day(last.date),
+      })}
       onKeyDown={(event) => {
         const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
         if (!step) return;

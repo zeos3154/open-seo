@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMutation } from "@tanstack/react-query";
 import { revalidateLogic } from "@tanstack/react-form";
 import { toast } from "sonner";
@@ -21,12 +22,13 @@ export function EditAccessModal({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const t = useT();
   const saveMutation = useMutation({
     mutationFn: (projectIds: string[] | null) =>
       setMemberAccess({ data: { memberId: member.id, projectIds } }),
     onSuccess: () => {
       captureClientEvent("team:member_access_change");
-      toast.success("Access updated");
+      toast.success(t("Access updated"));
       onSaved();
       onClose();
     },
@@ -41,7 +43,7 @@ export function EditAccessModal({
 
   return (
     <GlassDialog
-      title="Edit access"
+      title={t("Edit access")}
       description={
         <span data-ph-mask>{member.user.name || member.user.email}</span>
       }
@@ -64,7 +66,7 @@ export function EditAccessModal({
               onClick={onClose}
               disabled={saveMutation.isPending}
             >
-              Cancel
+              {t("Cancel")}
             </Btn>
             <form.Subscribe
               selector={(state) => [
@@ -79,7 +81,7 @@ export function EditAccessModal({
                   disabled={noProjectsPicked}
                   pending={isSubmitting}
                 >
-                  Save
+                  {t("Save")}
                 </Btn>
               )}
             </form.Subscribe>

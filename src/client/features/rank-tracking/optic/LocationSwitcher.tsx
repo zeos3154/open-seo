@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useNavigate } from "@tanstack/react-router";
 import { CaretDownIcon, CheckIcon, PlusIcon } from "@phosphor-icons/react";
 import { CountryFlag } from "@/client/components/CountryFlag";
@@ -32,6 +33,7 @@ export function LocationSwitcher({
   search: RankTrackingDetailSearch;
   onAddLocation: () => void;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   const domainLocations = activeConfigs.filter(
     (other) => other.domain === config.domain,
@@ -55,7 +57,9 @@ export function LocationSwitcher({
             type="button"
             className="o-btn o-btn-quiet rt-loc-btn"
             title={config.locationName ?? marketLabel(config)}
-            aria-label={`Location: ${currentLocationLabel}. Switch or add location`}
+            aria-label={t("Location: {arg0}. Switch or add location", {
+              arg0: currentLocationLabel,
+            })}
           />
         }
       >
@@ -70,7 +74,7 @@ export function LocationSwitcher({
       >
         {domainLocations.map((other) => {
           const subtitleParts: string[] = [];
-          if (!other.locationName) subtitleParts.push("Whole country");
+          if (!other.locationName) subtitleParts.push(t("Whole country"));
           if (needsLanguage(other)) {
             subtitleParts.push(languageLabel(other.languageCode));
           }
@@ -110,7 +114,7 @@ export function LocationSwitcher({
         <DropdownMenuSeparator />
         <DropdownMenuItem className="rt-loc-add" onClick={onAddLocation}>
           <PlusIcon aria-hidden />
-          Add location
+          {t("Add location")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

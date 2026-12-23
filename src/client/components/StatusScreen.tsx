@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { cn } from "cn";
 import { Spinner } from "@/client/components/optic";
@@ -35,6 +36,7 @@ export function StatusScreen({
   /** The width of the content: `sm` for auth screens. */
   size?: keyof typeof WIDTHS;
 }) {
+  const t = useT();
   return (
     // The auto-margin child centers when it fits and stays reachable when it
     // is taller than the page. Plain `justify-center` would clip the overflow.
@@ -50,7 +52,7 @@ export function StatusScreen({
         {title ? (
           <h1 className="text-center text-xl font-semibold">{title}</h1>
         ) : null}
-        {pending ? <Spinner label="Loading" /> : null}
+        {pending ? <Spinner label={t("Loading")} /> : null}
         {description ? (
           <p className="text-center text-sm text-muted-foreground">
             {description}

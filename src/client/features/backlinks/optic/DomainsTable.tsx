@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import {
   DataGrid,
@@ -28,10 +29,11 @@ export function DomainsTable({
   onSort: (field: string) => void;
   onLookUp: (domain: string) => void;
 }) {
+  const t = useT();
   const columns: GridColumn<ReferringDomainRow>[] = [
     {
       id: "domain",
-      header: "Domain",
+      header: t("Domain"),
       width: "minmax(140px, 2fr)",
       sortable: true,
       cell: (row) =>
@@ -48,7 +50,7 @@ export function DomainsTable({
     },
     {
       id: "backlinks",
-      header: "Backlinks",
+      header: t("Backlinks"),
       width: "108px",
       align: "end",
       sortable: true,
@@ -56,7 +58,7 @@ export function DomainsTable({
     },
     {
       id: "referringPages",
-      header: "Linking pages",
+      header: t("Linking pages"),
       width: "124px",
       align: "end",
       sortable: true,
@@ -64,17 +66,21 @@ export function DomainsTable({
     },
     {
       id: "rank",
-      header: "Domain authority",
-      help: `Authority of this site. ${AUTHORITY_HELP}`,
+      header: t("Domain authority"),
+      help: t("Authority of this site. {arg0}", { arg0: t(AUTHORITY_HELP) }),
       width: "136px",
       align: "end",
       sortable: true,
-      cell: (row) => <Authority value={row.rank} label="Domain authority" />,
+      cell: (row) => (
+        <Authority value={row.rank} label={t("Domain authority")} />
+      ),
     },
     {
       id: "spamScore",
-      header: "Spam",
-      help: `Spam score of this site's links, 0–100. ${SPAM_HELP}`,
+      header: t("Spam"),
+      help: t("Spam score of this site's links, 0–100. {arg0}", {
+        arg0: t(SPAM_HELP),
+      }),
       width: "72px",
       align: "end",
       sortable: true,
@@ -82,8 +88,8 @@ export function DomainsTable({
     },
     {
       id: "firstSeen",
-      header: "First seen",
-      help: "When the crawler first found a link from this site",
+      header: t("First seen"),
+      help: t("When the crawler first found a link from this site"),
       width: "104px",
       align: "end",
       sortable: true,
@@ -91,8 +97,8 @@ export function DomainsTable({
     },
     {
       id: "brokenBacklinks",
-      header: "Broken links",
-      help: "Links from this site that point to broken pages here",
+      header: t("Broken links"),
+      help: t("Links from this site that point to broken pages here"),
       width: "116px",
       align: "end",
       sortable: true,
@@ -101,7 +107,11 @@ export function DomainsTable({
           value={row.brokenBacklinks}
           title={
             row.brokenPages
-              ? `${fmtInt(row.brokenBacklinks)} broken links to ${fmtInt(row.brokenPages)} broken ${row.brokenPages === 1 ? "page" : "pages"}`
+              ? t("{arg0} broken links to {arg1} broken {arg2}", {
+                  arg0: fmtInt(row.brokenBacklinks),
+                  arg1: fmtInt(row.brokenPages),
+                  arg2: row.brokenPages === 1 ? "page" : "pages",
+                })
               : undefined
           }
         />
@@ -115,7 +125,7 @@ export function DomainsTable({
       virtualize
       scrollX
       actionsWidth="72px"
-      label="Referring domains"
+      label={t("Referring domains")}
       columns={columns}
       rows={rows}
       getRowId={(row) => row.domain ?? ""}
@@ -127,14 +137,17 @@ export function DomainsTable({
             <button
               type="button"
               className="o-btn o-btn-quiet o-sm o-icon-btn"
-              aria-label={`Look up links to ${row.domain}`}
-              title="Look up this site's backlinks in a new tab"
+              aria-label={t("Look up links to {arg0}", { arg0: row.domain })}
+              title={t("Look up this site's backlinks in a new tab")}
               tabIndex={-1}
               onClick={() => onLookUp(row.domain ?? "")}
             >
               <MagnifyingGlassIcon aria-hidden />
             </button>
-            <OpenLink url={siteUrl(row.domain)} label={`Open ${row.domain}`} />
+            <OpenLink
+              url={siteUrl(row.domain)}
+              label={t("Open {arg0}", { arg0: row.domain })}
+            />
           </>
         ) : null
       }

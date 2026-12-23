@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CheckIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
@@ -7,14 +8,23 @@ import { projectsQueryOptions } from "@/client/features/projects/projectQueries"
 const ROLE_CHOICES = [
   {
     value: "admin",
-    title: "Admin",
-    description:
-      "Can access every project, invite teammates, and add projects.",
+    get title() {
+      return translateCurrent("Admin");
+    },
+    get description() {
+      return translateCurrent(
+        "Can access every project, invite teammates, and add projects.",
+      );
+    },
   },
   {
     value: "member",
-    title: "Member",
-    description: "Can access only selected projects.",
+    get title() {
+      return translateCurrent("Member");
+    },
+    get description() {
+      return translateCurrent("Can access only selected projects.");
+    },
   },
 ] as const;
 
@@ -63,6 +73,7 @@ export function ProjectAccessPicker({
   value: string[] | null;
   onChange: (projectIds: string[] | null) => void;
 }) {
+  const t = useT();
   const projectsQuery = useQuery(projectsQueryOptions());
   const [search, setSearch] = useState("");
   const allProjects = projectsQuery.data ?? [];
@@ -82,8 +93,8 @@ export function ProjectAccessPicker({
   // project name would widen the dialog.
   return (
     <fieldset className="o-ws-access">
-      <legend>Role</legend>
-      <div role="radiogroup" aria-label="Role" className="o-ws-choices">
+      <legend>{t("Role")}</legend>
+      <div role="radiogroup" aria-label={t("Role")} className="o-ws-choices">
         {ROLE_CHOICES.map((choice) => {
           const on = role === choice.value;
           return (
@@ -115,8 +126,8 @@ export function ProjectAccessPicker({
               <MagnifyingGlassIcon aria-hidden />
               <input
                 type="search"
-                aria-label="Search projects"
-                placeholder="Find project…"
+                aria-label={t("Search projects")}
+                placeholder={t("Find project…")}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
@@ -124,7 +135,9 @@ export function ProjectAccessPicker({
           ) : null}
           <div className="o-ws-picklist">
             {shownProjects.length === 0 ? (
-              <p className="o-ws-faint o-ws-pick-empty">No matching projects</p>
+              <p className="o-ws-faint o-ws-pick-empty">
+                {t("No matching projects")}
+              </p>
             ) : (
               <PickBox
                 checked={shownPicked === shownProjects.length}
@@ -138,7 +151,7 @@ export function ProjectAccessPicker({
                 }}
               >
                 <span className="o-ws-pick-all">
-                  Select all
+                  {t("Select all")}
                   {query ? " shown" : ""}
                 </span>
               </PickBox>
@@ -164,8 +177,11 @@ export function ProjectAccessPicker({
           </div>
           <p className="o-ws-hint">
             {value.length === 0
-              ? "Pick at least one project."
-              : `${value.length} of ${allProjects.length} selected`}
+              ? t("Pick at least one project.")
+              : t("{arg0} of {arg1} selected", {
+                  arg0: value.length,
+                  arg1: allProjects.length,
+                })}
           </p>
         </div>
       )}

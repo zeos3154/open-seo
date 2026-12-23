@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -49,6 +50,7 @@ export function PromptStartPanels({
   settings: Omit<PromptExplorerSearch, "prompt" | "highlightBrand">;
   ownBrand: string | null;
 }) {
+  const t = useT();
   const trackerQuery = useQuery(aiTrackerQueryOptions(projectId));
   const asked = new Set(
     history.map((item) => item.prompt.trim().toLowerCase()),
@@ -62,8 +64,8 @@ export function PromptStartPanels({
   const firstVisit = historyLoaded && history.length === 0;
   const brand = ownBrand ?? "";
   const examples = [
-    "What are the best tools to check backlinks?",
-    "Which project management app is best for a small agency?",
+    t("What are the best tools to check backlinks?"),
+    t("Which project management app is best for a small agency?"),
     ...(ownBrand ? [`Is ${ownBrand} worth it?`] : []),
   ];
 
@@ -80,7 +82,7 @@ export function PromptStartPanels({
             ) : (
               <ClockCounterClockwiseIcon aria-hidden />
             )}
-            {firstVisit ? "Try a prompt" : "Recent searches"}
+            {firstVisit ? t("Try a prompt") : t("Recent searches")}
           </h2>
         </div>
         {firstVisit ? (
@@ -145,7 +147,9 @@ export function PromptStartPanels({
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn o-remove"
-                  aria-label={`Remove “${item.prompt}” from recent searches`}
+                  aria-label={t("Remove “{arg0}” from recent searches", {
+                    arg0: item.prompt,
+                  })}
                   onClick={() => onRemove(item.timestamp)}
                 >
                   <XIcon aria-hidden />
@@ -167,26 +171,26 @@ export function PromptStartPanels({
               id="tracked-title"
             >
               <ListChecksIcon aria-hidden />
-              Prompts you track
+              {t("Prompts you track")}
             </h2>
             <Link
               className="o-btn o-btn-quiet o-sm pe-head-link"
               to="/p/$projectId/ai-visibility"
               params={{ projectId }}
             >
-              Prompt Tracking
+              {t("Prompt Tracking")}
               <CaretRightIcon aria-hidden />
             </Link>
           </div>
           {trackerQuery.isPending ? (
-            <SkeletonRows label="Loading your tracked prompts" rows={3} />
+            <SkeletonRows label={t("Loading your tracked prompts")} rows={3} />
           ) : trackerQuery.isError ? (
             <div className="o-msg o-compact" role="alert">
-              <h3>Couldn't load your tracked prompts</h3>
+              <h3>{t("Couldn't load your tracked prompts")}</h3>
               <p>
                 {getStandardErrorMessage(
                   trackerQuery.error,
-                  "Something went wrong.",
+                  t("Something went wrong."),
                 )}
               </p>
               <div className="o-actions">
@@ -196,7 +200,7 @@ export function PromptStartPanels({
                   onClick={() => void trackerQuery.refetch()}
                   disabled={trackerQuery.isFetching}
                 >
-                  Try again
+                  {t("Try again")}
                 </button>
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import type { ComponentType, SVGProps } from "react";
 import { posthogConnectionOptions } from "@/client/features/analytics/PosthogConnectionCard";
 import { plausibleConnectionOptions } from "@/client/features/analytics/PlausibleConnectionCard";
@@ -35,7 +36,9 @@ export const ANALYTICS_PROVIDERS: Record<
   [AnalyticsProvider.GoogleAnalytics]: {
     name: ANALYTICS_PROVIDER_LABELS[AnalyticsProvider.GoogleAnalytics].name,
     Logo: GoogleAnalyticsLogo,
-    changeLabel: "Change property",
+    get changeLabel() {
+      return translateCurrent("Change property");
+    },
     disconnect: googleProviders.ga4.disconnect,
     connectionQueryKey: (projectId) =>
       googleConnectionOptions("ga4", projectId).queryKey,
@@ -43,7 +46,9 @@ export const ANALYTICS_PROVIDERS: Record<
   [AnalyticsProvider.PostHog]: {
     name: ANALYTICS_PROVIDER_LABELS[AnalyticsProvider.PostHog].name,
     Logo: PosthogLogo,
-    changeLabel: "Change project",
+    get changeLabel() {
+      return translateCurrent("Change project");
+    },
     disconnect: (projectId) => disconnectPosthog({ data: { projectId } }),
     connectionQueryKey: (projectId) =>
       posthogConnectionOptions(projectId).queryKey,
@@ -51,7 +56,9 @@ export const ANALYTICS_PROVIDERS: Record<
   [AnalyticsProvider.Umami]: {
     name: ANALYTICS_PROVIDER_LABELS[AnalyticsProvider.Umami].name,
     Logo: UmamiLogo,
-    changeLabel: "Change website",
+    get changeLabel() {
+      return translateCurrent("Change website");
+    },
     disconnect: (projectId) => disconnectUmami({ data: { projectId } }),
     connectionQueryKey: (projectId) =>
       umamiConnectionOptions(projectId).queryKey,
@@ -59,7 +66,9 @@ export const ANALYTICS_PROVIDERS: Record<
   [AnalyticsProvider.Plausible]: {
     name: ANALYTICS_PROVIDER_LABELS[AnalyticsProvider.Plausible].name,
     Logo: PlausibleLogo,
-    changeLabel: "Change site",
+    get changeLabel() {
+      return translateCurrent("Change site");
+    },
     disconnect: (projectId) => disconnectPlausible({ data: { projectId } }),
     connectionQueryKey: (projectId) =>
       plausibleConnectionOptions(projectId).queryKey,

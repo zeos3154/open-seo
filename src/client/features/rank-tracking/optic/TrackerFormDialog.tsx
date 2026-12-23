@@ -1,3 +1,5 @@
+/* eslint-disable max-lines -- UI copy wrappers push this page component over the stock line limit. */
+import { useT } from "@/client/lib/i18n";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -64,6 +66,7 @@ type Props = {
  * keywords the site already ranks for.
  */
 export function TrackerFormDialog(props: Props) {
+  const t = useT();
   const { projectId, existingConfig, addLocationFrom, onClose } = props;
   const projectsQuery = useQuery({
     ...projectsQueryOptions(),
@@ -78,16 +81,16 @@ export function TrackerFormDialog(props: Props) {
     return (
       <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
         <DialogContent className="o-area-rank-tracking rt-dialog gap-0 p-6 sm:max-w-lg">
-          <DialogTitle className="o-sr">Add domain</DialogTitle>
+          <DialogTitle className="o-sr">{t("Add domain")}</DialogTitle>
           <div className="rt-form-wait">
             {projectsQuery.isPending ? (
-              <Spinner label="Loading the project" />
+              <Spinner label={t("Loading the project")} />
             ) : (
               <>
                 <p>
                   {getStandardErrorMessage(
                     projectsQuery.error,
-                    "Couldn't load the project.",
+                    t("Couldn't load the project."),
                   )}
                 </p>
                 <button
@@ -96,7 +99,7 @@ export function TrackerFormDialog(props: Props) {
                   disabled={projectsQuery.isFetching}
                   onClick={() => void projectsQuery.refetch()}
                 >
-                  Try again
+                  {t("Try again")}
                 </button>
               </>
             )}
@@ -119,6 +122,7 @@ function TrackerForm({
   onConfigCreated,
   onAddLocation,
 }: Props & { initialMarket: ProjectMarket }) {
+  const t = useT();
   const id = useId();
   const isEdit = !!existingConfig;
   const isAddLocation = !isEdit && !!addLocationFrom;
@@ -214,17 +218,21 @@ function TrackerForm({
               <header className="rt-form-head">
                 <DialogTitle>
                   {isEdit
-                    ? "Tracker settings"
+                    ? t("Tracker settings")
                     : isAddLocation
-                      ? "Add a location"
-                      : "Add a domain to track"}
+                      ? t("Add a location")
+                      : t("Add a domain to track")}
                 </DialogTitle>
                 <DialogDescription className="o-dialog-body">
                   {isEdit
-                    ? `Changes apply from the next check of ${existingConfig.domain}.`
+                    ? t("Changes apply from the next check of {arg0}.", {
+                        arg0: existingConfig.domain,
+                      })
                     : isAddLocation && sourceConfig
-                      ? `Track ${sourceConfig.domain} in another city or country.`
-                      : "You choose the keywords next."}
+                      ? t("Track {arg0} in another city or country.", {
+                          arg0: sourceConfig.domain,
+                        })
+                      : t("You choose the keywords next.")}
                 </DialogDescription>
               </header>
 
@@ -265,7 +273,7 @@ function TrackerForm({
                 ) : (
                   <>
                     <div className="rt-form-pair">
-                      <FieldRow label="Country" htmlFor={`${id}-country`}>
+                      <FieldRow label={t("Country")} htmlFor={`${id}-country`}>
                         <LocationChipSelect
                           value={values.locationCode}
                           onChange={(locationCode) => {
@@ -289,7 +297,7 @@ function TrackerForm({
                       <form.Field name="languageCode">
                         {(field) => (
                           <SelectRow
-                            label="Language"
+                            label={t("Language")}
                             id={`${id}-language`}
                             items={LANGUAGE_ITEMS}
                             value={field.state.value}
@@ -323,22 +331,24 @@ function TrackerForm({
                 <form.Field name="devices">
                   {(field) => (
                     <FieldRow
-                      label="Devices"
+                      label={t("Devices")}
                       hint={
                         field.state.value === "both"
-                          ? "Checking both devices uses twice the credits per keyword."
+                          ? t(
+                              "Checking both devices uses twice the credits per keyword.",
+                            )
                           : undefined
                       }
                     >
                       <Seg
                         block
-                        label="Devices"
+                        label={t("Devices")}
                         value={field.state.value}
                         onChange={(value) => field.handleChange(value)}
                         options={[
-                          { value: "mobile", label: "Mobile" },
-                          { value: "desktop", label: "Desktop" },
-                          { value: "both", label: "Both" },
+                          { value: "mobile", label: t("Mobile") },
+                          { value: "desktop", label: t("Desktop") },
+                          { value: "both", label: t("Both") },
                         ]}
                       />
                     </FieldRow>
@@ -362,7 +372,7 @@ function TrackerForm({
                 <form.Field name="serpDepth">
                   {(field) => (
                     <SelectRow
-                      label="Search depth"
+                      label={t("Search depth")}
                       id={`${id}-depth`}
                       items={DEPTH_ITEMS}
                       value={field.state.value}
@@ -404,7 +414,7 @@ function TrackerForm({
                   onClick={onClose}
                   disabled={isSubmitting}
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
                 <button
                   type="submit"
@@ -413,10 +423,10 @@ function TrackerForm({
                 >
                   {isSubmitting ? <Spinner size="xs" /> : null}
                   {isEdit
-                    ? "Save changes"
+                    ? t("Save changes")
                     : isAddLocation
-                      ? "Add location"
-                      : "Add domain"}
+                      ? t("Add location")
+                      : t("Add domain")}
                 </button>
               </footer>
             </form.Form>

@@ -42,4 +42,45 @@ export const lighthouseMessages: Record<string, string> = {
   Critical: "严重",
   Warning: "警告",
   Info: "提示",
+
+  // Synced after upstream v0.1.37
+  "Affected items": "受影响项目",
+  Checked: "已检查",
+  CLS: "CLS",
+  "Estimated savings": "预计节省",
+  FCP: "FCP",
+  INP: "INP",
+  LCP: "LCP",
+  "Lighthouse audit score": "Lighthouse 审计分数",
+  "Lighthouse check": "Lighthouse 检查",
+  "Lighthouse issues": "Lighthouse 问题",
+  "Loading issues": "正在加载问题",
+  "Loading the Lighthouse check": "正在加载 Lighthouse 检查",
+  "No issue details saved": "未保存问题详情",
+  "Nothing to fix here": "这里没有需要修复的问题",
+  "Run the audit again to see them.": "再次运行审计以查看。",
+  SI: "SI",
+  TBT: "TBT",
+  TTFB: "TTFB",
+  TTI: "TTI",
+
+  // Synced after upstream v0.1.37
+  "Affected Items": "受影响项目",
+  "Cumulative Layout Shift": "累积布局偏移",
+  "Display Value": "显示值",
+  "First Contentful Paint": "首次内容绘制",
+  "Impact (bytes)": "影响（字节）",
+  "Impact (ms)": "影响（毫秒）",
+  "Interaction to Next Paint": "至下一次绘制交互时间",
+  "Speed Index": "速度指数",
+  "Time to First Byte": "首字节时间",
+  "Time to Interactive": "可交互时间",
+  "Total Blocking Time": "总阻塞时间",
+
+  // Synced after upstream v0.1.37 (UI help and labels)
+  "Back to the audit": "回到审计",
+  "Couldn't load this Lighthouse check": "无法加载此灯塔检查",
+  "Its audit may have been deleted, or the check didn't finish.":
+    "其审核可能已被删除，或者检查未完成。",
+  "This Lighthouse check isn't available": "此灯塔检查不可用",
 };

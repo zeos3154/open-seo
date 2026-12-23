@@ -1,3 +1,5 @@
+/* eslint-disable max-lines -- UI copy wrappers push this filter sheet over the stock line limit. */
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useId } from "react";
 import { InfoIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Seg } from "@/client/components/optic";
@@ -34,14 +36,26 @@ import { countryName } from "./countries";
 import { formatCount } from "./SearchPerformanceColumns";
 
 export const TYPE_LABELS: Record<SearchPerformanceType, string> = {
-  web: "Web",
-  webMultimodal: "Multimodal",
-  discover: "Discover",
-  googleNews: "Google News",
+  get web() {
+    return translateCurrent("Web");
+  },
+  get webMultimodal() {
+    return translateCurrent("Multimodal");
+  },
+  get discover() {
+    return translateCurrent("Discover");
+  },
+  get googleNews() {
+    return translateCurrent("Google News");
+  },
 };
 export const SCOPE_LABELS: Record<SearchPerformanceScope, string> = {
-  overall: "All search",
-  generativeAi: "AI search",
+  get overall() {
+    return translateCurrent("All search");
+  },
+  get generativeAi() {
+    return translateCurrent("AI search");
+  },
 };
 const AI_SEARCH_TOOLTIP =
   "Results from Google AI Overviews & AI Mode, without a query or position";
@@ -70,13 +84,23 @@ export function AiSearchLabel() {
   );
 }
 export const DEVICE_LABELS: Record<SearchPerformanceDevice, string> = {
-  DESKTOP: "Desktop",
-  MOBILE: "Mobile",
-  TABLET: "Tablet",
+  get DESKTOP() {
+    return translateCurrent("Desktop");
+  },
+  get MOBILE() {
+    return translateCurrent("Mobile");
+  },
+  get TABLET() {
+    return translateCurrent("Tablet");
+  },
 };
 export const BRAND_LABELS: Record<GscBrandedClassification, string> = {
-  BRANDED: "Branded",
-  NON_BRANDED: "Non-branded",
+  get BRANDED() {
+    return translateCurrent("Branded");
+  },
+  get NON_BRANDED() {
+    return translateCurrent("Non-branded");
+  },
 };
 
 type Match = "contains" | "equals";
@@ -150,8 +174,18 @@ export function searchFromDraft(
 }
 
 const MATCH_OPTIONS: { value: Match; label: string }[] = [
-  { value: "contains", label: "Contains" },
-  { value: "equals", label: "Exactly" },
+  {
+    value: "contains",
+    get label() {
+      return translateCurrent("Contains");
+    },
+  },
+  {
+    value: "equals",
+    get label() {
+      return translateCurrent("Exactly");
+    },
+  },
 ];
 
 /**
@@ -174,13 +208,14 @@ export function FilterSheet({
   onApply: () => void;
   onClearAll: () => void;
 }) {
+  const t = useT();
   const id = useId();
   const supportsAi = searchTypeSupportsGenerativeAi(draft.type);
   const scope = effectiveSearchScope(draft.type, draft.scope);
   const hasQueries = searchSupportsQueries(draft.type, scope);
   const hasQuery = draft.queryText.trim() !== "";
   const countryItems = [
-    { value: "", label: "All countries" },
+    { value: "", label: t("All countries") },
     ...(draft.country && !countries.some((row) => row.key === draft.country)
       ? [{ value: draft.country, label: countryName(draft.country) }]
       : []),
@@ -208,15 +243,15 @@ export function FilterSheet({
       }}
     >
       <div className="o-pop-h">
-        <b>Filter the report</b>
-        <span>Applies when you close</span>
+        <b>{t("Filter the report")}</b>
+        <span>{t("Applies when you close")}</span>
       </div>
       <div className="sp-sheet-body">
         <div className="sp-frow">
-          <span className="sp-flabel">Search type</span>
+          <span className="sp-flabel">{t("Search type")}</span>
           <Seg
             block
-            label="Search type"
+            label={t("Search type")}
             value={draft.type}
             onChange={(type) => onChange({ type })}
             options={SEARCH_PERFORMANCE_TYPES.map((type) => ({
@@ -226,11 +261,11 @@ export function FilterSheet({
           />
         </div>
         <div className="sp-frow">
-          <span className="sp-flabel">Scope</span>
+          <span className="sp-flabel">{t("Scope")}</span>
           <div className="sp-fcontrol">
             <Seg
               block
-              label="Scope"
+              label={t("Scope")}
               value={scope}
               onChange={(nextScope) => onChange({ scope: nextScope })}
               options={SEARCH_PERFORMANCE_SCOPES.map((option) => ({
@@ -253,14 +288,14 @@ export function FilterSheet({
         </div>
         {searchSupportsDevice(draft.type) ? (
           <div className="sp-frow">
-            <span className="sp-flabel">Device</span>
+            <span className="sp-flabel">{t("Device")}</span>
             <Seg
               block
-              label="Device"
+              label={t("Device")}
               value={draft.device}
               onChange={(device) => onChange({ device })}
               options={[
-                { value: "all" as const, label: "All" },
+                { value: "all" as const, label: t("All") },
                 ...GSC_DEVICES.map((device) => ({
                   value: device,
                   label: DEVICE_LABELS[device],
@@ -271,7 +306,7 @@ export function FilterSheet({
         ) : null}
         <div className="sp-frow">
           <span className="sp-flabel" id={`${id}-country`}>
-            Country
+            {t("Country")}
           </span>
           <Select
             items={countryItems}
@@ -291,7 +326,7 @@ export function FilterSheet({
                     <span>{item.label}</span>
                     {"clicks" in item ? (
                       <span className="sp-opt-n">
-                        {formatCount(item.clicks)} clicks
+                        {formatCount(item.clicks)} {t("clicks")}
                       </span>
                     ) : null}
                   </span>
@@ -302,15 +337,15 @@ export function FilterSheet({
         </div>
         {hasQueries && (brandAvailable || draft.brand !== "all") ? (
           <div className="sp-frow">
-            <span className="sp-flabel">Queries</span>
+            <span className="sp-flabel">{t("Queries")}</span>
             <div className="sp-fcontrol">
               <Seg
                 block
-                label="Branded queries"
+                label={t("Branded queries")}
                 value={hasQuery ? "all" : draft.brand}
                 onChange={(brand) => onChange({ brand })}
                 options={[
-                  { value: "all" as const, label: "All" },
+                  { value: "all" as const, label: t("All") },
                   ...GSC_BRANDED_CLASSIFICATIONS.map((brand) => ({
                     value: brand,
                     label: BRAND_LABELS[brand],
@@ -331,10 +366,10 @@ export function FilterSheet({
         <div className="sp-sheet-sep" />
 
         <div className="sp-frow">
-          <span className="sp-flabel">Page URL</span>
+          <span className="sp-flabel">{t("Page URL")}</span>
           <div className="sp-text-filter">
             <Seg
-              label="Page URL match"
+              label={t("Page URL match")}
               value={draft.pageMatch}
               onChange={(pageMatch) => onChange({ pageMatch })}
               options={MATCH_OPTIONS}
@@ -345,7 +380,7 @@ export function FilterSheet({
                 value={draft.pageText}
                 maxLength={4096}
                 placeholder="/blog or a full URL"
-                aria-label="Page URL filter"
+                aria-label={t("Page URL filter")}
                 onChange={(event) => onChange({ pageText: event.target.value })}
               />
             </span>
@@ -353,10 +388,10 @@ export function FilterSheet({
         </div>
         {hasQueries ? (
           <div className="sp-frow">
-            <span className="sp-flabel">Query</span>
+            <span className="sp-flabel">{t("Query")}</span>
             <div className="sp-text-filter">
               <Seg
-                label="Query match"
+                label={t("Query match")}
                 value={draft.queryMatch}
                 onChange={(queryMatch) => onChange({ queryMatch })}
                 options={MATCH_OPTIONS}
@@ -366,8 +401,8 @@ export function FilterSheet({
                 <input
                   value={draft.queryText}
                   maxLength={4096}
-                  placeholder="A word or a whole query"
-                  aria-label="Query filter"
+                  placeholder={t("A word or a whole query")}
+                  aria-label={t("Query filter")}
                   onChange={(event) =>
                     onChange({ queryText: event.target.value })
                   }
@@ -377,10 +412,12 @@ export function FilterSheet({
           </div>
         ) : null}
         <p className="sp-fhint sp-fnote">
-          Contains ignores case and matches anywhere, including a subfolder.{" "}
+          {t(
+            "Contains ignores case and matches anywhere, including a subfolder.",
+          )}{" "}
           {hasQueries
-            ? "Exactly compares the full URL or query, including case."
-            : "Exactly compares the full URL, including case."}
+            ? t("Exactly compares the full URL or query, including case.")
+            : t("Exactly compares the full URL, including case.")}
         </p>
       </div>
       <div className="o-filter-foot">
@@ -390,10 +427,10 @@ export function FilterSheet({
           disabled={!hasAny}
           onClick={onClearAll}
         >
-          Clear all
+          {t("Clear all")}
         </button>
         <button type="submit" className="o-btn o-btn-primary o-sm">
-          Apply filters
+          {t("Apply filters")}
         </button>
       </div>
     </form>

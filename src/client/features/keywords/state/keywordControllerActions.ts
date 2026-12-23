@@ -18,9 +18,9 @@ function keywordResearchHeaders(locationName?: string) {
   const scope = locationName ? ` (${formatLocationLabel(locationName)})` : "";
   return [
     "Keyword",
-    `Volume${scope}`,
-    `CPC${scope}`,
-    `Competition${scope}`,
+    translateCurrent("Volume{arg0}", { arg0: scope }),
+    translateCurrent("CPC{arg0}", { arg0: scope }),
+    translateCurrent("Competition{arg0}", { arg0: scope }),
     "Score",
     "Intent",
   ];

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Fragment } from "react";
 import {
   WarningIcon,
@@ -65,6 +66,7 @@ export function IssueDetail({
   canonicalHost: string;
   onShowPage: (url: string) => void;
 }) {
+  const t = useT();
   const query = useIssuePages(auditRef, group.issueType);
   const rows = query.data?.pages.flat() ?? [];
   const share = pageCount > 0 ? Math.min(1, group.count / pageCount) : 0;
@@ -89,8 +91,8 @@ export function IssueDetail({
         <div className="o-idetail-meta">
           <SeverityLabel severity={group.severity} />
           <span className="o-tnum">
-            {fmtInt(group.count)} of {fmtInt(pageCount)}{" "}
-            {pageCount === 1 ? "page" : "pages"}
+            {fmtInt(group.count)} {t("of")} {fmtInt(pageCount)}{" "}
+            {pageCount === 1 ? "page" : t("pages")}
           </span>
         </div>
         <h3 id="issue-title">{group.title}</h3>
@@ -100,7 +102,9 @@ export function IssueDetail({
           <CopyPromptButton
             className="o-open"
             build={buildPrompt}
-            title="Copy a prompt for your AI coding agent to fix this issue on every affected page"
+            title={t(
+              "Copy a prompt for your AI coding agent to fix this issue on every affected page",
+            )}
           />
         )}
         <span
@@ -117,7 +121,7 @@ export function IssueDetail({
       ) : null}
       {group.howToFix ? (
         <div className="o-fix">
-          <b>How to fix</b>
+          <b>{t("How to fix")}</b>
           <p>
             <Linked text={group.howToFix} />
           </p>
@@ -127,13 +131,16 @@ export function IssueDetail({
       <section className="o-affected" aria-labelledby="affected-title">
         <div className="o-sub-head">
           <h4 className="o-sub-title" id="affected-title">
-            Affected pages
+            {t("Affected pages")}
             <span className="o-count o-tnum">{fmtInt(group.count)}</span>
           </h4>
           <CopyButton
             variant="quiet"
-            label="Copy URLs"
-            successMessage={`Copied ${fmtInt(group.count)} ${group.count === 1 ? "URL" : "URLs"}`}
+            label={t("Copy URLs")}
+            successMessage={t("Copied {arg0} {arg1}", {
+              arg0: fmtInt(group.count),
+              arg1: group.count === 1 ? "URL" : t("URLs"),
+            })}
             loadFailed="Couldn't load the URLs. Try again."
             value={async () =>
               (await allRows()).map((row) => row.pageUrl).join("\n")
@@ -145,13 +152,13 @@ export function IssueDetail({
         ) : query.isError && rows.length === 0 ? (
           <div className="o-error-strip o-inline-error" role="alert">
             <WarningIcon aria-hidden />
-            <span>Couldn't load the affected pages.</span>
+            <span>{t("Couldn't load the affected pages.")}</span>
             <button
               type="button"
               className="o-btn o-btn-secondary o-sm"
               onClick={() => void query.refetch()}
             >
-              Try again
+              {t("Try again")}
             </button>
           </div>
         ) : (
@@ -183,8 +190,10 @@ export function IssueDetail({
                   <button
                     type="button"
                     className="o-btn o-btn-quiet o-sm o-icon-btn o-url-act"
-                    aria-label={`Every issue on ${displayPath(row.pageUrl, canonicalHost)}`}
-                    title="Every issue on this page"
+                    aria-label={t("Every issue on {arg0}", {
+                      arg0: displayPath(row.pageUrl, canonicalHost),
+                    })}
+                    title={t("Every issue on this page")}
                     onClick={() => onShowPage(row.pageUrl)}
                   >
                     <TreeStructureIcon aria-hidden />
@@ -203,7 +212,7 @@ export function IssueDetail({
               onClick={() => void query.fetchNextPage()}
             >
               {query.isFetchingNextPage ? <Spinner size="xs" /> : null}
-              Show more · {fmtInt(group.count - rows.length)} left
+              {t("Show more ·")} {fmtInt(group.count - rows.length)} {t("left")}
             </button>
           </div>
         ) : null}
@@ -213,8 +222,9 @@ export function IssueDetail({
 }
 
 function AffectedGhost({ rows }: { rows: number }) {
+  const t = useT();
   return (
-    <ul className="o-urls" aria-busy aria-label="Loading affected pages">
+    <ul className="o-urls" aria-busy aria-label={t("Loading affected pages")}>
       {Array.from({ length: Math.max(rows, 1) }, (_, index) => (
         <li key={index} aria-hidden>
           <div className="o-url-main">

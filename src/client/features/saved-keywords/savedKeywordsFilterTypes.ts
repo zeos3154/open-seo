@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { fmtCompact, rangeText } from "@/client/components/optic";
 import {
   formatAmount,
@@ -133,13 +134,22 @@ export function groupSummary(
 ): [string, string] {
   switch (group) {
     case "include":
-      return ["Includes", parseTerms(values.include).join(", ")];
+      return [
+        translateCurrent("Includes"),
+        parseTerms(values.include).join(", "),
+      ];
     case "exclude":
-      return ["Excludes", parseTerms(values.exclude).join(", ")];
+      return [
+        translateCurrent("Excludes"),
+        parseTerms(values.exclude).join(", "),
+      ];
     case "volume":
       return ["Volume", rangeText(values.minVol, values.maxVol, fmtCompact)];
     case "kd":
-      return ["Difficulty", rangeText(values.minKd, values.maxKd, String)];
+      return [
+        translateCurrent("Difficulty"),
+        rangeText(values.minKd, values.maxKd, String),
+      ];
     case "cpc":
       return [
         "CPC",

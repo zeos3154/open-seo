@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { localTrackerQueryOptions } from "./queries";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -55,6 +56,7 @@ export function LocalTrackerDetail({
   search: LocalSeoSearch;
   onSearchChange: (search: LocalSeoSearch) => void;
 }) {
+  const t = useT();
   const query = useQuery({
     ...localTrackerQueryOptions(projectId, trackerId),
     refetchInterval: (state) =>
@@ -76,15 +78,15 @@ export function LocalTrackerDetail({
     // belongs to this project. Deleted, or a link from another project.
     const missing = getErrorCode(query.error) === "VALIDATION_ERROR";
     return (
-      <PageFrame head={<PageHead title="Local SEO" />}>
+      <PageFrame head={<PageHead title={t("Local SEO")} />}>
         <section className="o-panel o-thick o-cast">
           <SectionMessage
             icon={missing ? MagnifyingGlassMinusIcon : WarningIcon}
             tone={missing ? "neutral" : "bad"}
             title={
               missing
-                ? "This business isn't tracked in this project"
-                : "Couldn't open this business"
+                ? t("This business isn't tracked in this project")
+                : t("Couldn't open this business")
             }
             actions={
               <>
@@ -96,7 +98,7 @@ export function LocalTrackerDetail({
                     onClick={() => void query.refetch()}
                   >
                     {query.isFetching ? <Spinner size="xs" /> : null}
-                    Try again
+                    {t("Try again")}
                   </button>
                 )}
                 <Link
@@ -108,14 +110,19 @@ export function LocalTrackerDetail({
                   to="/p/$projectId/local-seo"
                   params={{ projectId }}
                 >
-                  All businesses
+                  {t("All businesses")}
                 </Link>
               </>
             }
           >
             {missing
-              ? "It may have been deleted, or the link is from another project."
-              : getStandardErrorMessage(query.error, "Something went wrong.")}
+              ? t(
+                  "It may have been deleted, or the link is from another project.",
+                )
+              : getStandardErrorMessage(
+                  query.error,
+                  t("Something went wrong."),
+                )}
           </SectionMessage>
         </section>
       </PageFrame>
@@ -135,6 +142,7 @@ function TrackerContent({
   search: LocalSeoSearch;
   onSearchChange: (search: LocalSeoSearch) => void;
 }) {
+  const t = useT();
   const { tracker, keywords, checks, scans, estimate } = data;
   const unit = useDistanceUnit();
   const area = localAreaOf(tracker);
@@ -175,7 +183,7 @@ function TrackerContent({
           title={tracker.title}
           description={
             <>
-              {tracker.address ?? "No public address"}
+              {tracker.address ?? t("No public address")}
               <span className="o-ls-sep" aria-hidden>
                 ·
               </span>
@@ -195,7 +203,7 @@ function TrackerContent({
                   </span>
                   <wbr />
                   <span className="o-ls-nowrap">
-                    Next {formatNextCheck(tracker.nextCheckAt)}
+                    {t("Next")} {formatNextCheck(tracker.nextCheckAt)}
                   </span>
                 </>
               ) : null}
@@ -206,22 +214,22 @@ function TrackerContent({
               <button
                 type="button"
                 className="o-btn o-btn-quiet"
-                aria-label="Configure"
+                aria-label={t("Configure")}
                 onClick={() => setConfiguring(true)}
               >
                 <GearSixIcon aria-hidden />
-                <span className="o-ls-lbl">Configure</span>
+                <span className="o-ls-lbl">{t("Configure")}</span>
               </button>
               <button
                 type="button"
                 className="o-btn o-btn-secondary"
                 disabled={Boolean(active)}
-                title={active ? "Wait for the check to finish" : undefined}
-                aria-label="Change area"
+                title={active ? t("Wait for the check to finish") : undefined}
+                aria-label={t("Change area")}
                 onClick={() => setChangingArea(true)}
               >
                 <GridNineIcon aria-hidden />
-                <span className="o-ls-lbl">Change area</span>
+                <span className="o-ls-lbl">{t("Change area")}</span>
               </button>
               {active ? (
                 <CheckMeter data={data} checkId={active.id} />
@@ -233,12 +241,12 @@ function TrackerContent({
                   title={
                     keywords.length
                       ? undefined
-                      : "Add keywords to check rankings"
+                      : t("Add keywords to check rankings")
                   }
                   onClick={() => openCheck?.()}
                 >
                   <PlayIcon aria-hidden />
-                  Check rankings
+                  {t("Check rankings")}
                 </button>
               )}
             </>

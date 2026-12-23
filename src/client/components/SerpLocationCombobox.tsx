@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MapPinIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
@@ -37,6 +38,7 @@ function useDebounce<T>(value: T, delayMs: number): T {
 }
 
 function useSerpLocationSearch(countryCode: string) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const trimmed = query.trim();
   const debounced = useDebounce(trimmed, 350);
@@ -54,11 +56,11 @@ function useSerpLocationSearch(countryCode: string) {
   const results = searching || !trimmed ? [] : (searchQuery.data ?? []);
 
   const emptyMessage = !trimmed
-    ? "Type a city, county, or region"
+    ? t("Type a city, county, or region")
     : searching
-      ? "Searching..."
+      ? t("Searching...")
       : searchQuery.isError
-        ? "Unable to load locations"
+        ? t("Unable to load locations")
         : `No locations found for "${trimmed}"`;
 
   return { setQuery, searching, results, emptyMessage };
@@ -105,6 +107,7 @@ export function SerpLocationChip({
   /** The clear control shown while a location is chosen. */
   renderClear: (props: { onClick: () => void; label: string }) => ReactNode;
 }) {
+  const t = useT();
   const { setQuery, searching, results, emptyMessage } =
     useSerpLocationSearch(countryCode);
 
@@ -143,12 +146,12 @@ export function SerpLocationChip({
         <ComboboxContent className="w-80">
           <ComboboxInput
             showTrigger={false}
-            placeholder="Search"
-            aria-label={`Search ${label.toLowerCase()}`}
+            placeholder={t("Search")}
+            aria-label={t("Search {arg0}", { arg0: label.toLowerCase() })}
           >
             <InputGroupAddon>
               {searching ? (
-                <Spinner label="Loading" />
+                <Spinner label={t("Loading")} />
               ) : (
                 <MagnifyingGlassIcon />
               )}
@@ -161,7 +164,7 @@ export function SerpLocationChip({
       {value
         ? renderClear({
             onClick: () => onChange(undefined),
-            label: `Clear ${label.toLowerCase()}`,
+            label: t("Clear {arg0}", { arg0: label.toLowerCase() }),
           })
         : null}
     </div>

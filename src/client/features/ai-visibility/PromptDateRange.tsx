@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Seg } from "@/client/components/optic";
 import { localDate } from "./dates";
 
@@ -51,10 +52,11 @@ export function PromptDateRange({
   value: PromptPeriod;
   onChange: (period: PromptPeriod) => void;
 }) {
+  const t = useT();
   return (
     <div className="av-range">
       <Seg
-        label="Period"
+        label={t("Period")}
         size="sm"
         value={value.preset}
         onChange={(preset) =>
@@ -65,11 +67,11 @@ export function PromptDateRange({
           )
         }
         options={[
-          { value: PromptRange.Last7, label: "7 days" },
-          { value: PromptRange.Last28, label: "28 days" },
-          { value: PromptRange.Last90, label: "90 days" },
-          { value: PromptRange.All, label: "All" },
-          { value: PromptRange.Custom, label: "Custom" },
+          { value: PromptRange.Last7, label: t("7 days") },
+          { value: PromptRange.Last28, label: t("28 days") },
+          { value: PromptRange.Last90, label: t("90 days") },
+          { value: PromptRange.All, label: t("All") },
+          { value: PromptRange.Custom, label: t("Custom") },
         ]}
       />
       {value.preset === PromptRange.Custom ? (
@@ -77,7 +79,7 @@ export function PromptDateRange({
           <label className="o-field av-date">
             <input
               type="date"
-              aria-label="Period start date"
+              aria-label={t("Period start date")}
               value={value.start}
               max={value.end || undefined}
               aria-invalid={!periodIsValid(value) || undefined}
@@ -86,11 +88,11 @@ export function PromptDateRange({
               }
             />
           </label>
-          <span className="av-dates-to">to</span>
+          <span className="av-dates-to">{t("to")}</span>
           <label className="o-field av-date">
             <input
               type="date"
-              aria-label="Period end date"
+              aria-label={t("Period end date")}
               value={value.end}
               min={value.start || undefined}
               aria-invalid={!periodIsValid(value) || undefined}

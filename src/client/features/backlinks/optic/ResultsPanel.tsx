@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useMemo, type ReactNode } from "react";
 import { exportRows } from "@/client/lib/exportRows";
 import {
@@ -31,9 +32,15 @@ import { plural, rowNoun } from "./shared";
 import { ResultsBody, ResultsFooter, type ResultsStatus } from "./ResultsBody";
 
 const VIEW_LABEL: Record<BacklinksTab, string> = {
-  backlinks: "Links",
-  domains: "Referring domains",
-  pages: "Top pages",
+  get backlinks() {
+    return translateCurrent("Links");
+  },
+  get domains() {
+    return translateCurrent("Referring domains");
+  },
+  get pages() {
+    return translateCurrent("Top pages");
+  },
 };
 
 /**
@@ -96,6 +103,7 @@ export function ResultsPanel({
   /** Opens a new lookup of a linking site. */
   onLookUp: (domain: string) => void;
 }) {
+  const t = useT();
   const noun = rowNoun(tab, allLinks);
   const filtered = filters[tab].activeFilterCount > 0;
 
@@ -120,7 +128,7 @@ export function ResultsPanel({
         </h2>
         <div className="bl-head-main">
           <Seg
-            label="Show"
+            label={t("Show")}
             value={tab}
             onChange={onTabChange}
             options={views.map((view) => ({
@@ -135,18 +143,21 @@ export function ResultsPanel({
           {tab === "backlinks" ? (
             <Seg
               size="sm"
-              label="Links per domain"
+              label={t("Links per domain")}
               value={allLinks ? "all" : "one"}
               onChange={(value) => onAllLinksChange(value === "all")}
               options={[
-                { value: "one", label: "One per domain" },
-                { value: "all", label: "All links" },
+                { value: "one", label: t("One per domain") },
+                { value: "all", label: t("All links") },
               ]}
             />
           ) : null}
           <ExportMenu
             disabled={shown === 0}
-            label={`Export ${fmtInt(shown)} ${plural(shown, noun)} on this page`}
+            label={t("Export {arg0} {arg1} on this page", {
+              arg0: fmtInt(shown),
+              arg1: plural(shown, noun),
+            })}
             onExport={(format) =>
               void exportRows({
                 format,
@@ -163,11 +174,11 @@ export function ResultsPanel({
                     (value): value is string => typeof value === "string",
                   ),
                 tab === "pages"
-                  ? { one: "URL", many: "URLs" }
+                  ? { one: "URL", many: t("URLs") }
                   : { one: "domain", many: "domains" },
               )
             }
-            copyLabel={tab === "pages" ? "Copy URLs" : "Copy domains"}
+            copyLabel={tab === "pages" ? t("Copy URLs") : t("Copy domains")}
           />
         </div>
       </header>
@@ -200,7 +211,7 @@ export function ResultsPanel({
       ) : tab === "domains" ? (
         <FilterControls
           key="domains"
-          noun="referring domains"
+          noun={t("referring domains")}
           groups={DOMAIN_GROUPS}
           values={filters.domains.values}
           empty={EMPTY_REFERRING_DOMAINS_FILTERS}

@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { CaretRightIcon, ArrowSquareOutIcon } from "@phosphor-icons/react";
@@ -10,9 +11,15 @@ import {
 } from "@/shared/ai-visibility";
 
 const OWNER_LABEL: Record<AiSourceRow["ownership"], string> = {
-  own: "Yours",
-  competitor: "Competitor",
-  other: "Third party",
+  get own() {
+    return translateCurrent("Yours");
+  },
+  get competitor() {
+    return translateCurrent("Competitor");
+  },
+  get other() {
+    return translateCurrent("Third party");
+  },
 };
 
 export function Th({
@@ -57,6 +64,7 @@ export function SourceRow({
   expanded: boolean;
   onToggle: () => void;
 }) {
+  const t = useT();
   const url = safeHttpUrl(row.url || `https://${row.domain}`);
   const name = row.title || row.url || row.domain;
   const path = row.url
@@ -97,7 +105,7 @@ export function SourceRow({
                 target="_blank"
                 rel="noreferrer noopener"
                 className="o-btn o-btn-quiet o-sm o-icon-btn av-ext"
-                aria-label={`Open ${name}`}
+                aria-label={t("Open {arg0}", { arg0: name })}
                 onClick={(event) => event.stopPropagation()}
               >
                 <ArrowSquareOutIcon aria-hidden />
@@ -141,8 +149,8 @@ export function SourceRow({
         <div className="av-cited-in" role="row">
           <span role="cell">
             <span className="av-cited-h">
-              Cited in answers to {prompts.length}{" "}
-              {prompts.length === 1 ? "prompt" : "prompts"}
+              {t("Cited in answers to")} {prompts.length}{" "}
+              {prompts.length === 1 ? t("prompt") : "prompts"}
             </span>
             <ul>
               {prompts.map((prompt) => (

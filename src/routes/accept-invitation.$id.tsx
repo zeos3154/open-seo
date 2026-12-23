@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { Btn, btnClass, Spinner } from "@/client/components/optic";
@@ -26,13 +27,14 @@ export const Route = createFileRoute("/accept-invitation/$id")({
 });
 
 function AcceptInvitationPage() {
+  const t = useT();
   const { id } = Route.useParams();
   const { data: session, isPending: isSessionPending } = useSession();
 
   return (
     <AuthPageShell>
       {isSessionPending ? (
-        <Spinner label="Loading" />
+        <Spinner label={t("Loading")} />
       ) : session?.user ? (
         <InvitationCard invitationId={id} userEmail={session.user.email} />
       ) : (
@@ -46,10 +48,11 @@ function AcceptInvitationPage() {
 // logged-out visitor gets a generic shell — no invitation details are
 // exposed pre-auth by design.
 function SignedOutInvitationCard({ invitationId }: { invitationId: string }) {
+  const t = useT();
   const redirect = `/accept-invitation/${invitationId}`;
 
   return (
-    <AuthPageCard title="You&rsquo;re invited">
+    <AuthPageCard title={t("You&rsquo;re invited")}>
       <p className="o-auth-text">
         You&rsquo;ve been invited to join an organization on OpenSEO. Sign in
         with the email address that received the invitation, or create an
@@ -68,7 +71,7 @@ function SignedOutInvitationCard({ invitationId }: { invitationId: string }) {
           search={{ redirect }}
           className={cn(btnClass("quiet", "lg"), "w-full")}
         >
-          Sign in
+          {t("Sign in")}
         </Link>
       </div>
     </AuthPageCard>
@@ -82,6 +85,7 @@ function InvitationCard({
   invitationId: string;
   userEmail: string;
 }) {
+  const t = useT();
   const [pendingAction, setPendingAction] = useState<
     "accept" | "decline" | null
   >(null);
@@ -161,9 +165,9 @@ function InvitationCard({
 
   if (invitationQuery.isPending) {
     return (
-      <AuthPageCard title="Checking invitation...">
+      <AuthPageCard title={t("Checking invitation...")}>
         <div className="flex justify-center py-4">
-          <Spinner label="Loading" />
+          <Spinner label={t("Loading")} />
         </div>
       </AuthPageCard>
     );
@@ -171,7 +175,7 @@ function InvitationCard({
 
   if (invitationQuery.isError) {
     return (
-      <AuthPageCard title="Invitation unavailable">
+      <AuthPageCard title={t("Invitation unavailable")}>
         <p className="o-auth-text">
           This invitation may have expired, been canceled, or belong to a
           different email address. You&rsquo;re signed in as{" "}
@@ -194,7 +198,7 @@ function InvitationCard({
             Use a different account
           </Btn>
           <Link to="/" className={cn(btnClass("quiet", "lg"), "w-full")}>
-            Go to dashboard
+            {t("Go to dashboard")}
           </Link>
         </div>
       </AuthPageCard>
@@ -203,20 +207,20 @@ function InvitationCard({
 
   if (declined) {
     return (
-      <AuthPageCard title="Invitation declined">
+      <AuthPageCard title={t("Invitation declined")}>
         <p className="o-auth-text">
           You declined the invitation to join{" "}
           <b>{invitationQuery.data.organizationName}</b>.
         </p>
         <Link to="/" className={cn(btnClass("quiet", "lg"), "w-full")}>
-          Go to dashboard
+          {t("Go to dashboard")}
         </Link>
       </AuthPageCard>
     );
   }
 
   return (
-    <AuthPageCard title="Join organization">
+    <AuthPageCard title={t("Join organization")}>
       <p className="o-auth-text">
         <b data-ph-mask>{invitationQuery.data.inviterEmail}</b> invited you to
         join <b>{invitationQuery.data.organizationName}</b> on OpenSEO.
@@ -230,7 +234,7 @@ function InvitationCard({
           disabled={pendingAction !== null}
           onClick={() => void handleAccept()}
         >
-          {pendingAction === "accept" ? "Joining..." : "Accept invitation"}
+          {pendingAction === "accept" ? "Joining..." : t("Accept invitation")}
         </Btn>
         <Btn
           variant="quiet"

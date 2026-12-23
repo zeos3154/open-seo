@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import type {
   KeywordsFilterValues,
   PagesFilterValues,
@@ -16,15 +17,27 @@ const compact = new Intl.NumberFormat("en-US", {
 export const KEYWORD_TEXT_FILTERS: TextFilter<KeywordsFilterValues>[] = [
   {
     key: "include",
-    chip: "Includes",
-    label: "Include terms",
-    placeholder: "audit, checker, template",
+    get chip() {
+      return translateCurrent("Includes");
+    },
+    get label() {
+      return translateCurrent("Include terms");
+    },
+    get placeholder() {
+      return translateCurrent("audit, checker, template");
+    },
   },
   {
     key: "exclude",
-    chip: "Excludes",
-    label: "Exclude terms",
-    placeholder: "jobs, salary, course",
+    get chip() {
+      return translateCurrent("Excludes");
+    },
+    get label() {
+      return translateCurrent("Exclude terms");
+    },
+    get placeholder() {
+      return translateCurrent("jobs, salary, course");
+    },
     exclude: true,
   },
 ];
@@ -35,59 +48,59 @@ export const keywordRangeFilters = (
   money: Money,
 ): RangeFilterDef<KeywordsFilterValues>[] => [
   {
-    title: "Traffic",
-    chip: "Traffic",
+    title: translateCurrent("Traffic"),
+    chip: translateCurrent("Traffic"),
     min: "minTraffic",
     max: "maxTraffic",
     format: (n) => compact.format(n),
     presets: [
       { label: "10+", min: "10", max: "" },
       { label: "100+", min: "100", max: "" },
-      { label: "1K+", min: "1000", max: "" },
+      { label: translateCurrent("1K+"), min: "1000", max: "" },
     ],
   },
   {
-    title: "Search volume",
-    chip: "Volume",
+    title: translateCurrent("Search volume"),
+    chip: translateCurrent("Volume"),
     min: "minVol",
     max: "maxVol",
     format: (n) => compact.format(n),
     presets: [
-      { label: "Under 1K", min: "", max: "999" },
+      { label: translateCurrent("Under 1K"), min: "", max: "999" },
       { label: "100+", min: "100", max: "" },
-      { label: "1K+", min: "1000", max: "" },
-      { label: "10K+", min: "10000", max: "" },
+      { label: translateCurrent("1K+"), min: "1000", max: "" },
+      { label: translateCurrent("10K+"), min: "10000", max: "" },
     ],
   },
   {
-    title: "Rank",
-    chip: "Rank",
+    title: translateCurrent("Rank"),
+    chip: translateCurrent("Rank"),
     min: "minRank",
     max: "maxRank",
     format: (n) => String(n),
     presets: [
-      { label: "Top 3", min: "1", max: "3" },
-      { label: "Top 10", min: "1", max: "10" },
+      { label: translateCurrent("Top 3"), min: "1", max: "3" },
+      { label: translateCurrent("Top 10"), min: "1", max: "10" },
       { label: "11–20", min: "11", max: "20" },
       { label: "21+", min: "21", max: "" },
     ],
   },
   {
-    title: "Keyword difficulty",
-    chip: "Difficulty",
+    title: translateCurrent("Keyword difficulty"),
+    chip: translateCurrent("Difficulty"),
     min: "minKd",
     max: "maxKd",
     format: (n) => String(n),
     presets: [
-      { label: "Easy", min: "", max: "29" },
-      { label: "Medium", min: "30", max: "49" },
-      { label: "Hard", min: "50", max: "69" },
-      { label: "Very hard", min: "70", max: "" },
+      { label: translateCurrent("Easy"), min: "", max: "29" },
+      { label: translateCurrent("Medium"), min: "30", max: "49" },
+      { label: translateCurrent("Hard"), min: "50", max: "69" },
+      { label: translateCurrent("Very hard"), min: "70", max: "" },
     ],
   },
   {
-    title: "Cost per click",
-    chip: "CPC",
+    title: translateCurrent("Cost per click"),
+    chip: translateCurrent("CPC"),
     min: "minCpc",
     max: "maxCpc",
     ...cpcRangeFormat(money),
@@ -98,15 +111,27 @@ export const keywordRangeFilters = (
 export const PAGE_TEXT_FILTERS: TextFilter<PagesFilterValues>[] = [
   {
     key: "include",
-    chip: "Includes",
-    label: "Include page terms",
-    placeholder: "pricing, tools, guides",
+    get chip() {
+      return translateCurrent("Includes");
+    },
+    get label() {
+      return translateCurrent("Include page terms");
+    },
+    get placeholder() {
+      return translateCurrent("pricing, tools, guides");
+    },
   },
   {
     key: "exclude",
-    chip: "Excludes",
-    label: "Exclude page terms",
-    placeholder: "blog, tag, archive",
+    get chip() {
+      return translateCurrent("Excludes");
+    },
+    get label() {
+      return translateCurrent("Exclude page terms");
+    },
+    get placeholder() {
+      return translateCurrent("blog, tag, archive");
+    },
     exclude: true,
   },
 ];
@@ -114,20 +139,34 @@ export const PAGE_TEXT_FILTERS: TextFilter<PagesFilterValues>[] = [
 // Traffic, then Keywords: the order the filter tests count Min and Max in.
 export const PAGE_RANGE_FILTERS: RangeFilterDef<PagesFilterValues>[] = [
   {
-    title: "Traffic",
-    chip: "Traffic",
+    get title() {
+      return translateCurrent("Traffic");
+    },
+    get chip() {
+      return translateCurrent("Traffic");
+    },
     min: "minTraffic",
     max: "maxTraffic",
     format: (n) => compact.format(n),
     presets: [
       { label: "10+", min: "10", max: "" },
       { label: "100+", min: "100", max: "" },
-      { label: "1K+", min: "1000", max: "" },
+      {
+        get label() {
+          return translateCurrent("1K+");
+        },
+        min: "1000",
+        max: "",
+      },
     ],
   },
   {
-    title: "Keywords",
-    chip: "Keywords",
+    get title() {
+      return translateCurrent("Keywords");
+    },
+    get chip() {
+      return translateCurrent("Keywords");
+    },
     min: "minVol",
     max: "maxVol",
     format: (n) => compact.format(n),

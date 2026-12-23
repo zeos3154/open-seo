@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 export { useWidth } from "@/client/hooks/useWidth";
 import { XIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
@@ -40,21 +41,21 @@ export function answerResult(
 export function answerResultLabel(engine: AiEngine, result: AnswerResult) {
   switch (result) {
     case "mentioned-cited":
-      return "Mentioned and cited";
+      return translateCurrent("Mentioned and cited");
     case "mentioned":
-      return "Mentioned, not cited";
+      return translateCurrent("Mentioned, not cited");
     case "cited":
-      return "Cited, not mentioned";
+      return translateCurrent("Cited, not mentioned");
     case "absent":
-      return "Not mentioned";
+      return translateCurrent("Not mentioned");
     case "no-answer":
       return aiNoAnswerLabel(engine);
     case "failed":
-      return "Collection failed";
+      return translateCurrent("Collection failed");
     case "pending":
-      return "Collecting";
+      return translateCurrent("Collecting");
     case "none":
-      return "Not collected";
+      return translateCurrent("Not collected");
   }
 }
 
@@ -77,11 +78,12 @@ export function ResultMark({ result }: { result: AnswerResult }) {
 
 /** The marks' key, for a table footer. */
 export function ResultLegend() {
+  const t = useT();
   const items: [AnswerResult, string][] = [
-    ["mentioned-cited", "Mentioned and cited"],
-    ["mentioned", "Mentioned"],
-    ["absent", "Not mentioned"],
-    ["no-answer", "No answer"],
+    ["mentioned-cited", t("Mentioned and cited")],
+    ["mentioned", t("Mentioned")],
+    ["absent", t("Not mentioned")],
+    ["no-answer", t("No answer")],
   ];
   return (
     <span className="av-legend">
@@ -150,6 +152,7 @@ export function Delta({
   /** Leave off the unit where a heading already names it. */
   short?: boolean;
 }) {
+  const t = useT();
   if (change == null) return null;
   const rounded = Math.round(change * 10) / 10;
   const dir = rounded > 0 ? "up" : rounded < 0 ? "down" : "flat";
@@ -157,11 +160,11 @@ export function Delta({
     <span
       className="av-delta"
       data-dir={dir}
-      title={`${dir === "down" ? "Down" : dir === "up" ? "Up" : "No change"} ${Math.abs(rounded).toFixed(1)} percentage points on the period before`}
+      title={`${dir === "down" ? "Down" : dir === "up" ? "Up" : t("No change")} ${Math.abs(rounded).toFixed(1)} percentage points on the period before`}
     >
       {dir === "up" ? "+" : dir === "down" ? "−" : "±"}
       {Math.abs(rounded).toFixed(1)}
-      {short ? null : <small> pts</small>}
+      {short ? null : <small>{t("pts")}</small>}
     </span>
   );
 }

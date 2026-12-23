@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { useState } from "react";
 import { useStore } from "@tanstack/react-form";
 import {
@@ -55,9 +56,9 @@ function groupSummary(
 ): [string, string] {
   switch (group) {
     case "include":
-      return ["Includes", values.include];
+      return [translateCurrent("Includes"), values.include];
     case "exclude":
-      return ["Excludes", values.exclude];
+      return [translateCurrent("Excludes"), values.exclude];
     case "volume":
       return [
         "Volume",
@@ -65,7 +66,7 @@ function groupSummary(
       ];
     case "kd":
       return [
-        "Difficulty",
+        translateCurrent("Difficulty"),
         rangeText(values.minKd, values.maxKd, (n) => String(n)),
       ];
     case "cpc":
@@ -78,7 +79,7 @@ function groupSummary(
       return [
         "Intent",
         intents.length > 2
-          ? `${intents.length} types`
+          ? translateCurrent("{arg0} types", { arg0: intents.length })
           : intents.map((intent) => INTENT_LABEL[intent]).join(", "),
       ];
     }

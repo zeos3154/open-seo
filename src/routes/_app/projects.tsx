@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import * as React from "react";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -65,6 +66,7 @@ function marketLabel(
 }
 
 function ProjectsPage() {
+  const t = useT();
   const [creating, setCreating] = React.useState(false);
   // Read after mount to keep SSR/first render stable.
   const [currentProjectId, setCurrentProjectId] = React.useState<string | null>(
@@ -79,8 +81,10 @@ function ProjectsPage() {
   return (
     <WorkspacePage
       wide
-      title="Projects"
-      description="Each project has its own Search Console, rank tracking, and audits."
+      title={t("Projects")}
+      description={t(
+        "Each project has its own Search Console, rank tracking, and audits.",
+      )}
       actions={
         canCreateProject ? (
           <Btn
@@ -88,7 +92,7 @@ function ProjectsPage() {
             icon={<PlusIcon aria-hidden />}
             onClick={() => setCreating(true)}
           >
-            New project
+            {t("New project")}
           </Btn>
         ) : null
       }
@@ -160,6 +164,7 @@ function ActiveProjects({
   query: UseQueryResult<ProjectSummary[]>;
   currentProjectId: string | null;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   const [filter, setFilter] = React.useState("");
   const filterRef = React.useRef<HTMLInputElement>(null);
@@ -184,7 +189,7 @@ function ActiveProjects({
 
   return (
     <Section
-      title="Active"
+      title={t("Active")}
       count={query.data ? projects.length : undefined}
       flush
       className="o-ws-projects"
@@ -195,8 +200,8 @@ function ActiveProjects({
             <input
               ref={filterRef}
               type="search"
-              aria-label="Filter projects"
-              placeholder="Filter by name or website"
+              aria-label={t("Filter projects")}
+              placeholder={t("Filter by name or website")}
               value={filter}
               onChange={(event) => setFilter(event.target.value)}
               onKeyDown={(event) => {
@@ -207,7 +212,7 @@ function ActiveProjects({
               <button
                 type="button"
                 className="o-ws-clear"
-                aria-label="Clear filter"
+                aria-label={t("Clear filter")}
                 onClick={() => {
                   setFilter("");
                   filterRef.current?.focus();
@@ -221,7 +226,7 @@ function ActiveProjects({
       }
     >
       {query.isPending ? (
-        <GhostRows rows={6} label="Loading projects" />
+        <GhostRows rows={6} label={t("Loading projects")} />
       ) : query.data === undefined ? (
         <LoadError
           error={query.error}
@@ -244,10 +249,10 @@ function ActiveProjects({
               <SectionMessage
                 compact
                 icon={MagnifyingGlassMinusIcon}
-                title={`No projects match “${filter.trim()}”`}
+                title={t("No projects match “{arg0}”", { arg0: filter.trim() })}
                 actions={
                   <Btn size="sm" onClick={() => setFilter("")}>
-                    Clear filter
+                    {t("Clear filter")}
                   </Btn>
                 }
               />
@@ -255,14 +260,14 @@ function ActiveProjects({
               <SectionMessage
                 compact
                 icon={FolderOpenIcon}
-                title="No active projects"
+                title={t("No active projects")}
               >
                 Create one to start tracking a site.
               </SectionMessage>
             )
           ) : (
             <DataGrid
-              label="Projects"
+              label={t("Projects")}
               columns={columns}
               rows={rows}
               getRowId={(project) => project.id}
@@ -305,6 +310,7 @@ const ARCHIVED_COLUMNS: GridColumn<ArchivedProject>[] = [
 ];
 
 function ArchivedProjects() {
+  const t = useT();
   const queryClient = useQueryClient();
   const archivedQuery = useQuery({
     queryKey: ["projects", "archived"],
@@ -344,14 +350,16 @@ function ArchivedProjects() {
 
   return (
     <Section
-      title="Archived"
+      title={t("Archived")}
       count={archived.length}
-      description="Archived projects keep their data and stop scheduled checks."
+      description={t(
+        "Archived projects keep their data and stop scheduled checks.",
+      )}
       flush
       className="o-ws-archived"
     >
       <DataGrid
-        label="Archived projects"
+        label={t("Archived projects")}
         columns={ARCHIVED_COLUMNS}
         rows={archived}
         getRowId={(project) => project.id}
@@ -368,7 +376,7 @@ function ArchivedProjects() {
               disabled={restoreMutation.isPending}
               onClick={() => restoreMutation.mutate(project.id)}
             >
-              Restore
+              {t("Restore")}
             </Btn>
             <Btn
               size="sm"
@@ -376,14 +384,14 @@ function ArchivedProjects() {
               className="o-ws-quiet-danger"
               onClick={() => setDeleting(project)}
             >
-              Delete
+              {t("Delete")}
             </Btn>
           </>
         )}
       />
       {deleting ? (
         <ConfirmAction
-          title={`Delete “${deleting.name}” for good?`}
+          title={t("Delete “{arg0}” for good?", { arg0: deleting.name })}
           confirmLabel="Delete permanently"
           pending={deleteMutation.isPending}
           onClose={() => setDeleting(null)}

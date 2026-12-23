@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useForm } from "@tanstack/react-form";
@@ -55,6 +56,7 @@ export function TrackerEditor({
   onClose: () => void;
   onSaved: (state: AiTrackerState, run?: AiRun) => void;
 }) {
+  const t = useT();
   const adding = mode === TrackerEditorMode.Prompts;
   const [generating, setGenerating] = useState(false);
   const [review, setReview] = useState<TrackerSetupReviewData | null>(null);
@@ -130,7 +132,7 @@ export function TrackerEditor({
         return;
       }
       if (adding && !parsed.data.prompts?.length) {
-        setValidationError(new Error("Add at least one prompt."));
+        setValidationError(new Error(t("Add at least one prompt.")));
         return;
       }
       prepare.mutate(parsed.data);
@@ -138,7 +140,7 @@ export function TrackerEditor({
   });
   return (
     <GlassDialog
-      title={adding ? "Add prompts" : "Tracking settings"}
+      title={adding ? t("Add prompts") : t("Tracking settings")}
       open={open}
       busy={save.isPending || generating}
       closeButton
@@ -147,13 +149,13 @@ export function TrackerEditor({
     >
       {!adding && !review && (
         <p className="text-(--o-ink-2)">
-          Brand details and competitors come from{" "}
+          {t("Brand details and competitors come from")}{" "}
           <Link
             to="/p/$projectId/settings/context"
             params={{ projectId }}
             className="o-ws-link"
           >
-            project context
+            {t("project context")}
           </Link>
           .
         </p>
@@ -161,8 +163,9 @@ export function TrackerEditor({
       {!adding && !review && schedule}
       {!state.providerConfigured && (
         <Note tone="warn">
-          An administrator needs to configure the DataForSEO API key before we
-          can collect data.
+          {t(
+            "An administrator needs to configure the DataForSEO API key before we can collect data.",
+          )}
         </Note>
       )}
       {review ? (
@@ -215,13 +218,13 @@ export function TrackerEditor({
                         onGeneratingChange={setGenerating}
                       />
                       <p className="text-xs text-(--o-ink-2)">
-                        Manage the active AI engines and country in{" "}
+                        {t("Manage the active AI engines and country in")}{" "}
                         <button
                           type="button"
                           className="o-ws-link"
                           onClick={onManageTracking}
                         >
-                          Tracking settings
+                          {t("Tracking settings")}
                         </button>
                         .
                       </p>
@@ -248,7 +251,7 @@ export function TrackerEditor({
               disabled={generating}
               pending={prepare.isPending}
             >
-              {adding ? "Review prompts" : "Review changes"}
+              {adding ? t("Review prompts") : t("Review changes")}
             </Btn>
           </div>
         </form>

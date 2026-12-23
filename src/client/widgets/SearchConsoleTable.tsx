@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { Dispatch, SetStateAction } from "react";
 import { Checkbox } from "@/client/components/ui/checkbox";
 import {
@@ -31,6 +32,7 @@ export function SearchConsoleTable({
   /** Rows can be picked to save or send to the assistant. */
   selectable: boolean;
 }) {
+  const t = useT();
   const queryIndex = dimensions.indexOf("query");
   const showSelection = selectable && queryIndex >= 0;
   const pageIndex = dimensions.indexOf("page");
@@ -40,11 +42,11 @@ export function SearchConsoleTable({
       <TableHeader>
         <TableRow>
           {showSelection && <TableHead className="w-8" />}
-          <TableHead>{dimensions.join(" / ") || "Result"}</TableHead>
-          <TableHead className="text-right">Impressions</TableHead>
-          <TableHead className="text-right">Clicks</TableHead>
-          <TableHead className="text-right">CTR</TableHead>
-          <TableHead className="text-right">Position</TableHead>
+          <TableHead>{dimensions.join(" / ") || t("Result")}</TableHead>
+          <TableHead className="text-right">{t("Impressions")}</TableHead>
+          <TableHead className="text-right">{t("Clicks")}</TableHead>
+          <TableHead className="text-right">{t("CTR")}</TableHead>
+          <TableHead className="text-right">{t("Position")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

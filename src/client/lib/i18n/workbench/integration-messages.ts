@@ -197,4 +197,146 @@ export const integrationMessages: Record<string, string> = {
     "Webflow、Shopify、Squarespace 和 Wix 等建站工具通常不允许在根目录添加文件。请检查你使用的平台是否已支持 IndexNow。",
   "{count} Google accounts": "{count} 个 Google 账号",
   "Properties come from these accounts.": "媒体资源来自这些账号。",
+
+  // Synced after upstream v0.1.37
+  "access.": "访问权限。",
+  "An admin sets": "管理员设置",
+  "An owner or admin adds a": "所有者或管理员会添加",
+  Analytics: "分析",
+  "Analytics providers": "分析服务提供商",
+  "API key with": "API 密钥，包含",
+  "API keys.": "API 密钥。",
+  "As it appears in your Plausible site list.":
+    "与你的 Plausible 站点列表中的名称一致。",
+  "Ask an organization owner or admin to": "请组织所有者或管理员",
+  "Ask an organization owner or admin to change this project&rsquo;s connection.":
+    "请组织所有者或管理员更改此项目的连接。",
+  Back: "返回",
+  "BETTER_AUTH_SECRET not set.": "未设置 BETTER_AUTH_SECRET。",
+  "Community Edition": "社区版",
+  "Connect provider": "连接服务提供商",
+  "Couldn't load this project's analytics.": "无法加载此项目的分析数据。",
+  "Create one in Plausible under Account settings, API keys.":
+    "在 Plausible 的账户设置 → API 密钥中创建。",
+  "Create one in PostHog": "在 PostHog 中创建",
+  "Create one in Umami under Settings, API keys, as a user who can view the website.":
+    "在 Umami 的设置 → API 密钥中，以可查看该网站的用户身份创建。",
+  "EU Cloud": "欧盟云",
+  "Find projects": "查找项目",
+  "Find websites": "查找网站",
+  "for this project.": "用于此项目。",
+  from: "来自",
+  "Give it read access to projects and queries.":
+    "授予其项目和查询的读取权限。",
+  "Key ending": "密钥末尾",
+  "Loading analytics": "正在加载分析数据",
+  "Make active": "设为当前",
+  "No analytics connected": "未连接分析服务",
+  "Personal API key": "个人 API 密钥",
+  "phx_…": "phx_…",
+  "Plausible address": "Plausible 地址",
+  "Plausible Cloud": "Plausible Cloud",
+  "Plausible instance": "Plausible 实例",
+  "pnpm everyapp secret set": "pnpm everyapp secret set",
+  "pnpm everyapp secret set CRAWLER_ACCESS_SECRET --app openseo":
+    "pnpm everyapp secret set CRAWLER_ACCESS_SECRET --app openseo",
+  "pnpm everyapp secret set GOOGLE_WORKSPACE_CLIENT_ID GOOGLE_WORKSPACE_CLIENT_SECRET":
+    "pnpm everyapp secret set GOOGLE_WORKSPACE_CLIENT_ID GOOGLE_WORKSPACE_CLIENT_SECRET",
+  "PostHog address": "PostHog 地址",
+  "PostHog project": "PostHog 项目",
+  "PostHog region": "PostHog 地区",
+  project: "项目",
+  "See organic traffic and conversions on the dashboard and in your agents.":
+    "在仪表盘和智能体中查看自然流量与转化。",
+  "See your organic traffic and conversions": "查看你的自然流量和转化",
+  "Self-hosted": "自托管",
+  "sig1=:...:": "sig1=:...:",
+  "sig1=(...);expires=...": "sig1=(...);expires=...",
+  "Sign in the way you did before. If that was email and password and you never confirmed your email, confirm it first.":
+    "请使用之前的方式登录。如果之前使用邮箱和密码且从未确认邮箱，请先确认。",
+  "Sign up with a different one.": "请使用其他方式注册。",
+  "Site domain": "站点域名",
+  "Site time zone": "站点时区",
+  "Stats API key": "统计 API 密钥",
+  "The attempt expired or was interrupted. Try again in a single browser tab and finish the steps within 10 minutes. If it keeps happening, make sure your browser allows cookies for this site.":
+    "此次尝试已过期或被中断。请在单个浏览器标签页中重试，并在 10 分钟内完成步骤。如果问题持续，请确保浏览器允许此站点的 Cookie。",
+  "The permission screen was closed or declined. Try again whenever you're ready.":
+    "权限页面已关闭或被拒绝。准备好后请重试。",
+  "This account is being deleted": "此账户正在被删除",
+  "This email already has an account": "此邮箱已注册账户",
+  "This key can&rsquo;t see any PostHog projects.":
+    "此密钥无法查看任何 PostHog 项目。",
+  "This key can&rsquo;t see any Umami websites.":
+    "此密钥无法查看任何 Umami 网站。",
+  "This project stops showing": "此项目将不再显示",
+  "This removes the account’s": "这会移除此账户的",
+  "This will also disconnect": "这还会断开连接",
+  "to at least 32 random characters in the deployment's environment, then redeploys.":
+    "为部署环境中的至少 32 个随机字符，然后重新部署。",
+  "Umami address": "Umami 地址",
+  "Umami Cloud": "Umami Cloud",
+  "Umami instance": "Umami 实例",
+  "Umami website": "Umami 网站",
+  "US Cloud": "美国云",
+  "We can't accept that email address": "我们无法接受该邮箱地址",
+  "We checked": "我们检查了",
+  with: "使用",
+  "You asked us to delete this account, so it can't be signed in to. To keep it, email support@openseo.so before the deletion date.":
+    "你要求我们删除此账户，因此无法登录。若要保留，请在删除日期前发送邮件至 support@openseo.so。",
+
+  // Synced after upstream v0.1.37
+  "Connect analytics": "连接分析服务",
+  "Couldn't reach Plausible. Check the address and try again.":
+    "无法访问 Plausible。请检查地址后重试。",
+  "Couldn't reach PostHog. Check the address and try again.":
+    "无法访问 PostHog。请检查地址后重试。",
+  "Couldn't reach Umami. Check the address and try again.":
+    "无法访问 Umami。请检查地址后重试。",
+  "Enter the site's domain as Plausible shows it, such as example.com.":
+    "按 Plausible 显示的内容输入站点域名，例如 example.com。",
+  "Enter your Plausible address.": "输入你的 Plausible 地址。",
+  "Enter your PostHog address.": "输入你的 PostHog 地址。",
+  "Enter your Umami address.": "输入你的 Umami 地址。",
+  "OpenSEO can't reach that address. Use your instance's public https address.":
+    "OpenSEO 无法访问该地址。请使用你的实例公开的 HTTPS 地址。",
+  "Paste a Plausible Stats API key.": "粘贴 Plausible Stats API 密钥。",
+  "Paste an Umami API key.": "粘贴 Umami API 密钥。",
+  "Plausible has no site with that domain.": "Plausible 中没有该域名的站点。",
+  "Plausible rejected this key for that site. Check the domain matches the site in Plausible and the key is a Stats API key.":
+    "Plausible 拒绝了该站点的此密钥。请检查域名与 Plausible 中的站点匹配，且密钥为 Stats API 密钥。",
+  "PostHog rejected this key. Check that it can read projects and run queries.":
+    "PostHog 拒绝了这个密钥。请检查它是否能读取项目和运行查询。",
+  Provider: "服务提供商",
+  "This key can't see that project.": "此密钥无法查看该项目。",
+  "This key can't see that website.": "此密钥无法查看该网站。",
+  "This OpenSEO install can connect Plausible Cloud only.":
+    "此 OpenSEO 安装只能连接 Plausible Cloud。",
+  "This OpenSEO install can connect PostHog Cloud only.":
+    "此 OpenSEO 安装只能连接 PostHog Cloud。",
+  "This OpenSEO install can connect Umami Cloud only.":
+    "此 OpenSEO 安装只能连接 Umami Cloud。",
+  "This Plausible plan doesn't include the Stats API. On Plausible Cloud it's part of the Business plan.":
+    "此 Plausible 套餐不包含 Stats API。在 Plausible Cloud 中它属于 Business 套餐。",
+  "This PostHog plan doesn't include API access.":
+    "此 PostHog 套餐不包含 API 访问权限。",
+  "This Umami plan doesn't include API access.":
+    "此 Umami 套餐不包含 API 访问权限。",
+  "Umami rejected this key. Self-hosted Umami needs version 3.4 or later for API keys.":
+    "Umami 拒绝了此密钥。自托管 Umami 需要 3.4 或更高版本才能使用 API 密钥。",
+  "Use a personal API key. It starts with phx_.":
+    "使用个人 API 密钥，它以 phx_ 开头。",
+
+  // Synced after upstream v0.1.37 (UI help and labels)
+  "Change project": "改变项目",
+  "Change site": "更改站点",
+  "Change website": "更改网站",
+  "Google Search Console": "谷歌搜索控制台",
+  "one of these accounts": "这些账户之一",
+  "OpenAI hasn't verified the email on your ChatGPT account, so we can't create an OpenSEO account from it. Verify it in ChatGPT, or sign up with Google or email.":
+    "OpenAI 尚未验证你的 ChatGPT 账户上的电子邮件，因此我们无法从中创建 OpenSEO 账户。在 ChatGPT 中验证，或使用 Google 或电子邮件注册。",
+  "See how people find you on Google": "了解人们如何在 Google 上找到你",
+  "Sign-in": "登录",
+  "the sign-in provider": "登录提供商",
+  "this account": "这个账户",
+  "Verify your email with ChatGPT first": "首先使用 ChatGPT 验证你的电子邮件",
 };

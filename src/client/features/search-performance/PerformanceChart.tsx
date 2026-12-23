@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { cssVars } from "@/client/components/optic";
 import { ChartTip, type Day } from "./ChartTip";
@@ -38,6 +39,7 @@ export function PerformanceChart({
   label: string;
   height?: number;
 }) {
+  const t = useT();
   const boxRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState(-1);
@@ -77,8 +79,8 @@ export function PerformanceChart({
   const y = (key: MetricKey, value: number) => {
     const scale = scales.get(key);
     if (!scale) return PAD_TOP + plotH;
-    const t = (value - scale.lo) / (scale.hi - scale.lo || 1);
-    return PAD_TOP + (scale.invert ? t : 1 - t) * plotH;
+    const ratio = (value - scale.lo) / (scale.hi - scale.lo || 1);
+    return PAD_TOP + (scale.invert ? ratio : 1 - ratio) * plotH;
   };
   const points = (days: Day[], key: MetricKey) =>
     days.slice(0, n).map((day, index) => {
@@ -140,7 +142,11 @@ export function PerformanceChart({
           const prevValue = prevDay?.[metric.key];
           const now = value == null ? "none" : metric.format(value);
           return compare && prevValue != null
-            ? `${metric.short} ${now}, previous ${metric.format(prevValue)}`
+            ? t("{arg0} {arg1}, previous {arg2}", {
+                arg0: metric.short,
+                arg1: now,
+                arg2: metric.format(prevValue),
+              })
             : `${metric.short} ${now}`;
         })
         .join("; ")}`
@@ -156,7 +162,11 @@ export function PerformanceChart({
         role="img"
         aria-label={
           first && last
-            ? `${label}, ${formatPeriod(first, last)}${compare ? ", with the previous period dashed" : ""}. Use the arrow keys to read each day.`
+            ? t("{arg0}, {arg1}{arg2}. Use the arrow keys to read each day.", {
+                arg0: label,
+                arg1: formatPeriod(first, last),
+                arg2: compare ? t(", with the previous period dashed") : "",
+              })
             : label
         }
         onKeyDown={(event) => {

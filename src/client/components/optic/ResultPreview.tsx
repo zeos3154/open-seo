@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { DataGrid } from "./DataGrid";
 import { fmtInt } from "./format";
@@ -34,18 +35,19 @@ export function ResultPreview({
   rows: { name: string | null; value: number | null }[];
   pending?: boolean;
 }) {
+  const t = useT();
   return (
     <section
       className={pending ? "o-results" : "o-panel o-results o-thick o-cast"}
     >
       <header className="o-res-head">
-        <h2 className="o-panel-title">First results</h2>
+        <h2 className="o-panel-title">{t("First results")}</h2>
         <span className="o-hint" role="status">
-          {pending ? "Loading the overview…" : "Partial results"}
+          {pending ? t("Loading the overview…") : t("Partial results")}
         </span>
       </header>
       <DataGrid
-        label={`First results by ${label.toLowerCase()}`}
+        label={t("First results by {arg0}", { arg0: label.toLowerCase() })}
         rows={rows}
         getRowId={(row) => String(rows.indexOf(row))}
         columns={[

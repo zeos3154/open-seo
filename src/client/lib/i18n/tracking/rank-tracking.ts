@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Simplified Chinese dictionary; entries share one flat lookup table. */
 // Rank tracking UI strings: English source -> Simplified Chinese.
 export const rankTrackingMessages: Record<string, string> = {
   // Layout header (routes/_app/p/$projectId/rank-tracking.tsx)
@@ -385,4 +386,226 @@ export const rankTrackingMessages: Record<string, string> = {
   "Some keywords couldn't be checked.": "部分关键词未能完成检查。",
   "Google's results have been unreliable for all rank trackers lately, so these show their last known position.":
     "最近 Google 返回的结果不稳定，所有排名追踪均受影响。这些关键词显示的是上次已知排名。",
+
+  // Synced after upstream v0.1.37
+  ", a month": "，每月",
+  ", each check": "，每次检查",
+  ". Each keyword uses credits. Positions don't change.":
+    "。每个关键词都会消耗积分。排名位置不会改变。",
+  ". They're checked on the next run.": "。它们会在下次运行时检查。",
+  "· next": "· 下次",
+  "· usually a few seconds": "· 通常只需几秒",
+  "1 day": "1 天",
+  "30 days": "30 天",
+  "A city or region": "城市或地区",
+  "A scheduled check is queued.": "已排队一项定时检查。",
+  "Add a domain": "添加域名",
+  "Add a new location": "添加新位置",
+  "Add domain": "添加域名",
+  "Add keywords by hand": "手动添加关键词",
+  "Add location": "添加位置",
+  "Add the keywords you want to track for": "添加你想追踪的关键词：",
+  because: "因为",
+  "because our search data provider is slow. We keep waiting for up to 6 hours, and you can leave this page.":
+    "，因为我们的搜索数据提供商响应缓慢。我们最多继续等待 6 小时，你可以离开此页面。",
+  "Below 20": "低于 20",
+  "Best in this range": "此范围内最佳",
+  "By check": "按检查",
+  "By hand": "手动",
+  "Change over": "变动",
+  "Check now": "立即检查",
+  Checks: "检查",
+  "Choose keywords": "选择关键词",
+  "Couldn't fetch keyword suggestions": "无法获取关键词建议",
+  "Couldn't load the position history.": "无法加载排名历史。",
+  "Couldn't load the rankings": "无法加载排名",
+  "Couldn't load this keyword's history.": "无法加载此关键词的历史。",
+  "Couldn't load tracked domains": "无法加载已追踪域名",
+  "Daily checks use 7× the credits of weekly ones.":
+    "每日检查消耗的积分是每周的 7 倍。",
+  down: "下降",
+  Down: "下降",
+  "Every check": "每次检查",
+  "Filter keywords": "筛选关键词",
+  "Find a domain or city": "查找域名或城市",
+  "Finding the keywords you rank for": "正在查找你有排名的关键词",
+  "for the next manual check": "用于下次手动检查",
+  From: "起始",
+  "In your local timezone:": "按你的本地时区：",
+  "Keep the same keywords and pins, with local search volumes for this location.":
+    "保留相同的关键词和图钉，使用此位置的本地搜索量。",
+  "Keyword suggestions": "关键词建议",
+  "Keyword suggestions aren't available for this country. Continue, then add the keywords you want to track.":
+    "此国家/地区没有关键词建议。请继续，然后添加你想追踪的关键词。",
+  "Keywords in each band of positions, per check":
+    "每次检查各排名区间的关键词数",
+  "Last check incomplete": "上次检查不完整",
+  "Location & language": "位置和语言",
+  "Looking up where": "正在查询排名：",
+  "Moved since": "变动自",
+  "Moves show here once the keywords have been checked twice.":
+    "关键词检查两次后，变动会显示在这里。",
+  "No measured position changes since": "自以下时间起未检测到排名变化",
+  "No positions yet. They show here after the first check":
+    "还没有排名位置。首次检查后会显示在这里",
+  "No tracked domains match": "没有匹配的已追踪域名",
+  "None yet": "暂无",
+  "Not ranking": "未上榜",
+  "Not yet": "尚未",
+  "Nothing to compare yet. Moves show after the next check.":
+    "暂无可比较内容。变动会在下次检查后显示。",
+  only: "仅",
+  "Our search data provider couldn't return results. Please try again later.":
+    "我们的搜索数据提供商未能返回结果。请稍后重试。",
+  "Our search data provider didn't return all results. We show the last known positions where available.":
+    "我们的搜索数据提供商未返回全部结果。我们会显示已知的最后排名位置。",
+  "Outside tracked range": "超出追踪范围",
+  "Position bands": "排名区间",
+  "Positions are only checked when you press Check now.":
+    "仅当你点击“立即检查”时才会检查排名位置。",
+  "Positions aren't checked on the free plan.": "免费套餐不检查排名位置。",
+  "Positions by check": "按检查查看排名",
+  "Positions over time": "排名位置趋势",
+  "Rank check progress, estimated": "排名检查进度（预估）",
+  "ranks for yet. Continue, then add the keywords you want to track.":
+    "尚无排名。请继续，然后添加你想追踪的关键词。",
+  "ranks today": "当前排名",
+  results: "结果",
+  "Scheduled checks stop and the domain leaves this list. Its ranking history is kept.":
+    "定时检查会停止，该域名会离开此列表。排名历史会保留。",
+  "Search depth": "搜索深度",
+  "See what moved": "查看变动",
+  since: "自",
+  "Skip this step and add keywords by hand from the tracker.":
+    "跳过此步骤，稍后从追踪器手动添加关键词。",
+  "Some rankings couldn't be updated.": "部分排名未能更新。",
+  "Some results from the last check are missing": "上次检查的部分结果缺失",
+  "They leave the table and future checks. Their ranking history is kept.":
+    "它们会离开表格和后续检查。排名历史会保留。",
+  "They will start on their own when we have capacity.":
+    "有容量时它们会自动开始。",
+  "This check stopped responding.": "此检查已停止响应。",
+  "This fetches new volume, difficulty and CPC for all":
+    "这会获取以下全部对象的新搜索量、难度和 CPC：",
+  "Time range": "时间范围",
+  To: "至",
+  "to track somewhere else.": "以追踪其他地区。",
+  Top: "最高",
+  "Track exactly as typed instead of lowercasing.":
+    "按输入原样追踪，不转为小写。",
+  "Try another search, device or country.":
+    "请尝试其他搜索词、设备或国家/地区。",
+  up: "上升",
+  Up: "上升",
+  "Updating changes": "更新变动",
+  "Volume, difficulty and CPC. Not positions.":
+    "搜索量、难度和 CPC，不含排名。",
+  "We couldn't find keywords": "我们未找到关键词",
+  "We couldn't update your rankings.": "我们未能更新你的排名。",
+  "Where to search from": "搜索来源位置",
+  "while our rankings data provider recovers from an outage. They catch up on their own once it's back.":
+    "，同时我们的排名数据提供商正在从故障中恢复。恢复后它们会自动补上。",
+  "Whole country": "整个国家/地区",
+  "You can start a new one to replace it.": "你可以开始新的检查来替换它。",
+  "Your last rank check didn't run.": "你上次的排名检查未运行。",
+
+  // Synced after upstream v0.1.37
+  "Add a domain to track": "添加要追踪的域名",
+  "Add a location": "添加位置",
+  "audit, checker": "audit, checker",
+  "best running shoes running shoes for flat feet":
+    "best running shoes running shoes for flat feet",
+  "Change vs previous": "相比上次变化",
+  "Checked by hand": "手动检查",
+  "Checking both devices uses twice the credits per keyword.":
+    "同时检查两个设备时，每个关键词消耗两倍积分。",
+  "Couldn't add these keywords.": "无法添加这些关键词。",
+  "Date (UTC)": "日期（UTC）",
+  "Desktop Change": "桌面变化",
+  "Desktop Checked At (UTC)": "桌面检查时间（UTC）",
+  "Desktop Position": "桌面排名",
+  "Desktop SERP Features": "桌面 SERP 特性",
+  "Desktop URL": "桌面网址",
+  "free, jobs": "free, jobs",
+  KD: "KD",
+  "Mobile Change": "移动变化",
+  "Mobile Checked At (UTC)": "移动检查时间（UTC）",
+  "Mobile Position": "移动排名",
+  "Mobile SERP Features": "移动 SERP 特性",
+  "Mobile URL": "移动网址",
+  "No checks in this range.": "此范围内没有检查。",
+  "Not checked yet. The chart starts after the first check.":
+    "尚未检查。图表会在首次检查后开始显示。",
+  "One check so far. The line fills in after the next one.":
+    "目前只有一次检查。下次检查后折线会补全。",
+  "One check so far. The trend fills in after the next one.":
+    "目前只有一次检查。下次检查后趋势会补全。",
+  "One is": "一个是",
+  "Position now": "当前排名",
+  "The chart starts after the first check.": "图表会在首次检查后开始显示。",
+  "You choose the keywords next.": "接下来由你选择关键词。",
+
+  // Synced after upstream v0.1.37 (UI help and labels)
+  ", which is queued.": "，已排队。",
+  "90 days ago": "90 天前",
+  "A city can understate rankings for searches without a place in them.":
+    "一个城市可以低估搜索排名，而不在搜索排名中占有一席之地。",
+  "Add keywords first": "先添加关键词",
+  "Couldn't load the project.": "无法加载项目。",
+  "Couldn't refresh the rankings.": "无法刷新排名。",
+  "Couldn't refresh tracked domains.": "无法刷新跟踪的域。",
+  "Couldn't save these keywords.": "无法保存这些关键字。",
+  "Each check shows gains, drops and the full history.":
+    "每项检查都会显示收益、下降和完整的历史记录。",
+  "Each keyword": "每个关键词",
+  "Estimated cost": "预计费用",
+  "Estimated monthly searches in the tracked city, from Google Ads":
+    "来自 Google Ads 的所跟踪城市的每月搜索量估算值",
+  "Estimated monthly searches, from Google Ads":
+    "来自 Google Ads 的每月估计搜索量",
+  "Estimated monthly visits from this keyword": "该关键字的预计每月访问量",
+  "Estimating…": "估计……",
+  FS: "FS",
+  "Google hid this page's address": "Google 隐藏了此页面的地址",
+  "Google position on the latest check.": "谷歌对最新检查的立场。",
+  Img: "图像",
+  "keyword selected": "已选择关键字",
+  "keywords selected": "选定的关键词",
+  KP: "凯普",
+  "last month": "上个月",
+  "last week": "上周",
+  Location: "地点",
+  "Location added": "地点已添加",
+  "min(56%, 36px)": "最小(56%, 36px)",
+  News: "新闻动态",
+  "No result from Google on this check": "Google 未提供此检查的结果",
+  "Organic ranking difficulty, 0–100.": "有机排名难度，0–100。",
+  "outside tracked range": "超出履带范围",
+  PAA: "PAA",
+  "Pick a city or region, or search from the whole country":
+    "选择一个城市或地区，或从全国搜索",
+  "Pick the country, city and devices to check.":
+    "选择要检查的国家、城市和设备。",
+  "Pin to the top": "固定到顶部",
+  "Pinned to the top. Click to unpin": "固定在顶部。单击以取消固定",
+  "plain keyword": "普通关键字",
+  "Preparing the check": "准备支票",
+  "queued since": "从那时开始排队",
+  "Ranking below 20, or not in the results": "排名低于 20，或不在结果中",
+  "Retry estimate": "重试估计",
+  "SERP features": "搜索引擎结果页面功能",
+  Shop: "商店",
+  "Special results on the page, like an AI Overview or People Also Ask":
+    "页面上的特殊结果，例如 AI 概述或 People Also Ask",
+  "The price changed. Review the new estimate.": "价格改变了。查看新的估计。",
+  "Track 1 keyword": "轨道 1 关键字",
+  "Updating keyword stats…": "正在更新关键字统计信息...",
+  "Use “Check now” to check these keywords": "使用“立即检查”来检查这些关键字",
+  Video: "视频",
+  "View page": "查看页面",
+  "We suggest the ones the site already ranks for.":
+    "我们建议网站已经排名的那些。",
+  "you're out of credits": "你的积分用完了",
+  "your monthly auto-reload budget is spent": "你每月的自动充值预算已用完",
+  "Your scheduled checks don't change.": "你安排的检查不会改变。",
 };

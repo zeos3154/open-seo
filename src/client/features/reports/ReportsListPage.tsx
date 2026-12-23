@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMemo, useState } from "react";
 import { sort as sortRows } from "remeda";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -38,6 +39,7 @@ import { formatCreatedBy, reportsQueryKey, useDeleteReport } from "./shared";
 const FILTER_FROM = 8;
 
 export function ReportsListPage({ projectId }: { projectId: string }) {
+  const t = useT();
   const [pendingDelete, setPendingDelete] = useState<ReportListItem | null>(
     null,
   );
@@ -61,7 +63,7 @@ export function ReportsListPage({ projectId }: { projectId: string }) {
         <SectionMessage
           icon={WarningIcon}
           tone="bad"
-          title="Couldn't load your reports"
+          title={t("Couldn't load your reports")}
           actions={
             <RetryButton
               pending={reportsQuery.isFetching}
@@ -69,7 +71,10 @@ export function ReportsListPage({ projectId }: { projectId: string }) {
             />
           }
         >
-          {getStandardErrorMessage(reportsQuery.error, "Something went wrong.")}
+          {getStandardErrorMessage(
+            reportsQuery.error,
+            t("Something went wrong."),
+          )}
         </SectionMessage>
       </Panel>
     );
@@ -94,8 +99,10 @@ export function ReportsListPage({ projectId }: { projectId: string }) {
       <PageFrame
         head={
           <PageHead
-            title="Reports"
-            description="What your agents found, written up as reports you can read, share and print."
+            title={t("Reports")}
+            description={t(
+              "What your agents found, written up as reports you can read, share and print.",
+            )}
             actions={
               <Link
                 className="o-btn o-btn-secondary"
@@ -103,7 +110,7 @@ export function ReportsListPage({ projectId }: { projectId: string }) {
                 params={{ projectId }}
               >
                 <LayoutIcon aria-hidden />
-                Templates
+                {t("Templates")}
               </Link>
             }
           />
@@ -150,6 +157,7 @@ function ReportsPanel({
   onRetry: () => void;
   onDelete: (report: ReportListItem) => void;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<GridSort>({
@@ -182,7 +190,7 @@ function ReportsPanel({
   const columns: GridColumn<ReportListItem>[] = [
     {
       id: "title",
-      header: "Title",
+      header: t("Title"),
       // Narrow enough that Title, Updated and the actions fit a phone.
       width: "minmax(120px, 1fr)",
       sortable: true,
@@ -203,10 +211,10 @@ function ReportsPanel({
           {report.shareToken ? (
             <span
               className="o-rp-public"
-              title="Anyone with the link can read it"
+              title={t("Anyone with the link can read it")}
             >
               <GlobeIcon aria-hidden />
-              Public
+              {t("Public")}
             </span>
           ) : null}
         </span>
@@ -214,7 +222,7 @@ function ReportsPanel({
     },
     {
       id: "kind",
-      header: "Type",
+      header: t("Type"),
       width: "minmax(150px, 240px)",
       sortable: true,
       hideBelow: 560,
@@ -224,7 +232,7 @@ function ReportsPanel({
         return (
           <span
             className="o-rp-kind"
-            title={kind.template ? "Written from a template" : undefined}
+            title={kind.template ? t("Written from a template") : undefined}
           >
             {kind.template ? <LayoutIcon aria-hidden /> : null}
             {kind.label}
@@ -234,7 +242,7 @@ function ReportsPanel({
     },
     {
       id: "by",
-      header: "Created by",
+      header: t("Created by"),
       width: "minmax(130px, 220px)",
       hideBelow: 820,
       cell: (report) => (
@@ -243,7 +251,7 @@ function ReportsPanel({
     },
     {
       id: "updated",
-      header: "Updated",
+      header: t("Updated"),
       width: "112px",
       align: "end",
       sortable: true,
@@ -263,7 +271,7 @@ function ReportsPanel({
     <Panel className="o-results" labelledBy="reports-title">
       <PanelHead
         id="reports-title"
-        title="All reports"
+        title={t("All reports")}
         count={
           loading
             ? undefined
@@ -278,15 +286,15 @@ function ReportsPanel({
       </PanelHead>
       {loading ? (
         <p className="o-sr" role="status">
-          Loading reports
+          {t("Loading reports")}
         </p>
       ) : null}
       {refetchError ? (
         <div className="o-error-strip" role="alert">
           <WarningIcon aria-hidden />
           <span>
-            Couldn't refresh the list.{" "}
-            {getStandardErrorMessage(refetchError, "Something went wrong.")}
+            {t("Couldn't refresh the list.")}{" "}
+            {getStandardErrorMessage(refetchError, t("Something went wrong."))}
           </span>
           <RetryButton pending={refetching} onClick={onRetry} />
         </div>
@@ -294,7 +302,7 @@ function ReportsPanel({
       {!loading && rows.length === 0 ? (
         <SectionMessage
           icon={MagnifyingGlassMinusIcon}
-          title={`No reports match “${query.trim()}”`}
+          title={t("No reports match “{arg0}”", { arg0: query.trim() })}
           divider
           actions={
             <button
@@ -302,14 +310,14 @@ function ReportsPanel({
               className="o-btn o-btn-secondary o-sm"
               onClick={() => setQuery("")}
             >
-              Clear filter
+              {t("Clear filter")}
             </button>
           }
         />
       ) : (
         <DataGrid
           loading={loading ? 5 : false}
-          label="Reports"
+          label={t("Reports")}
           columns={columns}
           rows={rows}
           getRowId={(report) => report.id}
@@ -329,16 +337,18 @@ function ReportsPanel({
                 href={`/r/${report.id}`}
                 target="_blank"
                 rel="noreferrer"
-                aria-label={`Open ${report.title} in a new tab`}
-                title="Open in a new tab"
+                aria-label={t("Open {arg0} in a new tab", {
+                  arg0: report.title,
+                })}
+                title={t("Open in a new tab")}
               >
                 <ArrowSquareOutIcon aria-hidden />
               </a>
               <button
                 type="button"
                 className="o-btn o-btn-quiet o-sm o-icon-btn"
-                aria-label={`Delete ${report.title}`}
-                title="Delete"
+                aria-label={t("Delete {arg0}", { arg0: report.title })}
+                title={t("Delete")}
                 onClick={() => onDelete(report)}
               >
                 <TrashIcon aria-hidden />
@@ -350,7 +360,8 @@ function ReportsPanel({
       {reports.length >= REPORT_APP_LIST_LIMIT ? (
         <footer className="o-res-foot">
           <span>
-            Showing the {fmtInt(REPORT_APP_LIST_LIMIT)} most recent reports.
+            {t("Showing the")} {fmtInt(REPORT_APP_LIST_LIMIT)}{" "}
+            {t("most recent reports.")}
           </span>
         </footer>
       ) : null}
@@ -365,14 +376,15 @@ function FilterField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const t = useT();
   return (
     <div className="o-field o-rp-filter">
       <MagnifyingGlassIcon aria-hidden />
       <input
         type="search"
         value={value}
-        placeholder="Filter by title or type"
-        aria-label="Filter reports"
+        placeholder={t("Filter by title or type")}
+        aria-label={t("Filter reports")}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === "Escape" && value) {
@@ -385,7 +397,7 @@ function FilterField({
         <button
           type="button"
           className="o-rp-clear"
-          aria-label="Clear filter"
+          aria-label={t("Clear filter")}
           onClick={() => onChange("")}
         >
           <XIcon aria-hidden />

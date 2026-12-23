@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { CaretRightIcon } from "@phosphor-icons/react";
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { usesBetterAuthClient } from "@/lib/auth-mode";
@@ -17,31 +18,32 @@ export const Route = createFileRoute("/_app/settings")({
 // signed-in user (theme, API keys, analytics); Organization = the active org
 // (team). Billing keeps its own page — it's linked from paywalls all over.
 function SettingsLayout() {
+  const t = useT();
   // Access / no-auth self-host has no memberships — the organization tab
   // would 404.
   const hasOrganization = usesBetterAuthClient();
 
   return (
     <WorkspacePage
-      title="Settings"
+      title={t("Settings")}
       actions={
         <Link className="o-ws-link" to="/ai">
-          Agent setup
+          {t("Agent setup")}
           <CaretRightIcon aria-hidden />
         </Link>
       }
       nav={
         hasOrganization ? (
-          <NavSeg label="Settings sections">
+          <NavSeg label={t("Settings sections")}>
             <Link
               to="/settings"
               activeOptions={{ exact: true }}
               activeProps={navLinkActive}
             >
-              Personal
+              {t("Personal")}
             </Link>
             <Link to="/settings/organization" activeProps={navLinkActive}>
-              Organization
+              {t("Organization")}
             </Link>
           </NavSeg>
         ) : null

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMemo } from "react";
 import {
   EMPTY_FILTERS,
@@ -31,6 +32,7 @@ export function FilterPanel({
   onChange: (patch: Partial<KeywordFilterValues>) => void;
   onApply: () => void;
 }) {
+  const t = useT();
   const money = useMoney();
   // How many keywords the draft would show, before it's applied.
   const shown = useMemo(
@@ -56,8 +58,8 @@ export function FilterPanel({
   return (
     <>
       <div className="o-pop-h">
-        <b>Filter keyword ideas</b>
-        <span>Applies when you close</span>
+        <b>{t("Filter keyword ideas")}</b>
+        <span>{t("Applies when you close")}</span>
       </div>
       <div className="o-filter-body">
         <div className="o-fgroup">
@@ -78,15 +80,15 @@ export function FilterPanel({
 
         <div className="o-fgroup">
           <div className="o-fgroup-h">
-            <b>Search intent</b>
+            <b>{t("Search intent")}</b>
             <span className="o-hint">
               {selectedIntents.length > 0
-                ? `${selectedIntents.length} selected`
-                : "Any"}
+                ? t("{arg0} selected", { arg0: selectedIntents.length })
+                : t("Any")}
             </span>
             {selectedIntents.length > 0 ? (
               <button type="button" onClick={() => onChange({ intents: "" })}>
-                Clear
+                {t("Clear")}
               </button>
             ) : null}
           </div>
@@ -128,7 +130,7 @@ export function FilterPanel({
         onApply={onApply}
         shown={shown}
         total={rows.length}
-        noun="keywords"
+        noun={t("keywords")}
       />
     </>
   );

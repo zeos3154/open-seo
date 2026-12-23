@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -16,18 +17,19 @@ export function ProjectSettingsPage({
   dock?: ReactNode;
   children: ReactNode;
 }) {
+  const t = useT();
   const projectsQuery = useQuery(projectsQueryOptions());
   const project = projectsQuery.data?.find((entry) => entry.id === projectId);
 
   return (
     <WorkspacePage
-      title="Settings"
+      title={t("Settings")}
       nav={<SettingsTabs projectId={projectId} />}
       dock={dock}
       parent={
         <>
           <Link className="o-crumb-link" to="/projects">
-            Projects
+            {t("Projects")}
           </Link>
           <CaretRightIcon aria-hidden />
           {project ? (

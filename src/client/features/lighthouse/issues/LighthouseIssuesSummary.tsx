@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import {
   ArrowSquareOutIcon,
   MonitorIcon,
@@ -12,26 +13,62 @@ const METRICS: {
   label: string;
   name: string;
 }[] = [
-  { key: "firstContentfulPaint", label: "FCP", name: "First Contentful Paint" },
+  {
+    key: "firstContentfulPaint",
+    get label() {
+      return translateCurrent("FCP");
+    },
+    name: "First Contentful Paint",
+  },
   {
     key: "largestContentfulPaint",
-    label: "LCP",
+    get label() {
+      return translateCurrent("LCP");
+    },
     name: "Largest Contentful Paint",
   },
-  { key: "totalBlockingTime", label: "TBT", name: "Total Blocking Time" },
-  { key: "speedIndex", label: "SI", name: "Speed Index" },
-  { key: "timeToInteractive", label: "TTI", name: "Time to Interactive" },
+  {
+    key: "totalBlockingTime",
+    get label() {
+      return translateCurrent("TBT");
+    },
+    name: "Total Blocking Time",
+  },
+  {
+    key: "speedIndex",
+    get label() {
+      return translateCurrent("SI");
+    },
+    name: "Speed Index",
+  },
+  {
+    key: "timeToInteractive",
+    get label() {
+      return translateCurrent("TTI");
+    },
+    name: "Time to Interactive",
+  },
   {
     key: "cumulativeLayoutShift",
-    label: "CLS",
+    get label() {
+      return translateCurrent("CLS");
+    },
     name: "Cumulative Layout Shift",
   },
   {
     key: "interactionToNextPaint",
-    label: "INP",
+    get label() {
+      return translateCurrent("INP");
+    },
     name: "Interaction to Next Paint",
   },
-  { key: "serverResponseTime", label: "TTFB", name: "Time to First Byte" },
+  {
+    key: "serverResponseTime",
+    get label() {
+      return translateCurrent("TTFB");
+    },
+    name: "Time to First Byte",
+  },
 ];
 
 /**
@@ -62,6 +99,7 @@ export function LighthouseIssuesSummary({
   scores: LighthouseScores | null;
   metrics: LighthouseMetrics | null;
 }) {
+  const t = useT();
   const metricItems = metrics
     ? METRICS.filter((metric) => metrics[metric.key].displayValue != null)
     : [];
@@ -86,9 +124,11 @@ export function LighthouseIssuesSummary({
             ) : (
               <MonitorIcon aria-hidden />
             )}
-            {strategy === "mobile" ? "Mobile" : "Desktop"}
+            {strategy === "mobile" ? t("Mobile") : t("Desktop")}
           </span>
-          <span className="o-tnum">Checked {formatStartedAt(scannedAt)}</span>
+          <span className="o-tnum">
+            {t("Checked")} {formatStartedAt(scannedAt)}
+          </span>
         </div>
         <h2 id="lh-title" title={finalUrl}>
           {path}
@@ -100,20 +140,23 @@ export function LighthouseIssuesSummary({
           rel="noreferrer"
         >
           <ArrowSquareOutIcon aria-hidden />
-          Open page
+          {t("Open page")}
         </a>
       </header>
       {scores || metricItems.length > 0 ? (
         <div className="o-lh-body">
           {scores ? (
             <div className="o-rings">
-              <ScoreRing label="Performance" score={scores.performance} />
-              <ScoreRing label="Accessibility" score={scores.accessibility} />
+              <ScoreRing label={t("Performance")} score={scores.performance} />
               <ScoreRing
-                label="Best practices"
+                label={t("Accessibility")}
+                score={scores.accessibility}
+              />
+              <ScoreRing
+                label={t("Best practices")}
                 score={scores["best-practices"]}
               />
-              <ScoreRing label="SEO" score={scores.seo} />
+              <ScoreRing label={t("SEO")} score={scores.seo} />
             </div>
           ) : null}
           {metricItems.length > 0 && metrics ? (

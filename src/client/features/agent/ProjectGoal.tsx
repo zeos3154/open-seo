@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -49,14 +50,15 @@ function savedGoal(context?: ProjectContextData) {
 }
 
 export function ProjectGoal({ projectId, site }: GoalProps) {
+  const t = useT();
   const context = useGoalContext(projectId);
   const goal = savedGoal(context.data);
   const [open, setOpen] = useState(false);
   const title = !context.data
-    ? "SEO goal"
+    ? t("SEO goal")
     : goal
-      ? "Edit SEO goal"
-      : "Set your SEO goal";
+      ? t("Edit SEO goal")
+      : t("Set your SEO goal");
   const close = () => setOpen(false);
   return (
     <>
@@ -81,9 +83,9 @@ export function ProjectGoal({ projectId, site }: GoalProps) {
           <GlassDialog title={title} onClose={close} closeButton>
             {context.isError ? (
               <SectionMessage
-                title="Couldn’t load your SEO goal"
+                title={t("Couldn’t load your SEO goal")}
                 actions={
-                  <Btn onClick={() => void context.refetch()}>Retry</Btn>
+                  <Btn onClick={() => void context.refetch()}>{t("Retry")}</Btn>
                 }
               />
             ) : (
@@ -106,6 +108,7 @@ function GoalEditor({
   goal: string;
   close: () => void;
 }) {
+  const t = useT();
   const field = useRef<HTMLTextAreaElement>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const update = useContextUpdate(projectId);
@@ -116,7 +119,7 @@ function GoalEditor({
       title={title}
       description={
         <>
-          Give the agent a goal to guide its recommendations for{" "}
+          {t("Give the agent a goal to guide its recommendations for")}{" "}
           <strong>{site}</strong>.
         </>
       }
@@ -125,7 +128,7 @@ function GoalEditor({
       actions={
         <>
           <Btn onClick={close} disabled={update.isPending}>
-            Cancel
+            {t("Cancel")}
           </Btn>
           <Btn
             variant="primary"
@@ -138,7 +141,7 @@ function GoalEditor({
               )
             }
           >
-            Save goal
+            {t("Save goal")}
           </Btn>
         </>
       }
@@ -146,9 +149,9 @@ function GoalEditor({
       <Textarea
         ref={field}
         autoFocus
-        aria-label="SEO goal"
+        aria-label={t("SEO goal")}
         className="min-h-28 max-h-[40dvh] resize-y"
-        placeholder="Type your SEO goal or choose one below…"
+        placeholder={t("Type your SEO goal or choose one below…")}
         value={value}
         onChange={(e) => setDraft(e.target.value)}
         maxLength={PROSE_MAX_CHARS}
@@ -183,6 +186,7 @@ export function AgentWelcome({
   introduce: () => void;
   children: ReactNode;
 }) {
+  const t = useT();
   const context = useGoalContext(projectId);
   const [draft, setDraft] = useState("");
   const [manual, setManual] = useState(false);
@@ -225,8 +229,8 @@ export function AgentWelcome({
   if (!started && context.isError)
     return (
       <SectionMessage
-        title="Couldn’t load your SEO goal"
-        actions={<Btn onClick={() => void context.refetch()}>Retry</Btn>}
+        title={t("Couldn’t load your SEO goal")}
+        actions={<Btn onClick={() => void context.refetch()}>{t("Retry")}</Btn>}
       />
     );
   if (!started && (context.isPending || hasGoal))
@@ -249,7 +253,7 @@ export function AgentWelcome({
                 aria-hidden
               />
               <h2>
-                Set your SEO goal for <span>{site}</span>
+                {t("Set your SEO goal for")} <span>{site}</span>
               </h2>
               <p>
                 OpenSEO Agent will suggest what to do next to rank higher on
@@ -270,7 +274,7 @@ export function AgentWelcome({
                 disabled={save.isPending}
                 onClick={() => setManual(true)}
               >
-                Or enter a new goal
+                {t("Or enter a new goal")}
               </Btn>
             ) : (
               <form
@@ -284,11 +288,11 @@ export function AgentWelcome({
                 <div className="agent-input">
                   <Textarea
                     autoFocus
-                    aria-label="SEO goal"
+                    aria-label={t("SEO goal")}
                     rows={2}
                     maxLength={PROSE_MAX_CHARS}
                     disabled={save.isPending}
-                    placeholder="What would you like to improve?"
+                    placeholder={t("What would you like to improve?")}
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
                   />
@@ -304,7 +308,7 @@ export function AgentWelcome({
                       save.reset();
                     }}
                   >
-                    Cancel
+                    {t("Cancel")}
                   </Btn>
                   <Btn
                     variant="primary"
@@ -312,7 +316,7 @@ export function AgentWelcome({
                     pending={save.isPending}
                     disabled={!draft.trim()}
                   >
-                    Continue <ArrowRightIcon aria-hidden />
+                    {t("Continue")} <ArrowRightIcon aria-hidden />
                   </Btn>
                 </div>
               </form>
@@ -338,12 +342,13 @@ function GoalSuggestions({
   disabled?: boolean;
   onSelect: (goal: string) => void;
 }) {
+  const t = useT();
   const query = useQuery({
     ...keywordSuggestionsQueryOptions(projectId),
     retry: false,
   });
   if (query.isPending)
-    return <SkeletonRows label="Loading suggested goals" rows={3} />;
+    return <SkeletonRows label={t("Loading suggested goals")} rows={3} />;
 
   const first = query.data?.goalKeyword;
   const goals = [
@@ -351,19 +356,22 @@ function GoalSuggestions({
       icon: MagnifyingGlassIcon,
       text:
         first?.reason === KeywordSuggestionReason.CloseToTopThree
-          ? `Rank in the top 3 for “${first.keyword}”`
+          ? t("Rank in the top 3 for “{arg0}”", { arg0: first.keyword })
           : first
-            ? `Reach page one for “${first.keyword}”`
-            : "Rank on page one for my top keywords",
+            ? t("Reach page one for “{arg0}”", { arg0: first.keyword })
+            : t("Rank on page one for my top keywords"),
     },
     {
       icon: ChartLineUpIcon,
-      text: "Grow traffic to my most important pages",
+      text: t("Grow traffic to my most important pages"),
     },
-    { icon: SparkleIcon, text: "Get my site cited more often in AI answers" },
+    {
+      icon: SparkleIcon,
+      text: t("Get my site cited more often in AI answers"),
+    },
   ];
   return (
-    <ul className="o-tiles" aria-label="Suggested SEO goals">
+    <ul className="o-tiles" aria-label={t("Suggested SEO goals")}>
       {goals.map(({ text: goal, icon: Icon }) => (
         <li key={goal}>
           <button

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { WarningIcon } from "@phosphor-icons/react";
 import { Panel, SectionMessage, SkeletonRows } from "@/client/components/optic";
 export function ReportState({
@@ -9,20 +10,21 @@ export function ReportState({
   empty?: string;
   rows?: number;
 }) {
+  const t = useT();
   return (
     <Panel>
       {error ? (
         <SectionMessage
           tone="bad"
           icon={WarningIcon}
-          title="Couldn’t load this report"
+          title={t("Couldn’t load this report")}
         >
-          Refresh to try again.
+          {t("Refresh to try again.")}
         </SectionMessage>
       ) : empty ? (
         <SectionMessage title={empty} />
       ) : (
-        <SkeletonRows label="Loading report" rows={rows} />
+        <SkeletonRows label={t("Loading report")} rows={rows} />
       )}
     </Panel>
   );

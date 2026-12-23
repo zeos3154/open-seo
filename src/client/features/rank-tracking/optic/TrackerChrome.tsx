@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { shortDate } from "./positions";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -27,10 +28,30 @@ import { type Device } from "./positions";
 import { LocationSwitcher } from "./LocationSwitcher";
 
 const COMPARE_OPTIONS: { value: ComparePeriod; label: string }[] = [
-  { value: "1d", label: "1 day" },
-  { value: "7d", label: "7 days" },
-  { value: "30d", label: "30 days" },
-  { value: "90d", label: "90 days" },
+  {
+    value: "1d",
+    get label() {
+      return translateCurrent("1 day");
+    },
+  },
+  {
+    value: "7d",
+    get label() {
+      return translateCurrent("7 days");
+    },
+  },
+  {
+    value: "30d",
+    get label() {
+      return translateCurrent("30 days");
+    },
+  },
+  {
+    value: "90d",
+    get label() {
+      return translateCurrent("90 days");
+    },
+  },
 ];
 
 export function TrackerHead({
@@ -50,6 +71,7 @@ export function TrackerHead({
   onAdd?: () => void;
   onAddLocation: () => void;
 }) {
+  const t = useT();
   const active = configs.filter((other) => other.isActive);
 
   return (
@@ -69,7 +91,7 @@ export function TrackerHead({
         <div className="rt-head-actions">
           <button type="button" className="o-btn o-btn-quiet" onClick={onEdit}>
             <GearSixIcon aria-hidden />
-            <span className="rt-t">Configure</span>
+            <span className="rt-t">{t("Configure")}</span>
           </button>
           {onAdd ? (
             <button
@@ -78,7 +100,7 @@ export function TrackerHead({
               onClick={onAdd}
             >
               <PlusIcon aria-hidden />
-              <span className="rt-t">Add keywords</span>
+              <span className="rt-t">{t("Add keywords")}</span>
             </button>
           ) : null}
         </div>
@@ -88,13 +110,14 @@ export function TrackerHead({
 }
 
 function RankTrackingCrumb({ projectId }: { projectId: string }) {
+  const t = useT();
   return (
     <Link
       className="o-crumb-link"
       to="/p/$projectId/rank-tracking"
       params={{ projectId }}
     >
-      Rank Tracking
+      {t("Rank Tracking")}
     </Link>
   );
 }
@@ -106,6 +129,7 @@ const USUAL_CHECK_MS = 60 * 60_000;
  * started against how long one usually takes, and stops short of full.
  */
 function CheckProgress({ startedAt }: { startedAt: string }) {
+  const t = useT();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30_000);
@@ -117,7 +141,7 @@ function CheckProgress({ startedAt }: { startedAt: string }) {
     <span
       className="rt-progress"
       role="progressbar"
-      aria-label="Rank check progress, estimated"
+      aria-label={t("Rank check progress, estimated")}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(share * 100)}
@@ -161,11 +185,12 @@ export function ControlBar({
   onCheck: () => void;
   hasKeywords: boolean;
 }) {
+  const t = useT();
   return (
     <div className="o-search o-lens rt-bar">
       {config.devices === "both" ? (
         <Seg
-          label="Device"
+          label={t("Device")}
           value={device}
           onChange={onDevice}
           options={[
@@ -174,7 +199,7 @@ export function ControlBar({
               label: (
                 <>
                   <MonitorIcon aria-hidden />
-                  <span className="rt-t">Desktop</span>
+                  <span className="rt-t">{t("Desktop")}</span>
                 </>
               ),
             },
@@ -183,7 +208,7 @@ export function ControlBar({
               label: (
                 <>
                   <DeviceMobileIcon aria-hidden />
-                  <span className="rt-t">Mobile</span>
+                  <span className="rt-t">{t("Mobile")}</span>
                 </>
               ),
             },
@@ -196,21 +221,21 @@ export function ControlBar({
           ) : (
             <DeviceMobileIcon aria-hidden />
           )}
-          {device === "desktop" ? "Desktop" : "Mobile"} only
+          {device === "desktop" ? t("Desktop") : t("Mobile")} {t("only")}
         </span>
       )}
       <span className="o-vsep" aria-hidden />
       <span className="rt-bar-label" aria-hidden>
-        Change over
+        {t("Change over")}
       </span>
       <Seg
-        label="Change over"
+        label={t("Change over")}
         value={comparePeriod}
         onChange={onCompare}
         options={COMPARE_OPTIONS}
       />
       <span className="rt-bar-busy" aria-live="polite">
-        {comparing ? <Spinner size="xs" label="Updating changes" /> : null}
+        {comparing ? <Spinner size="xs" label={t("Updating changes")} /> : null}
       </span>
       <span className="o-grow" />
       <span className="rt-run" role="status">
@@ -220,8 +245,11 @@ export function ControlBar({
             {run.status === "pending" ? <Spinner size="xs" /> : null}
             <span>
               {run.status === "pending"
-                ? "Preparing the check"
-                : `Checking ${run.keywordsTotal || "the"} ${run.keywordsTotal === 1 ? "keyword" : "keywords"}`}
+                ? t("Preparing the check")
+                : t("Checking {arg0} {arg1}", {
+                    arg0: run.keywordsTotal || "the",
+                    arg1: run.keywordsTotal === 1 ? "keyword" : "keywords",
+                  })}
             </span>
             {run.status === "running" ? (
               <CheckProgress startedAt={run.startedAt} />
@@ -231,12 +259,12 @@ export function ControlBar({
           <>
             <span>
               {lastCheckedAt
-                ? `Checked ${shortDate(lastCheckedAt)}`
-                : "Not checked yet"}
+                ? t("Checked {arg0}", { arg0: shortDate(lastCheckedAt) })
+                : t("Not checked yet")}
             </span>
             {config.scheduleInterval !== "manual" && config.nextCheckAt ? (
               <span className="rt-run-next">
-                · {queued ? "queued since" : "next"}{" "}
+                · {queued ? t("queued since") : "next"}{" "}
                 {formatNextCheck(config.nextCheckAt)}
               </span>
             ) : null}
@@ -251,10 +279,10 @@ export function ControlBar({
             className="o-btn o-btn-quiet rt-check"
             disabled={checkBusy || !hasKeywords}
             onClick={onCheck}
-            title={hasKeywords ? undefined : "Add keywords first"}
+            title={hasKeywords ? undefined : t("Add keywords first")}
           >
             <ArrowClockwiseIcon aria-hidden />
-            <span className="rt-t">Check now</span>
+            <span className="rt-t">{t("Check now")}</span>
           </button>
         </>
       ) : null}

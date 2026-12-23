@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import {
   ClaudeIcon,
   GrokIcon,
@@ -15,6 +16,7 @@ const AGENTS = [
 ];
 
 export function AgentList() {
+  const t = useT();
   // Set as one sentence rather than a row of chips, so it wraps between words
   // and "any MCP client" never sits alone on a second line.
   return (
@@ -25,7 +27,7 @@ export function AgentList() {
           {name}
         </span>
       ))}
-      <span>or any MCP client</span>
+      <span>{t("or any MCP client")}</span>
     </p>
   );
 }

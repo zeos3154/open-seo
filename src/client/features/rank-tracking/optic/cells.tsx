@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { shortDate } from "./positions";
 import type { ReactNode } from "react";
 import { ArrowDownIcon, ArrowUpIcon, SparkleIcon } from "@phosphor-icons/react";
@@ -20,10 +21,11 @@ export function PositionValue({
 }: {
   result: RankTrackingDeviceResult;
 }) {
+  const t = useT();
   if (!result.checkedAt) {
     return (
-      <span className="rt-pos-note" title="Waiting for the first check">
-        Not checked
+      <span className="rt-pos-note" title={t("Waiting for the first check")}>
+        {t("Not checked")}
       </span>
     );
   }
@@ -31,9 +33,11 @@ export function PositionValue({
     return (
       <span
         className="rt-pos-note"
-        title={`Not found in the results checked on ${shortDate(result.checkedAt)}`}
+        title={t("Not found in the results checked on {arg0}", {
+          arg0: shortDate(result.checkedAt),
+        })}
       >
-        Not found
+        {t("Not found")}
       </span>
     );
   }
@@ -41,7 +45,10 @@ export function PositionValue({
     <span
       className="rt-pos"
       data-bucket={bucketOf(result.position)}
-      title={`Position ${result.position} on ${shortDate(result.checkedAt)}`}
+      title={t("Position {arg0} on {arg1}", {
+        arg0: result.position,
+        arg1: shortDate(result.checkedAt),
+      })}
     >
       <i aria-hidden />
       {result.position}
@@ -56,13 +63,23 @@ function changeTitle(
 ): string | undefined {
   switch (move.kind) {
     case "up":
-      return `Up ${move.by} from ${previous} since ${since}`;
+      return translateCurrent("Up {arg0} from {arg1} since {arg2}", {
+        arg0: move.by,
+        arg1: previous,
+        arg2: since,
+      });
     case "down":
-      return `Down ${move.by} from ${previous} since ${since}`;
+      return translateCurrent("Down {arg0} from {arg1} since {arg2}", {
+        arg0: move.by,
+        arg1: previous,
+        arg2: since,
+      });
     case "same":
-      return `No change since ${since}`;
+      return translateCurrent("No change since {arg0}", { arg0: since });
     case "new":
-      return `Not ranking ${since}, ranking now`;
+      return translateCurrent("Not ranking {arg0}, ranking now", {
+        arg0: since,
+      });
     default:
       return undefined;
   }
@@ -87,13 +104,14 @@ export function ChangeValue({
 }
 
 export function MoveBadge({ move, title }: { move: Movement; title?: string }) {
+  const t = useT();
   switch (move.kind) {
     case "up":
       return (
         <span className="rt-move" data-dir="up" title={title}>
           <ArrowUpIcon aria-hidden />
           {move.by}
-          <span className="o-sr"> up</span>
+          <span className="o-sr">{t("up")}</span>
         </span>
       );
     case "down":
@@ -101,19 +119,19 @@ export function MoveBadge({ move, title }: { move: Movement; title?: string }) {
         <span className="rt-move" data-dir="down" title={title}>
           <ArrowDownIcon aria-hidden />
           {move.by}
-          <span className="o-sr"> down</span>
+          <span className="o-sr">{t("down")}</span>
         </span>
       );
     case "same":
       return (
         <span className="rt-move" data-dir="same" title={title}>
-          –<span className="o-sr">No change</span>
+          –<span className="o-sr">{t("No change")}</span>
         </span>
       );
     case "new":
       return (
         <span className="rt-move rt-word" data-dir="up" title={title}>
-          New
+          {t("New")}
         </span>
       );
     default:
@@ -129,6 +147,7 @@ export function RankingUrl({
   url: string | null;
   domain: string;
 }) {
+  const t = useT();
   if (!url) return <span className="o-nil">–</span>;
   const href = toFullUrl(url, domain);
   // Until a run resolves them, Google's goto links have no useful path to show.
@@ -139,10 +158,10 @@ export function RankingUrl({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      title={hidden ? "Google hid this page's address" : url}
+      title={hidden ? t("Google hid this page's address") : url}
       onClick={(event) => event.stopPropagation()}
     >
-      {hidden ? "View page" : toPath(url)}
+      {hidden ? t("View page") : toPath(url)}
     </a>
   );
 }

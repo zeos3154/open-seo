@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { sort } from "remeda";
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -56,6 +57,7 @@ export function PositionChart({
   devices: Device[];
   label: string;
 }) {
+  const t = useT();
   const boxRef = useRef<HTMLDivElement>(null);
   const [hoverT, setHoverT] = useState<number | null>(null);
   const [tipAt, setTipAt] = useState<{ x: number; y: number } | null>(null);
@@ -77,7 +79,7 @@ export function PositionChart({
   const ticks = ticksFor(yMax);
 
   // In viewBox units: x 0–1000, y in px.
-  const x = (t: number) => ((t - t0) / span) * 1000;
+  const x = (time: number) => ((time - t0) / span) * 1000;
   const y = (position: number | null) =>
     position === null
       ? H - (LANE - 12) / 2
@@ -118,8 +120,8 @@ export function PositionChart({
     const r = box.getBoundingClientRect();
     const target = t0 + ((clientX - r.left) / r.width) * span;
     let best = times[0];
-    for (const t of times)
-      if (Math.abs(t - target) < Math.abs(best - target)) best = t;
+    for (const time of times)
+      if (Math.abs(time - target) < Math.abs(best - target)) best = time;
     setHoverT(best);
     const px = r.left + ((best - t0) / span) * r.width;
     const width = 168;
@@ -160,9 +162,9 @@ export function PositionChart({
       }}
     >
       <div className="rt-pc-y" aria-hidden>
-        {ticks.map((t) => (
-          <span key={t} style={{ top: y(t) }}>
-            {t}
+        {ticks.map((tick) => (
+          <span key={tick} style={{ top: y(tick) }}>
+            {tick}
           </span>
         ))}
         {hasLane ? (
@@ -170,7 +172,8 @@ export function PositionChart({
             className="rt-pc-lane-label"
             style={{ top: H - (LANE - 12) / 2 }}
           >
-            &gt;{depth}
+            {t("&gt;")}
+            {depth}
           </span>
         ) : null}
       </div>
@@ -179,14 +182,14 @@ export function PositionChart({
         onMouseMove={(event) => onMove(event.clientX)}
       >
         <svg viewBox={`0 0 1000 ${H}`} preserveAspectRatio="none" aria-hidden>
-          {ticks.map((t) => (
+          {ticks.map((tick) => (
             <line
-              key={t}
+              key={tick}
               className="rt-pc-grid"
               x1="0"
               x2="1000"
-              y1={y(t)}
-              y2={y(t)}
+              y1={y(tick)}
+              y2={y(tick)}
             />
           ))}
           {hasLane ? (
@@ -232,15 +235,15 @@ export function PositionChart({
         )}
       </div>
       <div className="rt-pc-x" aria-hidden>
-        {xTicks.map((t, i) => (
+        {xTicks.map((tick, i) => (
           <span
-            key={t}
-            style={{ left: `${x(t) / 10}%` }}
+            key={tick}
+            style={{ left: `${x(tick) / 10}%` }}
             data-edge={
               i === 0 ? "start" : i === xTicks.length - 1 ? "end" : undefined
             }
           >
-            {dateTick(t, spanDays)}
+            {dateTick(tick, spanDays)}
           </span>
         ))}
       </div>

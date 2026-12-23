@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Simplified Chinese dictionary; entries share one flat lookup table. */
 // AI visibility (Prompt Tracking) UI strings: English source -> Simplified Chinese.
 import { aiVisibilityDetailMessages } from "./ai-visibility-details";
 
@@ -384,4 +385,238 @@ export const aiVisibilityMessages: Record<string, string> = {
   "Competitors named": "提及的竞品",
   "about {cost} a month (1 run)": "每月约 {cost}（运行 1 次）",
   "live answers, ready in {duration}": "实时回答，预计 {duration} 后就绪",
+
+  // Synced after upstream v0.1.37
+  ". This collection is left out of visibility rates.":
+    "。此集合不计入可见度比率。",
+  "· latest run": "· 最近一次运行",
+  "· Next run": "· 下次运行",
+  "28 days": "28 天",
+  "7 days": "7 天",
+  "90 days": "90 天",
+  "A one-time live check runs now for": "现在运行一次实时检查，费用为",
+  "About $0.10 in credits per keyword.": "每个关键词约消耗 $0.10 积分。",
+  "Add topics to your tracker or keywords here, or search a keyword above.":
+    "在此向追踪器添加主题或关键词，或在上方搜索关键词。",
+  "AI model": "AI 模型",
+  "All AI models": "全部 AI 模型",
+  "All owners": "全部所有者",
+  "Already tracked": "已追踪",
+  "and see which answers name or cite you. Tracking settings can run them on a schedule.":
+    "并查看哪些回答提及或引用了你。追踪设置可以定时运行它们。",
+  "Answers by AI model and run": "按 AI 模型和运行批次查看回答",
+  "answers collected": "已收集回答",
+  "Answers collected": "已收集回答",
+  "Answers in this period": "此时间段内的回答",
+  "Asked as:": "提问方式：",
+  assumes: "假设",
+  "Branded prompts": "品牌提示词",
+  "Brands in AI answers": "AI 回答中的品牌",
+  "Brands in these answers": "这些回答中的品牌",
+  "Brands in this answer": "此回答中的品牌",
+  "By AI model": "按 AI 模型",
+  "can't collect answers in": "无法在以下地区收集回答",
+  cited: "被引用",
+  "Cited in answers to": "在以下问题的回答中被引用",
+  "Clear search": "清除搜索",
+  "Close this keyword and show all keywords": "关闭此关键词并显示全部关键词",
+  "Collecting more prompts": "正在收集更多提示词",
+  "Confirm API key": "确认 API 密钥",
+  "Couldn’t load the visibility trend": "无法加载可见度趋势",
+  "Couldn’t refresh the remaining answers": "无法刷新剩余回答",
+  "Create a key on OpenRouter, set it as":
+    "在 OpenRouter 上创建密钥，并将其设置为",
+  Custom: "自定义",
+  "Each scheduled check collects": "每次定时检查收集",
+  "Edit keywords": "编辑关键词",
+  "Enter a keyword, like payroll software": "输入关键词，例如 payroll software",
+  Expand: "展开",
+  "Export AI visibility": "导出 AI 可见度",
+  "Export the latest run's answers": "导出最近一次运行的回答",
+  "Filter AI models": "筛选 AI 模型",
+  "for up to": "最多",
+  "Group citations by": "引用分组依据",
+  "History covers the latest 50 project runs. Older answers aren't in these numbers.":
+    "历史记录涵盖最近 50 次项目运行，更早的回答不计入这些数字。",
+  "It's left out of visibility rates.": "它不计入可见度比率。",
+  mentioned: "被提及",
+  more: "更多",
+  named: "被点名",
+  "Names your brand": "提及你的品牌",
+  "No answer text was captured. That doesn't count against your brand.":
+    "未捕获到回答文本。这不会对你的品牌产生不利影响。",
+  "No answers in this period": "此时间段内没有回答",
+  "No brand results were captured.": "未捕获到品牌结果。",
+  "No citations yet": "还没有引用",
+  "no earlier period": "没有更早的时间段",
+  "No longer tracked": "不再追踪",
+  "No prompts found for “": "未找到以下提示词：“",
+  "No prompts match": "没有匹配的提示词",
+  "Non-branded prompts in the latest run": "最近一次运行中的非品牌提示词",
+  None: "无",
+  "Not run yet": "尚未运行",
+  "Not scheduled. Prompts run only when you use Run now.":
+    "未设置定时。提示词仅在你使用“立即运行”时运行。",
+  "of brand mentions": "的品牌提及",
+  "One run in this period. The line starts with the next run.":
+    "此时间段内只有一次运行。折线从下一次运行开始。",
+  "Open OpenRouter keys": "打开 OpenRouter 密钥",
+  "Other sites AI answers cite most for your prompts":
+    "AI 回答针对你的提示词最常引用的其他站点",
+  Owner: "所有者",
+  Period: "时间段",
+  "Position in this answer": "在此回答中的位置",
+  "Prompt research": "提示词研究",
+  "Prompt Research didn't load": "提示词研究未能加载",
+  "Prompt Tracking didn't load": "提示词追踪未能加载",
+  pts: "分",
+  "Questions about “": "关于以下内容的问题：“",
+  "Rates by AI model": "按 AI 模型的比率",
+  "ready in": "就绪时间",
+  "Retry loading reports": "重试加载报告",
+  Run: "运行",
+  "Run your prompts to see which pages AI answers cite.":
+    "运行你的提示词，查看 AI 回答引用了哪些页面。",
+  "See when AI recommends you": "查看 AI 何时推荐你",
+  "Share of voice": "声量份额",
+  "Show all history": "显示全部历史",
+  similar: "相似",
+  Site: "站点",
+  Sites: "站点",
+  "Some prompts returned no cited answer. Showing the results available.":
+    "部分提示词未返回引用回答。正在显示可用结果。",
+  "Starting weekly tracking also runs a live check now for":
+    "开始每周追踪还会立即运行一次实时检查，费用为",
+  Table: "表格",
+  "The answer cited no pages. It answered from what the model already knew.":
+    "该回答未引用任何页面，而是根据模型已有知识作答。",
+  "The monthly estimate of": "每月预估",
+  "The trend isn't available right now.": "趋势目前不可用。",
+  "This answer was cut short. What it shows may be incomplete.":
+    "此回答被截断，显示内容可能不完整。",
+  "This prompt's answers didn't load": "此提示词的回答未加载",
+  "This research didn't go through": "此研究未能完成",
+  "Topics from your tracker are always listed and aren't edited here.":
+    "来自追踪器的主题始终会列出，不能在此编辑。",
+  tracked: "已追踪",
+  "Tracked prompts": "已追踪提示词",
+  "Tracked topic": "已追踪主题",
+  "Try describing the topic another way.": "请换一种方式描述该主题。",
+  "Use Run now to ask": "使用“立即运行”来提问",
+  "We run them on a schedule.": "我们会按计划运行它们。",
+  "when mentioned": "被提及时",
+  "Where answers mention you, on average (1 = mentioned first)":
+    "回答中提及你的平均位置（1 = 最先提及）",
+  "You're out of credits": "你的积分已用完",
+  your: "你的",
+  "Your keywords": "你的关键词",
+  "Your scheduled tracking doesn't change.": "你的定时追踪不会改变。",
+  "Your share of every tracked brand's mentions in the latest run, non-branded prompts only.":
+    "最近一次运行中你占所有已追踪品牌提及的份额，仅限非品牌提示词。",
+  Yours: "你的",
+
+  // Synced after upstream v0.1.37
+  "[Image]": "[图片]",
+  "Brand named": "提及品牌",
+  "Cited, not mentioned": "已引用，未提及",
+  "Collecting AI answers": "正在收集 AI 回答",
+  "Fewer than 90% of planned answers were collected in one period, so no change is shown.":
+    "某个时间段计划收集的回答少于 90%，因此不显示变化。",
+  "Mentioned and cited": "提及并引用",
+  "No answer": "无回答",
+  "no answers": "无回答",
+  "No prompt and AI model has answers for the same market and brand in both periods. The tracked scope changed, so the periods can't be compared.":
+    "两个时间段内没有提示词和 AI 模型在同一市场和品牌下都有回答。追踪范围已变化，因此无法比较这两个时间段。",
+  "Researching prompts for your topic": "正在研究你的主题相关提示词",
+  "Reviewing citations": "正在审核引用来源",
+  "Site cited": "站点被引用",
+  "We’ll research your brand, suggest the questions your customers ask AI, and track which answers mention or cite you.":
+    "我们将研究你的品牌、推荐你的客户会向 AI 提出的问题，并追踪哪些回答提及或引用了你。",
+  "Your brand": "你的品牌",
+
+  // Synced after upstream v0.1.37 (UI help and labels)
+  "· collecting the latest answers": "· 收集最新答案",
+  "· First run": "· 首次运行",
+  "· it names your brand": "· 它为你的品牌命名",
+  "· Run now": "· 立即运行",
+  "A check couldn't start.": "检查无法启动。",
+  "Add the brands you compete with in project context, then run your prompts to compare.":
+    "添加你在项目环境中竞争的品牌，然后运行提示进行比较。",
+  "AI models": "人工智能模型",
+  "All prompts, up to 100 URLs": "所有提示，最多 100 个 URL",
+  "Answers expected": "预期答案",
+  "Brand mentions (%)": "品牌提及率 (%)",
+  "Brands appear here as answers arrive.": "当答案到来时，品牌就会出现在这里。",
+  "Choose a longer period to see this prompt's answers.":
+    "选择更长的时间来查看此提示的答案。",
+  "Choose more AI models to compare brands.": "选择更多的AI模型来比较品牌。",
+  "Cited pages": "被引页数",
+  "Cited pages appear here as answers arrive.":
+    "当答案到达时，引用的页面会出现在此处。",
+  "Cited sites": "被引网站",
+  "Cited URL": "引用的网址",
+  "Cites you without mentioning you": "引用你而不提及你",
+  Collecting: "收藏",
+  "Collection failed": "采集失败",
+  "Competitors the latest answers name": "参赛者最新答案姓名",
+  "Cost per scheduled check": "每次定期检查的费用",
+  "Daily mention and citation rates": "每日提及率和引用率",
+  "Doesn't mention you": "没有提到你",
+  "Keep tracking paused or collect fresh answers every week.":
+    "继续暂停跟踪或每周收集新的答案。",
+  "Last check": "最后检查",
+  "Loading…": "加载中...",
+  "M19.785 0v7.272H22.5V17.62h-2.935V24l-7.037-6.194v6.145h-1.091v-6.152L4.392 24v-6.465H1.5V7.188h2.884V0l7.053 6.494V.19h1.09v6.49L19.786 0zm-7.257 9.044v7.319l5.946 5.234V14.44l-5.946-5.397zm-1.099-.08l-5.946 5.398v7.235l5.946-5.234V8.965zm8.136 7.58h1.844V8.349H13.46l6.105 5.54v2.655zm-8.982-8.28H2.59v8.195h1.8v-2.576l6.192-5.62zM5.475 2.476v4.71h5.115l-5.115-4.71zm13.219 0l-5.115 4.71h5.115v-4.71z":
+    "M19.785 0v7.272H22.5V17.62h-2.935V24l-7.037-6.194v6.145h-1.091v-6.152L4.392 24v-6.465H1.5V7.188h2.884V0l7.053 6.494V.19h1.09v6.49L19.786 0zm-7.257 9.044v7.319l5.946 5.234V14.44l-5.946-5.397zm-1.099-.08l-5.946 5.398v7.235l5.946-5.234V8.965zm8.136 7.58h1.844V8.349H13.46l6.105 5.54v2.655zm-8.982-8.28H2.59v8.195h1.8v-2.576l6.192-5.62zM5.475 2.476v4.71h5.115l-5.115-4.71zm13.219 0l-5.115 4.71h5.115v-4.71z",
+  "Mentioned, not cited": "提到过，没有引用过",
+  "Mentions and cites you": "提及并引用你",
+  "Mentions you": "提到你",
+  Named: "命名",
+  "No AI models": "没有人工智能模型",
+  "No answers match this filter": "没有符合此过滤条件的答案",
+  "No citations in this period": "此期间无引用",
+  "No citations match": "没有匹配的引文",
+  "No competitors saved yet": "尚未保存任何竞争对手",
+  "No non-branded answers": "没有非品牌答案",
+  "No tracked prompts match this filter.": "没有跟踪的提示与此过滤器匹配。",
+  "Non-branded prompts only": "仅非品牌提示",
+  "Not collected": "未收集",
+  "Not named": "未命名",
+  "Not scheduled": "未安排",
+  "Our data provider couldn't return this answer.":
+    "我们的数据提供商无法返回此答案。",
+  "Owned citations (%)": "拥有引用次数 (%)",
+  "Research and a first run of your prompts use usage credits.":
+    "研究和首次运行提示词会消耗用量积分。",
+  "Review the estimate before starting.": "在开始之前检查估计。",
+  "Run due": "到期运行",
+  "See how often AI answers name and cite your business, and who they name instead.":
+    "了解 AI 回答名称和引用你的企业的频率，以及他们的名字。",
+  "See what people are asking about your market, and which sites are cited in the responses.":
+    "查看人们对你的市场提出了哪些问题，以及回复中引用了哪些网站。",
+  "Select all prompts you don't track": "选择你不跟踪的所有提示",
+  "Setup needs more outgoing requests than Cloudflare Workers Free allows (50). Upgrade to Workers Paid or run the Docker edition, then try again.":
+    "安装程序需要的传出请求多于 Cloudflare Workers Free 允许的数量 (50)。升级到 Workers Paid 或运行 Docker 版本，然后重试。",
+  "Share of answers in the latest run that cite your site":
+    "最新运行中引用你网站的答案的分享",
+  "Share of answers in the latest run that name your brand":
+    "最新运行中为你的品牌命名的答案分享",
+  "Share of voice (%)": "话语权份额（%）",
+  "Show fewer": "显示较少",
+  "The first points appear when this run finishes.":
+    "运行结束后，第一个点就会出现。",
+  "The scheduled check couldn't start.": "计划的检查无法启动。",
+  "There weren't enough credits.": "没有足够的学分。",
+  "This answer isn't available yet.": "此答案尚不可用。",
+  "This prompt has no answers. Resume it to collect them on the next run.":
+    "此提示没有答案。恢复它以在下次运行时收集它们。",
+  "Top cited pages": "被引用最多的页面",
+  "Tracked brand": "跟踪品牌",
+  "Try another owner or more AI models.": "尝试其他所有者或更多 AI 模型。",
+  "Use Run now to collect what each AI model answers, who it names and what it cites.":
+    "使用“立即运行”来收集每个 AI 模型的答案、其名称和引用内容。",
+  "Uses the DataForSEO and OpenRouter keys on your Every App gateway.":
+    "在你的 Every App 网关上使用 DataForSEO 和 OpenRouter 密钥。",
+  "We couldn’t finish setting up AI visibility. It needs DataForSEO and OpenRouter on your Every App gateway: if they aren’t set up yet, an owner or admin runs pnpm everyapp secret set DATAFORSEO_API_KEY OPENROUTER_API_KEY (or TREG_API_TOKEN in place of DATAFORSEO_API_KEY). Then try again.":
+    "我们无法完成人工智能可见性的设置。它需要你的 Every App 网关上的 DataForSEO 和 OpenRouter：如果尚未设置，则所有者或管理员运行 pnpm everyapp 密钥集 DATAFORSEO_API_KEY OPENROUTER_API_KEY（或 TREG_API_TOKEN 代替 DATAFORSEO_API_KEY）。然后再试一次。",
 };

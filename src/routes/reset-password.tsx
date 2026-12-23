@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { cn } from "cn";
@@ -96,6 +97,7 @@ function getResetPasswordPageCopy({
 }
 
 function ResetPasswordPage() {
+  const t = useT();
   const search = Route.useSearch();
   const redirectTo = normalizeAuthRedirect(search.redirect);
   const isHostedMode = isHostedClientAuthMode();
@@ -170,7 +172,7 @@ function ResetPasswordPage() {
                       search={getSignInSearch(redirectTo)}
                       className="o-auth-link o-auth-link-quiet"
                     >
-                      Sign in
+                      {t("Sign in")}
                     </Link>
                   </p>
                 )

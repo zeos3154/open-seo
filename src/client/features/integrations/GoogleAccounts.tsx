@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { CaretDownIcon, PlusIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
@@ -27,21 +28,28 @@ type AccountsProps = {
 };
 
 export function accountLabel(account: GooglePickerAccount) {
-  return account.email ?? `Google account · ${account.accountId.slice(-6)}`;
+  return (
+    account.email ??
+    translateCurrent("Google account · {arg0}", {
+      arg0: account.accountId.slice(-6),
+    })
+  );
 }
 
 export function accountStatus(
   account: GooglePickerAccount,
   provider: "gsc" | "ga4",
 ) {
-  if (account.requiresReconnect) return "Connection expired";
+  if (account.requiresReconnect) return translateCurrent("Connection expired");
   if (account.unavailable) {
     return account.apiDisabled
-      ? "Search Console API isn't enabled"
-      : "Couldn't load properties";
+      ? translateCurrent("Search Console API isn't enabled")
+      : translateCurrent("Couldn't load properties");
   }
   if (account.properties.length === 0) {
-    return provider === "gsc" ? "No websites found" : "No properties found";
+    return provider === "gsc"
+      ? translateCurrent("No websites found")
+      : translateCurrent("No properties found");
   }
   return null;
 }
@@ -60,6 +68,7 @@ export function GoogleAccounts({
   inline,
   ...props
 }: AccountsProps & { inline: boolean }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   if (inline) return <AccountList {...props} />;
   if (props.accounts.length === 0) return <AddAccountButton {...props} />;
@@ -89,15 +98,15 @@ export function GoogleAccounts({
           <span className="truncate">
             {props.accounts.length === 1
               ? accountLabel(props.accounts[0])
-              : `${props.accounts.length} Google accounts`}
+              : t("{arg0} Google accounts", { arg0: props.accounts.length })}
           </span>
           <CaretDownIcon className="size-3.5 shrink-0" />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-80">
           <PopoverHeader>
-            <PopoverTitle>Google accounts</PopoverTitle>
+            <PopoverTitle>{t("Google accounts")}</PopoverTitle>
             <PopoverDescription>
-              Properties come from these accounts.
+              {t("Properties come from these accounts.")}
             </PopoverDescription>
           </PopoverHeader>
           <AccountList
@@ -140,6 +149,7 @@ function AddAccountButton({
   AccountsProps,
   "linking" | "saving" | "manageAccountsUrl" | "onReconnect"
 >) {
+  const t = useT();
   if (manageAccountsUrl) {
     return (
       <div>
@@ -165,7 +175,7 @@ function AddAccountButton({
         pending={linking}
         icon={<PlusIcon aria-hidden />}
       >
-        {linking ? "Opening Google…" : "Add Google account"}
+        {linking ? t("Opening Google…") : t("Add Google account")}
       </Btn>
     </div>
   );
@@ -184,6 +194,7 @@ function AccountRow({
   account: GooglePickerAccount;
   onRemove?: () => void;
 }) {
+  const t = useT();
   const label = accountLabel(account);
   const status = loading ? null : accountStatus(account, provider);
   return (
@@ -202,7 +213,7 @@ function AccountRow({
               rel="noopener noreferrer"
               className="o-ws-link"
             >
-              How to enable it ↗
+              {t("How to enable it ↗")}
             </a>
           </>
         ) : null}
@@ -213,20 +224,20 @@ function AccountRow({
             variant="quiet"
             size="sm"
             onClick={onReconnect}
-            aria-label={`Reconnect ${label}`}
+            aria-label={t("Reconnect {arg0}", { arg0: label })}
             disabled={linking}
             aria-busy={linking}
           >
-            {linking ? "Opening Google…" : "Reconnect"}
+            {linking ? t("Opening Google…") : t("Reconnect")}
           </Btn>
         ) : account.unavailable ? (
           <Btn
             variant="quiet"
             size="sm"
             onClick={onRetry}
-            aria-label={`Retry ${label}`}
+            aria-label={t("Retry {arg0}", { arg0: label })}
           >
-            Try again
+            {t("Try again")}
           </Btn>
         ) : null}
         {onRemove ? (
@@ -235,9 +246,9 @@ function AccountRow({
             size="sm"
             disabled={saving}
             onClick={onRemove}
-            aria-label={`Remove ${label}`}
+            aria-label={t("Remove {arg0}", { arg0: label })}
           >
-            Remove
+            {t("Remove")}
           </Btn>
         ) : null}
       </span>

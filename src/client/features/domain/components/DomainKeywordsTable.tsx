@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import {
   DataGrid,
@@ -46,10 +47,11 @@ export function DomainKeywordsTable({
   selection,
   rowActions,
 }: Props) {
+  const t = useT();
   const columns: GridColumn<KeywordRow>[] = [
     {
       id: "keyword",
-      header: "Keyword",
+      header: t("Keyword"),
       width: "minmax(180px, 1.5fr)",
       cell: (row) => (
         <span className="o-kw" title={row.keyword}>
@@ -59,7 +61,7 @@ export function DomainKeywordsTable({
     },
     {
       id: "rank",
-      header: "Rank",
+      header: t("Rank"),
       width: "72px",
       align: "end",
       sortable: true,
@@ -67,36 +69,38 @@ export function DomainKeywordsTable({
     },
     {
       id: "traffic",
-      header: "Traffic",
+      header: t("Traffic"),
       width: "92px",
       align: "end",
       sortable: true,
-      help: "Estimated visits a month from this keyword",
+      help: t("Estimated visits a month from this keyword"),
       cell: (row) => nil(row.traffic, fmtInt(Math.round(row.traffic ?? 0))),
     },
     {
       id: "volume",
-      header: "Volume",
+      header: t("Volume"),
       width: "96px",
       align: "end",
       sortable: true,
-      help: "Average monthly searches",
+      help: t("Average monthly searches"),
       hideBelow: 640,
       cell: (row) => nil(row.searchVolume, fmtInt(row.searchVolume)),
     },
     {
       id: "score",
-      header: "Difficulty",
+      header: t("Difficulty"),
       width: "112px",
       align: "end",
       sortable: true,
-      help: "Organic ranking difficulty, 0–100. Higher means harder to reach Google's top 10.",
+      help: t(
+        "Organic ranking difficulty, 0–100. Higher means harder to reach Google's top 10.",
+      ),
       hideBelow: 760,
       cell: (row) => <Difficulty value={row.keywordDifficulty} />,
     },
     {
       id: "cpc",
-      header: "CPC",
+      header: t("CPC"),
       width: "84px",
       align: "end",
       sortable: true,
@@ -106,7 +110,7 @@ export function DomainKeywordsTable({
     },
     {
       id: "url",
-      header: "Ranking page",
+      header: t("Ranking page"),
       width: "minmax(140px, 1fr)",
       hideBelow: 560,
       cell: (row) => (
@@ -123,7 +127,7 @@ export function DomainKeywordsTable({
     <DataGrid
       loading={loading ? 10 : false}
       virtualize
-      label="Top keywords"
+      label={t("Top keywords")}
       columns={columns}
       rows={rows}
       getRowId={(row) => row.keyword}

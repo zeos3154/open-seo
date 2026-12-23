@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, type ReactElement } from "react";
 import { Link } from "@tanstack/react-router";
 import { ErrorState } from "@/client/components/ErrorState";
@@ -45,6 +46,7 @@ export function GetCreditsButton() {
 }
 
 function useCreditsOffer(surface: "card" | "button") {
+  const t = useT();
   const {
     accountQuery,
     isFreePlan,
@@ -74,7 +76,7 @@ function useCreditsOffer(surface: "card" | "button") {
     message = getStandardErrorMessage(new Error("INSUFFICIENT_CREDITS"));
     action = (
       <Link to={BILLING_ROUTE} className={CREDITS_BUTTON}>
-        Go to Billing
+        {t("Go to Billing")}
       </Link>
     );
   } else if (isFreePlan) {
@@ -85,7 +87,7 @@ function useCreditsOffer(surface: "card" | "button") {
         search={{ upgrade: true }}
         className={CREDITS_BUTTON}
       >
-        Upgrade plan
+        {t("Upgrade plan")}
       </Link>
     );
   } else if (autoReloadState === "on" && isOutOfCredits && autoReload) {
@@ -95,23 +97,25 @@ function useCreditsOffer(surface: "card" | "button") {
     message = `You're out of credits. Auto-reload is adding $${autoReload.amountUsd} now, so try again in a moment.`;
     action = (
       <Link to={BILLING_ROUTE} className={CREDITS_BUTTON}>
-        Go to Billing
+        {t("Go to Billing")}
       </Link>
     );
   } else if (autoReloadState === "card_failed") {
-    message =
-      "You're out of credits and auto-reload couldn't charge your card. Update your card to keep going.";
+    message = t(
+      "You're out of credits and auto-reload couldn't charge your card. Update your card to keep going.",
+    );
     action = (
       <Link to={BILLING_ROUTE} className={CREDITS_BUTTON}>
-        Update card
+        {t("Update card")}
       </Link>
     );
   } else if (autoReloadState === "failed") {
-    message =
-      "You're out of credits and auto-reload couldn't buy more. Buy credits to keep going.";
+    message = t(
+      "You're out of credits and auto-reload couldn't buy more. Buy credits to keep going.",
+    );
     action = (
       <Link to={BILLING_ROUTE} className={CREDITS_BUTTON}>
-        Buy credits
+        {t("Buy credits")}
       </Link>
     );
   } else if (autoReloadState === "budget_spent" && autoReload) {
@@ -119,16 +123,18 @@ function useCreditsOffer(surface: "card" | "button") {
     message = `You've hit your $${autoReload.monthlyLimitUsd} monthly auto-reload budget, so credits are paused${refillDate ? ` until ${refillDate}` : ""}. Raise it to keep going.`;
     action = (
       <Link to={BILLING_ROUTE} className={CREDITS_BUTTON}>
-        Raise budget
+        {t("Raise budget")}
       </Link>
     );
   } else {
     message = refillDate
       ? `You don't have enough credits for this. Buy more, or wait for your monthly refill on ${refillDate}. Auto-reload can buy them for you next time.`
-      : "You don't have enough credits for this. Buy more to keep going. Auto-reload can buy them for you next time.";
+      : t(
+          "You don't have enough credits for this. Buy more to keep going. Auto-reload can buy them for you next time.",
+        );
     action = (
       <Link to={BILLING_ROUTE} className={CREDITS_BUTTON}>
-        Buy credits
+        {t("Buy credits")}
       </Link>
     );
   }

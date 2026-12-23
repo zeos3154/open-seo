@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { CopyIcon } from "@phosphor-icons/react";
 import {
   copyLines,
@@ -23,10 +24,11 @@ export function PagesTable({
   sort: GridSort;
   onSort: (field: string) => void;
 }) {
+  const t = useT();
   const columns: GridColumn<TopPageRow>[] = [
     {
       id: "page",
-      header: "Page",
+      header: t("Page"),
       width: "minmax(160px, 3fr)",
       cell: (row) =>
         row.page ? (
@@ -39,7 +41,7 @@ export function PagesTable({
     },
     {
       id: "backlinks",
-      header: "Backlinks",
+      header: t("Backlinks"),
       width: "108px",
       align: "end",
       sortable: true,
@@ -47,7 +49,7 @@ export function PagesTable({
     },
     {
       id: "referringDomains",
-      header: "Referring domains",
+      header: t("Referring domains"),
       width: "148px",
       align: "end",
       sortable: true,
@@ -55,17 +57,17 @@ export function PagesTable({
     },
     {
       id: "rank",
-      header: "Page authority",
-      help: `Authority of this page. ${AUTHORITY_HELP}`,
+      header: t("Page authority"),
+      help: t("Authority of this page. {arg0}", { arg0: t(AUTHORITY_HELP) }),
       width: "136px",
       align: "end",
       sortable: true,
-      cell: (row) => <Authority value={row.rank} label="Page authority" />,
+      cell: (row) => <Authority value={row.rank} label={t("Page authority")} />,
     },
     {
       id: "brokenBacklinks",
-      header: "Broken links",
-      help: "Links pointing to this page while it's broken",
+      header: t("Broken links"),
+      help: t("Links pointing to this page while it's broken"),
       width: "116px",
       align: "end",
       sortable: true,
@@ -79,7 +81,7 @@ export function PagesTable({
       virtualize
       scrollX
       actionsWidth="72px"
-      label="Top pages"
+      label={t("Top pages")}
       columns={columns}
       rows={rows}
       getRowId={(row) => row.page ?? ""}
@@ -91,16 +93,19 @@ export function PagesTable({
             <button
               type="button"
               className="o-btn o-btn-quiet o-sm o-icon-btn"
-              aria-label="Copy URL"
-              title="Copy URL"
+              aria-label={t("Copy URL")}
+              title={t("Copy URL")}
               tabIndex={-1}
               onClick={() =>
-                void copyLines([row.page ?? ""], { one: "URL", many: "URLs" })
+                void copyLines([row.page ?? ""], {
+                  one: "URL",
+                  many: t("URLs"),
+                })
               }
             >
               <CopyIcon aria-hidden />
             </button>
-            <OpenLink url={row.page} label="Open this page" />
+            <OpenLink url={row.page} label={t("Open this page")} />
           </>
         ) : null
       }

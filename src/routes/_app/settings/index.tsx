@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { MonitorIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { btnClass, Seg } from "@/client/components/optic";
+import { LanguagePreferenceRadio } from "@/client/components/LanguagePreferenceRadio";
+import { useT } from "@/client/lib/i18n";
 import { ApiKeySettings } from "@/client/features/settings/ApiKeySettings";
 import { CurrencySetting } from "@/client/features/settings/CurrencySetting";
 import { DistanceUnitSetting } from "@/client/features/settings/DistanceUnitSetting";
@@ -23,15 +25,19 @@ export const Route = createFileRoute("/_app/settings/")({
 });
 
 function PersonalSettings() {
+  const t = useT();
   const isHosted = isHostedClientAuthMode();
   // API keys need Better Auth accounts (hosted or the standalone Docker
   // edition); the analytics choices only exist on hosted.
   const hasAccounts = usesBetterAuthClient();
   return (
     <>
-      <Section title="Appearance">
-        <Row label="Theme">
+      <Section title={t("Appearance")}>
+        <Row label={t("Theme")}>
           <ThemeSeg />
+        </Row>
+        <Row label={t("Interface language")}>
+          <LanguagePreferenceRadio />
         </Row>
         <DistanceUnitSetting />
         <CurrencySetting />
@@ -46,8 +52,8 @@ function PersonalSettings() {
       {isHosted ? (
         <PrivacySettings />
       ) : (
-        <Section title="About">
-          <Row label="Version">
+        <Section title={t("About")}>
+          <Row label={t("Version")}>
             <span className="o-ws-faint o-tnum">v{version}</span>
           </Row>
         </Section>
@@ -69,10 +75,11 @@ const THEME_OPTIONS: {
 ];
 
 function ThemeSeg() {
+  const t = useT();
   const { themePreference, setThemePreference } = useThemePreference();
   return (
     <Seg
-      label="Theme"
+      label={t("Theme")}
       value={themePreference}
       onChange={setThemePreference}
       options={THEME_OPTIONS.map(({ value, label, Icon }) => ({
@@ -80,7 +87,7 @@ function ThemeSeg() {
         label: (
           <span className="o-ws-seg-opt">
             <Icon aria-hidden />
-            {label}
+            {t(label)}
           </span>
         ),
       }))}
@@ -89,16 +96,19 @@ function ThemeSeg() {
 }
 
 function EveryAppSettings() {
+  const t = useT();
   const { data: account } = useQuery(everyAppAccountQueryOptions());
   return (
-    <Section title="Every App">
+    <Section title={t("Every App")}>
       <Row
-        label="Account and team"
-        description="Your account, teammates and AI connections are managed on Every App."
+        label={t("Account and team")}
+        description={t(
+          "Your account, teammates and AI connections are managed on Every App.",
+        )}
       >
         {account?.gatewayUrl ? (
           <a className={btnClass("secondary", "sm")} href={account.gatewayUrl}>
-            Open Every App
+            {t("Open Every App")}
           </a>
         ) : null}
       </Row>

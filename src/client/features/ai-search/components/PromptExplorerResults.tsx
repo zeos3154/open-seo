@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { CheckIcon } from "@phosphor-icons/react";
 import {
@@ -99,10 +100,11 @@ export function Comparison({
   onPick?: (model: PromptExplorerModel) => void;
   answered?: string;
 }) {
+  const t = useT();
   const columns: GridColumn<ComparisonRow>[] = [
     {
       id: "model",
-      header: "Model",
+      header: t("Model"),
       width: "minmax(150px, 1fr)",
       cell: (entry) => (
         <span className="pe-model">
@@ -113,11 +115,11 @@ export function Comparison({
               <span className="pe-model-id">{entry.modelName}</span>
             ) : null
           ) : entry.status === "pending" ? (
-            <span className="pe-state">Waiting…</span>
+            <span className="pe-state">{t("Waiting…")}</span>
           ) : entry.errorCode === "UNSUPPORTED_COUNTRY" ? (
-            <span className="pe-state">Skipped</span>
+            <span className="pe-state">{t("Skipped")}</span>
           ) : (
-            <span className="pe-state pe-bad">Didn't answer</span>
+            <span className="pe-state pe-bad">{t("Didn't answer")}</span>
           )}
         </span>
       ),
@@ -126,9 +128,11 @@ export function Comparison({
       ? [
           {
             id: "brand",
-            header: "Brand mentioned",
+            header: t("Brand mentioned"),
             width: "minmax(100px, 200px)",
-            help: `Whether the answer's text mentions ${brand}`,
+            help: t("Whether the answer's text mentions {arg0}", {
+              arg0: brand,
+            }),
             cell: (entry: ComparisonRow) =>
               entry.status === "pending" ? (
                 <span className="o-ghost" style={{ width: 44 }} aria-hidden />
@@ -137,17 +141,17 @@ export function Comparison({
               ) : entry.brandMentioned ? (
                 <span className="pe-yes">
                   <CheckIcon aria-hidden />
-                  Yes
+                  {t("Yes")}
                 </span>
               ) : (
-                <span className="pe-no">No</span>
+                <span className="pe-no">{t("No")}</span>
               ),
           },
         ]
       : []),
     {
       id: "web",
-      header: "Web search",
+      header: t("Web search"),
       width: "132px",
       hideBelow: 560,
       cell: (entry) =>
@@ -156,14 +160,14 @@ export function Comparison({
         ) : entry.status !== "success" ? (
           <span className="o-nil">–</span>
         ) : entry.webSearch ? (
-          "Searched"
+          t("Searched")
         ) : (
-          <span className="pe-no">Didn't search</span>
+          <span className="pe-no">{t("Didn't search")}</span>
         ),
     },
     {
       id: "sources",
-      header: "Sources",
+      header: t("Sources"),
       width: "80px",
       align: "end",
       cell: (entry) =>
@@ -186,18 +190,21 @@ export function Comparison({
     >
       <PanelHead
         id="answers-title"
-        title="Answers"
+        title={t("Answers")}
         count={finished}
         actions={
           <span className="pe-when" role="status">
             {rows.length > finished
-              ? `${finished} of ${rows.length} finished`
-              : `Answered ${answered}`}
+              ? t("{arg0} of {arg1} finished", {
+                  arg0: finished,
+                  arg1: rows.length,
+                })
+              : t("Answered {arg0}", { arg0: answered })}
           </span>
         }
       />
       <DataGrid
-        label="Answers by model"
+        label={t("Answers by model")}
         columns={columns}
         rows={rows}
         getRowId={(entry) => entry.model}

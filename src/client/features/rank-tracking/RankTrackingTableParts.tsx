@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { exportRows } from "@/client/lib/exportRows";
 import { fromUsd, type Money } from "@/client/lib/money";
 import { captureClientEvent } from "@/client/lib/posthog";
@@ -9,28 +10,65 @@ import type {
 import { formatExportTimestamp } from "@/client/lib/db-timestamp";
 
 export const FEATURE_SHORT_LABELS: Record<string, string> = {
-  featured_snippet: "FS",
-  people_also_ask: "PAA",
+  get featured_snippet() {
+    return translateCurrent("FS");
+  },
+  get people_also_ask() {
+    return translateCurrent("PAA");
+  },
   ai_overview: "AI",
-  local_pack: "Local",
-  knowledge_panel: "KP",
-  video: "Video",
-  images: "Img",
-  shopping: "Shop",
-  top_stories: "News",
+  get local_pack() {
+    return translateCurrent("Local");
+  },
+  get knowledge_panel() {
+    return translateCurrent("KP");
+  },
+  get video() {
+    return translateCurrent("Video");
+  },
+  get images() {
+    return translateCurrent("Img");
+  },
+  get shopping() {
+    return translateCurrent("Shop");
+  },
+  get top_stories() {
+    return translateCurrent("News");
+  },
 };
 
 export const FEATURE_TOOLTIPS: Record<string, string> = {
-  featured_snippet:
-    "Featured Snippet — highlighted answer box at top of results",
-  people_also_ask: "People Also Ask — expandable related questions",
-  ai_overview: "AI Overview — AI-generated summary at top of search",
-  local_pack: "Local Pack — map with local business listings",
-  knowledge_panel: "Knowledge Panel — info box about an entity",
-  video: "Video — video results shown in the SERP",
-  images: "Images — image results shown in the SERP",
-  shopping: "Shopping — product listings with prices",
-  top_stories: "Top Stories — news articles carousel",
+  get featured_snippet() {
+    return translateCurrent(
+      "Featured Snippet — highlighted answer box at top of results",
+    );
+  },
+  get people_also_ask() {
+    return translateCurrent("People Also Ask — expandable related questions");
+  },
+  get ai_overview() {
+    return translateCurrent(
+      "AI Overview — AI-generated summary at top of search",
+    );
+  },
+  get local_pack() {
+    return translateCurrent("Local Pack — map with local business listings");
+  },
+  get knowledge_panel() {
+    return translateCurrent("Knowledge Panel — info box about an entity");
+  },
+  get video() {
+    return translateCurrent("Video — video results shown in the SERP");
+  },
+  get images() {
+    return translateCurrent("Images — image results shown in the SERP");
+  },
+  get shopping() {
+    return translateCurrent("Shopping — product listings with prices");
+  },
+  get top_stories() {
+    return translateCurrent("Top Stories — news articles carousel");
+  },
 };
 
 export function csvChange({
@@ -42,7 +80,7 @@ export function csvChange({
   "position" | "previousPosition" | "checkedAt"
 >): number | string {
   if (!checkedAt) return "";
-  if (position === null) return "Not found";
+  if (position === null) return translateCurrent("Not found");
   return previousPosition === null ? "new" : previousPosition - position;
 }
 
@@ -63,20 +101,20 @@ function buildRankTrackingExport({
     "CPC",
     ...(showDesktop
       ? [
-          "Desktop Position",
-          "Desktop Change",
-          "Desktop URL",
-          "Desktop SERP Features",
-          "Desktop Checked At (UTC)",
+          translateCurrent("Desktop Position"),
+          translateCurrent("Desktop Change"),
+          translateCurrent("Desktop URL"),
+          translateCurrent("Desktop SERP Features"),
+          translateCurrent("Desktop Checked At (UTC)"),
         ]
       : []),
     ...(showMobile
       ? [
-          "Mobile Position",
-          "Mobile Change",
-          "Mobile URL",
-          "Mobile SERP Features",
-          "Mobile Checked At (UTC)",
+          translateCurrent("Mobile Position"),
+          translateCurrent("Mobile Change"),
+          translateCurrent("Mobile URL"),
+          translateCurrent("Mobile SERP Features"),
+          translateCurrent("Mobile Checked At (UTC)"),
         ]
       : []),
   ];

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { LockIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
@@ -23,6 +24,7 @@ export function PlanGate({
   features: { icon: PhosphorIcon; title: string; body: string }[];
   children: ReactNode;
 }) {
+  const t = useT();
   const planStatus = useHostedPlanGate();
   if (planStatus === "paid") return children;
   return (
@@ -36,12 +38,16 @@ export function PlanGate({
             <span className="o-plan-gate-ic">
               <LockIcon aria-hidden />
             </span>
-            <h2 id="gate-title">Unlock {feature}</h2>
+            <h2 id="gate-title">
+              {t("Unlock")} {feature}
+            </h2>
             <p>{description}</p>
             <p>
-              It runs on costlier AI data, so it&apos;s part of the{" "}
-              {BASE_PLAN_OFFER.name}: ${BASE_PLAN_OFFER.priceUsd} a month, with
-              ${BASE_PLAN_OFFER.monthlyCreditsUsd} of usage credits included.
+              {t("It runs on costlier AI data, so it&apos;s part of the")}{" "}
+              {BASE_PLAN_OFFER.name}: ${BASE_PLAN_OFFER.priceUsd}{" "}
+              {t("a month, with $")}
+              {BASE_PLAN_OFFER.monthlyCreditsUsd}{" "}
+              {t("of usage credits included.")}
             </p>
             <div className="o-plan-gate-actions">
               <Link
@@ -49,14 +55,14 @@ export function PlanGate({
                 to={SUBSCRIBE_ROUTE}
                 search={{ upgrade: true }}
               >
-                View plan
+                {t("View plan")}
               </Link>
               <Link
                 className="o-btn o-btn-secondary"
                 to="/p/$projectId/ai-visibility"
                 params={{ projectId }}
               >
-                Use Prompt Tracking without upgrading
+                {t("Use Prompt Tracking without upgrading")}
               </Link>
             </div>
           </div>

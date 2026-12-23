@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { WarningIcon } from "@phosphor-icons/react";
@@ -63,6 +64,7 @@ function TrackerSettings({
   onClose: () => void;
   onCreated: (id: string) => void;
 }) {
+  const t = useT();
   const { business, suggestedKeywords } = listing;
   const queryClient = useQueryClient();
   const create = useMutation({
@@ -110,7 +112,7 @@ function TrackerSettings({
     <GlassDialog
       className="o-area-local-seo"
       size="wide"
-      title="Set up tracking"
+      title={t("Set up tracking")}
       description={
         <>
           <b className="o-ls-biz-name">{business.title}</b>
@@ -132,7 +134,9 @@ function TrackerSettings({
               ? schedule !== "manual"
                 ? scheduledEstimateNote(schedule, keywords * points)
                 : `Each check runs ${plural(keywords, "keyword")} × ${points} points = ${plural(keywords * points, "search", "searches")}.`
-              : "Add keywords now or later. Nothing is checked until you run a check."
+              : t(
+                  "Add keywords now or later. Nothing is checked until you run a check.",
+                )
           }
         </form.Subscribe>
       }
@@ -144,7 +148,7 @@ function TrackerSettings({
             disabled={create.isPending}
             onClick={onClose}
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="submit"
@@ -153,7 +157,7 @@ function TrackerSettings({
             disabled={create.isPending}
           >
             {create.isPending ? <Spinner size="xs" /> : null}
-            Save business
+            {t("Save business")}
           </button>
         </>
       }
@@ -164,9 +168,11 @@ function TrackerSettings({
             <form.Field name="keywords">
               {(field) => (
                 <KeywordList
-                  label="Keywords to track"
-                  placeholder="e.g. pizza delivery"
-                  description="The searches customers use to find this business."
+                  label={t("Keywords to track")}
+                  placeholder={t("e.g. pizza delivery")}
+                  description={t(
+                    "The searches customers use to find this business.",
+                  )}
                   max={MAX_LOCAL_KEYWORDS}
                   maxLength={MAX_LOCAL_KEYWORD_LENGTH}
                   value={field.state.value}
@@ -213,7 +219,9 @@ function TrackerSettings({
                       note={
                         business.address
                           ? undefined
-                          : "This listing has no public address, so Google's location for it may differ."
+                          : t(
+                              "This listing has no public address, so Google's location for it may differ.",
+                            )
                       }
                     />
                   )}
@@ -229,7 +237,7 @@ function TrackerSettings({
           <span>
             {getStandardErrorMessage(
               create.error,
-              "Could not save this business.",
+              t("Could not save this business."),
             )}
           </span>
         </p>

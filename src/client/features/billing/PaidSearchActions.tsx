@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { Spinner } from "@/client/components/optic";
 import { GetCreditsButton } from "./InsufficientCreditsError";
@@ -8,7 +9,7 @@ export function PaidSearchActions({
   outOfCredits,
   onRetry,
   retrying,
-  label = "Try again",
+  label = translateCurrent("Try again"),
 }: {
   outOfCredits: boolean;
   onRetry?: () => void;

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -54,16 +55,19 @@ function PropertyLink({
   property: string;
   title: string | null;
 }) {
+  const t = useT();
   return (
     <Link
       className="o-btn o-btn-quiet o-sm sp-property"
       to="/p/$projectId/settings/integrations"
       params={{ projectId }}
-      title={`${title ?? property}: change the Search Console property`}
+      title={t("{arg0}: change the Search Console property", {
+        arg0: title ?? property,
+      })}
     >
       <GoogleGlyph className="sp-glyph" />
       <span className="sp-property-name">{propertyLabel(property)}</span>
-      <span className="sp-property-change">Change</span>
+      <span className="sp-property-change">{t("Change")}</span>
     </Link>
   );
 }
@@ -83,6 +87,7 @@ export function SearchPerformancePage({
   search: SearchPerformanceSearch;
   onSearchChange: (update: Partial<SearchPerformanceSearch>) => void;
 }) {
+  const t = useT();
   const type = search.type ?? "web";
   const scope = effectiveSearchScope(type, search.scope);
   const hasQueries = searchSupportsQueries(type, scope);
@@ -206,8 +211,8 @@ export function SearchPerformancePage({
 
   const preview = firstRows.length ? (
     <ResultPreview
-      label={tab === "pages" ? "Page" : "Query"}
-      metric="Clicks"
+      label={tab === "pages" ? t("Page") : t("Query")}
+      metric={t("Clicks")}
       rows={firstRows}
       pending={reportQuery.isPending}
     />
@@ -217,7 +222,7 @@ export function SearchPerformancePage({
       <PageFrame
         head={
           <PageHead
-            title="Search Console"
+            title={t("Search Console")}
             description="See which searches bring people to your site and where your pages rank on Google."
             actions={
               property ? (
@@ -309,7 +314,7 @@ export function SearchPerformancePage({
               <>
                 <section
                   className="o-panel o-thick o-cast sp-summary"
-                  aria-label="Performance"
+                  aria-label={t("Performance")}
                   data-stale={stale ? "" : undefined}
                 >
                   <Performance
@@ -341,7 +346,7 @@ export function SearchPerformancePage({
                   tab={tab}
                   onTab={(next) => {
                     const valid = SEARCH_PERFORMANCE_TABS.find(
-                      (t) => t === next,
+                      (candidate) => candidate === next,
                     );
                     if (valid) onSearchChange({ tab: valid, page: undefined });
                   }}

@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { DEFAULT_BACKLINKS_SPAM_THRESHOLD } from "@/types/schemas/backlinks";
 import { fmtInt } from "@/client/components/optic";
 
@@ -9,9 +10,13 @@ export function Authority({
   value: number | null | undefined;
   label: string;
 }) {
+  const t = useT();
   if (value == null) return <span className="o-nil">–</span>;
   return (
-    <span className="o-kd" title={`${label}: ${value} of 100`}>
+    <span
+      className="o-kd"
+      title={t("{arg0}: {arg1} of 100", { arg0: label, arg1: value })}
+    >
       <span className="o-mini" aria-hidden>
         <i style={{ width: `${Math.max(4, value)}%` }} />
       </span>
@@ -22,9 +27,10 @@ export function Authority({
 
 /** Spam score, 0–100. Likely spam (the "hide spam" cut-off and above) shows in amber. */
 export function SpamScore({ value }: { value: number | null | undefined }) {
+  const t = useT();
   if (value == null)
     return (
-      <span className="o-nil" title="Spam score unknown">
+      <span className="o-nil" title={t("Spam score unknown")}>
         –
       </span>
     );
@@ -32,7 +38,7 @@ export function SpamScore({ value }: { value: number | null | undefined }) {
   return (
     <span
       className={likely ? "bl-spam o-tnum" : "o-tnum"}
-      title={likely ? "Likely spam" : undefined}
+      title={likely ? t("Likely spam") : undefined}
     >
       {Math.round(value)}
     </span>

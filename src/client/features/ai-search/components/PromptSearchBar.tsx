@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { FormEvent, RefObject } from "react";
 import { InfoIcon, ChatCenteredIcon } from "@phosphor-icons/react";
 import { useIsMobile } from "@/client/hooks/use-mobile";
@@ -55,6 +56,7 @@ export function PromptSearchBar({
   /** Brands worth one click in the brand field: yours first. */
   brandSuggestions: string[];
 }) {
+  const t = useT();
   const isMobile = useIsMobile();
   const length = form.prompt.length;
   const overLimit = length > PROMPT_EXPLORER_MAX_PROMPT_LENGTH;
@@ -71,7 +73,7 @@ export function PromptSearchBar({
     <form
       noValidate
       role="search"
-      aria-label="Prompt Explorer"
+      aria-label={t("Prompt Explorer")}
       onSubmit={onSubmit}
     >
       <div className="o-search o-lens" data-invalid={error ? "" : undefined}>
@@ -84,10 +86,12 @@ export function PromptSearchBar({
             maxLength={PROMPT_EXPLORER_MAX_PROMPT_LENGTH + 50}
             placeholder={
               isMobile
-                ? "What would a customer ask AI?"
-                : "Ask what your customers ask AI, like “which CRM suits a small agency?”"
+                ? t("What would a customer ask AI?")
+                : t(
+                    "Ask what your customers ask AI, like “which CRM suits a small agency?”",
+                  )
             }
-            aria-label="Prompt"
+            aria-label={t("Prompt")}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? "prompt-error" : undefined}
             autoComplete="off"
@@ -126,11 +130,11 @@ export function PromptSearchBar({
             disabled={runnable.length === 0}
             title={
               runnable.length === 0
-                ? "None of the chosen models can use this country"
+                ? t("None of the chosen models can use this country")
                 : undefined
             }
           >
-            Ask
+            {t("Ask")}
           </button>
         </div>
       </div>
@@ -141,7 +145,8 @@ export function PromptSearchBar({
         </p>
       ) : nearLimit ? (
         <p className="o-search-note pe-count" aria-live="polite">
-          {length} of {PROMPT_EXPLORER_MAX_PROMPT_LENGTH} characters
+          {length} {t("of")} {PROMPT_EXPLORER_MAX_PROMPT_LENGTH}{" "}
+          {t("characters")}
         </p>
       ) : null}
     </form>

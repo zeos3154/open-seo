@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import {
   Combobox,
   ComboboxContent,
@@ -26,6 +27,7 @@ export function TimeZoneCombobox({
   value: string;
   onChange: (timeZone: string) => void;
 }) {
+  const t = useT();
   return (
     <Combobox
       items={TIME_ZONES}
@@ -39,10 +41,10 @@ export function TimeZoneCombobox({
       <ComboboxInput
         id={id}
         className="w-full"
-        placeholder="Search time zones"
+        placeholder={t("Search time zones")}
       />
       <ComboboxContent>
-        <ComboboxEmpty>No time zones match.</ComboboxEmpty>
+        <ComboboxEmpty>{t("No time zones match.")}</ComboboxEmpty>
         <ComboboxList>
           {(timeZone: string) => (
             <ComboboxItem key={timeZone} value={timeZone}>

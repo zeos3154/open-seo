@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import {
   CaretLeftIcon,
@@ -65,6 +66,7 @@ export function WrappedDeck({
   /** Focused when the popup opens, so the arrow keys work at once. */
   deckRef?: Ref<HTMLDivElement>;
 }) {
+  const t = useT();
   const [index, setIndex] = useState(0);
   const slideRef = useRef<HTMLDivElement>(null);
   const images = useRef(new Map<number, Promise<Blob>>());
@@ -91,7 +93,7 @@ export function WrappedDeck({
     function onKey(event: KeyboardEvent) {
       if (
         event.target instanceof HTMLElement &&
-        event.target.closest("input, textarea, select, [contenteditable]")
+        event.target.closest(t("input, textarea, select, [contenteditable]"))
       )
         return;
       if (event.key === "ArrowLeft") go(-1);
@@ -101,19 +103,22 @@ export function WrappedDeck({
     window.addEventListener("keydown", onKey, { capture: true });
     return () =>
       window.removeEventListener("keydown", onKey, { capture: true });
-  }, [go]);
+  }, [go, t]);
 
   // The slide's PNG, drawn once and kept for every share of it.
-  const slideImage = useCallback((slideIndex: number) => {
-    const cached = images.current.get(slideIndex);
-    if (cached) return cached;
-    if (!slideRef.current) throw new Error("The slide is not on screen");
-    const image = renderSlidePng(slideRef.current);
-    images.current.set(slideIndex, image);
-    // A failed drawing is retried on the next share.
-    image.catch(() => images.current.delete(slideIndex));
-    return image;
-  }, []);
+  const slideImage = useCallback(
+    (slideIndex: number) => {
+      const cached = images.current.get(slideIndex);
+      if (cached) return cached;
+      if (!slideRef.current) throw new Error(t("The slide is not on screen"));
+      const image = renderSlidePng(slideRef.current);
+      images.current.set(slideIndex, image);
+      // A failed drawing is retried on the next share.
+      image.catch(() => images.current.delete(slideIndex));
+      return image;
+    },
+    [t],
+  );
 
   useEffect(() => {
     const timer = window.setTimeout(
@@ -131,7 +136,10 @@ export function WrappedDeck({
             <button
               key={slide}
               type="button"
-              aria-label={`Slide ${slideIndex + 1} of ${slides.length}`}
+              aria-label={t("Slide {arg0} of {arg1}", {
+                arg0: slideIndex + 1,
+                arg1: slides.length,
+              })}
               aria-current={slideIndex === index ? "step" : undefined}
               data-done={slideIndex < index || undefined}
               onClick={() => setIndex(slideIndex)}
@@ -142,7 +150,7 @@ export function WrappedDeck({
           <button
             type="button"
             className={cn(btnClass("quiet", "sm"), "o-icon-btn")}
-            aria-label="Close"
+            aria-label={t("Close")}
             onClick={onClose}
           >
             <XIcon aria-hidden />
@@ -161,14 +169,14 @@ export function WrappedDeck({
         <button
           type="button"
           className="wr-hit wr-hit-prev"
-          aria-label="Previous slide"
+          aria-label={t("Previous slide")}
           disabled={index === 0}
           onClick={() => go(-1)}
         />
         <button
           type="button"
           className="wr-hit wr-hit-next"
-          aria-label="Next slide"
+          aria-label={t("Next slide")}
           disabled={index === last}
           onClick={() => go(1)}
         />
@@ -179,7 +187,7 @@ export function WrappedDeck({
           <button
             type="button"
             className={cn(btnClass("quiet", "lg"), "o-icon-btn")}
-            aria-label="Previous slide"
+            aria-label={t("Previous slide")}
             disabled={index === 0}
             onClick={() => go(-1)}
           >
@@ -190,13 +198,13 @@ export function WrappedDeck({
           </span>
           {index === last && onFinish ? (
             <Btn size="lg" variant="quiet" onClick={onFinish}>
-              Done
+              {t("Done")}
             </Btn>
           ) : (
             <button
               type="button"
               className={cn(btnClass("quiet", "lg"), "o-icon-btn")}
-              aria-label="Next slide"
+              aria-label={t("Next slide")}
               disabled={index === last}
               onClick={() => go(1)}
             >
@@ -233,7 +241,7 @@ export function WrappedDeck({
                 ),
               () => {
                 setPost((open) => (open === attempt ? null : open));
-                toast.error("The slide didn’t share. Try again.");
+                toast.error(t("The slide didn’t share. Try again."));
               },
             );
           }}
@@ -253,18 +261,34 @@ export function WrappedDeck({
 }
 
 const SOCIAL_ITEMS = [
-  { target: ShareTarget.X, label: "Share on X", icon: XLogoIcon },
+  {
+    target: ShareTarget.X,
+    get label() {
+      return translateCurrent("Share on X");
+    },
+    icon: XLogoIcon,
+  },
   {
     target: ShareTarget.LinkedIn,
-    label: "Share on LinkedIn",
+    get label() {
+      return translateCurrent("Share on LinkedIn");
+    },
     icon: LinkedinLogoIcon,
   },
 ] as const;
 const FILE_ITEMS = [
-  { target: ShareTarget.Copy, label: "Copy image", icon: CopyIcon },
+  {
+    target: ShareTarget.Copy,
+    get label() {
+      return translateCurrent("Copy image");
+    },
+    icon: CopyIcon,
+  },
   {
     target: ShareTarget.Download,
-    label: "Download PNG",
+    get label() {
+      return translateCurrent("Download PNG");
+    },
     icon: DownloadSimpleIcon,
   },
 ] as const;
@@ -280,6 +304,7 @@ function ShareMenu({
   ) => Promise<string | null>;
   onPost: (target: SocialTarget) => void;
 }) {
+  const t = useT();
   const [pending, setPending] = useState(false);
   const [systemShare] = useState(canShareFiles);
 
@@ -289,7 +314,7 @@ function ShareMenu({
       .then((message) => {
         if (message) toast.success(message);
       })
-      .catch(() => toast.error("The slide didn’t share. Try again."))
+      .catch(() => toast.error(t("The slide didn’t share. Try again.")))
       .finally(() => setPending(false));
   }
 
@@ -306,7 +331,7 @@ function ShareMenu({
         }
       >
         {pending ? <Spinner size="xs" /> : <ShareNetworkIcon aria-hidden />}
-        Share
+        {t("Share")}
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
@@ -332,7 +357,7 @@ function ShareMenu({
           {systemShare ? (
             <DropdownMenuItem onClick={() => run(ShareTarget.System)}>
               <ExportIcon aria-hidden />
-              More options…
+              {t("More options…")}
             </DropdownMenuItem>
           ) : null}
         </DropdownMenuGroup>

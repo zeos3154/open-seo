@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import { useId } from "react";
 import { DownloadSimpleIcon, ReceiptIcon } from "@phosphor-icons/react";
@@ -50,7 +51,9 @@ type Invoice = Awaited<
 const COLUMNS: GridColumn<Invoice>[] = [
   {
     id: "number",
-    header: "Invoice",
+    get header() {
+      return translateCurrent("Invoice");
+    },
     width: "minmax(130px, 1fr)",
     cell: (invoice) => (
       <span className="o-ws-strong">{invoice.number ?? "—"}</span>
@@ -58,7 +61,9 @@ const COLUMNS: GridColumn<Invoice>[] = [
   },
   {
     id: "date",
-    header: "Date",
+    get header() {
+      return translateCurrent("Date");
+    },
     width: "120px",
     cell: (invoice) => (
       <span className="o-ws-muted">{formatDate(invoice.createdAt)}</span>
@@ -66,7 +71,9 @@ const COLUMNS: GridColumn<Invoice>[] = [
   },
   {
     id: "period",
-    header: "Billing period",
+    get header() {
+      return translateCurrent("Billing period");
+    },
     width: "minmax(200px, 1.2fr)",
     hideBelow: 700,
     cell: (invoice) => (
@@ -79,14 +86,18 @@ const COLUMNS: GridColumn<Invoice>[] = [
   },
   {
     id: "amount",
-    header: "Amount",
+    get header() {
+      return translateCurrent("Amount");
+    },
     width: "110px",
     align: "end",
     cell: (invoice) => formatAmount(invoice.total, invoice.currency),
   },
   {
     id: "status",
-    header: "Status",
+    get header() {
+      return translateCurrent("Status");
+    },
     width: "100px",
     cell: (invoice) => (
       <span
@@ -126,6 +137,7 @@ function InvoiceEmailsToggle({
 }: {
   invoiceEmailsEnabled: boolean;
 }) {
+  const t = useT();
   const switchId = useId();
   const mutation = useMutation({
     mutationFn: (enabled: boolean) => setInvoiceEmails({ data: { enabled } }),
@@ -145,14 +157,16 @@ function InvoiceEmailsToggle({
   return (
     <div className="o-ws-invoice-emails">
       <Row
-        label="Email me a receipt for each invoice"
+        label={t("Email me a receipt for each invoice")}
         htmlFor={switchId}
-        description="Stripe sends the receipt to the billing email on your account after each payment."
+        description={t(
+          "Stripe sends the receipt to the billing email on your account after each payment.",
+        )}
         error={
           mutation.isError
             ? getStandardErrorMessage(
                 mutation.error,
-                "We couldn't save this setting. Please try again.",
+                t("We couldn't save this setting. Please try again."),
               )
             : undefined
         }
@@ -169,17 +183,18 @@ function InvoiceEmailsToggle({
 }
 
 function InvoiceTable() {
+  const t = useT();
   const invoicesQuery = useQuery(invoicesQueryOptions);
 
   if (invoicesQuery.isPending) {
-    return <GhostRows rows={3} label="Loading invoices" />;
+    return <GhostRows rows={3} label={t("Loading invoices")} />;
   }
 
   if (invoicesQuery.isError) {
     return (
       <LoadError
         error={invoicesQuery.error}
-        fallback="We couldn't load your invoices. Please try again."
+        fallback={t("We couldn't load your invoices. Please try again.")}
         onRetry={() => void invoicesQuery.refetch()}
         retrying={invoicesQuery.isFetching}
       />
@@ -190,8 +205,8 @@ function InvoiceTable() {
 
   if (invoices.length === 0) {
     return (
-      <SectionMessage compact icon={ReceiptIcon} title="No invoices yet">
-        Invoices for your plan and credit purchases show up here.
+      <SectionMessage compact icon={ReceiptIcon} title={t("No invoices yet")}>
+        {t("Invoices for your plan and credit purchases show up here.")}
       </SectionMessage>
     );
   }
@@ -199,7 +214,7 @@ function InvoiceTable() {
   return (
     <>
       <DataGrid
-        label="Invoices"
+        label={t("Invoices")}
         columns={COLUMNS}
         rows={invoices}
         getRowId={(invoice) => invoice.id}
@@ -212,18 +227,21 @@ function InvoiceTable() {
               target="_blank"
               rel="noreferrer"
               className={btnClass("quiet", "sm")}
-              aria-label={`Download ${invoice.number ?? "invoice"} PDF`}
+              aria-label={t("Download {arg0} PDF", {
+                arg0: invoice.number ?? "invoice",
+              })}
             >
               <DownloadSimpleIcon aria-hidden />
-              PDF
+              {t("PDF")}
             </a>
           ) : null
         }
       />
       {hasMore ? (
         <p className="o-ws-table-foot">
-          Showing your newest invoices. Find older invoices under Manage
-          subscription.
+          {t(
+            "Showing your newest invoices. Find older invoices under Manage subscription.",
+          )}
         </p>
       ) : null}
     </>

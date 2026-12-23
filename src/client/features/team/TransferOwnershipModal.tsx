@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ConfirmAction } from "@/client/components/optic";
@@ -21,13 +22,14 @@ export function TransferOwnershipModal({
   onClose: () => void;
   onTransferred: () => void;
 }) {
+  const t = useT();
   const displayName = member.user.name || member.user.email;
 
   const transferMutation = useMutation({
     mutationFn: () => transferOwnership({ data: { memberId: member.id } }),
     onSuccess: () => {
       captureClientEvent("team:ownership_transfer");
-      toast.success(`${displayName} is now the owner`);
+      toast.success(t("{arg0} is now the owner", { arg0: displayName }));
       onTransferred();
       onClose();
     },
@@ -35,8 +37,8 @@ export function TransferOwnershipModal({
       const teamChanged = isTeamChangedError(error);
       toast.error(
         teamChanged
-          ? "Your team changed while this was open. Ownership didn't change."
-          : "We couldn't transfer ownership. Ownership didn't change.",
+          ? t("Your team changed while this was open. Ownership didn't change.")
+          : t("We couldn't transfer ownership. Ownership didn't change."),
       );
       // Refresh either way so the list and the caller's role are current.
       onTransferred();
@@ -50,20 +52,22 @@ export function TransferOwnershipModal({
   return (
     <ConfirmAction
       tone="default"
-      title="Transfer ownership?"
-      confirmLabel="Transfer ownership"
+      title={t("Transfer ownership?")}
+      confirmLabel={t("Transfer ownership")}
       pending={transferMutation.isPending}
       onClose={onClose}
       onConfirm={() => transferMutation.mutate()}
     >
       <p>
-        <b data-ph-mask>{displayName}</b> becomes the owner of this organization
-        and manages its billing. You become an Admin and keep full access to
-        each project.
+        <b data-ph-mask>{displayName}</b>{" "}
+        {t(
+          "becomes the owner of this organization and manages its billing. You become an Admin and keep full access to each project.",
+        )}
       </p>
       <p>
-        Projects, data, and the subscription stay with the organization. Only
-        the new owner can transfer ownership again.
+        {t(
+          "Projects, data, and the subscription stay with the organization. Only the new owner can transfer ownership again.",
+        )}
       </p>
     </ConfirmAction>
   );

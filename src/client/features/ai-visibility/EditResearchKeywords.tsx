@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { PencilSimpleIcon } from "@phosphor-icons/react";
@@ -22,6 +23,7 @@ export function EditResearchKeywordsButton({
   /** The keywords the list holds besides the tracker's topics. */
   saved: string[];
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -31,7 +33,7 @@ export function EditResearchKeywordsButton({
         onClick={() => setOpen(true)}
       >
         <PencilSimpleIcon aria-hidden />
-        Edit keywords
+        {t("Edit keywords")}
       </button>
       {open ? (
         <EditResearchKeywordsDialog
@@ -53,6 +55,7 @@ function EditResearchKeywordsDialog({
   saved: string[];
   onClose: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const save = useMutation({
     // Replacing every saved keyword keeps the order of the fields.
@@ -80,13 +83,13 @@ function EditResearchKeywordsDialog({
   });
   return (
     <GlassDialog
-      title="Edit keywords"
+      title={t("Edit keywords")}
       closeButton
       onClose={onClose}
       actions={
         <>
           <Btn variant="secondary" disabled={save.isPending} onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </Btn>
           <Btn
             type="submit"
@@ -94,7 +97,7 @@ function EditResearchKeywordsDialog({
             variant="primary"
             pending={save.isPending}
           >
-            Save keywords
+            {t("Save keywords")}
           </Btn>
         </>
       }
@@ -106,9 +109,11 @@ function EditResearchKeywordsDialog({
               <KeywordFields
                 value={field.state.value}
                 onChange={field.handleChange}
-                label="Keywords"
-                description="Topics from your tracker are always listed and aren't edited here."
-                placeholder="e.g. running shoes"
+                label={t("Keywords")}
+                description={t(
+                  "Topics from your tracker are always listed and aren't edited here.",
+                )}
+                placeholder={t("e.g. running shoes")}
                 max={MAX_AI_RESEARCH_KEYWORDS}
                 maxLength={100}
               />
@@ -119,7 +124,7 @@ function EditResearchKeywordsDialog({
       {save.isError && (
         <QueryError
           error={save.error}
-          fallback="Could not save these keywords."
+          fallback={t("Could not save these keywords.")}
         />
       )}
     </GlassDialog>

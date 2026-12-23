@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import * as React from "react";
 import {
   useMutation,
@@ -64,6 +65,7 @@ export function GoogleConnectionCard({
   /** Only the body, for a dialog that gives its own title. */
   bare?: boolean;
 }) {
+  const t = useT();
   const config = googleProviders[provider];
   const { Logo } = config;
   const queryClient = useQueryClient();
@@ -130,7 +132,7 @@ export function GoogleConnectionCard({
         (current: GoogleConnection | undefined) =>
           current ? { ...current, ...saved } : current,
       );
-      toast.success(`${config.name} connected`);
+      toast.success(t("{arg0} connected", { arg0: config.name }));
       afterChange();
       onDone?.();
     },
@@ -139,7 +141,9 @@ export function GoogleConnectionCard({
     meta: { errorToast: false },
     mutationFn: () => config.disconnect(projectId),
     onSuccess: () => {
-      toast.success(`${config.name} disconnected from this project`);
+      toast.success(
+        t("{arg0} disconnected from this project", { arg0: config.name }),
+      );
       queryClient.setQueryData(
         connectionKey,
         (current: GoogleConnection | undefined) =>
@@ -178,7 +182,7 @@ export function GoogleConnectionCard({
       {connectionQuery.isPending ? (
         <div
           role="status"
-          aria-label="Loading connection"
+          aria-label={t("Loading connection")}
           className="o-ws-gcard-wait"
         >
           <span className="o-ghost" style={{ width: "62%" }} />
@@ -189,7 +193,7 @@ export function GoogleConnectionCard({
           <span className="o-ws-note-text">
             {getStandardErrorMessage(
               connectionQuery.error,
-              "Couldn't check this project's connection.",
+              t("Couldn't check this project's connection."),
             )}
           </span>
           <span className="o-ws-note-action">
@@ -200,7 +204,7 @@ export function GoogleConnectionCard({
               pending={connectionQuery.isFetching}
               onClick={() => void connectionQuery.refetch()}
             >
-              Retry
+              {t("Retry")}
             </Btn>
           </span>
         </div>
@@ -253,7 +257,7 @@ export function GoogleConnectionCard({
                     onDone?.();
                   }}
                 >
-                  Cancel
+                  {t("Cancel")}
                 </Btn>
                 {connected ? null : dismissButton}
               </>
@@ -282,22 +286,23 @@ export function GoogleConnectionCard({
       <ConnectionChangeError error={changeError} />
       {connectionQuery.isSuccess && !needsGoogleOAuthSetup && !canManage ? (
         <p className="o-ws-gcard-hint">
-          Ask an organization owner or admin to change this project&rsquo;s
-          connection.
+          {t(
+            "Ask an organization owner or admin to change this project&rsquo;s connection.",
+          )}
         </p>
       ) : null}
     </div>
   );
   const confirm = confirmingDisconnect ? (
     <ConfirmAction
-      title={`Disconnect ${config.name}?`}
-      confirmLabel="Disconnect"
+      title={t("Disconnect {arg0}?", { arg0: config.name })}
+      confirmLabel={t("Disconnect")}
       pending={disconnectMutation.isPending}
       onClose={() => setConfirmingDisconnect(false)}
       onConfirm={() => disconnectMutation.mutate()}
     >
-      This project stops showing {config.name} data. Your Google account stays
-      linked, so you can choose the property again any time.
+      {t("This project stops showing")} {config.name} data. Your Google account
+      stays linked, so you can choose the property again any time.
     </ConfirmAction>
   ) : null;
   if (bare)
@@ -320,7 +325,9 @@ export function GoogleConnectionCard({
       <header className="o-ws-gcard-head">
         <Logo className="o-ws-gcard-logo" />
         <h2 className="o-panel-title" id={titleId}>
-          {start && !connected ? `Connect ${config.title}` : config.title}
+          {start && !connected
+            ? t("Connect {arg0}", { arg0: config.title })
+            : config.title}
         </h2>
         <ConnectionStatus
           hidden={connectionQuery.isPending || connectionUnavailable}
@@ -376,6 +383,7 @@ function ConnectionStatus({
   connected: boolean;
   setupRequired: boolean;
 }) {
+  const t = useT();
   // The pitch already says it isn't connected.
   if (hidden || (prominent && !linked && !setupRequired)) return null;
   const connected = linked && !setupRequired;
@@ -385,10 +393,10 @@ function ConnectionStatus({
       data-tone={connected ? "ok" : setupRequired ? "warn" : undefined}
     >
       {connected
-        ? "Connected"
+        ? t("Connected")
         : setupRequired
-          ? "Setup required"
-          : "Not connected"}
+          ? t("Setup required")
+          : t("Not connected")}
     </span>
   );
 }

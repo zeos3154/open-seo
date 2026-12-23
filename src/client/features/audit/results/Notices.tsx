@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import {
   FileCodeIcon,
@@ -24,6 +25,7 @@ export function Notices({
   data: AuditResultsData;
   stoppedEarly: boolean;
 }) {
+  const t = useT();
   const { audit, issueGroups } = data;
   const blockedCount = data.fetchClassCounts.blocked;
   const rateLimitedCount = data.fetchClassCounts.rate_limited;
@@ -48,14 +50,18 @@ export function Notices({
         key="stopped"
         tone="bad"
         icon={<WarningIcon />}
-        title={`This audit stopped early, after ${fmtInt(data.pageCount)} ${data.pageCount === 1 ? "page" : "pages"}`}
+        title={t("This audit stopped early, after {arg0} {arg1}", {
+          arg0: fmtInt(data.pageCount),
+          arg1: data.pageCount === 1 ? "page" : "pages",
+        })}
       >
-        The results cover everything it crawled before it stopped. Run it again,
-        or email{" "}
+        {t(
+          "The results cover everything it crawled before it stopped. Run it again, or email",
+        )}{" "}
         <a className="o-link" href={`mailto:${SUPPORT_EMAIL}`}>
           {SUPPORT_EMAIL}
         </a>{" "}
-        if this keeps happening.
+        {t("if this keeps happening.")}
       </Notice>,
     );
   }
@@ -81,8 +87,11 @@ export function Notices({
         icon={<ShieldWarningIcon />}
         title={
           audit.status === AuditStatus.Refused && rateLimitedCount === 0
-            ? "This site's bot protection blocked our crawler"
-            : `Bot protection blocked our crawler on ${fmtInt(blockedCount)} ${blockedCount === 1 ? "page" : "pages"}`
+            ? t("This site's bot protection blocked our crawler")
+            : t("Bot protection blocked our crawler on {arg0} {arg1}", {
+                arg0: fmtInt(blockedCount),
+                arg1: blockedCount === 1 ? "page" : "pages",
+              })
         }
       >
         <BotProtectionAdvice projectId={projectId} rendered={rendered} />
@@ -96,21 +105,28 @@ export function Notices({
         icon={<ShieldWarningIcon />}
         title={
           crawlStopped
-            ? "The crawl stopped early because of the site's rate limit"
-            : `The site rate limited us on ${fmtInt(rateLimitedCount)} ${rateLimitedCount === 1 ? "page" : "pages"}`
+            ? t("The crawl stopped early because of the site's rate limit")
+            : t("The site rate limited us on {arg0} {arg1}", {
+                arg0: fmtInt(rateLimitedCount),
+                arg1: rateLimitedCount === 1 ? "page" : "pages",
+              })
         }
       >
         {crawlStopped
-          ? "The site kept refusing pages, so some URLs were left unvisited and this report is incomplete. "
-          : "Pages that answered 429 Too Many Requests couldn't be audited. "}
-        Run it again after the limit resets, or ask the site owner to allow the{" "}
+          ? t(
+              "The site kept refusing pages, so some URLs were left unvisited and this report is incomplete.",
+            )
+          : t("Pages that answered 429 Too Many Requests couldn't be audited.")}
+        {t(
+          "Run it again after the limit resets, or ask the site owner to allow the",
+        )}{" "}
         <a
           className="o-link"
           href="https://openseo.so/docs/crawler"
           target="_blank"
           rel="noreferrer"
         >
-          OpenSEO-Audit crawler
+          {t("OpenSEO-Audit crawler")}
         </a>
         .
       </Notice>,
@@ -121,11 +137,15 @@ export function Notices({
       <Notice
         key="shells"
         icon={<FileCodeIcon />}
-        title="Some pages may need JavaScript to show their content"
+        title={t("Some pages may need JavaScript to show their content")}
       >
         {rendered
-          ? "They were still loading after rendering, so we couldn't check them."
-          : "Turn on Render JavaScript and run the audit again to check them."}
+          ? t(
+              "They were still loading after rendering, so we couldn't check them.",
+            )
+          : t(
+              "Turn on Render JavaScript and run the audit again to check them.",
+            )}
       </Notice>,
     );
   }
@@ -134,9 +154,12 @@ export function Notices({
       <Notice
         key="unread"
         icon={<FileCodeIcon />}
-        title={`We couldn't read ${fmtInt(unreadCount)} ${unreadCount === 1 ? "page" : "pages"}`}
+        title={t("We couldn't read {arg0} {arg1}", {
+          arg0: fmtInt(unreadCount),
+          arg1: unreadCount === 1 ? "page" : "pages",
+        })}
       >
-        To see them, open Pages and filter Crawl result by Failed.
+        {t("To see them, open Pages and filter Crawl result by Failed.")}
       </Notice>,
     );
   }
@@ -144,7 +167,7 @@ export function Notices({
   return (
     <section
       className="o-panel o-thick o-cast o-notices"
-      aria-label="Notes on this report"
+      aria-label={t("Notes on this report")}
     >
       {rows}
     </section>

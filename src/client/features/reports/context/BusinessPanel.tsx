@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { SparkleIcon } from "@phosphor-icons/react";
 import { Panel, PanelHead } from "@/client/components/optic";
@@ -20,14 +21,26 @@ export type BusinessDrafts = Partial<Record<BusinessKey, string>>;
 const BRAND_MAX_CHARS = 120;
 
 const SECTION_PLACEHOLDERS: Record<ProjectContextSectionKey, string> = {
-  business_overview:
-    "e.g. Booking software for independent restaurants in the US and Canada. Buyers are owner-operators, not marketers.",
-  current_goal:
-    "e.g. Double organic signups by Q4. Comparison pages are the current bet.",
-  positioning:
-    "e.g. The only booking tool that sets up in an afternoon. Cheaper than the incumbents, simpler than the DIY stack.",
-  writing_preferences:
-    "e.g. Plain and direct, no hype. Never say 'seamless' or 'game-changing'. Don't write about competitor pricing.",
+  get business_overview() {
+    return translateCurrent(
+      "e.g. Booking software for independent restaurants in the US and Canada. Buyers are owner-operators, not marketers.",
+    );
+  },
+  get current_goal() {
+    return translateCurrent(
+      "e.g. Double organic signups by Q4. Comparison pages are the current bet.",
+    );
+  },
+  get positioning() {
+    return translateCurrent(
+      "e.g. The only booking tool that sets up in an afternoon. Cheaper than the incumbents, simpler than the DIY stack.",
+    );
+  },
+  get writing_preferences() {
+    return translateCurrent(
+      "e.g. Plain and direct, no hype. Never say 'seamless' or 'game-changing'. Don't write about competitor pricing.",
+    );
+  },
 };
 
 /** What is stored for each field, trimmed server-side. */
@@ -63,6 +76,7 @@ export function BusinessPanel({
   drafts: BusinessDrafts;
   onDraft: (key: BusinessKey, value: string) => void;
 }) {
+  const t = useT();
   const projects = useQuery(projectsQueryOptions());
   const project = projects.data?.find((row) => row.id === projectId);
   const usesDomain = !!project && isDefaultProjectName(project.name);
@@ -80,14 +94,16 @@ export function BusinessPanel({
   return (
     <Panel className="o-cx-panel" labelledBy="cx-business-title">
       <div id="cx-business" className="o-cx-anchor" />
-      <PanelHead id="cx-business-title" title="The business" />
+      <PanelHead id="cx-business-title" title={t("The business")} />
       <div className="o-cx-fields">
         {nothingYet ? (
           <div className="o-cx-notice">
             <SparkleIcon aria-hidden />
             <p>
-              <b>Nothing written down yet.</b> Fill in what you can, or ask your
-              agent to draft it from your site.
+              <b>{t("Nothing written down yet.")}</b>{" "}
+              {t(
+                "Fill in what you can, or ask your agent to draft it from your site.",
+              )}
             </p>
           </div>
         ) : null}
@@ -95,9 +111,9 @@ export function BusinessPanel({
         <div id="brand" className="o-cx-field">
           <Field
             id="context-brand-name"
-            label="Brand name"
+            label={t("Brand name")}
             meta={unsaved("brand") ? <Unsaved /> : null}
-            hint="We look for this name in AI answers."
+            hint={t("We look for this name in AI answers.")}
             count={{ value: brand.length, max: BRAND_MAX_CHARS }}
           >
             <TextInput
@@ -148,10 +164,11 @@ export function BusinessPanel({
 }
 
 function Unsaved() {
+  const t = useT();
   return (
     <span className="o-cx-unsaved">
       <i aria-hidden />
-      Unsaved
+      {t("Unsaved")}
     </span>
   );
 }

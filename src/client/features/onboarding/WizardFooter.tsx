@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import type { ReactNode, Ref } from "react";
 import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
@@ -8,7 +9,7 @@ export function WizardFooter({
   onSkip,
   skipLabel = "Skip",
   onContinue,
-  continueLabel = "Continue",
+  continueLabel = translateCurrent("Continue"),
   continueDisabled = false,
   continueAction,
   continueRef,
@@ -25,6 +26,7 @@ export function WizardFooter({
   continueRef?: Ref<HTMLButtonElement>;
   className?: string;
 }) {
+  const t = useT();
   return (
     <div className={cn("o-ob-foot", className)}>
       {onBack ? (
@@ -35,7 +37,7 @@ export function WizardFooter({
           icon={<ArrowLeftIcon aria-hidden />}
           onClick={onBack}
         >
-          Back
+          {t("Back")}
         </Btn>
       ) : (
         <span />

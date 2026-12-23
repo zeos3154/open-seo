@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { reverse } from "remeda";
 import { useState } from "react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
@@ -7,6 +8,7 @@ import type { Turn } from "@/types/schemas/agent";
 import { useHistory } from "./useConversation";
 
 function Snippet({ turn, query }: { turn: Turn; query: string }) {
+  const t = useT();
   const needle = query.toLowerCase();
   const question = turn.question.toLowerCase().includes(needle);
   const source = question ? turn.question : turn.answer;
@@ -20,7 +22,7 @@ function Snippet({ turn, query }: { turn: Turn; query: string }) {
   return (
     <>
       <span className="agent-search-meta">
-        <span>{question ? "You" : "Agent"}</span>
+        <span>{question ? t("You") : t("Agent")}</span>
         <time dateTime={turn.updatedAt}>
           {new Date(turn.updatedAt).toLocaleString(undefined, {
             month: "short",
@@ -52,6 +54,7 @@ export function ChatSearch({
   onClose: () => void;
   jump: (target: Turn) => void;
 }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useDebouncedDraft(
     query,
@@ -64,7 +67,7 @@ export function ChatSearch({
   const loading = matches.isPending || query !== draft.trim();
   return (
     <GlassDialog
-      title="Search chat"
+      title={t("Search chat")}
       size="lg"
       closeButton
       onClose={onClose}
@@ -74,8 +77,8 @@ export function ChatSearch({
         <MagnifyingGlassIcon aria-hidden />
         <input
           type="search"
-          placeholder="Search messages and replies…"
-          aria-label="Search messages and replies"
+          placeholder={t("Search messages and replies…")}
+          aria-label={t("Search messages and replies")}
           maxLength={180}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -99,22 +102,22 @@ export function ChatSearch({
           </div>
         ) : matches.isError && !matches.data ? (
           <p role="alert">
-            Couldn’t search this chat.{" "}
-            <Btn onClick={() => void matches.refetch()}>Retry</Btn>
+            {t("Couldn’t search this chat.")}{" "}
+            <Btn onClick={() => void matches.refetch()}>{t("Retry")}</Btn>
           </p>
         ) : (
           <>
             {matches.turns.length ? (
               <p className="agent-search-heading">
-                {query ? "Matching messages" : "Recent messages"}
+                {query ? t("Matching messages") : t("Recent messages")}
               </p>
             ) : (
               <p role="status">
                 {matches.hasNextPage
-                  ? "No matches so far"
+                  ? t("No matches so far")
                   : query
-                    ? "No matching messages"
-                    : "No messages yet"}
+                    ? t("No matching messages")
+                    : t("No messages yet")}
               </p>
             )}
             {reverse(matches.turns).map((turn) => (
@@ -129,10 +132,10 @@ export function ChatSearch({
                 onClick={() => void matches.fetchNextPage()}
               >
                 {matches.isFetchNextPageError
-                  ? "Try again"
+                  ? t("Try again")
                   : query
-                    ? "Search older messages"
-                    : "Show more"}
+                    ? t("Search older messages")
+                    : t("Show more")}
               </Btn>
             )}
           </>

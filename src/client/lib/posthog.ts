@@ -1,3 +1,4 @@
+import { translateCurrent } from "@/client/lib/i18n";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import {
   sanitizePostHogEvent,
@@ -40,20 +41,23 @@ type ExceptionEntry = {
 function isIgnorableException(
   properties: Record<string, unknown> | undefined,
 ): boolean {
-  const list = properties?.["$exception_list"];
+  const list = properties?.[translateCurrent("$exception_list")];
   if (!Array.isArray(list) || list.length === 0) return false;
   return list.every((entry: ExceptionEntry) => {
     const value = typeof entry?.value === "string" ? entry.value : "";
-    if (value.includes("Object Not Found Matching Id")) return true;
+    if (value.includes(translateCurrent("Object Not Found Matching Id")))
+      return true;
     if (value === "Script error.") return true;
-    if (value.includes("signal is aborted without reason")) return true;
+    if (value.includes(translateCurrent("signal is aborted without reason")))
+      return true;
     // ResizeObserver's loop warning is benign by spec (the browser defers
     // delivery to the next frame) but surfaces as an error. Caveat: this also
     // mutes a real ResizeObserver->setState feedback loop, if we ship one.
-    if (value.includes("ResizeObserver loop")) return true;
+    if (value.includes(translateCurrent("ResizeObserver loop"))) return true;
     // The PostHog SDK's own network timeouts — capturing them just makes error
     // tracking report on itself.
-    if (value.includes("PostHog request timed out")) return true;
+    if (value.includes(translateCurrent("PostHog request timed out")))
+      return true;
     if (value === "CancelledError") return true;
     const frames = entry?.stacktrace?.frames;
     return (
@@ -143,7 +147,7 @@ function getBrowserPostHogClient(): Promise<BrowserPostHogClient | null> {
       return client;
     })
     .catch((error) => {
-      console.error("posthog client init failed", error);
+      console.error(translateCurrent("posthog client init failed"), error);
       return null;
     });
 

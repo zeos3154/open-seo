@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useId, useRef, type ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import {
@@ -248,6 +249,7 @@ export function LoadError({
   onRetry?: () => void;
   retrying?: boolean;
 }) {
+  const t = useT();
   return (
     <Note
       tone="bad"
@@ -260,7 +262,7 @@ export function LoadError({
             icon={<ArrowClockwiseIcon aria-hidden />}
             onClick={onRetry}
           >
-            Retry
+            {t("Retry")}
           </Btn>
         ) : null
       }

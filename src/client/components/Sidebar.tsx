@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Link, useMatchRoute } from "@tanstack/react-router";
 import type { LinkOptions } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -72,6 +73,7 @@ function SidebarNavLink({
   /** Show the row without its link, while its project is still unknown. */
   placeholder?: boolean;
 }) {
+  const t = useT();
   const { setOpenMobile } = useSidebar();
   const matchRoute = useMatchRoute();
   const isOtherTab = Object.values(toolTabs).some(
@@ -88,7 +90,9 @@ function SidebarNavLink({
     >
       <Icon className="size-4" />
       <span>{label}</span>
-      {linkProps.to === "/agent" && <span className="o-badge">Beta</span>}
+      {linkProps.to === "/agent" && (
+        <span className="o-badge">{t("Beta")}</span>
+      )}
     </SidebarMenuButton>
   );
   return (
@@ -124,6 +128,7 @@ export function Sidebar({
   /** The session is confirmed, so the sidebar's own data can load. */
   ready: boolean;
 }) {
+  const t = useT();
   const agentAccess = useAgentAccess(
     ready && projectId ? projectId : undefined,
   );
@@ -154,7 +159,7 @@ export function Sidebar({
           </Link>
           {isMobile ? (
             <SheetClose
-              aria-label="Close sidebar"
+              aria-label={t("Close sidebar")}
               className="o-btn o-btn-quiet o-icon-btn"
             >
               <XIcon aria-hidden />
@@ -172,14 +177,14 @@ export function Sidebar({
 
       <SidebarContent>
         <nav
-          aria-label="Main navigation"
+          aria-label={t("Main navigation")}
           aria-busy={navPlaceholder || undefined}
         >
           {navGroups.map((group) => (
             <SidebarGroup key={group.label ?? "project"} className="py-1">
               {group.label && (
                 <SidebarGroupLabel className="h-7 uppercase tracking-wider">
-                  {group.label}
+                  {t(group.label)}
                 </SidebarGroupLabel>
               )}
               <SidebarGroupContent>
@@ -190,7 +195,7 @@ export function Sidebar({
                       <SidebarNavLink
                         key={label}
                         icon={icon}
-                        label={label}
+                        label={t(label)}
                         linkProps={linkProps}
                         placeholder={navPlaceholder}
                       />
@@ -218,25 +223,27 @@ const everyApp = isEveryAppClientAuthMode();
  * keeps its height while the gateway's URL loads so the header doesn't jump.
  */
 function EveryAppLink() {
+  const t = useT();
   const accountQuery = useQuery(everyAppAccountQueryOptions());
   const gatewayUrl = accountQuery.data?.gatewayUrl;
   if (!accountQuery.isPending && !gatewayUrl) return null;
   return (
     <a
       href={gatewayUrl ?? undefined}
-      aria-label="Back to Every App"
+      aria-label={t("Back to Every App")}
       className={cn(
         "mb-1 inline-flex h-7 w-fit items-center gap-0.5 rounded-md pl-0.5 pr-2 text-sm text-sidebar-foreground/60 transition-colors hover:text-sidebar-foreground",
         accountQuery.isPending && "invisible",
       )}
     >
       <CaretLeftIcon className="size-4" aria-hidden />
-      <span>Every App</span>
+      <span>{t("Every App")}</span>
     </a>
   );
 }
 
 function AccountFooter({ ready }: { ready: boolean }) {
+  const t = useT();
   const { data: session } = useSession();
   const { setOpenMobile } = useSidebar();
   const everyAppAccountQuery = useQuery({
@@ -276,13 +283,13 @@ function AccountFooter({ ready }: { ready: boolean }) {
       <SidebarMenu>
         <SidebarNavLink
           icon={QuestionIcon}
-          label="Help & Community"
+          label={t("Help & Community")}
           linkProps={{ to: "/support" }}
         />
         {everyApp ? (
           <SidebarNavLink
             icon={GearSixIcon}
-            label="Settings"
+            label={t("Settings")}
             linkProps={{ to: "/settings" }}
           />
         ) : email ? (
@@ -292,7 +299,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
                 render={
                   <SidebarMenuButton
                     className={navButtonClass}
-                    aria-label="Open account menu"
+                    aria-label={t("Open account menu")}
                   />
                 }
               >
@@ -307,7 +314,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
                     <DropdownMenuGroup>
                       <DropdownMenuLabel className="flex items-center gap-1.5">
                         <ArrowsLeftRightIcon className="size-3" />
-                        Organization
+                        {t("Organization")}
                       </DropdownMenuLabel>
                       {organizations.map((organization) => (
                         <DropdownMenuItem
@@ -338,7 +345,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
                   }
                 >
                   <GearSixIcon className="size-4" />
-                  Settings
+                  {t("Settings")}
                 </DropdownMenuItem>
                 {isHostedClientAuthMode() ? (
                   <DropdownMenuItem
@@ -350,11 +357,11 @@ function AccountFooter({ ready }: { ready: boolean }) {
                     }
                   >
                     <CreditCardIcon className="size-4" />
-                    Billing
+                    {t("Billing")}
                   </DropdownMenuItem>
                 ) : null}
                 <DropdownMenuGroup>
-                  <DropdownMenuLabel>Theme</DropdownMenuLabel>
+                  <DropdownMenuLabel>{t("Theme")}</DropdownMenuLabel>
                   <div className="px-1 pb-1">
                     <ThemePreferenceRadio />
                   </div>
@@ -365,7 +372,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
                   onClick={() => signOutAndRedirect()}
                 >
                   <SignOutIcon className="size-4" />
-                  Sign out
+                  {t("Sign out")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -373,7 +380,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
         ) : ready ? (
           <SidebarNavLink
             icon={GearSixIcon}
-            label="Settings"
+            label={t("Settings")}
             linkProps={{ to: "/settings" }}
           />
         ) : (

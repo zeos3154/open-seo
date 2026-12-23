@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import {
   CaretDownIcon,
@@ -39,6 +40,7 @@ export function ScopePicker({
   value: ResearchScope;
   onChange: (scope: ResearchScope) => void;
 }) {
+  const t = useT();
   const Icon = SCOPE_ICONS[value];
   return (
     <SelectPrimitive.Root
@@ -50,7 +52,7 @@ export function ScopePicker({
     >
       <SelectPrimitive.Trigger
         className="o-btn o-btn-quiet o-dom-scope"
-        aria-label={`Scope: ${RESEARCH_SCOPE_LABELS[value]}`}
+        aria-label={t("Scope: {arg0}", { arg0: RESEARCH_SCOPE_LABELS[value] })}
         title={RESEARCH_SCOPE_DESCRIPTIONS[value]}
       >
         <Icon aria-hidden />

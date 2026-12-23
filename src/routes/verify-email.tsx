@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -107,6 +108,7 @@ function getVerifyEmailPageCopy({
 }
 
 function VerifyEmailPage() {
+  const t = useT();
   const search = Route.useSearch();
   const redirectTo = normalizeAuthRedirect(search.redirect);
   const isHostedMode = isHostedClientAuthMode();
@@ -219,7 +221,7 @@ function VerifyEmailPage() {
       >
         {!isHostedMode ? null : isWaiting ? (
           <div className="flex justify-center py-4">
-            <Spinner label="Loading" />
+            <Spinner label={t("Loading")} />
           </div>
         ) : canResend ? (
           <Btn

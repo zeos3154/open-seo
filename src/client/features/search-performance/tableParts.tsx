@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { SearchPerformanceTab } from "@/types/schemas/search-performance";
 import {
   dimensionColumns,
@@ -57,23 +58,26 @@ export function OpenPager({
   hasNext: boolean;
   onPage: (page: number) => void;
 }) {
+  const t = useT();
   if (page <= 1 && !hasNext) return null;
   return (
     <div className="o-pager">
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn"
-        aria-label="Previous page"
+        aria-label={t("Previous page")}
         disabled={page <= 1}
         onClick={() => onPage(page - 1)}
       >
         <CaretLeftIcon aria-hidden />
       </button>
-      <span className="o-pg">Page {fmtInt(page)}</span>
+      <span className="o-pg">
+        {t("Page")} {fmtInt(page)}
+      </span>
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn"
-        aria-label="Next page"
+        aria-label={t("Next page")}
         disabled={!hasNext}
         onClick={() => onPage(page + 1)}
       >
@@ -98,19 +102,20 @@ export function Footer({
   pager: ReactNode;
   busy: boolean;
 }) {
+  const t = useT();
   return (
     <footer className="o-res-foot">
       <span className="o-tnum sp-foot-range">
         {range}
-        {busy ? <Spinner size="xs" label="Loading" /> : null}
+        {busy ? <Spinner size="xs" label={t("Loading")} /> : null}
       </span>
       <div className="o-right">
         {showSizes ? (
           <>
-            <span>Rows</span>
+            <span>{t("Rows")}</span>
             <Seg
               size="sm"
-              label="Rows per page"
+              label={t("Rows per page")}
               value={pageSize}
               onChange={onPageSize}
               options={SEARCH_PERFORMANCE_PAGE_SIZES.map((size) => ({
@@ -158,11 +163,15 @@ export function ErrorStrip({
   retrying: boolean;
   onRetry: () => void;
 }) {
+  const t = useT();
   return (
     <div className="o-error-strip" role="alert">
       <WarningIcon aria-hidden />
       <span>
-        {getStandardErrorMessage(error, "Couldn't load Search Console data.")}
+        {getStandardErrorMessage(
+          error,
+          t("Couldn't load Search Console data."),
+        )}
       </span>
       <button
         type="button"
@@ -171,7 +180,7 @@ export function ErrorStrip({
         onClick={onRetry}
       >
         {retrying ? <Spinner size="xs" /> : <ArrowClockwiseIcon aria-hidden />}
-        Try again
+        {t("Try again")}
       </button>
     </div>
   );
@@ -184,6 +193,7 @@ export function LoadingTable({
   tab: SearchPerformanceTab;
   showPosition: boolean;
 }) {
+  const t = useT();
   if (tab === "striking")
     return (
       <>
@@ -194,7 +204,7 @@ export function LoadingTable({
           <span className="o-ghost" style={{ width: 320, marginBlock: 4 }} />
         </p>
         <DataGrid
-          label="Opportunities"
+          label={t("Opportunities")}
           columns={opportunityColumns()}
           rows={[]}
           getRowId={(row) => row.query}
@@ -207,10 +217,10 @@ export function LoadingTable({
   return (
     <>
       <p className="o-sr" role="status">
-        Loading {tab} from Search Console
+        {t("Loading")} {tab} from Search Console
       </p>
       <DataGrid
-        label={tab === "queries" ? "Queries" : "Pages"}
+        label={tab === "queries" ? t("Queries") : t("Pages")}
         columns={dimensionColumns(dimension, showPosition)}
         rows={[]}
         getRowId={(row) => row.key}

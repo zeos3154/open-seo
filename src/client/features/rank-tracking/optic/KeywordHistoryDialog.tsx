@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { WarningIcon, ArrowSquareOutIcon, XIcon } from "@phosphor-icons/react";
@@ -27,9 +28,24 @@ import {
 } from "./positions";
 
 const RANGES = [
-  { value: 30, label: "30 days" },
-  { value: 90, label: "90 days" },
-  { value: 730, label: "All" },
+  {
+    value: 30,
+    get label() {
+      return translateCurrent("30 days");
+    },
+  },
+  {
+    value: 90,
+    get label() {
+      return translateCurrent("90 days");
+    },
+  },
+  {
+    value: 730,
+    get label() {
+      return translateCurrent("All");
+    },
+  },
 ];
 
 /**
@@ -83,6 +99,7 @@ function HistoryBody({
   projectId: string;
   onClose: () => void;
 }) {
+  const t = useT();
   const [sinceDays, setSinceDays] = useState(730);
   const historyQuery = useQuery({
     queryKey: [
@@ -153,12 +170,12 @@ function HistoryBody({
           title="Search this keyword on Google with the tracked language, country and city"
         >
           <ArrowSquareOutIcon aria-hidden />
-          Open on Google
+          {t("Open on Google")}
         </a>
         <button
           type="button"
           className="o-btn o-btn-quiet o-sm o-icon-btn"
-          aria-label="Close"
+          aria-label={t("Close")}
           onClick={onClose}
         >
           <XIcon aria-hidden />
@@ -170,8 +187,8 @@ function HistoryBody({
           <div key={device} className="o-metric">
             <dt>
               {trackedDevices.length > 1
-                ? `${deviceLabel(device)} now`
-                : "Position now"}
+                ? t("{arg0} now", { arg0: deviceLabel(device) })
+                : t("Position now")}
             </dt>
             <dd>
               <span className="o-v">
@@ -182,7 +199,7 @@ function HistoryBody({
           </div>
         ))}
         <div className="o-metric">
-          <dt>Best in this range</dt>
+          <dt>{t("Best in this range")}</dt>
           <dd>
             {best ? (
               <>
@@ -204,7 +221,7 @@ function HistoryBody({
       <section className="rt-history-chart">
         <div className="o-sub-head">
           <h3 className="o-sub-title">
-            Position over time
+            {t("Position over time")}
             {trackedDevices.length > 1 ? (
               <span className="rt-key">
                 {trackedDevices.map((device) => (
@@ -218,7 +235,7 @@ function HistoryBody({
           </h3>
           <Seg
             size="sm"
-            label="Time range"
+            label={t("Time range")}
             value={sinceDays}
             onChange={setSinceDays}
             options={RANGES}
@@ -232,13 +249,13 @@ function HistoryBody({
           <div className="o-chart-empty rt-chart-msg rt-pc-msg" role="alert">
             <span>
               <WarningIcon aria-hidden />
-              Couldn't load this keyword's history.{" "}
+              {t("Couldn't load this keyword's history.")}{" "}
               <button
                 type="button"
                 className="rt-link"
                 onClick={() => void historyQuery.refetch()}
               >
-                Try again
+                {t("Try again")}
               </button>
             </span>
           </div>
@@ -247,9 +264,11 @@ function HistoryBody({
             <span>
               {perDevice === 0
                 ? sinceDays < 730
-                  ? "No checks in this range."
-                  : "Not checked yet. The chart starts after the first check."
-                : "One check so far. The line fills in after the next one."}
+                  ? t("No checks in this range.")
+                  : t(
+                      "Not checked yet. The chart starts after the first check.",
+                    )
+                : t("One check so far. The line fills in after the next one.")}
             </span>
           </div>
         ) : (
@@ -257,7 +276,9 @@ function HistoryBody({
             points={chartPoints}
             depth={config.serpDepth}
             devices={trackedDevices}
-            label={`Google position for ${row.keyword} over time`}
+            label={t("Google position for {arg0} over time", {
+              arg0: row.keyword,
+            })}
           />
         )}
       </section>

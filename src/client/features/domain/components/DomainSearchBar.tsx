@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { FormEvent, RefObject } from "react";
 import { useStore } from "@tanstack/react-form";
 import { InfoIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
@@ -27,6 +28,7 @@ export function DomainSearchBar({
   onDomainChange,
   onScopeChange,
 }: Props) {
+  const t = useT();
   const domainError = useStore(controlsForm.store, (state) =>
     getFieldError(state.fieldMeta.domain?.errors ?? []),
   );
@@ -35,7 +37,7 @@ export function DomainSearchBar({
     <form
       noValidate
       role="search"
-      aria-label="Domain lookup"
+      aria-label={t("Domain lookup")}
       onSubmit={onSubmit}
     >
       <div
@@ -49,8 +51,8 @@ export function DomainSearchBar({
               <input
                 ref={inputRef}
                 value={field.state.value}
-                placeholder="Enter a domain or URL"
-                aria-label="Domain or URL"
+                placeholder={t("Enter a domain or URL")}
+                aria-label={t("Domain or URL")}
                 aria-invalid={domainError ? true : undefined}
                 aria-describedby={
                   domainError ? "domain-input-error" : undefined
@@ -92,7 +94,7 @@ export function DomainSearchBar({
             </controlsForm.Field>
           </div>
           <button type="submit" className="o-btn o-btn-primary">
-            Search
+            {t("Search")}
           </button>
         </div>
       </div>

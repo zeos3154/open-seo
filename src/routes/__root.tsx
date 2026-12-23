@@ -20,7 +20,7 @@ import {
   themePreferenceInitScript,
   useThemePreference,
 } from "@/client/lib/theme";
-import { localeInitScript } from "@/client/lib/i18n";
+import { useT, localeInitScript } from "@/client/lib/i18n";
 import { runtimeAuthModeScript } from "@/lib/auth-mode";
 import { btnClass } from "@/client/components/optic";
 import { AuthPageCard, AuthPageShell } from "@/client/features/auth/AuthPage";
@@ -121,14 +121,15 @@ export const Route = createRootRoute({
 // app shell, so it gets the frame of the other pages outside the app.
 // NotFound is for something missing inside a page that has the shell.
 function RootNotFound() {
+  const t = useT();
   return (
     <AuthPageShell>
       <AuthPageCard
         title="404"
-        helperText="The page you are looking for does not exist."
+        helperText={t("The page you are looking for does not exist.")}
       >
         <Link to="/" className={cn(btnClass("secondary", "lg"), "w-full")}>
-          Home
+          {t("Home")}
         </Link>
       </AuthPageCard>
     </AuthPageShell>

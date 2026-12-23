@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { everyAppAccountQueryOptions } from "@/client/features/every-app/everyAppAccountQueries";
@@ -68,19 +69,22 @@ export const Route = createFileRoute("/_app/ai")({
 const everyApp = getClientAuthMode() === "everyapp";
 
 function AiPage() {
+  const t = useT();
   const { tab = "setup" } = Route.useSearch();
 
   return (
     <WorkspacePage
-      title="Agent setup"
+      title={t("Agent setup")}
       parent={
         <Link className="o-crumb-link" to="/settings">
-          Settings
+          {t("Settings")}
         </Link>
       }
-      description="The most powerful way to use OpenSEO is through the AI agent you already use. Set it up once, then ask it anything."
+      description={t(
+        "The most powerful way to use OpenSEO is through the AI agent you already use. Set it up once, then ask it anything.",
+      )}
       nav={
-        <NavSeg label="Agent setup sections">
+        <NavSeg label={t("Agent setup sections")}>
           <Link
             to="/ai"
             search={{}}
@@ -88,7 +92,7 @@ function AiPage() {
             activeOptions={{ exact: true, includeSearch: true }}
             activeProps={navLinkActive}
           >
-            Set up your agent
+            {t("Set up your agent")}
           </Link>
           <Link
             to="/ai"
@@ -97,7 +101,7 @@ function AiPage() {
             activeOptions={{ exact: true, includeSearch: true }}
             activeProps={navLinkActive}
           >
-            Skills
+            {t("Skills")}
           </Link>
         </NavSeg>
       }
@@ -114,9 +118,10 @@ function AiPage() {
 }
 
 function CoachTip() {
+  const t = useT();
   return (
     <p className="o-ws-foot-note">
-      Once connected, ask your agent to use{" "}
+      {t("Once connected, ask your agent to use")}{" "}
       <a
         href={COACH_DOCS_URL}
         target="_blank"
@@ -125,20 +130,23 @@ function CoachTip() {
       >
         SEO Coach
       </a>{" "}
-      to help you choose what to do next.
+      {t("to help you choose what to do next.")}
     </p>
   );
 }
 
 function AgentSetup() {
+  const t = useT();
   const origin = window.location.origin;
   const mcpUrl = `${origin}/mcp`;
   const prompt = getAgentSetupPrompt(origin);
   return (
     <>
       <Section
-        title="Connect your agent"
-        description="Paste the setup prompt into your agent to connect OpenSEO and install its SEO skills. It will guide you through any manual steps."
+        title={t("Connect your agent")}
+        description={t(
+          "Paste the setup prompt into your agent to connect OpenSEO and install its SEO skills. It will guide you through any manual steps.",
+        )}
         footer={<CoachTip />}
       >
         <div className="o-ws-agent-setup">
@@ -148,8 +156,8 @@ function AgentSetup() {
               variant="primary"
               size="lg"
               value={prompt}
-              label="Copy setup prompt"
-              successMessage="Setup prompt copied"
+              label={t("Copy setup prompt")}
+              successMessage={t("Setup prompt copied")}
               onCopy={() => captureClientEvent("mcp:setup_prompt_copy")}
             />
             <a
@@ -158,7 +166,7 @@ function AgentSetup() {
               rel="noreferrer"
               className="o-btn o-btn-quiet"
             >
-              Setup instructions
+              {t("Setup instructions")}
               <ArrowUpRightIcon aria-hidden />
             </a>
           </div>
@@ -166,15 +174,17 @@ function AgentSetup() {
       </Section>
 
       <Section
-        title="Update your skills"
-        description="Already connected? Paste the update prompt into your agent to get the latest OpenSEO skills while preserving your connection settings and personal edits."
+        title={t("Update your skills")}
+        description={t(
+          "Already connected? Paste the update prompt into your agent to get the latest OpenSEO skills while preserving your connection settings and personal edits.",
+        )}
       >
         <div className="o-ws-agent-actions o-ws-agent-update">
           <CopyButton
             size="md"
             value={agentUpdatePrompt}
-            label="Copy update prompt"
-            successMessage="Update prompt copied"
+            label={t("Copy update prompt")}
+            successMessage={t("Update prompt copied")}
             onCopy={() => captureClientEvent("mcp:update_prompt_copy")}
           />
           <a
@@ -183,20 +193,20 @@ function AgentSetup() {
             rel="noreferrer"
             className="o-btn o-btn-quiet"
           >
-            Update instructions
+            {t("Update instructions")}
             <ArrowUpRightIcon aria-hidden />
           </a>
         </div>
       </Section>
 
-      <Section title="Connection details">
-        <Row label="MCP server URL">
+      <Section title={t("Connection details")}>
+        <Row label={t("MCP server URL")}>
           <div className="o-ws-url">
             <code>{mcpUrl}</code>
             <CopyButton
               value={mcpUrl}
-              successMessage="MCP URL copied"
-              label="Copy MCP URL"
+              successMessage={t("MCP URL copied")}
+              label={t("Copy MCP URL")}
               variant="quiet"
               iconOnly
               onCopy={() => captureClientEvent("mcp:setup_url_copy")}
@@ -215,7 +225,7 @@ function AgentSetup() {
                 target="_blank"
                 rel="noreferrer"
               >
-                Setup guide
+                {t("Setup guide")}
               </a>
             </Note>
           </div>
@@ -226,9 +236,10 @@ function AgentSetup() {
 }
 
 function SkillsList() {
+  const t = useT();
   return (
     <Section
-      title="Skills"
+      title={t("Skills")}
       count={SKILLS.length}
       description={
         <>
@@ -237,9 +248,11 @@ function SkillsList() {
               Install them with <code>npx skills add every-app/open-seo</code>.
             </>
           ) : (
-            "The setup prompt installs these."
+            t("The setup prompt installs these.")
           )}{" "}
-          Run one by name when you want a full report instead of a quick answer.
+          {t(
+            "Run one by name when you want a full report instead of a quick answer.",
+          )}
         </>
       }
       flush
@@ -271,21 +284,24 @@ const EVERY_APP_SKILLS_COMMAND = "npx skills add every-app/open-seo";
  * install on their own.
  */
 function EveryAppAgentSetup() {
+  const t = useT();
   const gatewayUrl = useQuery(everyAppAccountQueryOptions()).data?.gatewayUrl;
   return (
     <>
       <Section
-        title="Connect your agent to Every App"
-        description="Every App has one address for your agent, and it covers OpenSEO and your other apps. Connect it once."
+        title={t("Connect your agent to Every App")}
+        description={t(
+          "Every App has one address for your agent, and it covers OpenSEO and your other apps. Connect it once.",
+        )}
       >
         {gatewayUrl ? (
-          <Row label="MCP server URL">
+          <Row label={t("MCP server URL")}>
             <div className="o-ws-url">
               <code>{gatewayUrl}/mcp</code>
               <CopyButton
                 value={`${gatewayUrl}/mcp`}
-                successMessage="MCP URL copied"
-                label="Copy MCP URL"
+                successMessage={t("MCP URL copied")}
+                label={t("Copy MCP URL")}
                 variant="quiet"
                 iconOnly
               />
@@ -295,17 +311,19 @@ function EveryAppAgentSetup() {
       </Section>
 
       <Section
-        title="Install the SEO skills"
-        description="Run this in a terminal to add OpenSEO's skills to your agent. They use OpenSEO through your Every App connection."
+        title={t("Install the SEO skills")}
+        description={t(
+          "Run this in a terminal to add OpenSEO's skills to your agent. They use OpenSEO through your Every App connection.",
+        )}
         footer={<CoachTip />}
       >
-        <Row label="Command">
+        <Row label={t("Command")}>
           <div className="o-ws-url">
             <code>{EVERY_APP_SKILLS_COMMAND}</code>
             <CopyButton
               value={EVERY_APP_SKILLS_COMMAND}
-              successMessage="Command copied"
-              label="Copy command"
+              successMessage={t("Command copied")}
+              label={t("Copy command")}
               variant="quiet"
               iconOnly
             />

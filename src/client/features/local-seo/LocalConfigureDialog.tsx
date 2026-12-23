@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -35,10 +36,30 @@ import { FieldBlock } from "./LocalFields";
 import { formatLocalCost, plural } from "./LocalParts";
 
 const SCHEDULES: { value: LocalScheduleInterval; label: string }[] = [
-  { value: "daily", label: "Daily" },
-  { value: "weekly", label: "Weekly" },
-  { value: "monthly", label: "Monthly" },
-  { value: "manual", label: "Manual" },
+  {
+    value: "daily",
+    get label() {
+      return translateCurrent("Daily");
+    },
+  },
+  {
+    value: "weekly",
+    get label() {
+      return translateCurrent("Weekly");
+    },
+  },
+  {
+    value: "monthly",
+    get label() {
+      return translateCurrent("Monthly");
+    },
+  },
+  {
+    value: "manual",
+    get label() {
+      return translateCurrent("Manual");
+    },
+  },
 ];
 
 const WEEKDAY_ITEMS = WEEKDAYS.map((day, index) => ({
@@ -61,24 +82,25 @@ export function LocalScheduleField({
   showTime: boolean;
   onShowTime: () => void;
 }) {
+  const t = useT();
   const id = useId();
   return (
-    <FieldBlock label="Schedule">
+    <FieldBlock label={t("Schedule")}>
       <Seg
         block
-        label="Schedule"
+        label={t("Schedule")}
         value={schedule}
         onChange={onSchedule}
         options={SCHEDULES}
       />
       {schedule === "manual" ? (
         <p className="o-ls-hint">
-          Rankings are only checked when you press Check rankings.
+          {t("Rankings are only checked when you press Check rankings.")}
         </p>
       ) : (
         <>
           <p className="o-ls-hint">
-            {describeSchedule(schedule, time)}
+            {describeSchedule(schedule, time, t)}
             {showTime ? null : (
               <>
                 {" · "}
@@ -87,7 +109,7 @@ export function LocalScheduleField({
                   className="o-ls-link"
                   onClick={onShowTime}
                 >
-                  Change time
+                  {t("Change time")}
                 </button>
               </>
             )}
@@ -103,7 +125,7 @@ export function LocalScheduleField({
                   }}
                 >
                   <SelectTrigger
-                    aria-label="Day of the week"
+                    aria-label={t("Day of the week")}
                     className="o-ls-select"
                   >
                     <SelectValue />
@@ -121,7 +143,7 @@ export function LocalScheduleField({
                 <input
                   id={`${id}-time`}
                   type="time"
-                  aria-label="Time of day"
+                  aria-label={t("Time of day")}
                   value={`${String(time.hour).padStart(2, "0")}:${String(time.minute).padStart(2, "0")}`}
                   onChange={(event) => {
                     const [hour, minute] = event.target.value
@@ -152,7 +174,15 @@ export function scheduledEstimateNote(
     ? estimate.costUsd
     : estimate.rawUsd;
   const checksPerMonth = scheduledChecksPerMonth(schedule);
-  return `Each ${schedule} check: ${plural(searches, "search", "searches")} (up to ${formatLocalCost(perCheckUsd)} · ~${formatLocalCost(perCheckUsd * checksPerMonth)}/mo).`;
+  return translateCurrent(
+    "Each {arg0} check: {arg1} (up to {arg2} · ~{arg3}/mo).",
+    {
+      arg0: schedule,
+      arg1: plural(searches, "search", "searches"),
+      arg2: formatLocalCost(perCheckUsd),
+      arg3: formatLocalCost(perCheckUsd * checksPerMonth),
+    },
+  );
 }
 
 export function LocalConfigureDialog({
@@ -173,6 +203,7 @@ export function LocalConfigureDialog({
   points: number;
   onClose: () => void;
 }) {
+  const t = useT();
   const planStatus = useHostedPlanGate();
   const queryClient = useQueryClient();
   const [schedule, setSchedule] = useState<LocalScheduleInterval>(
@@ -210,7 +241,7 @@ export function LocalConfigureDialog({
         queryKey: ["localSeo", projectId],
       });
       onClose();
-      toast.success("Changes saved");
+      toast.success(t("Changes saved"));
     },
   });
 
@@ -225,7 +256,7 @@ export function LocalConfigureDialog({
   return (
     <GlassDialog
       className="o-area-local-seo"
-      title="Tracker settings"
+      title={t("Tracker settings")}
       description={tracker.title}
       onClose={onClose}
       busy={save.isPending}
@@ -237,7 +268,7 @@ export function LocalConfigureDialog({
             disabled={save.isPending}
             onClick={onClose}
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="button"
@@ -246,7 +277,7 @@ export function LocalConfigureDialog({
             onClick={() => save.mutate()}
           >
             {save.isPending ? <Spinner size="xs" /> : null}
-            Save changes
+            {t("Save changes")}
           </button>
         </>
       }
@@ -266,42 +297,43 @@ export function LocalConfigureDialog({
         {schedule !== "manual" && searches > 0 ? (
           <dl className="o-ls-sum">
             <div>
-              <dt>Searches</dt>
+              <dt>{t("Searches")}</dt>
               <dd className="o-tnum">
-                {keywordCount} {keywordCount === 1 ? "keyword" : "keywords"} ×{" "}
-                {points} points = <b>{searches.toLocaleString()}</b>
+                {keywordCount} {keywordCount === 1 ? "keyword" : t("keywords")}{" "}
+                × {points} points = <b>{searches.toLocaleString()}</b>
               </dd>
             </div>
             <div>
-              <dt>Per check</dt>
+              <dt>{t("Per check")}</dt>
               <dd className="o-tnum">
-                up to <b>{formatLocalCost(perCheckUsd)}</b>
+                {t("up to")} <b>{formatLocalCost(perCheckUsd)}</b>
               </dd>
             </div>
             <div>
-              <dt>Est. monthly</dt>
+              <dt>{t("Est. monthly")}</dt>
               <dd className="o-tnum">
-                up to <b>{formatLocalCost(perCheckUsd * checksPerMonth)}</b> (
+                {t("up to")}{" "}
+                <b>{formatLocalCost(perCheckUsd * checksPerMonth)}</b> (
                 {plural(checksPerMonth, "check")})
               </dd>
             </div>
           </dl>
         ) : schedule !== "manual" ? (
           <p className="o-ls-hint">
-            Scheduled checks start once you add keywords.
+            {t("Scheduled checks start once you add keywords.")}
           </p>
         ) : null}
         {schedule !== "manual" && planStatus === "free" ? (
           <p className="o-notice o-ls-strip">
             <LockIcon aria-hidden />
             <span>
-              Scheduled checks need a paid plan.{" "}
+              {t("Scheduled checks need a paid plan.")}{" "}
               <Link
                 className="o-ls-link"
                 to={SUBSCRIBE_ROUTE}
                 search={{ upgrade: true }}
               >
-                Upgrade plan
+                {t("Upgrade plan")}
               </Link>
             </span>
           </p>
@@ -313,7 +345,7 @@ export function LocalConfigureDialog({
           <span>
             {getStandardErrorMessage(
               save.error,
-              "Could not save these settings.",
+              t("Could not save these settings."),
             )}
           </span>
         </p>

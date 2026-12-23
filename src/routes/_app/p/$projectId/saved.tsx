@@ -1,3 +1,5 @@
+/* eslint-disable max-lines -- UI copy wrappers push this saved-keywords page over the stock line limit. */
+import { useT } from "@/client/lib/i18n";
 import { Tool } from "@/client/navigation/items";
 import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import {
@@ -91,6 +93,7 @@ export const Route = createFileRoute("/_app/p/$projectId/saved")({
 type OpenDialog = "import" | "tag" | "delete" | "manage" | null;
 
 function SavedKeywordsPage() {
+  const t = useT();
   const { projectId } = Route.useParams();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
@@ -231,7 +234,10 @@ function SavedKeywordsPage() {
         count: result.deletedCount,
       });
       toast.success(
-        `${result.deletedCount} keyword${result.deletedCount !== 1 ? "s" : ""} deleted`,
+        t("{arg0} keyword{arg1} deleted", {
+          arg0: result.deletedCount,
+          arg1: result.deletedCount !== 1 ? "s" : "",
+        }),
       );
     },
     onError: (error) => {
@@ -250,7 +256,10 @@ function SavedKeywordsPage() {
       setDialog(null);
       void invalidateSavedKeywords();
       toast.success(
-        `Updated tags for ${result.taggedCount} keyword${result.taggedCount !== 1 ? "s" : ""}`,
+        t("Updated tags for {arg0} keyword{arg1}", {
+          arg0: result.taggedCount,
+          arg1: result.taggedCount !== 1 ? "s" : "",
+        }),
       );
     },
   });
@@ -260,7 +269,10 @@ function SavedKeywordsPage() {
     onSuccess: (result) => {
       void invalidateSavedKeywords();
       toast.success(
-        `Updated stats for ${result.updated} keyword${result.updated !== 1 ? "s" : ""}`,
+        t("Updated stats for {arg0} keyword{arg1}", {
+          arg0: result.updated,
+          arg1: result.updated !== 1 ? "s" : "",
+        }),
       );
     },
   });
@@ -287,7 +299,9 @@ function SavedKeywordsPage() {
         head={
           <ToolPageHead
             tool={Tool.Keywords}
-            description="Keywords you saved from research or imported. Tag them into lists, then export the ones you’ll work on."
+            description={t(
+              "Keywords you saved from research or imported. Tag them into lists, then export the ones you’ll work on.",
+            )}
             actions={
               // Shown while the count loads, so phones don't push the panel
               // down when it arrives; an empty project has its own actions.

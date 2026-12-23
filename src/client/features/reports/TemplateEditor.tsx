@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useEffect, useId, useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { revalidateLogic, useStore } from "@tanstack/react-form";
@@ -28,19 +29,24 @@ function formSchema(takenNames: Set<string>) {
     name: z
       .string()
       .trim()
-      .min(1, "Give the template a name.")
+      .min(1, translateCurrent("Give the template a name."))
       .refine(
         (name) => !takenNames.has(name.toLowerCase()),
-        "Another template in this project has this name.",
+        translateCurrent("Another template in this project has this name."),
       ),
     description: z
       .string()
       .trim()
-      .min(1, "Say in one line when to use this template."),
+      .min(1, translateCurrent("Say in one line when to use this template.")),
     instructions: z
       .string()
       .trim()
-      .min(1, "Say who the report is for and which sections it has."),
+      .min(
+        1,
+        translateCurrent(
+          "Say who the report is for and which sections it has.",
+        ),
+      ),
   });
 }
 type Values = z.infer<ReturnType<typeof formSchema>>;
@@ -56,11 +62,46 @@ Accent: #1C4ED8`;
  * instructions lack is offered as a chip that starts the line.
  */
 const OUTLINE = [
-  { label: "Audience", start: "Audience: " },
-  { label: "Sections", start: "Sections, in order: " },
-  { label: "Tone", start: "Tone: " },
-  { label: "Sign-off", start: "Sign off as: " },
-  { label: "Accent colour", start: "Accent: #" },
+  {
+    get label() {
+      return translateCurrent("Audience");
+    },
+    get start() {
+      return translateCurrent("Audience:");
+    },
+  },
+  {
+    get label() {
+      return translateCurrent("Sections");
+    },
+    get start() {
+      return translateCurrent("Sections, in order:");
+    },
+  },
+  {
+    get label() {
+      return translateCurrent("Tone");
+    },
+    get start() {
+      return translateCurrent("Tone:");
+    },
+  },
+  {
+    get label() {
+      return translateCurrent("Sign-off");
+    },
+    get start() {
+      return translateCurrent("Sign off as:");
+    },
+  },
+  {
+    get label() {
+      return translateCurrent("Accent colour");
+    },
+    get start() {
+      return translateCurrent("Accent: #");
+    },
+  },
 ];
 
 const hasLine = (text: string, start: string) => {
@@ -90,6 +131,7 @@ export function TemplateEditor({
   onCancelNew?: () => void;
   onDelete?: () => void;
 }) {
+  const t = useT();
   const id = useId();
   const instructionsRef = useRef<HTMLTextAreaElement>(null);
   const initial: Values = {
@@ -117,7 +159,9 @@ export function TemplateEditor({
         is_update: !result.created,
         source: "app",
       });
-      toast.success(result.created ? "Template created" : "Template saved");
+      toast.success(
+        result.created ? t("Template created") : t("Template saved"),
+      );
       await onSaved(result.templateId);
     },
   });
@@ -164,7 +208,7 @@ export function TemplateEditor({
   const errorMessage = saveMutation.isError
     ? saveMutation.error instanceof Error && saveMutation.error.message
       ? saveMutation.error.message
-      : "Couldn't save the template. Try again."
+      : t("Couldn't save the template. Try again.")
     : null;
 
   return (
@@ -173,7 +217,7 @@ export function TemplateEditor({
         <form.Form className="o-tp-form">
           <PanelHead
             id={`${id}-title`}
-            title={isNew ? "New template" : template.name}
+            title={isNew ? t("New template") : template.name}
             actions={
               onDelete ? (
                 <button
@@ -182,14 +226,14 @@ export function TemplateEditor({
                   onClick={onDelete}
                 >
                   <TrashIcon aria-hidden />
-                  Delete
+                  {t("Delete")}
                 </button>
               ) : null
             }
           >
             {template ? (
               <span className="o-tp-when" title={fullDate(template.updatedAt)}>
-                Updated {formatRelativeTime(template.updatedAt)}
+                {t("Updated")} {formatRelativeTime(template.updatedAt)}
               </span>
             ) : null}
           </PanelHead>
@@ -201,7 +245,7 @@ export function TemplateEditor({
                 return (
                   <Field
                     id={`${id}-name`}
-                    label="Name"
+                    label={t("Name")}
                     error={error}
                     count={{
                       value: field.state.value.length,
@@ -212,7 +256,7 @@ export function TemplateEditor({
                       id={`${id}-name`}
                       name={field.name}
                       value={field.state.value}
-                      placeholder="e.g. Monthly client check-in"
+                      placeholder={t("e.g. Monthly client check-in")}
                       maxLength={REPORT_TEMPLATE_MAX_NAME_CHARS}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={error ? `${id}-name-hint` : undefined}
@@ -232,7 +276,7 @@ export function TemplateEditor({
                 return (
                   <Field
                     id={`${id}-description`}
-                    label="When to use it"
+                    label={t("When to use it")}
                     hint="One line. This is what an agent reads to decide whether this template fits."
                     error={error}
                     count={{
@@ -244,7 +288,9 @@ export function TemplateEditor({
                       id={`${id}-description`}
                       name={field.name}
                       value={field.state.value}
-                      placeholder="e.g. The monthly update we send retainer clients."
+                      placeholder={t(
+                        "e.g. The monthly update we send retainer clients.",
+                      )}
                       maxLength={REPORT_TEMPLATE_MAX_DESCRIPTION_CHARS}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={`${id}-description-hint`}
@@ -264,11 +310,11 @@ export function TemplateEditor({
                 return (
                   <Field
                     id={`${id}-instructions`}
-                    label="Instructions"
+                    label={t("Instructions")}
                     meta={
                       missing.length > 0 ? (
                         <span className="o-tp-outline">
-                          <span>Add a line</span>
+                          <span>{t("Add a line")}</span>
                           {missing.map((item) => (
                             <button
                               key={item.label}
@@ -285,14 +331,14 @@ export function TemplateEditor({
                     }
                     hint={
                       <>
-                        Brand voice for the whole project lives in{" "}
+                        {t("Brand voice for the whole project lives in")}{" "}
                         <Link
                           className="o-tp-link"
                           to="/p/$projectId/settings/context"
                           params={{ projectId }}
                           hash="writing_preferences"
                         >
-                          Context › Writing preferences
+                          {t("Context › Writing preferences")}
                         </Link>
                         .
                       </>
@@ -334,7 +380,7 @@ export function TemplateEditor({
                 ) : dirty ? (
                   <p className="o-tp-unsaved">
                     <i aria-hidden />
-                    Unsaved changes
+                    {t("Unsaved changes")}
                   </p>
                 ) : null}
                 <span className="o-grow" />
@@ -345,7 +391,7 @@ export function TemplateEditor({
                     disabled={submitting}
                     onClick={onCancelNew}
                   >
-                    Cancel
+                    {t("Cancel")}
                   </button>
                 ) : !isNew && dirty ? (
                   <button
@@ -357,7 +403,7 @@ export function TemplateEditor({
                       form.reset(initial);
                     }}
                   >
-                    Discard changes
+                    {t("Discard changes")}
                   </button>
                 ) : null}
                 <button
@@ -366,7 +412,7 @@ export function TemplateEditor({
                   disabled={submitting || !dirty}
                 >
                   {submitting ? <Spinner size="xs" /> : null}
-                  {isNew ? "Create template" : "Save changes"}
+                  {isNew ? t("Create template") : t("Save changes")}
                 </button>
               </footer>
             )}

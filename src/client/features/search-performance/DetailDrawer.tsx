@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -53,14 +54,14 @@ function relatedColumns(dimension: "query" | "page"): GridColumn<RelatedRow>[] {
     },
     {
       id: "clicks",
-      header: "Clicks",
+      header: translateCurrent("Clicks"),
       width: "72px",
       align: "end",
       cell: (row) => formatCount(row.clicks),
     },
     {
       id: "impressions",
-      header: "Impressions",
+      header: translateCurrent("Impressions"),
       width: "104px",
       align: "end",
       hideBelow: 440,
@@ -68,10 +69,10 @@ function relatedColumns(dimension: "query" | "page"): GridColumn<RelatedRow>[] {
     },
     {
       id: "position",
-      header: "Position",
+      header: translateCurrent("Position"),
       width: "84px",
       align: "end",
-      help: "Average position. Lower is better.",
+      help: translateCurrent("Average position. Lower is better."),
       cell: (row) => formatPosition(row.position),
     },
   ];
@@ -115,6 +116,7 @@ function DetailBody({
   showPosition: boolean;
   onOpenRelated: (selection: DetailSelection) => void;
 }) {
+  const t = useT();
   const query = useQuery(detailQueryOptions(projectId, selection, filterInput));
   const isQuery = selection.dimension === "query";
   const relatedDimension = isQuery ? "page" : "query";
@@ -126,11 +128,13 @@ function DetailBody({
         <span className="o-ic o-bad">
           <WarningIcon aria-hidden />
         </span>
-        <h3>Couldn't load this {isQuery ? "query" : "page"}</h3>
+        <h3>
+          {t("Couldn't load this")} {isQuery ? t("query") : "page"}
+        </h3>
         <p>
           {getStandardErrorMessage(
             query.error,
-            "Search Console didn't respond.",
+            t("Search Console didn't respond."),
           )}
         </p>
         <div className="o-actions">
@@ -145,7 +149,7 @@ function DetailBody({
             ) : (
               <ArrowClockwiseIcon aria-hidden />
             )}
-            Try again
+            {t("Try again")}
           </button>
         </div>
       </div>
@@ -171,27 +175,27 @@ function DetailBody({
           <div className="sp-related-head">
             <h3 className="o-sub-title">
               {isQuery
-                ? "Pages ranking for this query"
-                : "Queries this page ranks for"}
+                ? t("Pages ranking for this query")
+                : t("Queries this page ranks for")}
             </h3>
             {detail.related.length > 0 ? (
               <span className="o-hint">
-                Top {detail.related.length} by clicks
+                {t("Top")} {detail.related.length} {t("by clicks")}
               </span>
             ) : null}
           </div>
           {detail.related.length === 0 ? (
             <p className="sp-related-empty">
               {isQuery
-                ? "Google reported no pages for this query."
-                : "Google reported no queries for this page."}
+                ? t("Google reported no pages for this query.")
+                : t("Google reported no queries for this page.")}
             </p>
           ) : (
             <DataGrid
               label={
                 isQuery
-                  ? "Pages ranking for this query"
-                  : "Queries this page ranks for"
+                  ? t("Pages ranking for this query")
+                  : t("Queries this page ranks for")
               }
               columns={relatedColumns(relatedDimension)}
               rows={detail.related}
@@ -214,6 +218,7 @@ function QueryActions({
   projectId: string;
   query: string;
 }) {
+  const t = useT();
   const save = useSaveQueriesAsKeywords(projectId);
   return (
     <footer className="sp-drawer-foot">
@@ -228,7 +233,7 @@ function QueryActions({
         ) : (
           <FloppyDiskIcon aria-hidden />
         )}
-        Save as keyword
+        {t("Save as keyword")}
       </button>
       <TrackRankingsMenu
         projectId={projectId}
@@ -259,6 +264,7 @@ function DrawerContent({
   showPosition: boolean;
   periodLabel: string;
 }) {
+  const t = useT();
   const [trail, setTrail] = useState<DetailSelection[]>([]);
   const shown = trail.at(-1) ?? selection;
   const previous =
@@ -286,7 +292,7 @@ function DrawerContent({
             </button>
           ) : (
             <SheetDescription className="sp-eyebrow">
-              {isPage ? "Page" : "Query"} · {periodLabel}
+              {isPage ? t("Page") : t("Query")} · {periodLabel}
             </SheetDescription>
           )}
           <SheetClose
@@ -294,7 +300,7 @@ function DrawerContent({
               <button
                 type="button"
                 className="o-btn o-btn-quiet o-sm o-icon-btn"
-                aria-label="Close"
+                aria-label={t("Close")}
               />
             }
           >
@@ -303,7 +309,7 @@ function DrawerContent({
         </div>
         {previous ? (
           <SheetDescription className="sp-eyebrow">
-            {isPage ? "Page" : "Query"} · {periodLabel}
+            {isPage ? t("Page") : t("Query")} · {periodLabel}
           </SheetDescription>
         ) : null}
         <SheetTitle className="sp-drawer-title">

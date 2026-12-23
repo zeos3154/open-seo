@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import { useLayoutEffect, useRef } from "react";
 import { XIcon } from "@phosphor-icons/react";
 import { SearchTabStatus } from "@/client/features/search-tabs/SearchTabStrip";
@@ -23,6 +24,7 @@ export function SearchTabs({
   onClose: (tabId: string) => void;
   onViewed: (tabId: string, when?: number) => void;
 }) {
+  const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const lz = useRef<HTMLSpanElement>(null);
   useLozenge(box, lz, `${activeTabId}|${tabs.length}`);
@@ -47,7 +49,7 @@ export function SearchTabs({
       className="o-tabs"
       data-scroll-restoration-id={activeTabId ?? undefined}
       role="tablist"
-      aria-label="Search tabs"
+      aria-label={t("Search tabs")}
       onKeyDown={(event) => {
         const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
         if (!step) return;
@@ -96,7 +98,7 @@ export function SearchTabs({
               type="button"
               className="o-x"
               data-search-tab-id={tab.id}
-              aria-label={`Close ${tab.label} tab`}
+              aria-label={t("Close {arg0} tab", { arg0: tab.label })}
               onClick={() => onClose(tab.id)}
             >
               <XIcon aria-hidden />

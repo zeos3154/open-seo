@@ -1,3 +1,4 @@
+import { translateCurrent, useT } from "@/client/lib/i18n";
 import { Tool } from "@/client/navigation/items";
 import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
@@ -21,8 +22,11 @@ export const DESCRIPTION =
 export function engineList(state: AiTrackerState) {
   const names = state.engines.map((engine) => AI_ENGINE_LABELS[engine]);
   return names.length > 1
-    ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
-    : (names[0] ?? "AI models");
+    ? translateCurrent("{arg0} and {arg1}", {
+        arg0: names.slice(0, -1).join(", "),
+        arg1: names.at(-1),
+      })
+    : (names[0] ?? translateCurrent("AI models"));
 }
 
 /**
@@ -38,13 +42,14 @@ export function RunNowAction({
   disabled: boolean;
   onRun: () => void;
 }) {
+  const t = useT();
   if (run && isRunPending(run))
     return (
       <JobMeter
-        label="Collecting answers"
+        label={t("Collecting answers")}
         done={run.completed + run.failed}
         total={run.expected}
-        unit="answers"
+        unit={t("answers")}
       />
     );
   return (
@@ -55,7 +60,7 @@ export function RunNowAction({
       onClick={onRun}
     >
       <PlayIcon aria-hidden />
-      Run now
+      {t("Run now")}
     </button>
   );
 }
@@ -68,16 +73,17 @@ export function StatusLine({
   run: AiRun | null;
   tracker: AiTrackerState["tracker"];
 }) {
+  const t = useT();
   // While a run collects, the head's meter shows its progress; this line
   // only says when the answers should be in.
   if (run && isRunPending(run)) {
     const left = Math.max(run.expected - run.completed - run.failed, 1);
     return (
       <span className="av-status" role="status">
-        <span>Collecting answers</span>
+        <span>{t("Collecting answers")}</span>
         {run.trigger === "manual" && isHostedClientAuthMode() ? (
           <span className="av-status-dim av-then">
-            ready in {aiLiveRunDuration(left)}
+            {t("ready in")} {aiLiveRunDuration(left)}
           </span>
         ) : null}
       </span>
@@ -96,17 +102,21 @@ export function StatusLine({
       />
       <span>
         {tracker?.enabled
-          ? `${scheduleLabel(tracker.scheduleInterval)} tracking`
-          : "Not scheduled"}
+          ? t("{arg0} tracking", {
+              arg0: scheduleLabel(tracker.scheduleInterval),
+            })
+          : t("Not scheduled")}
       </span>
       {tracker?.enabled ? (
         <span className="av-status-dim av-then">
-          {runDue ? "Run due" : `Next run ${aiDate(tracker.nextCheckAt)}`}
+          {runDue
+            ? t("Run due")
+            : t("Next run {arg0}", { arg0: aiDate(tracker.nextCheckAt) })}
         </span>
       ) : null}
       {run ? (
         <span className="av-status-dim av-then">
-          {run.status === "failed" ? "Last check" : "Updated"}{" "}
+          {run.status === "failed" ? t("Last check") : t("Updated")}{" "}
           {aiDate(run.completedAt ?? run.createdAt)}
         </span>
       ) : null}
@@ -189,6 +199,7 @@ export function RunNotices({
   /** Why the last scheduled run was skipped; stale while a run collects. */
   skipReason: string | null;
 }) {
+  const t = useT();
   return (
     <>
       {error ? (
@@ -203,15 +214,15 @@ export function RunNotices({
           tone="warn"
           title={
             skipReason === "INSUFFICIENT_CREDITS"
-              ? "A check couldn't start."
-              : "The scheduled check couldn't start."
+              ? t("A check couldn't start.")
+              : t("The scheduled check couldn't start.")
           }
           action={
             skipReason === "INSUFFICIENT_CREDITS" ? <GetCreditsButton /> : null
           }
         >
           {skipReason === "INSUFFICIENT_CREDITS"
-            ? "There weren't enough credits."
+            ? t("There weren't enough credits.")
             : skipReason}
         </Notice>
       ) : null}

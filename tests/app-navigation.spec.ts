@@ -22,6 +22,7 @@ test("Back after the OpenSEO link returns to the previous project page", async (
 test("the sidebar remembers the chosen tab for each tool", async ({ page }) => {
   await page.goto("/");
   await page.waitForURL(/\/p\/[^/]+\/?$/);
+  await dismissSetupDialog(page);
   const sidebar = page.getByRole("navigation", { name: "Main navigation" });
   for (const [tool, initial, choice] of [
     ["Rank Tracking", "Google Search", "Google Maps"],
@@ -32,17 +33,21 @@ test("the sidebar remembers the chosen tab for each tool", async ({ page }) => {
     const tabs = page.getByRole("navigation", { name: tool, exact: true });
     const selected = tabs.getByRole("link", { name: choice });
     await item.click();
+    await dismissSetupDialog(page);
     const first = tabs.getByRole("link", { name: initial, exact: true });
     await expect(first).toHaveAttribute("aria-current", "page");
     const originalUrl = page.url();
     await selected.click();
+    await dismissSetupDialog(page);
     await expect(selected).toHaveAttribute("aria-current", "page");
     await expect(item).toHaveAttribute("aria-current", "page");
 
     // A direct link still opens its own tab without changing the preference.
     await page.goto(originalUrl);
+    await dismissSetupDialog(page);
     await expect(first).toHaveAttribute("aria-current", "page");
     await item.click();
+    await dismissSetupDialog(page);
     await expect(selected).toHaveAttribute("aria-current", "page");
   }
 });

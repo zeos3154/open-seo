@@ -1,3 +1,4 @@
+import { useT } from "@/client/lib/i18n";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -48,6 +49,7 @@ export function PageDetailSlot({
   currentUrl: string | null;
   onShowIssue: (issueType: string) => void;
 }) {
+  const t = useT();
   const { query, pages, tooMany } = usePagesWithIssues(auditRef, issueCount);
   if (tooMany || query.isError) return null;
   if (!pages) return <DetailGhost />;
@@ -58,11 +60,13 @@ export function PageDetailSlot({
     return (
       <SectionMessage
         icon={CheckCircleIcon}
-        title="No issues on this page"
+        title={t("No issues on this page")}
         compact
       >
         {currentUrl
-          ? `${displayPath(currentUrl, canonicalHost)} passed every check.`
+          ? t("{arg0} passed every check.", {
+              arg0: displayPath(currentUrl, canonicalHost),
+            })
           : null}
       </SectionMessage>
     );
@@ -144,6 +148,7 @@ function PageDetail({
   canonicalHost: string;
   onShowIssue: (issueType: string) => void;
 }) {
+  const t = useT();
   const facts = usePageFacts(auditRef, page.url).data;
   // The prompt covers every page with the issue: a fix at the source (a
   // template, a layout) fixes them together.
@@ -157,7 +162,7 @@ function PageDetail({
     <article className="o-idetail" aria-labelledby="page-title">
       <header className="o-idetail-head">
         <div className="o-idetail-meta">
-          <span>Page</span>
+          <span>{t("Page")}</span>
           <span className="o-tnum">
             {fmtInt(page.issues.length)}{" "}
             {page.issues.length === 1 ? "issue" : "issues"}
@@ -173,32 +178,39 @@ function PageDetail({
           rel="noreferrer"
         >
           <ArrowSquareOutIcon aria-hidden />
-          Open page
+          {t("Open page")}
         </a>
       </header>
       {facts ? (
         <>
           {facts.title ? <p className="o-page-name">{facts.title}</p> : null}
           <dl className="o-facts">
-            <Fact label="Status">
+            <Fact label={t("Status")}>
               <HttpCode
                 code={facts.statusCode}
                 failed={facts.fetchClass === "error"}
               />
             </Fact>
-            <Fact label="Words">{fmtInt(facts.wordCount)}</Fact>
-            <Fact label="Response">{fmtMs(facts.responseTimeMs)}</Fact>
-            <Fact label="H1 headings">{fmtInt(facts.h1Count)}</Fact>
-            <Fact label="Images">
+            <Fact label={t("Words")}>{fmtInt(facts.wordCount)}</Fact>
+            <Fact label={t("Response")}>{fmtMs(facts.responseTimeMs)}</Fact>
+            <Fact label={t("H1 headings")}>{fmtInt(facts.h1Count)}</Fact>
+            <Fact label={t("Images")}>
               {facts.imagesMissingAlt > 0
-                ? `${fmtInt(facts.imagesMissingAlt)} of ${fmtInt(facts.imagesTotal)} without alt`
+                ? t("{arg0} of {arg1} without alt", {
+                    arg0: fmtInt(facts.imagesMissingAlt),
+                    arg1: fmtInt(facts.imagesTotal),
+                  })
                 : fmtInt(facts.imagesTotal)}
             </Fact>
-            <Fact label="Internal links">
+            <Fact label={t("Internal links")}>
               {fmtInt(facts.internalLinkCount)}
             </Fact>
-            <Fact label="Indexable">{facts.isIndexable ? "Yes" : "No"}</Fact>
-            <Fact label="In sitemap">{facts.inSitemap ? "Yes" : "No"}</Fact>
+            <Fact label={t("Indexable")}>
+              {facts.isIndexable ? t("Yes") : t("No")}
+            </Fact>
+            <Fact label={t("In sitemap")}>
+              {facts.inSitemap ? t("Yes") : t("No")}
+            </Fact>
           </dl>
         </>
       ) : (
@@ -210,7 +222,7 @@ function PageDetail({
       <section className="o-affected" aria-labelledby="page-issues-title">
         <div className="o-sub-head">
           <h4 className="o-sub-title" id="page-issues-title">
-            Issues on this page
+            {t("Issues on this page")}
             <span className="o-count o-tnum">{fmtInt(page.issues.length)}</span>
           </h4>
         </div>
@@ -232,7 +244,7 @@ function PageDetail({
                     <button
                       type="button"
                       className="o-pissue-t"
-                      title="See every page with this issue"
+                      title={t("See every page with this issue")}
                       onClick={() => onShowIssue(issue.issueType)}
                     >
                       {descriptor?.title ?? issue.issueType}
@@ -244,7 +256,13 @@ function PageDetail({
                       className="o-pissue-copy"
                       build={buildPrompt(group)}
                       ariaLabel={`Copy prompt: ${group.title}`}
-                      title={`Copy a prompt for your AI coding agent to fix this issue on all ${group.count.toLocaleString("en-US")} affected ${group.count === 1 ? "page" : "pages"}`}
+                      title={t(
+                        "Copy a prompt for your AI coding agent to fix this issue on all {arg0} affected {arg1}",
+                        {
+                          arg0: group.count.toLocaleString("en-US"),
+                          arg1: group.count === 1 ? "page" : "pages",
+                        },
+                      )}
                     />
                   ) : null}
                 </div>
@@ -253,7 +271,7 @@ function PageDetail({
                   <details className="o-howto">
                     <summary>
                       <CaretRightIcon aria-hidden />
-                      How to fix
+                      {t("How to fix")}
                     </summary>
                     <p>
                       <Linked text={descriptor.howToFix} />
