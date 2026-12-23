@@ -122,10 +122,7 @@ function templateKey(expression) {
 
 function stringKey(expression) {
   if (!expression) return null;
-  if (
-    expression.type === "Literal" &&
-    typeof expression.value === "string"
-  ) {
+  if (expression.type === "Literal" && typeof expression.value === "string") {
     return expression.value;
   }
   return templateKey(expression);
@@ -173,7 +170,12 @@ function parseFile(path, content = readFileSync(path, "utf8")) {
 function eachChild(node, visit) {
   if (!node || typeof node !== "object") return;
   for (const [key, value] of Object.entries(node)) {
-    if (key === "type" || key === "start" || key === "end" || key.startsWith("__")) {
+    if (
+      key === "type" ||
+      key === "start" ||
+      key === "end" ||
+      key.startsWith("__")
+    ) {
       continue;
     }
     if (Array.isArray(value)) {
@@ -364,8 +366,7 @@ function dynamicSourceKeys(fileContents = new Map()) {
     }
     if (sourceConfig.functions) {
       eachChild(source, (node) => {
-        const name =
-          node.type === "FunctionDeclaration" ? node.id?.name : null;
+        const name = node.type === "FunctionDeclaration" ? node.id?.name : null;
         if (!name || !sourceConfig.functions.includes(name) || !node.body)
           return;
         const collectReturned = (expression) => {
@@ -682,6 +683,7 @@ function changedFiles(base, onlyPaths = []) {
   ).trim();
   return [...new Set([...tracked.split("\n"), ...untracked.split("\n")])]
     .filter(Boolean)
+    .filter((file) => file.endsWith(".ts") || file.endsWith(".tsx"))
     .filter(
       (file) =>
         !file.endsWith(".test.ts") && !file.startsWith("src/client/lib/i18n"),
