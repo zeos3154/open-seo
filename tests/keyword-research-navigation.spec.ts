@@ -23,7 +23,7 @@ test.describe("Keyword Research navigation", () => {
     );
     await dismissSetupDialog(page);
     await expect(
-      page.getByRole("heading", { name: "Keyword Research", exact: true }),
+      page.getByRole("heading", { name: "Keywords", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("row", { name: /keyword research/i }).first(),
@@ -33,6 +33,12 @@ test.describe("Keyword Research navigation", () => {
     );
     await expect(recentSearchesButton).toBeVisible();
 
+    const research = page
+      .getByRole("navigation", { name: "Keywords" })
+      .getByRole("link", { name: "Research", exact: true });
+    await expect(research).toHaveAttribute("href", /[?&]q=keyword/);
+    await research.click();
+    await expect(recentSearchesButton).toBeVisible();
     await recentSearchesButton.click();
 
     await expect

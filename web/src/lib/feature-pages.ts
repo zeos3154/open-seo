@@ -10,8 +10,7 @@ export type FeaturePage = {
   seoDescription?: string;
   primaryKeyword: string;
   secondaryKeywords: string[];
-  imageAlt: string;
-  imageSrc: string;
+  screenshotAlt: string;
   workflows: Array<{
     title: string;
     description: string;
@@ -58,6 +57,11 @@ export type FeaturePage = {
     related?: string;
     faq?: string;
   };
+  /** Optional secondary CTA shown beside the primary hero button above the screenshot. */
+  secondaryCta?: {
+    label: string;
+    href: string;
+  };
   /** Free tools shown as cards under the hero. Takes the place of `featuredLink`. */
   toolCallout?: {
     title: string;
@@ -72,6 +76,8 @@ export type FeaturePage = {
   contextSections?: Array<{
     title: string;
     body: string;
+    /** A link shown at the end of the body. */
+    link?: { label: string; href: string };
   }>;
   /** A data image shown with the context sections. */
   contextImage?: {
@@ -92,18 +98,17 @@ export const featurePages = {
     navDescription: "Find keyword ideas and SERPs.",
     title: "Keyword research tool that shows the SERP behind every number",
     description:
-      "Find keyword ideas, compare search volume and difficulty, inspect SERP results, and save the opportunities worth building around.",
+      "Find SEO keyword ideas, compare search volume and difficulty, inspect SERP results, and save the opportunities worth building around.",
     seoDescription:
-      "Find keyword ideas with search volume and difficulty, check the Google results behind each one, and save the ones worth writing. Free to start, then $10/month.",
+      "SEO keyword research and analysis software: discover keywords, check volume, difficulty and the live SERP, or run it from Claude over MCP. From $10/month.",
     primaryKeyword: "keyword research tool",
     secondaryKeywords: [
       "seo keyword research tool",
       "free keyword research tool",
       "keyword research tools",
     ],
-    imageAlt: "OpenSEO keyword research dashboard",
-    imageSrc:
-      "https://imagedelivery.net/ysLOa6bzFaM49Jxok-TAlw/d77077d0-cdf4-4523-0c41-56a7b4861300/public",
+    screenshotAlt:
+      "Keyword Research showing monthly search volume, difficulty, top Google results and related keyword ideas.",
     workflows: [
       {
         title: "Research seed topics",
@@ -139,30 +144,22 @@ export const featurePages = {
       "MCP access so AI agents can research and save keywords for you.",
     ],
     headings: {
-      workflows: "Find ideas, check the SERP, save what's worth writing",
+      workflows: "Keyword discovery and analysis in one place",
       metrics: "What comes with every keyword",
       useCases: "When teams open keyword research",
       differentiators: "Why research here instead of a $100+ suite",
       related: "Where the research goes next",
       faq: "Keyword research questions",
     },
-    toolCallout: {
-      title: "Start with one topic before you sign up",
-      description: "Two free tools from OpenSEO. No signup required.",
-      links: [
-        {
-          title: "Free keyword generator",
-          description:
-            "Type a topic and get up to 20 keyword ideas with search volume and difficulty.",
-          href: "/keyword-generator",
-        },
-        {
-          title: "Free competitor analysis",
-          description:
-            "See a competitor's top 20 keywords and up to 20 they rank for that you don't.",
-          href: "/competitor-analysis",
-        },
-      ],
+    secondaryCta: {
+      label: "Try the free keyword research tool",
+      href: "/keyword-generator",
+    },
+    featuredLink: {
+      title: "Free competitor analysis",
+      description:
+        "See a competitor's top 20 keywords and up to 20 they rank for that you don't.",
+      href: "/competitor-analysis",
     },
     contextSections: [
       {
@@ -171,11 +168,23 @@ export const featurePages = {
       },
       {
         title: "How it compares with Google Keyword Planner and free tools",
-        body: "Google Keyword Planner is the free option most guides point to, and it sits inside Google Ads. OpenSEO's free keyword generator is the quick version of this tool: one topic in, up to 20 ideas out, with volume and difficulty and no account. The full tool returns up to 500 ideas per search and adds CPC, search intent and the live results page for each keyword. Keyword data covers 211 countries. 94 of them have full metrics. In the other 117 the data comes from Google Ads, which has volume and CPC but no difficulty or intent.",
+        body: "Google Keyword Planner is the free option most guides point to, and it sits inside Google Ads. OpenSEO’s free keyword research tool shows estimated search volume and difficulty for your keyword and up to 20 related ideas. You can try it without an account. The full tool returns up to 500 ideas per search and adds CPC, search intent and the live results page for each keyword. Keyword data covers 211 countries. 94 of them have full metrics. In the other 117 the data comes from Google Ads, which has volume and CPC but no difficulty or intent.",
       },
       {
-        title: "Keyword research with ChatGPT or Claude, using real numbers",
+        title: "Keyword research MCP for Claude and ChatGPT",
         body: "Ask a chat assistant for search volumes and it will guess. Connect OpenSEO over MCP and the assistant pulls keyword ideas and metrics from the same data this page uses. The keyword research skill gives it an order of work: expand a seed, check who ranks, then save the keepers to your list. You keep the conversation, and every number can be checked.",
+        link: {
+          label: "Set up the keyword research MCP server",
+          href: "/keyword-research-mcp",
+        },
+      },
+      {
+        title: "Find the keywords a website already ranks for",
+        body: "Keyword research can start from a site instead of a topic. Enter a domain in Domain Overview and OpenSEO lists the keywords it ranks for, with the position, search volume and ranking page for each. Run it on a competitor to see what brings them traffic, or on your own site to find pages sitting just off page one.",
+        link: {
+          label: "Try the free competitor keyword finder",
+          href: "/competitor-keyword-finder",
+        },
       },
     ],
     contextImage: {
@@ -214,7 +223,7 @@ export const featurePages = {
       {
         question: "How many keyword ideas does one search return?",
         answer:
-          "Up to 500. You pick 150, 300 or 500 before you run the search. The free keyword generator returns up to 20 without signup.",
+          "Up to 500. You pick 150, 300 or 500 before you run the search. The free keyword research tool shows your keyword and up to 20 related ideas without signup.",
       },
       {
         question: "Which countries have keyword data?",
@@ -264,18 +273,17 @@ export const featurePages = {
     title:
       "SEO audit tool that crawls, renders and sorts every issue by severity",
     description:
-      "Crawl a site, check every page for 32 types of technical issue, and work through them in order: critical first, then warnings, then info. Optional Lighthouse checks add performance, accessibility and best-practice findings.",
+      "Crawl a site, check every page for 33 types of technical issue, and work through them in order: critical first, then warnings, then info. Optional Lighthouse checks add performance, accessibility and best-practice findings.",
     seoDescription:
-      "Crawl your site and get every technical issue sorted by severity: broken links, blocked pages, missing titles, optional Lighthouse checks. Free up to 50 pages.",
+      "Open source SEO audit tool. Crawl your site and get every technical and on-page issue sorted by severity, in the app or over MCP. Free up to 50 pages.",
     primaryKeyword: "seo audit tool",
     secondaryKeywords: [
       "seo site audit",
       "free seo audit tool",
       "seo audit tools",
     ],
-    imageAlt: "OpenSEO site audit report",
-    imageSrc:
-      "https://imagedelivery.net/ysLOa6bzFaM49Jxok-TAlw/53149e87-0027-4fa8-5d13-bcaab60c7100/public",
+    screenshotAlt:
+      "Site Audit grouping issues by severity and showing how to fix a broken internal link on three pages.",
     workflows: [
       {
         title: "Run a site crawl",
@@ -312,7 +320,7 @@ export const featurePages = {
     ],
     headings: {
       workflows: "Run a crawl, get a ranked work queue",
-      metrics: "What one audit covers",
+      metrics: "What one technical site audit covers",
       useCases: "When to run an audit",
       differentiators: "Why audit here",
       related: "Tools to use alongside the audit",
@@ -332,7 +340,7 @@ export const featurePages = {
     },
     contextSections: [
       {
-        title: "33 issue types, sorted by what to fix first",
+        title: "33 technical and on-page checks, sorted by what to fix first",
         body: "Every issue the crawler reports carries a severity. Four are critical: the crawler was blocked, a server error, a broken internal link, or a missing title. Twenty are warnings, including duplicate titles and content, redirect chains and loops, conflicting canonicals, thin content and orphan pages. Four of those warnings tell you when the crawl itself stopped early, so a short report never passes for a clean one. The other nine are info, like title length and pages buried deep in the site. Each issue opens to the URLs it affects.",
       },
       {
@@ -340,7 +348,7 @@ export const featurePages = {
         body: "A crawler that reads only raw HTML sees an empty shell on many modern sites. Turn on rendering and OpenSEO loads each page in a browser before checking it, up to your plan's page limit. Pages that come back as a bot challenge get a second try with a different renderer. Rendered audits use credits for the pages they render and stop after 22 hours. When a site rate-limits the crawl, the audit slows down and retries instead of marking every page blocked, and site owners can verify the OpenSEO-Audit crawler before letting it through.",
       },
       {
-        title: "Run an audit from your AI agent",
+        title: "Run an SEO audit over MCP",
         body: "Connect OpenSEO to Claude, Cursor or ChatGPT over MCP and the agent can start an audit, check its progress and read the issues by severity. Ask it which critical issues to fix first, or to draft new titles for every page flagged as too long, and it works from the same report you see in the app.",
       },
     ],
@@ -431,9 +439,8 @@ export const featurePages = {
       "referring domains",
       "link profile",
     ],
-    imageAlt: "OpenSEO backlinks report",
-    imageSrc:
-      "https://imagedelivery.net/ysLOa6bzFaM49Jxok-TAlw/d97206ed-bd64-447c-2b9e-1b9f07c5ec00/public",
+    screenshotAlt:
+      "Backlinks showing growth in referring domains, links won and lost, and the sites linking to openseo.so.",
     workflows: [
       {
         title: "Look up any domain, folder or page",
@@ -600,9 +607,8 @@ export const featurePages = {
       "competitor keyword analysis tool",
       "website traffic checker",
     ],
-    imageAlt: "OpenSEO domain overview",
-    imageSrc:
-      "https://imagedelivery.net/ysLOa6bzFaM49Jxok-TAlw/189e22b8-fdf8-46b4-198c-e912beef2300/public",
+    screenshotAlt:
+      "Domain Overview showing estimated organic traffic for openseo.so and the keywords and pages driving it.",
     workflows: [
       {
         title: "Analyze a domain",
@@ -784,9 +790,8 @@ export const featurePages = {
       "keyword rank tracker",
       "google rank tracker",
     ],
-    imageAlt: "OpenSEO rank tracking table",
-    imageSrc:
-      "https://imagedelivery.net/ysLOa6bzFaM49Jxok-TAlw/4a0f8508-1527-46a8-c91c-086456f21c00/public",
+    screenshotAlt:
+      "Rank Tracking showing weekly Google positions, the biggest gains and losses, and the ranking page for each keyword.",
     workflows: [
       {
         title: "Add tracked domains",
@@ -850,7 +855,7 @@ export const featurePages = {
     contextSections: [
       {
         title: "Schedules, limits and what a check costs",
-        body: "Each tracker checks on the schedule you pick: daily, weekly, monthly, or only when you click. It holds up to 1,000 keywords (2,500 on the Pro plan, 5,000 on the Agency plan), on desktop, mobile or both, and reads 1 to 10 pages of results (top 40 by default). Before you save, the app shows what the tracker will cost per month. Every check catches the incomplete results Google serves some rank trackers and replaces them with the real ones, and reads a keyword a second time when it seems to have dropped out. The app shows the most a check can cost. 100 keywords on one device, checked weekly, costs about $1.30 to $2.60 a month; on both devices, about $2.60 to $5.20. Rank tracking runs on the paid plans; the free plan shows the setup but doesn't check positions.",
+        body: "Each tracker checks on the schedule you pick: daily, weekly, monthly, or only when you click. It holds up to 1,000 keywords (2,500 on the Pro plan, 5,000 on the Max plan), on desktop, mobile or both, and reads 1 to 10 pages of results (top 40 by default). Before you save, the app shows what the tracker will cost per month. Every check catches the incomplete results Google serves some rank trackers and replaces them with the real ones, and reads a keyword a second time when it seems to have dropped out. The app shows the most a check can cost. 100 keywords on one device, checked weekly, costs about $1.30 to $2.60 a month; on both devices, about $2.60 to $5.20. Rank tracking runs on the paid plans; the free plan shows the setup but doesn't check positions.",
       },
       {
         title: "Track a city, not just a country",
@@ -961,9 +966,8 @@ export const featurePages = {
       "keyword list tool",
       "keyword planning",
     ],
-    imageAlt: "OpenSEO saved keywords list",
-    imageSrc:
-      "https://imagedelivery.net/ysLOa6bzFaM49Jxok-TAlw/8938a529-b443-4d4f-9869-c972f3cef900/public",
+    screenshotAlt:
+      "Saved Keywords with search volume, difficulty, intent and color-coded tags for the pages each keyword belongs on.",
     workflows: [
       {
         title: "Save promising keywords",
@@ -1093,9 +1097,8 @@ export const featurePages = {
       "ai search visibility",
       "answer engine optimization",
     ],
-    imageAlt: "OpenSEO AI brand visibility report",
-    imageSrc:
-      "https://imagedelivery.net/ysLOa6bzFaM49Jxok-TAlw/cde3e4f8-079f-4890-cb17-371087107400/public",
+    screenshotAlt:
+      "Prompt Tracking comparing brand mentions and citations over time across ChatGPT, Gemini, Google AI Overviews and Perplexity.",
     workflows: [
       {
         title: "Research prompts",
@@ -1214,9 +1217,8 @@ export const featurePages = {
       "ai search prompts",
       "answer engine optimization tool",
     ],
-    imageAlt: "OpenSEO prompt explorer",
-    imageSrc:
-      "https://imagedelivery.net/ysLOa6bzFaM49Jxok-TAlw/9f3d38f2-aa97-417c-ca74-ae378654d700/public",
+    screenshotAlt:
+      "Prompt Explorer comparing four AI answers, with brand mentions, sources and the searches behind the selected answer.",
     workflows: [
       {
         title: "Test category prompts",

@@ -5,7 +5,6 @@ import {
   OpenAIIcon,
   OpenClawIcon,
 } from "./AgentIcons";
-import { useT } from "@/client/lib/i18n";
 
 const AGENTS = [
   { name: "Claude Code", Icon: ClaudeIcon },
@@ -16,21 +15,17 @@ const AGENTS = [
 ];
 
 export function AgentList() {
-  const t = useT();
+  // Set as one sentence rather than a row of chips, so it wraps between words
+  // and "any MCP client" never sits alone on a second line.
   return (
-    <ul className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+    <p className="o-agent-list">
       {AGENTS.map(({ name, Icon }) => (
-        <li
-          key={name}
-          className="flex items-center gap-1.5 text-xs text-muted-foreground"
-        >
+        <span key={name}>
           <Icon className="size-4" />
           {name}
-        </li>
+        </span>
       ))}
-      <li className="text-xs text-muted-foreground">
-        {t("or any MCP client")}
-      </li>
-    </ul>
+      <span>or any MCP client</span>
+    </p>
   );
 }

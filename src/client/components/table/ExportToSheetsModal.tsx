@@ -1,24 +1,14 @@
 import { useEffect } from "react";
 import { useLocation } from "@tanstack/react-router";
-import { Check, ExternalLink } from "lucide-react";
-import { Button } from "@/client/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/client/components/ui/dialog";
+import { CheckIcon, ArrowSquareOutIcon } from "@phosphor-icons/react";
+import { Btn, GlassDialog } from "@/client/components/optic";
 import {
   closeExportToSheetsModal,
   openGoogleSheetsTab,
   useExportToSheetsModalState,
 } from "@/client/lib/exportToSheets";
-import { useT } from "@/client/lib/i18n";
 
 export function ExportToSheetsModal() {
-  const t = useT();
   const state = useExportToSheetsModalState();
   // Close any stale modal when the user navigates away mid-flow. Deps must
   // be `[pathname]` only — adding `isOpen` would close the modal the instant
@@ -32,39 +22,32 @@ export function ExportToSheetsModal() {
 
   const { rowCount } = state;
 
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- existing nested helper
   const handleOpenSheet = () => {
     openGoogleSheetsTab();
     closeExportToSheetsModal();
   };
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) closeExportToSheetsModal();
-      }}
-    >
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 pr-8 leading-snug">
-            <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
-              <Check className="size-4" />
-            </span>
-            {rowCount === 1
-              ? t("Copied {count} row to your clipboard", { count: rowCount })
-              : t("Copied {count} rows to your clipboard", { count: rowCount })}
-          </DialogTitle>
-          <DialogDescription>
-            {t("Open a new Google Sheet and paste to fill it.")}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button onClick={handleOpenSheet}>
-            {t("Open new Google Sheet")}
-            <ExternalLink data-icon="inline-end" />
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <GlassDialog
+      closeButton
+      className="[--o-dialog-title-h:32px]"
+      onClose={closeExportToSheetsModal}
+      title={
+        <span className="flex items-center gap-2">
+          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
+            <CheckIcon className="size-4" aria-hidden />
+          </span>
+          Copied {rowCount} row{rowCount === 1 ? "" : "s"} to your clipboard
+        </span>
+      }
+      description="Open a new Google Sheet and paste to fill it."
+      actions={
+        <Btn variant="primary" onClick={handleOpenSheet}>
+          Open new Google Sheet
+          <ArrowSquareOutIcon aria-hidden />
+        </Btn>
+      }
+    />
   );
 }

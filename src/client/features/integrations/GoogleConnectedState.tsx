@@ -1,5 +1,4 @@
-import { Button } from "@/client/components/ui/button";
-import { useT } from "@/client/lib/i18n";
+import { Btn } from "@/client/components/optic";
 
 export function GoogleConnectedState({
   property,
@@ -22,41 +21,40 @@ export function GoogleConnectedState({
   canManageAccounts: boolean;
   disabled: boolean;
 }) {
-  const t = useT();
   return (
-    <div className="space-y-4">
-      <div className="min-w-0">
-        <p className="break-words text-sm font-semibold">
-          {property || detail}
-        </p>
-        {detail ? (
-          <p className="mt-1 text-xs text-muted-foreground">
-            ID {detail.replace(/^properties\//, "")}
-          </p>
-        ) : null}
-        {email ? (
-          <p className="mt-1 break-all text-sm text-muted-foreground">
-            {email}
+    <>
+      <div className="o-ws-gcard-prop">
+        <p className="o-ws-gcard-prop-name">{property || detail}</p>
+        {detail || email ? (
+          <p className="o-ws-gcard-prop-meta">
+            {detail ? <span>{detail}</span> : null}
+            {email ? <span>{email}</span> : null}
           </p>
         ) : null}
       </div>
       {canManage || canManageAccounts ? (
         <fieldset
           disabled={disconnecting || disabled}
-          className="flex flex-wrap items-center gap-1"
+          className="o-ws-gcard-actions"
         >
-          <Button variant="outline" size="sm" onClick={onChange}>
-            {canManage
-              ? t("Change property or account")
-              : t("Manage Google accounts")}
-          </Button>
           {canManage ? (
-            <Button variant="destructive" size="sm" onClick={onDisconnect}>
-              {disconnecting ? t("Disconnecting…") : t("Disconnect project")}
-            </Button>
+            <Btn
+              variant="quiet"
+              size="sm"
+              className="o-ws-quiet-danger"
+              pending={disconnecting}
+              onClick={onDisconnect}
+            >
+              Disconnect project
+            </Btn>
           ) : null}
+          <Btn size="sm" onClick={onChange}>
+            {canManage
+              ? "Change property or account"
+              : "Manage Google accounts"}
+          </Btn>
         </fieldset>
       ) : null}
-    </div>
+    </>
   );
 }

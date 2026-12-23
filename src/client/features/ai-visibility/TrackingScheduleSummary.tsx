@@ -1,6 +1,4 @@
-import { CalendarClock, Pause } from "lucide-react";
-import { Button } from "@/client/components/ui/button";
-import { useT } from "@/client/lib/i18n";
+import { CalendarDotsIcon, PauseIcon } from "@phosphor-icons/react";
 import type { AiTracker } from "@/shared/ai-visibility";
 import { scheduleLabel } from "@/shared/rank-tracking";
 import { aiDate } from "./shared";
@@ -19,52 +17,54 @@ export function TrackingScheduleSummary({
   onSchedule: () => void;
   onPause: () => void;
 }) {
-  const t = useT();
   return (
     <section className="space-y-3">
-      <h3 className="text-sm font-semibold">{t("Schedule")}</h3>
+      <h3 className="text-sm font-semibold">Schedule</h3>
       {tracker.enabled ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-(--o-r-ctl) bg-(--o-fill) px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--o-line)]">
           <p className="text-sm">
-            {t(scheduleLabel(tracker.scheduleInterval))}
-            <span className="text-muted-foreground">
+            {scheduleLabel(tracker.scheduleInterval)}
+            <span className="text-(--o-ink-2)">
               {" "}
-              · {t("Next run {time}", { time: aiDate(tracker.nextCheckAt) })}
+              · Next run {aiDate(tracker.nextCheckAt)}
             </span>
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button
+            <button
               type="button"
-              size="sm"
-              variant="outline"
+              className="o-btn o-btn-quiet o-sm"
               disabled={pausePending}
               onClick={onPause}
             >
-              <Pause />
-              {t("Pause")}
-            </Button>
-            <Button
+              <PauseIcon aria-hidden />
+              Pause
+            </button>
+            <button
               type="button"
-              size="sm"
-              variant="outline"
+              className="o-btn o-btn-secondary o-sm"
               disabled={!canSchedule}
               onClick={onSchedule}
             >
-              <CalendarClock />
-              {t("Change schedule")}
-            </Button>
+              <CalendarDotsIcon aria-hidden />
+              Change schedule
+            </button>
           </div>
         </div>
       ) : (
-        <Button
-          type="button"
-          size="sm"
-          disabled={!canSchedule}
-          onClick={onSchedule}
-        >
-          <CalendarClock />
-          {t("Schedule tracking")}
-        </Button>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-(--o-r-ctl) bg-(--o-fill) px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--o-line)]">
+          <p className="text-sm text-(--o-ink-2)">
+            Not scheduled. Prompts run only when you use Run now.
+          </p>
+          <button
+            type="button"
+            className="o-btn o-btn-secondary o-sm"
+            disabled={!canSchedule}
+            onClick={onSchedule}
+          >
+            <CalendarDotsIcon aria-hidden />
+            Schedule tracking
+          </button>
+        </div>
       )}
     </section>
   );

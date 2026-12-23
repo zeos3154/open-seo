@@ -33,7 +33,8 @@ function IndexRedirect() {
   });
 
   useEffect(() => {
-    // getProjects always returns at least one project.
+    // getProjects returns at least one project, except to a member with none
+    // picked.
     const projectId = lastProjectId ?? data?.[0]?.id;
     if (!projectId) return;
     void navigate({
@@ -79,6 +80,15 @@ function IndexRedirect() {
             />
           </StatusScreen>
         }
+      />
+    );
+  }
+
+  if (data?.length === 0 && !lastProjectId) {
+    return (
+      <StatusScreen
+        title="No projects yet"
+        description="You don't have access to any projects in this organization. Ask an admin to add you to one."
       />
     );
   }

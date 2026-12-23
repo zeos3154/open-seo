@@ -21,8 +21,7 @@ import { readCustomDomain } from "./alchemy.domains.ts";
 
 // Preview hostnames are `open-seo-<stage>.<WORKERS_SUBDOMAIN>` — the naming
 // lives in alchemy.access.ts, shared with the Access wildcard the security
-// boundary depends on. The shell copy in .github/workflows/pr-preview.yml
-// must be kept in sync by hand.
+// boundary depends on.
 
 // Alchemy v2 stack for SaaS deployments — previews, prod, and Cloudflare
 // self-hosting. Stage semantics, security model, and credentials are
@@ -323,6 +322,9 @@ const dataEnv = {
   // below, which also replaces an unset BETTER_AUTH_SECRET in password mode.
   DATAFORSEO_API_KEY: optionalSecret("DATAFORSEO_API_KEY"),
   TREG_API_TOKEN: optionalSecret("TREG_API_TOKEN"),
+  CLORO_API_KEY: optionalSecret("CLORO_API_KEY"),
+  SERP_PROVIDER: optionalVar("SERP_PROVIDER"),
+  AI_VISIBILITY_PROVIDER: optionalVar("AI_VISIBILITY_PROVIDER"),
   BYPASS_EMAIL_VERIFICATION: optionalVar("BYPASS_EMAIL_VERIFICATION"),
   CRAWLER_ACCESS_SECRET: optionalSecret("CRAWLER_ACCESS_SECRET"),
   WEB_BOT_AUTH_JWK: optionalSecret("WEB_BOT_AUTH_JWK"),
@@ -334,6 +336,7 @@ const dataEnv = {
   OPENROUTER_API_KEY: optionalSecret("OPENROUTER_API_KEY"),
   OPENROUTER_BASE_URL: optionalVar("OPENROUTER_BASE_URL"),
   OPENROUTER_MODEL: optionalVar("OPENROUTER_MODEL"),
+  AGENT_MODEL: optionalVar("AGENT_MODEL"),
   CONTEXT_API_KEY: optionalSecret("CONTEXT_API_KEY"),
   AUTUMN_SECRET_KEY: optionalSecret("AUTUMN_SECRET_KEY"),
   AUTUMN_WEBHOOK_SECRET: optionalSecret("AUTUMN_WEBHOOK_SECRET"),
@@ -341,6 +344,7 @@ const dataEnv = {
   STRIPE_PROJECTS_SIGNING_SECRET: optionalSecret(
     "STRIPE_PROJECTS_SIGNING_SECRET",
   ),
+  STRIPE_PROJECTS_API_KEY: optionalSecret("STRIPE_PROJECTS_API_KEY"),
   META_PIXEL_ID: optionalVar("META_PIXEL_ID"),
   META_CONVERSIONS_API_TOKEN: optionalSecret("META_CONVERSIONS_API_TOKEN"),
   LOOPS_API_KEY: optionalSecret("LOOPS_API_KEY"),
@@ -357,9 +361,12 @@ const dataEnv = {
   LOOPS_TRANSACTIONAL_ACCOUNT_DELETION_ID: optionalVar(
     "LOOPS_TRANSACTIONAL_ACCOUNT_DELETION_ID",
   ),
+  LOOPS_WEEKLY_REPORT_EVENT_NAME: optionalVar("LOOPS_WEEKLY_REPORT_EVENT_NAME"),
+  LOOPS_WEBHOOK_SECRET: optionalSecret("LOOPS_WEBHOOK_SECRET"),
   POSTHOG_PUBLIC_KEY: optionalVar("POSTHOG_PUBLIC_KEY"),
   POSTHOG_HOST: optionalVar("POSTHOG_HOST"),
   POSTHOG_PROJECT_ID: optionalVar("POSTHOG_PROJECT_ID"),
+  POSTHOG_API_HOST: optionalVar("POSTHOG_API_HOST"),
   POSTHOG_ACCOUNT_DELETION_API_KEY: optionalSecret(
     "POSTHOG_ACCOUNT_DELETION_API_KEY",
   ),
@@ -826,8 +833,7 @@ const resolveStageSettings = (stage: string) =>
       : yield* readWorkersSubdomain({ required: false });
 
     // Auth needs an absolute BETTER_AUTH_URL. Prod sets it explicitly;
-    // previews always derive it from the deterministic worker name — a wrong
-    // WORKERS_SUBDOMAIN surfaces in CI's post-deploy Access verify step.
+    // previews derive it from the worker name and WORKERS_SUBDOMAIN.
     let authUrl: string;
     if (prod) {
       authUrl = yield* optionalVar("BETTER_AUTH_URL");
@@ -1136,10 +1142,8 @@ export default Alchemy.Stack(
           simple: { limit: 60, period: 60 },
         }),
 
-        // Durable Objects (the chat agents; the audit scratchpad lives
-        // privately in the open-seo-audit worker). Alchemy backs new DO
-        // classes with SQLite storage; wrangler.jsonc's `migrations` only
-        // apply to the wrangler/workerd surfaces.
+        // Preserve the legacy transcript binding for erasure. The audit
+        // scratchpad lives privately in the open-seo-audit worker.
         ...Object.fromEntries(
           wrangler.durable_objects.bindings.map((binding) => [
             binding.name,
