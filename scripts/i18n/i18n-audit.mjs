@@ -2,10 +2,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, extname, join, relative, resolve } from "node:path";
-import { createRequire } from "node:module";
+import { parseSync } from "oxc-parser";
 
-const require = createRequire(import.meta.url);
-const ts = require("typescript");
 const root = process.cwd();
 
 const SOURCE_DIRECTORY = "src/client";
@@ -84,79 +82,134 @@ function sourceFiles() {
   return walkFiles(SOURCE_DIRECTORY, ignored).sort();
 }
 
+function lineNumber(source, node) {
+  const starts = source.__lineStarts;
+  let low = 0;
+  let high = starts.length - 1;
+  while (low <= high) {
+    const middle = (low + high) >> 1;
+    if (starts[middle] <= node.start) low = middle + 1;
+    else high = middle - 1;
+  }
+  return high + 1;
+}
+
 function nodeText(node, source) {
-  return node ? source.text.slice(node.getStart(source), node.getEnd()) : "";
+  return node ? source.__text.slice(node.start, node.end) : "";
 }
 
 function literalKey(name) {
   if (!name) return null;
-  if (ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
-    return name.text;
+  if (name.type === "Identifier") return name.name;
+  if (name.type === "Literal") {
+    if (typeof name.value === "string" || typeof name.value === "number") {
+      return String(name.value);
+    }
   }
-  if (ts.isIdentifier(name)) return name.text;
+  return null;
+}
+
+function templateKey(expression) {
+  if (
+    expression?.type === "TemplateLiteral" &&
+    expression.expressions.length === 0
+  ) {
+    const value = expression.quasis[0]?.value;
+    return value?.cooked ?? value?.raw ?? null;
+  }
   return null;
 }
 
 function stringKey(expression) {
   if (!expression) return null;
   if (
-    ts.isStringLiteral(expression) ||
-    ts.isNoSubstitutionTemplateLiteral(expression)
+    expression.type === "Literal" &&
+    typeof expression.value === "string"
   ) {
-    return expression.text;
+    return expression.value;
   }
-  return null;
+  return templateKey(expression);
 }
 
 function propertyName(name) {
   if (!name) return null;
-  if (
-    ts.isIdentifier(name) ||
-    ts.isStringLiteral(name) ||
-    ts.isNumericLiteral(name)
+  return literalKey(name);
+}
+
+function unwrapExpression(node) {
+  let current = node;
+  while (
+    current &&
+    [
+      "TSAsExpression",
+      "TSSatisfiesExpression",
+      "TSNonNullExpression",
+      "ParenthesizedExpression",
+    ].includes(current.type)
   ) {
-    return name.text;
+    current = current.expression;
   }
-  return null;
+  return current;
 }
 
 function parseFile(path, content = readFileSync(path, "utf8")) {
-  return ts.createSourceFile(
-    path,
-    content,
-    ts.ScriptTarget.Latest,
-    true,
-    path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
-  );
+  const result = parseSync(path, content, {
+    lang: path.endsWith(".tsx") ? "tsx" : "ts",
+    sourceType: "module",
+  });
+  if (result.errors.length > 0) {
+    throw new Error(`${path}: ${result.errors[0].message}`);
+  }
+  const program = result.program;
+  const lineStarts = [0];
+  for (let index = 0; index < content.length; index += 1) {
+    if (content.charCodeAt(index) === 10) lineStarts.push(index + 1);
+  }
+  Object.defineProperty(program, "__text", { value: content });
+  Object.defineProperty(program, "__lineStarts", { value: lineStarts });
+  return program;
 }
 
 function eachChild(node, visit) {
-  ts.forEachChild(node, (child) => {
-    if (!child) return;
-    visit(child);
-    eachChild(child, visit);
-  });
+  if (!node || typeof node !== "object") return;
+  for (const [key, value] of Object.entries(node)) {
+    if (key === "type" || key === "start" || key === "end" || key.startsWith("__")) {
+      continue;
+    }
+    if (Array.isArray(value)) {
+      for (const child of value) {
+        if (
+          child &&
+          typeof child === "object" &&
+          typeof child.type === "string"
+        ) {
+          visit(child);
+          eachChild(child, visit);
+        }
+      }
+    } else if (
+      value &&
+      typeof value === "object" &&
+      typeof value.type === "string"
+    ) {
+      visit(value);
+      eachChild(value, visit);
+    }
+  }
 }
 
 function localImports(source) {
   const imports = new Map();
   eachChild(source, (node) => {
-    if (
-      !ts.isImportDeclaration(node) ||
-      !ts.isStringLiteral(node.moduleSpecifier)
-    )
-      return;
-    const moduleSpecifier = node.moduleSpecifier.text;
-    if (
-      !node.importClause?.namedBindings ||
-      !ts.isNamedImports(node.importClause.namedBindings)
-    )
-      return;
-    for (const element of node.importClause.namedBindings.elements) {
-      imports.set(element.name.text, {
-        imported: (element.propertyName ?? element.name).text,
-        moduleSpecifier,
-      });
+    if (node.type !== "ImportDeclaration") return;
+    if (typeof node.source?.value !== "string") return;
+    const moduleSpecifier = node.source.value;
+    for (const element of node.specifiers ?? []) {
+      if (element.type !== "ImportSpecifier") continue;
+      const imported = literalKey(element.imported);
+      const local = element.local?.name;
+      if (!imported || !local) continue;
+      imports.set(local, { imported, moduleSpecifier });
     }
   });
   return imports;
@@ -192,34 +245,30 @@ function resolveLocalLiteral(name, source) {
   let value = null;
   eachChild(source, (node) => {
     if (
-      !ts.isVariableDeclaration(node) ||
-      !ts.isIdentifier(node.name) ||
-      node.name.text !== name
+      node.type !== "VariableDeclarator" ||
+      node.id?.type !== "Identifier" ||
+      node.id.name !== name
     )
       return;
-    if (
-      node.initializer &&
-      (ts.isStringLiteral(node.initializer) ||
-        ts.isNoSubstitutionTemplateLiteral(node.initializer))
-    ) {
-      value = node.initializer.text;
-    }
+    const key = stringKey(node.init);
+    if (key !== null) value = key;
   });
   return value;
 }
 
 function staticKeys(expression, source) {
-  if (!expression) return [];
-  const key = stringKey(expression);
-  if (key) return [key];
-  if (ts.isIdentifier(expression)) {
-    const key = resolveLocalLiteral(expression.text, source);
+  const current = unwrapExpression(expression);
+  if (!current) return [];
+  const key = stringKey(current);
+  if (key !== null) return [key];
+  if (current.type === "Identifier") {
+    const key = resolveLocalLiteral(current.name, source);
     return key ? [key] : [];
   }
-  if (ts.isConditionalExpression(expression)) {
+  if (current.type === "ConditionalExpression") {
     return [
-      ...staticKeys(expression.whenTrue, source),
-      ...staticKeys(expression.whenFalse, source),
+      ...staticKeys(current.consequent, source),
+      ...staticKeys(current.alternate, source),
     ];
   }
   return [];
@@ -227,33 +276,38 @@ function staticKeys(expression, source) {
 
 function extractMarked(source, path) {
   const imports = localImports(source);
-  const directImport = [...imports.values()].find(
-    ({ imported }) => imported === "translateCurrent",
+  const directImport = [...imports.entries()].find(
+    ([, value]) => value.imported === "translateCurrent",
   );
-  const translateNames = new Set(directImport ? [directImport.local] : []);
+  const translateNames = new Set(directImport ? [directImport[0]] : []);
   const staticEntries = [];
   const dynamicCalls = [];
 
   eachChild(source, (node) => {
     if (
-      ts.isVariableDeclaration(node) &&
-      ts.isIdentifier(node.name) &&
-      node.initializer &&
-      ts.isCallExpression(node.initializer) &&
-      ts.isIdentifier(node.initializer.expression) &&
-      imports.get(node.initializer.expression.text)?.imported === "useT"
+      node.type !== "VariableDeclarator" ||
+      node.id?.type !== "Identifier" ||
+      !node.init
+    )
+      return;
+    const init = unwrapExpression(node.init);
+    if (
+      init?.type === "CallExpression" &&
+      init.callee?.type === "Identifier" &&
+      imports.get(init.callee.name)?.imported === "useT"
     ) {
-      translateNames.add(node.name.text);
+      translateNames.add(node.id.name);
     }
   });
 
   eachChild(source, (node) => {
-    if (!ts.isCallExpression(node) || !ts.isIdentifier(node.expression)) return;
-    const imported = imports.get(node.expression.text);
+    if (node.type !== "CallExpression" || node.callee?.type !== "Identifier")
+      return;
+    const imported = imports.get(node.callee.name);
     const isDirect = imported?.imported === "translateCurrent";
     const isBoundUseT =
-      translateNames.has(node.expression.text) &&
-      node.expression.text !== directImport?.local;
+      translateNames.has(node.callee.name) &&
+      node.callee.name !== directImport?.[0];
     if (!isDirect && !isBoundUseT) return;
 
     const argument = node.arguments[0];
@@ -261,8 +315,7 @@ function extractMarked(source, path) {
 
     const location = {
       file: relative(root, path).replaceAll("\\", "/"),
-      line:
-        source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
+      line: lineNumber(source, node),
       expression: nodeText(argument, source),
     };
     if (keys.length > 0) {
@@ -294,17 +347,15 @@ function dynamicSourceKeys(fileContents = new Map()) {
     );
     if (sourceConfig.fields) {
       eachChild(source, (node) => {
-        if (!ts.isPropertyAssignment(node)) return;
-        const field = propertyName(node.name);
-        const key = stringKey(node.initializer);
+        if (node.type !== "Property" || node.kind !== "init") return;
+        const field = propertyName(node.key);
+        const key = stringKey(node.value);
         if (field && key && sourceConfig.fields.includes(field)) {
           found.push({
             key,
             value: key,
             file: sourceConfig.file,
-            line:
-              source.getLineAndCharacterOfPosition(node.getStart(source)).line +
-              1,
+            line: lineNumber(source, node),
             origin: "dynamic-source",
             reason: sourceConfig.reason,
           });
@@ -313,34 +364,33 @@ function dynamicSourceKeys(fileContents = new Map()) {
     }
     if (sourceConfig.functions) {
       eachChild(source, (node) => {
-        const name = ts.isFunctionDeclaration(node) ? node.name?.text : null;
+        const name =
+          node.type === "FunctionDeclaration" ? node.id?.name : null;
         if (!name || !sourceConfig.functions.includes(name) || !node.body)
           return;
         const collectReturned = (expression) => {
-          if (!expression) return;
-          const key = stringKey(expression);
-          if (key) {
+          const current = unwrapExpression(expression);
+          if (!current) return;
+          const key = stringKey(current);
+          if (key !== null) {
             found.push({
               key,
               value: key,
               file: sourceConfig.file,
-              line:
-                source.getLineAndCharacterOfPosition(
-                  expression.getStart(source),
-                ).line + 1,
+              line: lineNumber(source, current),
               origin: "dynamic-source",
               reason: sourceConfig.reason,
             });
             return;
           }
-          if (ts.isConditionalExpression(expression)) {
-            collectReturned(expression.whenTrue);
-            collectReturned(expression.whenFalse);
+          if (current.type === "ConditionalExpression") {
+            collectReturned(current.consequent);
+            collectReturned(current.alternate);
           }
         };
         eachChild(node.body, (statement) => {
-          if (ts.isReturnStatement(statement))
-            collectReturned(statement.expression);
+          if (statement.type === "ReturnStatement")
+            collectReturned(statement.argument);
         });
       });
     }
@@ -351,19 +401,18 @@ function dynamicSourceKeys(fileContents = new Map()) {
 function exportedObjectProperty(source, exportName) {
   let objectLiteral = null;
   eachChild(source, (node) => {
-    if (!ts.isVariableStatement(node)) return;
-    const isExported = node.modifiers?.some(
-      (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
-    );
-    if (!isExported) return;
-    for (const declaration of node.declarationList.declarations) {
+    if (
+      node.type !== "ExportNamedDeclaration" ||
+      node.declaration?.type !== "VariableDeclaration"
+    )
+      return;
+    for (const declaration of node.declaration.declarations) {
       if (
-        ts.isIdentifier(declaration.name) &&
-        declaration.name.text === exportName &&
-        declaration.initializer &&
-        ts.isObjectLiteralExpression(declaration.initializer)
+        declaration.id?.type === "Identifier" &&
+        declaration.id.name === exportName &&
+        declaration.init?.type === "ObjectExpression"
       ) {
-        objectLiteral = declaration.initializer;
+        objectLiteral = declaration.init;
       }
     }
   });
@@ -385,10 +434,10 @@ function dictionaryOccurrences(
 
   for (const property of objectLiteral.properties) {
     if (
-      ts.isSpreadAssignment(property) &&
-      ts.isIdentifier(property.expression)
+      property.type === "SpreadElement" &&
+      property.argument?.type === "Identifier"
     ) {
-      const imported = imports.get(property.expression.text);
+      const imported = imports.get(property.argument.name);
       const modulePath = resolveModulePath(path, imported?.moduleSpecifier);
       if (modulePath && existsSync(modulePath)) {
         occurrences.push(
@@ -397,19 +446,16 @@ function dictionaryOccurrences(
       }
       continue;
     }
-    if (!ts.isPropertyAssignment(property)) continue;
-    const key = literalKey(property.name);
-    const valueNode = property.initializer;
-    const value = stringKey(valueNode);
+    if (property.type !== "Property") continue;
+    const key = literalKey(property.key);
+    const value = stringKey(property.value);
     if (!key) continue;
     occurrences.push({
       key,
       value: value ?? "",
-      hasTranslation: Boolean(value),
+      hasTranslation: value !== null,
       file: relative(root, path).replaceAll("\\", "/"),
-      line:
-        source.getLineAndCharacterOfPosition(property.getStart(source)).line +
-        1,
+      line: lineNumber(source, property),
     });
   }
   return occurrences;
@@ -453,60 +499,45 @@ function extractUnmarked(source, path) {
   };
 
   eachChild(source, (node) => {
-    if (ts.isJsxText(node)) {
-      const text = node.getText(source).replaceAll(/\s+/g, " ").trim();
-      if (text) {
-        add(
-          text,
-          source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
-          "jsx-text",
-        );
-      }
+    if (node.type === "JSXText") {
+      const text = String(node.value ?? nodeText(node, source))
+        .replaceAll(/\s+/g, " ")
+        .trim();
+      if (text) add(text, lineNumber(source, node), "jsx-text");
       return;
     }
     if (
-      ts.isJsxAttribute(node) &&
-      UNMARKED_PROPERTIES.has(node.name.getText(source))
+      node.type === "JSXAttribute" &&
+      node.name?.type === "JSXIdentifier" &&
+      UNMARKED_PROPERTIES.has(node.name.name)
     ) {
-      const initializer = node.initializer;
-      if (initializer && ts.isStringLiteral(initializer)) {
-        add(
-          initializer.text,
-          source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
-          "jsx-attribute",
-        );
-      } else if (initializer && ts.isJsxExpression(initializer)) {
-        const expression = initializer.expression;
+      const initializer = node.value;
+      const literal = stringKey(initializer);
+      if (initializer?.type === "Literal" && literal !== null) {
+        add(literal, lineNumber(source, initializer), "jsx-attribute");
+      } else if (initializer?.type === "JSXExpressionContainer") {
+        const expression = unwrapExpression(initializer.expression);
+        if (!expression || expression.type === "JSXEmptyExpression") return;
         const key = stringKey(expression);
-        if (key) {
-          add(
-            key,
-            source.getLineAndCharacterOfPosition(expression.getStart(source))
-              .line + 1,
-            "jsx-attribute",
-          );
-        } else if (expression && !ts.isCallExpression(expression)) {
+        if (key !== null) {
+          add(key, lineNumber(source, expression), "jsx-attribute");
+        } else if (expression.type !== "CallExpression") {
           add(
             nodeText(expression, source),
-            source.getLineAndCharacterOfPosition(expression.getStart(source))
-              .line + 1,
+            lineNumber(source, expression),
             "dynamic-expression",
           );
         }
       }
       return;
     }
-    if (ts.isPropertyAssignment(node)) {
-      const field = propertyName(node.name);
-      const key = stringKey(node.initializer);
+    if (node.type === "Property" && node.kind === "init") {
+      const field = propertyName(node.key);
+      const key = stringKey(node.value);
       if (!field || !key || !UNMARKED_PROPERTIES.has(field)) return;
       const isKnownDynamic = dynamicConfig?.fields?.includes(field);
       if (!isKnownDynamic) {
-        add(
-          key,
-          source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
-          "object-property",
-        );
+        add(key, lineNumber(source, node), "object-property");
       }
     }
   });
