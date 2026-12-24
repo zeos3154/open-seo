@@ -17,6 +17,25 @@ const db = "00000000-1111-4222-8333-444444444444";
 const name = "open-seo-selfhost";
 const base = "/client/v4/accounts/fake/workers/scripts";
 const names = ["BETTER_AUTH_SECRET", "GOOGLE_CLIENT_SECRET"];
+const kvId = "22222222-2222-4222-8222-222222222222";
+const oauthKvId = "33333333-3333-4333-8333-333333333333";
+const r2BucketName = "open-seo-r2-selfhost";
+const targetMetadataBindings = [
+  { type: "d1", name: "DB", databaseId: db },
+  { type: "kv_namespace", name: "KV", namespaceId: kvId },
+  { type: "kv_namespace", name: "OAUTH_KV", namespaceId: oauthKvId },
+  { type: "r2_bucket", name: "R2", bucketName: r2BucketName },
+];
+const targetActualBindings = [
+  { type: "d1", name: "DB", database_id: db },
+  { type: "kv_namespace", name: "KV", namespace_id: kvId },
+  { type: "kv_namespace", name: "OAUTH_KV", namespace_id: oauthKvId },
+  { type: "r2_bucket", name: "R2", bucket_name: r2BucketName },
+];
+const defaultActualBindings = () => [
+  ...targetActualBindings,
+  ...names.map((name) => ({ type: "secret_text", name })),
+];
 const ok = (result) => Response.json({ success: true, result });
 
 async function replay({
@@ -29,6 +48,7 @@ async function replay({
   direct = false,
   activeOperator = false,
   activeBindings,
+  settingsBindings,
   tags = [],
   guardAccount = "fake",
   checkMetadata,
@@ -52,7 +72,10 @@ async function replay({
     if (init.method === "GET") {
       switch (path) {
         case "/settings":
-          return ok({ bindings: [], tags });
+          return ok({
+            bindings: settingsBindings ?? defaultActualBindings(),
+            tags,
+          });
         case "/schedules":
           return ok({
             schedules: changedSchedule ? [{ cron: "0 0 * * *" }] : [],
@@ -77,7 +100,7 @@ async function replay({
             id: expected,
             resources: {
               bindings: activeBindings ?? [
-                ...names.map((name) => ({ type: "secret_text", name })),
+                ...defaultActualBindings(),
                 ...(activeOperator
                   ? [{ type: "secret_text", name: "OPENSEO_OPERATOR_SECRET" }]
                   : []),
@@ -150,7 +173,7 @@ async function replay({
       output: { workerName: name },
       bindings: (() => {
         const all = bindings ?? [
-          { type: "d1", name: "DB", databaseId: db },
+          ...targetMetadataBindings,
           ...names.map((name) => ({
             type: "inherit",
             name,
@@ -241,7 +264,7 @@ const seen = await replay({ calls: 1 });
 assert.deepEqual(seen.slice(-3), ["GET /deployments", "GET /versions", "PUT "]);
 const directSeen = await replay({ direct: true, calls: 1 });
 assert.deepEqual(directSeen.slice(-3), [
-  `GET /versions/${expected}`,
+  "GET /settings",
   "GET /versions",
   "PUT ",
 ]);
@@ -313,13 +336,16 @@ const activeAgentTurnDurable = {
   class_name: "AgentTurn",
 };
 const baseBindings = [
-  { type: "d1", name: "DB", databaseId: db },
+  ...targetMetadataBindings,
   ...names.map((name) => ({ type: "inherit", name, versionId: "latest" })),
 ];
-const baseActiveBindings = names.map((name) => ({
-  type: "secret_text",
-  name,
-}));
+const baseActiveBindings = [
+  ...targetActualBindings,
+  ...names.map((name) => ({
+    type: "secret_text",
+    name,
+  })),
+];
 // Normal post-upgrade direct deploy: both Durable Object bindings already
 // match, so class migration metadata stays omitted.
 await replay({

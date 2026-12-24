@@ -11,7 +11,7 @@ import * as Config from "effect/Config";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
-import { Redacted } from "effect";
+import { Option, Redacted } from "effect";
 import { unstable_readConfig } from "wrangler";
 import { z } from "zod";
 import {
@@ -223,8 +223,19 @@ const optionalVar = (name: string) =>
 
 const optionalSecret = (name: string) =>
   Config.redacted(name).pipe(
-    Config.withDefault(Redacted.make("")),
-    Config.map((value) => Redacted.make(Redacted.value(value).trim())),
+    Config.option,
+    Config.mapOrFail((value) => {
+      if (Option.isNone(value)) return Effect.succeed(undefined);
+      const trimmed = Redacted.value(value.value).trim();
+      if (!trimmed) {
+        return Effect.die(
+          new Error(
+            `Secret ${name} is configured but empty or whitespace-only; refusing to bind an empty secret.`,
+          ),
+        );
+      }
+      return Effect.succeed(Redacted.make(trimmed));
+    }),
   );
 
 const accessScopeHint =
@@ -452,8 +463,8 @@ const dataEnv = {
 
 const requireDataForSeoCredentials = (prod: boolean) =>
   Effect.gen(function* () {
-    const dataforseoApiKey = Redacted.value(yield* dataEnv.DATAFORSEO_API_KEY);
-    const tregApiToken = Redacted.value(yield* dataEnv.TREG_API_TOKEN);
+    const dataforseoApiKey = yield* dataEnv.DATAFORSEO_API_KEY;
+    const tregApiToken = yield* dataEnv.TREG_API_TOKEN;
     if (prod && !dataforseoApiKey) {
       return yield* Effect.die(
         new Error("hosted-prod requires DATAFORSEO_API_KEY."),
@@ -676,7 +687,7 @@ const readDirectRelease = ({
   databaseProvider: string;
   customDomain: string;
   workersSubdomain: string;
-  operatorSecret: Redacted.Redacted;
+  operatorSecret: Redacted.Redacted | undefined;
 }) =>
   Effect.gen(function* () {
     const mode = yield* optionalVar("SELFHOST_PASSWORD_CUTOVER");
@@ -735,9 +746,9 @@ const readDirectRelease = ({
       [
         teamDomain,
         policyAud,
-        Redacted.value(operatorSecret),
-        Redacted.value(authValue),
-        Redacted.value(googleValue),
+        operatorSecret ? Redacted.value(operatorSecret) : "",
+        authValue ? Redacted.value(authValue) : "",
+        googleValue ? Redacted.value(googleValue) : "",
       ].some(Boolean)
     ) {
       return yield* Effect.die(
@@ -898,9 +909,7 @@ const resolveStageSettings = (stage: string) =>
     // keep every session valid. An explicit BETTER_AUTH_SECRET always wins.
     const configuredAuthSecret = yield* authSecret;
     const betterAuthSecret =
-      !direct &&
-      authMode === "password" &&
-      !Redacted.value(configuredAuthSecret)
+      configuredAuthSecret === undefined && !direct && authMode === "password"
         ? yield* Alchemy.makeRandom("BetterAuthSecret")
         : configuredAuthSecret;
 
@@ -1080,7 +1089,9 @@ export default Alchemy.Stack(
         ...(!inheritedSecrets.length
           ? { GOOGLE_CLIENT_SECRET: googleClientSecret }
           : {}),
-        ...(authMode === "password" && Redacted.value(operatorSecret)
+        ...(authMode === "password" &&
+        operatorSecret &&
+        Redacted.value(operatorSecret)
           ? { OPENSEO_OPERATOR_SECRET: operatorSecret }
           : {}),
         // The audit worker above always binds BROWSER; the app worker checks

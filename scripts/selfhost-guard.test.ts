@@ -9,6 +9,9 @@ import {
 
 const ACCOUNT_ID = "fake";
 const DATABASE_ID = "00000000-1111-4222-8333-444444444444";
+const KV_NAMESPACE_ID = "22222222-2222-4222-8222-222222222222";
+const OAUTH_KV_NAMESPACE_ID = "33333333-3333-4333-8333-333333333333";
+const R2_BUCKET_NAME = "open-seo-r2-selfhost";
 const ACCESS_APP_ID = "11111111-2222-4333-8444-555555555555";
 const ACTIVE_VERSION = "01234567-89ab-4def-a123-456789abcdef";
 const OTHER_VERSION = "abcdef01-2345-4def-a123-0123456789ab";
@@ -152,7 +155,24 @@ function makePlan({
         {
           action: "noop",
           data: {
-            bindings: [{ type: "d1", name: "DB", databaseId: DATABASE_ID }],
+            bindings: [
+              { type: "d1", name: "DB", databaseId: DATABASE_ID },
+              {
+                type: "kv_namespace",
+                name: "KV",
+                namespaceId: KV_NAMESPACE_ID,
+              },
+              ...(inheritAuthSecrets
+                ? [
+                    {
+                      type: "kv_namespace",
+                      name: "OAUTH_KV",
+                      namespaceId: OAUTH_KV_NAMESPACE_ID,
+                    },
+                  ]
+                : []),
+              { type: "r2_bucket", name: "R2", bucketName: R2_BUCKET_NAME },
+            ],
           },
         },
       ],
@@ -205,6 +225,11 @@ function makePlan({
       bindings: [],
     },
   };
+  const targetAttrs = {
+    KV: { namespaceId: KV_NAMESPACE_ID },
+    OAUTH_KV: { namespaceId: OAUTH_KV_NAMESPACE_ID },
+    R2: { bucketName: R2_BUCKET_NAME },
+  } as const;
   for (const [fqn, type] of [
     ["KV", "Cloudflare.KV.Namespace"],
     ["OAUTH_KV", "Cloudflare.KV.Namespace"],
@@ -215,7 +240,13 @@ function makePlan({
       action: "noop",
       props: {},
       resource: { Type: type, Props: {} },
-      state: { resourceType: type, status: "created" },
+      state: {
+        resourceType: type,
+        status: "created",
+        ...(fqn in targetAttrs
+          ? { attr: targetAttrs[fqn as keyof typeof targetAttrs] }
+          : {}),
+      },
       bindings: [],
     };
   }
@@ -368,6 +399,84 @@ describe("validateGuardedSelfhostPlan", () => {
         plan.resources["open-seo"].state.props.selfhostReleaseGuard = prior;
       },
       /existing state lacks its prior protected guard with direct: true/,
+    ],
+    [
+      "app KV target mismatch",
+      "mutation",
+      (plan: Reason) => {
+        const binding = plan.resources[
+          "open-seo"
+        ].bindings[0].data.bindings.find(
+          (candidate: Reason) => candidate.name === "KV",
+        );
+        binding.namespaceId = "44444444-4444-4444-8444-444444444444";
+      },
+      /protected target binding KV does not match its protected resource target/,
+    ],
+    [
+      "app OAUTH_KV and KV swapped",
+      "mutation",
+      (plan: Reason) => {
+        const bindings = plan.resources["open-seo"].bindings[0].data.bindings;
+        const kv = bindings.find(
+          (candidate: Reason) => candidate.name === "KV",
+        );
+        const oauth = bindings.find(
+          (candidate: Reason) => candidate.name === "OAUTH_KV",
+        );
+        kv.namespaceId = OAUTH_KV_NAMESPACE_ID;
+        oauth.namespaceId = KV_NAMESPACE_ID;
+      },
+      /protected target binding KV does not match its protected resource target/,
+    ],
+    [
+      "app duplicate KV target",
+      "mutation",
+      (plan: Reason) => {
+        const bindings = plan.resources["open-seo"].bindings[0].data.bindings;
+        bindings.push({
+          type: "kv_namespace",
+          name: "KV",
+          namespaceId: KV_NAMESPACE_ID,
+        });
+      },
+      /duplicate protected target binding KV/,
+    ],
+    [
+      "app missing R2 target",
+      "mutation",
+      (plan: Reason) => {
+        const bindings = plan.resources["open-seo"].bindings[0].data.bindings;
+        plan.resources["open-seo"].bindings[0].data.bindings = bindings.filter(
+          (candidate: Reason) => candidate.name !== "R2",
+        );
+      },
+      /missing required protected target binding R2/,
+    ],
+    [
+      "app unresolved KV target",
+      "mutation",
+      (plan: Reason) => {
+        const binding = plan.resources[
+          "open-seo"
+        ].bindings[0].data.bindings.find(
+          (candidate: Reason) => candidate.name === "KV",
+        );
+        binding.namespaceId = undefined;
+      },
+      /protected target binding KV is missing or unresolved/,
+    ],
+    [
+      "audit unexpected OAUTH_KV target",
+      "mutation",
+      (plan: Reason) => {
+        plan.resources["open-seo-audit"].bindings[0].data.bindings.push({
+          type: "kv_namespace",
+          name: "OAUTH_KV",
+          namespaceId: OAUTH_KV_NAMESPACE_ID,
+        });
+      },
+      /unexpected protected target binding OAUTH_KV/,
     ],
     [
       "wrong migration hash",

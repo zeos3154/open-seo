@@ -623,6 +623,8 @@ function createWorld({ delayD1Ms = 0 } = {}) {
     d1MigrationInserts: 0,
     stateWrites: 0,
     versionCounter: 100,
+    beforeRequest: null,
+    afterPlan: null,
   };
   const okAccess = (result, extra = {}) => ok(result, extra);
   const nextVersionId = (prefix) =>
@@ -643,6 +645,7 @@ function createWorld({ delayD1Ms = 0 } = {}) {
     const pathname = url.pathname;
     const record = { method, path: pathname, started, ended: undefined };
     world.events.push(record);
+    world.beforeRequest?.({ method, pathname, world });
     let response;
     const checkFail = (kind, match) => {
       const fail = world.failOn;
@@ -1153,6 +1156,7 @@ async function runDeployPass(world, envCfg) {
         accessAppId: ACCESS_APP_ID,
         releaseTag: SELFHOST_DIRECT_RELEASE,
       });
+      world.afterPlan?.(world);
       const output = yield* apply(plan);
       return { plan, output };
     }).pipe(Effect.provide(stack.services));
@@ -1239,6 +1243,24 @@ function addWorkerSecretBinding(
     for (const version of worker.versions.values()) {
       version.bindings = add(version.bindings);
     }
+  }
+}
+function addWorkerBinding(world, scriptName, binding) {
+  const worker = world.workers[scriptName];
+  worker.settingsBindings = [...(worker.settingsBindings ?? []), binding];
+  for (const version of worker.versions.values()) {
+    version.bindings = [...(version.bindings ?? []), binding];
+  }
+}
+function setWorkerBindingField(world, scriptName, bindingName, field, value) {
+  const worker = world.workers[scriptName];
+  const update = (bindings) =>
+    (bindings ?? []).map((binding) =>
+      binding?.name === bindingName ? { ...binding, [field]: value } : binding,
+    );
+  worker.settingsBindings = update(worker.settingsBindings);
+  for (const version of worker.versions.values()) {
+    version.bindings = update(version.bindings);
   }
 }
 function storeSnapshot(world) {
@@ -3088,6 +3110,465 @@ async function deployCurrent(world, overrides) {
   }
   record(
     "17 live-only/business secret bindings blocked from silent deletion or audit exposure before any writes",
+  );
+}
+
+// 18) Independent protected target validation on both Workers.
+{
+  const targetCases = [
+    [
+      "app KV target",
+      APP_SCRIPT,
+      "KV",
+      "namespace_id",
+      "kv-wrong-live",
+      /target mismatch|does not match/,
+    ],
+    [
+      "app OAUTH_KV target",
+      APP_SCRIPT,
+      "OAUTH_KV",
+      "namespace_id",
+      "oauth-wrong-live",
+      /target mismatch|does not match/,
+    ],
+    [
+      "app R2 target",
+      APP_SCRIPT,
+      "R2",
+      "bucket_name",
+      "r2-wrong-live",
+      /target mismatch|does not match/,
+    ],
+    [
+      "audit KV target",
+      AUDIT_SCRIPT,
+      "KV",
+      "namespace_id",
+      "kv-audit-wrong",
+      /target mismatch|does not match/,
+    ],
+    [
+      "audit R2 target",
+      AUDIT_SCRIPT,
+      "R2",
+      "bucket_name",
+      "r2-audit-wrong",
+      /target mismatch|does not match/,
+    ],
+  ];
+  for (const [
+    label,
+    scriptName,
+    bindingName,
+    field,
+    value,
+    pattern,
+  ] of targetCases) {
+    const world = createWorld();
+    setWorkerBindingField(world, scriptName, bindingName, field, value);
+    const snapshot = storeSnapshot(world);
+    await assert.rejects(deployCurrent(world), pattern);
+    assertPreflightZeroWrites(world, snapshot);
+    assert.equal(
+      world.putPayloads[scriptName],
+      undefined,
+      `${label}: no PUT payload`,
+    );
+  }
+  {
+    const world = createWorld();
+    addWorkerBinding(
+      world,
+      APP_SCRIPT,
+      wireBinding({ type: "kv_namespace", name: "KV", namespace_id: KV_ID }),
+    );
+    const snapshot = storeSnapshot(world);
+    await assert.rejects(deployCurrent(world), /duplicate target binding KV/);
+    assertPreflightZeroWrites(world, snapshot);
+    assert.equal(world.putPayloads[APP_SCRIPT], undefined);
+  }
+  {
+    const world = createWorld();
+    setWorkerBindingField(world, APP_SCRIPT, "KV", "namespace_id", OAUTH_KV_ID);
+    setWorkerBindingField(world, APP_SCRIPT, "OAUTH_KV", "namespace_id", KV_ID);
+    const snapshot = storeSnapshot(world);
+    await assert.rejects(
+      deployCurrent(world),
+      /target mismatch|does not match/,
+    );
+    assertPreflightZeroWrites(world, snapshot);
+  }
+  {
+    const world = createWorld();
+    const updateSettings = (bindings) =>
+      bindings.map((binding) =>
+        binding.name === "KV"
+          ? { ...binding, namespace_id: "kv-settings-only-drift" }
+          : binding,
+      );
+    world.workers[APP_SCRIPT].settingsBindings = updateSettings(
+      world.workers[APP_SCRIPT].settingsBindings,
+    );
+    const snapshot = storeSnapshot(world);
+    await assert.rejects(
+      deployCurrent(world),
+      /disagree on required binding KV|target mismatch/,
+    );
+    assertPreflightZeroWrites(world, snapshot);
+  }
+  {
+    const world = createWorld();
+    world.store.get("KV").attr.namespaceId = "kv-plan-wrong-rebind";
+    const snapshot = storeSnapshot(world);
+    await assert.rejects(
+      deployCurrent(world),
+      /target mismatch|does not match/,
+    );
+    assertPreflightZeroWrites(world, snapshot);
+  }
+  {
+    const world = createWorld();
+    delete world.store.get("KV").attr.namespaceId;
+    const snapshot = storeSnapshot(world);
+    await assert.rejects(
+      deployCurrent(world),
+      /protected resource target for KV is missing or unresolved|missing or unresolved/,
+    );
+    assertPreflightZeroWrites(world, snapshot);
+  }
+  record(
+    "18 wrong/missing/duplicate/swapped/unresolved protected targets refused before writes",
+  );
+}
+
+const optionalAppSecrets = [
+  "AUTUMN_SECRET_KEY",
+  "AUTUMN_WEBHOOK_SECRET",
+  "CLORO_API_KEY",
+  "CONTEXT_API_KEY",
+  "CRAWLER_ACCESS_SECRET",
+  "DATAFORSEO_API_KEY",
+  "DUB_API_KEY",
+  "GOOGLE_MAPS_API_KEY",
+  "LOOPS_API_KEY",
+  "LOOPS_WEBHOOK_SECRET",
+  "META_CONVERSIONS_API_TOKEN",
+  "OPENAI_SIWC_CLIENT_SECRET",
+  "OPENROUTER_API_KEY",
+  "POSTHOG_ACCOUNT_DELETION_API_KEY",
+  "STRIPE_PROJECTS_API_KEY",
+  "STRIPE_PROJECTS_SIGNING_SECRET",
+  "TREG_API_TOKEN",
+  "TRUSTPILOT_API_KEY",
+  "TRUSTPILOT_API_SECRET",
+  "TURNSTILE_SECRET_KEY",
+  "WEB_BOT_AUTH_JWK",
+];
+const optionalAuditSecrets = [
+  "AUTUMN_SECRET_KEY",
+  "CONTEXT_API_KEY",
+  "CRAWLER_ACCESS_SECRET",
+  "DATAFORSEO_API_KEY",
+  "TREG_API_TOKEN",
+  "WEB_BOT_AUTH_JWK",
+];
+
+// 19) 18/21 app live secrets with only one provided, and audit-side reappearance,
+// must reject before any D1/PUT/state write rather than blanking live secrets.
+{
+  {
+    const world = createWorld();
+    for (const name of optionalAppSecrets.slice(0, 18)) {
+      addWorkerSecretBinding(world, APP_SCRIPT, name);
+    }
+    const snapshot = storeSnapshot(world);
+    await assert.rejects(
+      deployCurrent(world),
+      /plan would drop existing live secret binding.*(?:CLORO_API_KEY|AUTUMN_SECRET_KEY|OPENROUTER_API_KEY)/,
+    );
+    assertPreflightZeroWrites(world, snapshot);
+    assert.equal(world.putPayloads[APP_SCRIPT], undefined);
+    assert.equal(
+      world.workers[APP_SCRIPT].settingsBindings.filter(
+        (binding) => binding.type === "secret_text",
+      ).length >= 18,
+      true,
+    );
+  }
+  {
+    const world = createWorld();
+    for (const name of optionalAuditSecrets) {
+      addWorkerSecretBinding(world, AUDIT_SCRIPT, name);
+    }
+    const snapshot = storeSnapshot(world);
+    await assert.rejects(
+      deployCurrent(world),
+      /plan would drop existing live secret binding.*(?:AUTUMN_SECRET_KEY|TREG_API_TOKEN|WEB_BOT_AUTH_JWK)/,
+    );
+    assertPreflightZeroWrites(world, snapshot);
+    assert.equal(world.putPayloads[AUDIT_SCRIPT], undefined);
+    assert.equal(
+      world.workers[AUDIT_SCRIPT].settingsBindings.some(
+        (binding) => binding.name === "TREG_API_TOKEN",
+      ),
+      true,
+    );
+  }
+  record(
+    "19 18/21 app single-provided and audit-side reappearing secrets refused before writes",
+  );
+}
+
+// 20) Normal optional secrets: only configured/live nonempty secrets are sent,
+// no empty secret_text payloads, no audit inheritance, and valid nonempty values survive.
+{
+  const world = createWorld();
+  addWorkerSecretBinding(world, APP_SCRIPT, "CLORO_API_KEY");
+  const result = await deployCurrent(world, {
+    CLORO_API_KEY: "synthetic-cloro-nonempty",
+    TREG_API_TOKEN: "synthetic-treg-nonempty",
+  });
+  assert.equal(result.plan.resources.DB.action, "update");
+  assert.equal(countPut(world, "worker", APP_SCRIPT), 1);
+  assert.equal(countPut(world, "worker", AUDIT_SCRIPT), 1);
+  const appSecretTexts = world.putPayloads[APP_SCRIPT].metadata.bindings.filter(
+    (binding) => binding.type === "secret_text",
+  );
+  const auditSecretTexts = world.putPayloads[
+    AUDIT_SCRIPT
+  ].metadata.bindings.filter((binding) => binding.type === "secret_text");
+  assert.deepEqual(appSecretTexts.map((binding) => binding.name).sort(), [
+    "CLORO_API_KEY",
+    "DATAFORSEO_API_KEY",
+    "TREG_API_TOKEN",
+  ]);
+  assert.deepEqual(auditSecretTexts.map((binding) => binding.name).sort(), [
+    "DATAFORSEO_API_KEY",
+    "TREG_API_TOKEN",
+  ]);
+  for (const [label, secretBindings] of [
+    ["app", appSecretTexts],
+    ["audit", auditSecretTexts],
+  ]) {
+    for (const binding of secretBindings) {
+      assert.equal(
+        typeof binding.text === "string" && binding.text.trim().length > 0,
+        true,
+        `${label} secret ${binding.name} must be nonempty in PUT metadata`,
+      );
+    }
+  }
+  assert.equal(
+    appSecretTexts.find((binding) => binding.name === "CLORO_API_KEY")?.text,
+    "synthetic-cloro-nonempty",
+  );
+  assert.equal(
+    auditSecretTexts.find((binding) => binding.name === "TREG_API_TOKEN")?.text,
+    "synthetic-treg-nonempty",
+  );
+  const allAppBindingNames = new Set(
+    world.putPayloads[APP_SCRIPT].metadata.bindings.map(
+      (binding) => binding.name,
+    ),
+  );
+  for (const absent of [
+    "OPENROUTER_API_KEY",
+    "TURNSTILE_SECRET_KEY",
+    "AUTUMN_SECRET_KEY",
+  ]) {
+    assert.equal(
+      allAppBindingNames.has(absent),
+      false,
+      `absent optional ${absent} must be omitted`,
+    );
+  }
+  assert.equal(
+    world.putPayloads[AUDIT_SCRIPT].metadata.bindings.some(
+      (binding) => binding.type === "inherit",
+    ),
+    false,
+  );
+  const appInherits = world.putPayloads[APP_SCRIPT].metadata.bindings.filter(
+    (binding) => binding.type === "inherit",
+  );
+  assert.deepEqual(appInherits.map((binding) => binding.name).sort(), [
+    "BETTER_AUTH_SECRET",
+    "GOOGLE_CLIENT_SECRET",
+  ]);
+  assert.ok(
+    appInherits.every(
+      (binding) => (binding.version_id ?? binding.versionId) === "latest",
+    ),
+  );
+  record(
+    "20 normal optional secrets omit absent keys, send only nonempty values, keep auth inheritance strict",
+  );
+}
+
+// 21) Empty/whitespace configured secrets and missing live values stop before any write.
+{
+  for (const [label, secretName, value] of [
+    ["empty", "CLORO_API_KEY", ""],
+    ["whitespace", "TREG_API_TOKEN", "   "],
+  ]) {
+    const world = createWorld();
+    addWorkerSecretBinding(world, APP_SCRIPT, secretName);
+    const snapshot = storeSnapshot(world);
+    await assert.rejects(
+      deployCurrent(world, { [secretName]: value }),
+      new RegExp(
+        `Secret ${secretName} is configured but empty or whitespace-only`,
+      ),
+    );
+    assertPreflightZeroWrites(world, snapshot);
+    assert.equal(world.putPayloads[APP_SCRIPT], undefined);
+    assert.equal(
+      world.workers[APP_SCRIPT].settingsBindings.some(
+        (binding) => binding.name === secretName,
+      ),
+      true,
+      `${label} configured secret must remain live untouched`,
+    );
+  }
+  {
+    const world = createWorld();
+    addWorkerSecretBinding(world, APP_SCRIPT, "CLORO_API_KEY");
+    const snapshot = storeSnapshot(world);
+    await assert.rejects(
+      deployCurrent(world),
+      /plan would drop existing live secret binding.*CLORO_API_KEY/,
+    );
+    assertPreflightZeroWrites(world, snapshot);
+    assert.equal(world.putPayloads[APP_SCRIPT], undefined);
+    assert.equal(
+      world.workers[APP_SCRIPT].settingsBindings.some(
+        (binding) => binding.name === "CLORO_API_KEY",
+      ),
+      true,
+    );
+  }
+  record(
+    "21 empty/whitespace configured and missing-live optional secrets refused before writes",
+  );
+}
+
+// 22) Legal retry with nonempty optional secrets, then second publish zero CF writes.
+{
+  const overrides = {
+    CLORO_API_KEY: "synthetic-cloro-retry",
+    TREG_API_TOKEN: "synthetic-treg-retry",
+  };
+  const world = createWorld();
+  world.failOn = { kind: "worker", scriptName: APP_SCRIPT, mode: "lost" };
+  await assert.rejects(
+    runDeployPass(world, envConfig({ overrides })),
+    /simulated lost Worker response/,
+  );
+  assert.equal(countPut(world, "worker", AUDIT_SCRIPT), 1);
+  assert.equal(countPut(world, "worker", APP_SCRIPT), 1);
+  assert.equal(
+    countPut(world, "workflow", "search-notifications-workflow-selfhost"),
+    0,
+  );
+  const firstAppSecrets = world.putPayloads[
+    APP_SCRIPT
+  ].metadata.bindings.filter((binding) => binding.type === "secret_text");
+  assert.ok(
+    firstAppSecrets.some(
+      (b) => b.name === "CLORO_API_KEY" && b.text === "synthetic-cloro-retry",
+    ),
+  );
+  assert.ok(
+    firstAppSecrets.every(
+      (b) => typeof b.text === "string" && b.text.trim().length > 0,
+    ),
+  );
+  await deployCurrent(world, overrides);
+  assert.equal(countPut(world, "worker", AUDIT_SCRIPT), 1);
+  assert.equal(countPut(world, "worker", APP_SCRIPT), 1);
+  assert.equal(
+    countPut(world, "workflow", "search-notifications-workflow-selfhost"),
+    1,
+  );
+  assert.equal(
+    countPut(world, "workflow", "weekly-report-workflow-selfhost"),
+    1,
+  );
+  assert.deepEqual(d1AppliedNames(world), migrationFiles);
+  const afterRecovery = {
+    d1Writes: world.d1Writes,
+    d1MigrationInserts: world.d1MigrationInserts,
+    puts: countAllPuts(world),
+    stateWrites: world.stateWrites,
+  };
+  const second = await deployCurrent(world, overrides);
+  assert.equal(second.plan.resources.DB.action, "noop");
+  assert.equal(world.d1Writes, afterRecovery.d1Writes);
+  assert.equal(world.d1MigrationInserts, afterRecovery.d1MigrationInserts);
+  assert.equal(countAllPuts(world), afterRecovery.puts);
+  assert.equal(world.stateWrites - afterRecovery.stateWrites, 3);
+  assert.deepEqual(d1AppliedNames(world), migrationFiles);
+  const afterSecondState = world.stateWrites;
+  const third = await deployCurrent(world, overrides);
+  assert.equal(third.plan.resources.DB.action, "noop");
+  assert.equal(world.d1Writes, afterRecovery.d1Writes);
+  assert.equal(world.d1MigrationInserts, afterRecovery.d1MigrationInserts);
+  assert.equal(countAllPuts(world), afterRecovery.puts);
+  assert.equal(world.stateWrites - afterSecondState, 3);
+  assert.deepEqual(d1AppliedNames(world), migrationFiles);
+  record(
+    "22 lost-response recovery and second/third publish with optional secrets keep valid payloads and zero CF/D1 rewrite",
+  );
+}
+
+// 23) Remote drift after plan-time checks must be re-read at upload time and issue no wrong PUT.
+{
+  for (const [label, scriptName, bindingName, field, value] of [
+    ["audit", AUDIT_SCRIPT, "KV", "namespace_id", "kv-drift-after-plan"],
+    ["app", APP_SCRIPT, "OAUTH_KV", "namespace_id", "oauth-drift-after-plan"],
+  ]) {
+    const world = createWorld();
+    world.afterPlan = () => {
+      setWorkerBindingField(world, scriptName, bindingName, field, value);
+    };
+    await assert.rejects(
+      deployCurrent(world),
+      /target drifted between plan and upload|target mismatch|does not match/,
+    );
+    assert.equal(
+      world.putPayloads[scriptName],
+      undefined,
+      `${label} drifted Worker must not receive PUT`,
+    );
+    if (scriptName === AUDIT_SCRIPT) {
+      assert.equal(countAllPuts(world), 0);
+      assert.equal(world.putPayloads[APP_SCRIPT], undefined);
+      assert.equal(countPut(world, "worker", APP_SCRIPT), 0);
+    } else {
+      assert.equal(countPut(world, "worker", AUDIT_SCRIPT), 1);
+      assert.equal(countPut(world, "worker", APP_SCRIPT), 0);
+    }
+    assert.equal(
+      countPut(world, "workflow", "search-notifications-workflow-selfhost"),
+      0,
+    );
+    assert.equal(
+      countPut(world, "workflow", "weekly-report-workflow-selfhost"),
+      0,
+    );
+    assert.equal(
+      Object.hasOwn(world.workflows, "search-notifications-workflow-selfhost"),
+      false,
+    );
+    assert.equal(
+      Object.hasOwn(world.workflows, "weekly-report-workflow-selfhost"),
+      false,
+    );
+    assert.equal(world.d1MigrationInserts, 17);
+  }
+  record(
+    "23 post-plan remote target drift caught again at upload without wrong Worker/Workflow PUT",
   );
 }
 
