@@ -89,7 +89,7 @@ index 9ff74f49defe92dd78e1a4fa1dc9d67fc6f1092a..29b0cf4e1bb5b194e5694df76bfc712a
  //# sourceMappingURL=deploy.d.ts.map
 \ No newline at end of file
 diff --git a/lib/Cli/commands/deploy.js b/lib/Cli/commands/deploy.js
-index f476c69a60bed5cb32bb2201e7671eaf0017556e..42fe6c725cf52ccc8b451f9e05900c6ebfb6148e 100644
+index f476c69a60bed5cb32bb2201e7671eaf0017556e..84a16fe7764e74571f73b4336b16301693942f6d 100644
 --- a/lib/Cli/commands/deploy.js
 +++ b/lib/Cli/commands/deploy.js
 @@ -1,4 +1,8 @@
@@ -109,7 +109,7 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..42fe6c725cf52ccc8b451f9e05900c6e
  import { loadConfigProvider } from "../../Util/ConfigProvider.js";
  import { fileLogger } from "../../Util/FileLogger.js";
  import { dryRun as dryRunFlag, envFile, force, importStack, instrumentCommand, profile, script, stage, yes, } from "./_shared.js";
-@@ -44,7 +49,478 @@ const stackSpanAttrs = (args) => ({
+@@ -44,7 +49,499 @@ const stackSpanAttrs = (args) => ({
  });
  const adopt = Flag.boolean("adopt").pipe(Flag.withDescription("Adopt pre-existing cloud resources that conflict with this stack instead of failing. " +
      "Useful for re-importing infrastructure into a fresh state store."), Flag.withDefault(false));
@@ -338,9 +338,7 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..42fe6c725cf52ccc8b451f9e05900c6e
 +      dbGuard.accessAppId !== direct.accessAppId ||
 +      dbGuard.releaseTag !== direct.releaseTag ||
 +      dbGuard.appScriptName !== "open-seo-selfhost" ||
-+      dbGuard.auditScriptName !== "open-seo-selfhost-audit" ||
-+      typeof dbGuard.sourceFingerprint !== "string" ||
-+      dbGuard.sourceFingerprint.length < 20)
++      dbGuard.auditScriptName !== "open-seo-selfhost-audit")
 +  ) {
 +    abort("D1 is missing its pinned direct release guard");
 +  }
@@ -454,7 +452,6 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..42fe6c725cf52ccc8b451f9e05900c6e
 +          stateGuard.databaseId !== declaredGuard.databaseId ||
 +          stateGuard.accessAppId !== declaredGuard.accessAppId ||
 +          stateGuard.releaseTag !== declaredGuard.releaseTag ||
-+          stateGuard.sourceFingerprint !== declaredGuard.sourceFingerprint ||
 +          stateGuard.appScriptName !== declaredGuard.appScriptName ||
 +          stateGuard.auditScriptName !== declaredGuard.auditScriptName
 +        ) {
@@ -485,7 +482,6 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..42fe6c725cf52ccc8b451f9e05900c6e
 +          guard.databaseId !== direct.databaseId ||
 +          guard.accessAppId !== direct.accessAppId ||
 +          guard.releaseTag !== direct.releaseTag ||
-+          guard.sourceFingerprint !== dbGuard?.sourceFingerprint ||
 +          guard.appScriptName !== spec.scriptName ||
 +          guard.auditScriptName !== "open-seo-selfhost-audit"
 +        ) {
@@ -514,6 +510,7 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..42fe6c725cf52ccc8b451f9e05900c6e
 +  ) {
 +    abort("unexpected main/audit recovery state");
 +  }
++  let workerSourceFingerprint;
 +  for (const [node, inheritAuthSecrets] of [
 +    [app, true],
 +    [audit, false],
@@ -532,13 +529,37 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..42fe6c725cf52ccc8b451f9e05900c6e
 +          !guard.activeVersion ||
 +          guard.activeVersion !== guard.latestVersion ||
 +          guard.releaseTag !== direct.releaseTag ||
-+          guard.sourceFingerprint !== dbGuard?.sourceFingerprint ||
++          typeof guard.sourceFingerprint !== "string" ||
++          guard.sourceFingerprint.length < 20 ||
 +          guard.appScriptName !== "open-seo-selfhost" ||
 +          guard.auditScriptName !== "open-seo-selfhost-audit"))
 +    ) {
 +      abort("a Worker is missing its expected protected upload guard");
 +    }
++    if (direct) {
++      if (workerSourceFingerprint === undefined) {
++        workerSourceFingerprint = guard.sourceFingerprint;
++      } else if (workerSourceFingerprint !== guard.sourceFingerprint) {
++        abort("the two Workers have inconsistent source fingerprints");
++      }
++    }
 +    if (direct && node.state.status === "updating") {
++      const attempted = node.state.props?.selfhostReleaseGuard;
++      if (
++        !attempted ||
++        attempted.direct !== true ||
++        attempted.databaseId !== id ||
++        attempted.accountId !== db.attr?.accountId ||
++        attempted.inheritAuthSecrets !== inheritAuthSecrets ||
++        typeof attempted.sourceFingerprint !== "string" ||
++        attempted.sourceFingerprint.length < 20 ||
++        attempted.releaseTag !== guard.releaseTag ||
++        attempted.sourceFingerprint !== guard.sourceFingerprint
++      ) {
++        abort(
++          `Worker updating state was started from a different or incomplete build for ${node.resource.LogicalId}; finish or roll back that interrupted build before deploying a new source/config build`,
++        );
++      }
 +      const previous = node.state.old?.props?.selfhostReleaseGuard;
 +      if (
 +        !previous ||
@@ -588,7 +609,7 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..42fe6c725cf52ccc8b451f9e05900c6e
      const stackEffect = yield* importStack(main);
      const services = Layer.mergeAll(Layer.effect(AlchemyContext, AlchemyContext.pipe(Effect.map((ctx) => ({
          ...ctx,
-@@ -52,7 +528,7 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
+@@ -52,7 +549,7 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
          adopt,
          // `--yes` also auto-accepts (and performs) an out-of-date state
          // store upgrade, instead of prompting.
@@ -597,7 +618,7 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..42fe6c725cf52ccc8b451f9e05900c6e
      })))), 
      // `--adopt` opts the entire deploy in to adoption-on-conflict.
      // Resource providers that wire `AdoptPolicy` (Worker domains,
-@@ -60,11 +536,14 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
+@@ -60,11 +557,14 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
      // pre-existing cloud resources instead of failing on duplicates.
      // Default is `false` so an unintentional collision still surfaces
      // loudly.
@@ -613,7 +634,7 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..42fe6c725cf52ccc8b451f9e05900c6e
              const updatePlan = yield* Plan.make(destroy
                  ? {
                      ...stack,
-@@ -75,7 +554,22 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
+@@ -75,7 +575,22 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
                      actions: {},
                      output: {},
                  }
@@ -901,7 +922,7 @@ index 7401b8590b495c8618baf2e18ebe02df615e17ca..7acd1858546f10d6480cee4ed7ed8523
  export type Database = Resource<"Cloudflare.D1Database", DatabaseProps, {
      databaseId: string;
 diff --git a/lib/Cloudflare/D1/Database.js b/lib/Cloudflare/D1/Database.js
-index dd2d5ef7305b7ba61493d137cad0948bc6d8257b..f23ef2e31626dffbd33f6bd65afb745f78916ee5 100644
+index dd2d5ef7305b7ba61493d137cad0948bc6d8257b..a231cd1a0fa369df66ff58d54060020af241acf0 100644
 --- a/lib/Cloudflare/D1/Database.js
 +++ b/lib/Cloudflare/D1/Database.js
 @@ -1,4 +1,6 @@
@@ -911,7 +932,7 @@ index dd2d5ef7305b7ba61493d137cad0948bc6d8257b..f23ef2e31626dffbd33f6bd65afb745f
  import * as Effect from "effect/Effect";
  import * as Stream from "effect/Stream";
  import { isResolved } from "../../Diff.js";
-@@ -135,6 +137,240 @@ const DEFAULT_MIGRATIONS_TABLE = "d1_migrations";
+@@ -135,6 +137,331 @@ const DEFAULT_MIGRATIONS_TABLE = "d1_migrations";
   *
   * @see https://developers.cloudflare.com/d1/
   */
@@ -1030,24 +1051,54 @@ index dd2d5ef7305b7ba61493d137cad0948bc6d8257b..f23ef2e31626dffbd33f6bd65afb745f
 +        },
 +    };
 +});
-+const reconcileGuardedSelfhostDatabase = ({ id, news, output }) => Effect.gen(function* () {
-+    const guard = news.selfhostReleaseGuard;
-+    const { accountId } = yield* yield* CloudflareEnvironment;
-+    if (guard?.direct !== true || !guard.accountId || !guard.databaseId || typeof guard.releaseTag !== "string" || !guard.releaseTag) {
-+        return yield* Effect.die(new Error("Guarded self-host D1 is missing its protected release guard."));
++const SELFHOST_0084_MIGRATION = "0084_project_context_author.sql";
++const SELFHOST_0084_COLUMNS = [
++    ["project_context_sections", "updated_by"],
++    ["project_competitors", "updated_by"],
++    ["project_key_pages", "updated_by"],
++    ["project_research_log", "created_by"],
++];
++const normalizeGuardedD1Props = (props) => {
++    if (!props || typeof props !== "object")
++        return props;
++    const { selfhostReleaseGuard, ...rest } = props;
++    if (!selfhostReleaseGuard || typeof selfhostReleaseGuard !== "object")
++        return rest;
++    const { sourceFingerprint: _legacySourceFingerprint, ...guard } = selfhostReleaseGuard;
++    return { ...rest, selfhostReleaseGuard: guard };
++};
++const stableGuardedValue = (value) => {
++    if (Array.isArray(value))
++        return value.map(stableGuardedValue);
++    if (value && typeof value === "object") {
++        return Object.fromEntries(Object.keys(value).sort().map((key) => [key, stableGuardedValue(value[key])]));
++    }
++    return value;
++};
++const sameGuardedResourceProps = (left, right) => JSON.stringify(stableGuardedValue(normalizeGuardedD1Props(left))) ===
++    JSON.stringify(stableGuardedValue(normalizeGuardedD1Props(right)));
++const guardedSelfhostConfigError = (news, guard, accountId) => {
++    if (guard?.direct !== true || !guard.accountId || !guard.databaseId ||
++        typeof guard.releaseTag !== "string" || !guard.releaseTag) {
++        return "Guarded self-host D1 is missing its protected release guard.";
 +    }
 +    if (accountId !== guard.accountId) {
-+        return yield* Effect.die(new Error("Guarded self-host D1 target account does not match the pinned account."));
++        return "Guarded self-host D1 target account does not match the pinned account.";
 +    }
-+    if (news.migrationsDir !== "drizzle/sqlite" || (news.migrationsTable ?? DEFAULT_MIGRATIONS_TABLE) !== "d1_migrations") {
-+        return yield* Effect.die(new Error("Guarded self-host D1 requires the pinned drizzle/sqlite migration source and d1_migrations table."));
++    if (news.migrationsDir !== "drizzle/sqlite" ||
++        (news.migrationsTable ?? DEFAULT_MIGRATIONS_TABLE) !== "d1_migrations") {
++        return "Guarded self-host D1 requires the pinned drizzle/sqlite migration source and d1_migrations table.";
 +    }
 +    if (news.clone || (news.importFiles?.length ?? 0) > 0) {
-+        return yield* Effect.die(new Error("Guarded self-host D1 refuses clone or import side effects."));
++        return "Guarded self-host D1 refuses clone or import side effects.";
 +    }
++    return undefined;
++};
++const guardedSelfhostMigrationFiles = (news) => Effect.gen(function* () {
 +    const files = yield* listSqlFiles(news.migrationsDir);
 +    const expectedHashes = {};
-+    for (const file of files) expectedHashes[file.id] = file.hash;
++    for (const file of files)
++        expectedHashes[file.id] = file.hash;
 +    const legacyHashes = Object.fromEntries(Object.entries(expectedHashes).filter(([name]) => Number.parseInt(name.split("_")[0], 10) < SELFHOST_MIGRATION_BASELINE.legacyCount));
 +    if (files.length !== SELFHOST_MIGRATION_BASELINE.currentCount ||
 +        migrationDigest(expectedHashes) !== SELFHOST_MIGRATION_BASELINE.currentDigest ||
@@ -1055,104 +1106,204 @@ index dd2d5ef7305b7ba61493d137cad0948bc6d8257b..f23ef2e31626dffbd33f6bd65afb745f
 +        migrationDigest(legacyHashes) !== SELFHOST_MIGRATION_BASELINE.legacyDigest) {
 +        return yield* Effect.die(new Error("Guarded self-host D1 migrations do not match the pinned 75→92 baseline."));
 +    }
-+    const name = yield* createDatabaseName(id, news.name);
-+    const jurisdiction = news.jurisdiction ?? "default";
-+    const acct = output?.accountId ?? accountId;
-+    let observed;
-+    if (output?.databaseId) {
-+        observed = yield* d1.getDatabase({ accountId: acct, databaseId: output.databaseId }).pipe(Effect.catchTag("DatabaseNotFound", () => Effect.succeed(undefined)));
++    return { files, expectedHashes, legacyHashes };
++});
++const guardedMigrationHistoryError = (files, names) => {
++    if (names.length < SELFHOST_MIGRATION_BASELINE.legacyCount || names.length > files.length) {
++        return `Guarded self-host D1 migration history has ${names.length} rows; expected 75..92. Stop and restore the pre-upgrade backup or Time Travel point; do not rewrite Alchemy state.`;
 +    }
-+    if (!observed) {
-+        const dbs = yield* d1.listDatabases({ accountId: acct, name });
-+        observed = dbs.result.find((db) => db.name === name);
++    for (let index = 0; index < names.length; index++) {
++        if (names[index] !== files[index].id) {
++            return `Guarded self-host D1 migration history diverges at row ${index}: expected ${files[index].id}, found ${names[index]}. Stop; do not retry or rewrite state.`;
++        }
 +    }
-+    if (!observed) {
-+        return yield* Effect.die(new Error("Guarded self-host D1 release requires the existing database; refusing to create one."));
++    return undefined;
++};
++const guardedMigrationSchemaError = (files, status, names) => {
++    // Recorded new migrations must have their complete schema; an unrecorded
++    // one must have none of it, otherwise a previous multi-statement D1
++    // query partially executed without recording the migration.
++    for (let index = SELFHOST_MIGRATION_BASELINE.legacyCount; index < files.length; index++) {
++        const probes = SELFHOST_MIGRATION_PROBES[files[index].id] ?? [];
++        if (!probes.length)
++            continue;
++        const recorded = index < names.length;
++        const present = probes.map((probe) => status.has(probe));
++        if (recorded && present.some((value) => !value)) {
++            return `Guarded self-host D1 migration ${files[index].id} is recorded but schema verification is incomplete. Stop writes, inspect/restore the pre-upgrade backup or Time Travel point; do not rewrite state.`;
++        }
++        if (!recorded && present.some((value) => value)) {
++            return `Guarded self-host D1 migration ${files[index].id} appears partially applied without a migration row. Stop writes and restore the pre-upgrade backup or Time Travel point (or forward-fix manually); refusing to rerun or rewrite state.`;
++        }
 +    }
-+    const databaseId = observed.uuid ?? output?.databaseId;
-+    if (databaseId !== guard.databaseId) {
-+        return yield* Effect.die(new Error("Guarded self-host D1 does not match the pinned database ID; refusing adoption or replacement."));
++    return undefined;
++};
++const verifyGuardedSelfhost0084 = (accountId, databaseId, names) => Effect.gen(function* () {
++    if (!names.includes(SELFHOST_0084_MIGRATION))
++        return;
++    for (const [table, column] of SELFHOST_0084_COLUMNS) {
++        const rows = yield* guardedQueryRows(accountId, databaseId, `SELECT count(*) AS count FROM ${table} WHERE ${column} = 'sam';`).pipe(Effect.catch((error) => Effect.die(new Error(`Guarded self-host D1 migration 0084 postcondition query failed for ${table}.${column}. Stop writes; inspect the pre-upgrade D1 backup or Time Travel point and repair/restore before retrying; do not edit d1_migrations. Cause: ${String(error)}`))));
++        const count = Number(rows[0]?.count ?? 0);
++        if (!Number.isFinite(count) || count < 0) {
++            return yield* Effect.die(new Error(`Guarded self-host D1 migration 0084 postcondition returned an invalid count for ${table}.${column}; refusing to continue.`));
++        }
++        if (count > 0) {
++            return yield* Effect.die(new Error(`Guarded self-host D1 migration 0084_project_context_author.sql is recorded but ${count} legacy 'sam' author row(s) remain in ${table}.${column}. Stop writes. Inspect the pre-upgrade D1 backup/Time Travel point; restore from that backup/bookmark or apply an approved verified forward fix, and confirm no 'sam' rows remain in all four author columns before retrying; do not edit d1_migrations or blindly rerun migrations.`));
++        }
++    }
++});
++const inspectGuardedSelfhostDatabase = ({ accountId, databaseId, news, output, files, expectedHashes, legacyHashes }) => Effect.gen(function* () {
++    if (!output || output.databaseId !== databaseId || output.accountId !== accountId ||
++        output.migrationsDir !== "drizzle/sqlite" ||
++        (output.migrationsTable ?? DEFAULT_MIGRATIONS_TABLE) !== "d1_migrations") {
++        return yield* Effect.die(new Error("Guarded self-host D1 state is missing its pinned database identity or migration settings; refusing to create, adopt, or overwrite it."));
++    }
++    const observed = yield* d1.getDatabase({ accountId, databaseId }).pipe(Effect.catchTag("DatabaseNotFound", () => Effect.die(new Error("Guarded self-host D1 target database is missing; refusing to create, adopt, or overwrite it."))), Retry.none);
++    if (observed.uuid !== databaseId) {
++        return yield* Effect.die(new Error("Guarded self-host D1 target readback does not match the pinned database ID; refusing to continue."));
 +    }
 +    // Existing guarded releases never change database identity/properties.
 +    const desiredReplicationMode = news.readReplication?.mode ?? "disabled";
-+    const observedReplicationMode = observed?.readReplication?.mode ?? "disabled";
++    const observedReplicationMode = observed.readReplication?.mode ?? "disabled";
 +    if (desiredReplicationMode !== observedReplicationMode) {
 +        return yield* Effect.die(new Error("Guarded self-host D1 refuses read-replication changes."));
 +    }
-+    const migrationsTable = news.migrationsTable ?? output?.migrationsTable ?? DEFAULT_MIGRATIONS_TABLE;
-+    const schemaRows = yield* guardedQueryRows(acct, databaseId, `PRAGMA table_info(${migrationsTable});`);
++    const migrationsTable = news.migrationsTable ?? output.migrationsTable ?? DEFAULT_MIGRATIONS_TABLE;
++    const schemaRows = yield* guardedQueryRows(accountId, databaseId, `PRAGMA table_info(${migrationsTable});`);
 +    const columnNames = schemaRows.map((row) => String(row.name));
-+    if (columnNames.length !== 3 || !columnNames.includes("id") || !columnNames.includes("name") || !columnNames.includes("applied_at")) {
++    if (columnNames.length !== 3 || !columnNames.includes("id") ||
++        !columnNames.includes("name") || !columnNames.includes("applied_at")) {
 +        return yield* Effect.die(new Error("Guarded self-host D1 migration table is missing or has an unexpected schema; refusing to migrate it automatically."));
 +    }
-+    const readApplied = () => guardedQueryRows(acct, databaseId, `SELECT name FROM ${migrationsTable} ORDER BY id;`).pipe(Effect.map((rows) => rows.map((row) => String(row.name))));
-+    const verifyAgainstFiles = (names) => {
-+        if (names.length < SELFHOST_MIGRATION_BASELINE.legacyCount || names.length > files.length) {
-+            throw new Error(`Guarded self-host D1 migration history has ${names.length} rows; expected 75..92. Stop and restore the pre-upgrade backup or Time Travel point; do not rewrite Alchemy state.`);
++    const status = yield* migrationProbeStatus(accountId, databaseId);
++    const names = yield* guardedQueryRows(accountId, databaseId, `SELECT name FROM ${migrationsTable} ORDER BY id;`).pipe(Effect.map((rows) => rows.map((row) => String(row.name))));
++    const historyError = guardedMigrationHistoryError(files, names);
++    if (historyError)
++        return yield* Effect.die(new Error(historyError));
++    const schemaError = guardedMigrationSchemaError(files, status, names);
++    if (schemaError)
++        return yield* Effect.die(new Error(schemaError));
++    yield* verifyGuardedSelfhost0084(accountId, databaseId, names);
++    const localHashes = output.migrationsHashes ?? {};
++    const localCurrent = recordsEqual(localHashes, expectedHashes);
++    const localLegacy = recordsEqual(localHashes, legacyHashes);
++    if (!localCurrent && !localLegacy) {
++        return yield* Effect.die(new Error("Guarded self-host D1 local state hashes are not the pinned 75 or 92 baseline; refusing to continue."));
++    }
++    if (localCurrent) {
++        if (names.length !== files.length) {
++            return yield* Effect.die(new Error(`Guarded self-host D1 remote migration history has ${names.length} records while local state records ${files.length}; refusing to migrate or overwrite remote drift. Stop and verify/restore the database before retrying.`));
 +        }
-+        for (let index = 0; index < names.length; index++) {
-+            if (names[index] !== files[index].id) {
-+                throw new Error(`Guarded self-host D1 migration history diverges at row ${index}: expected ${files[index].id}, found ${names[index]}. Stop; do not retry or rewrite state.`);
-+            }
-+        }
-+    };
-+    const applyIndexes = (names) => {
-+        // Recorded new migrations must have their complete schema; an unrecorded
-+        // one must have none of it, otherwise a previous multi-statement D1
-+        // query partially executed without recording the migration.
 +        for (let index = SELFHOST_MIGRATION_BASELINE.legacyCount; index < files.length; index++) {
 +            const probes = SELFHOST_MIGRATION_PROBES[files[index].id] ?? [];
-+            if (!probes.length) continue;
-+            const recorded = index < names.length;
-+            const present = probes.map((probe) => status.has(probe));
-+            if (recorded && present.some((value) => !value)) {
-+                throw new Error(`Guarded self-host D1 migration ${files[index].id} is recorded but schema verification is incomplete. Stop writes, inspect/restore the pre-upgrade backup or Time Travel point; do not rewrite state.`);
-+            }
-+            if (!recorded && present.some((value) => value)) {
-+                throw new Error(`Guarded self-host D1 migration ${files[index].id} appears partially applied without a migration row. Stop writes and restore the pre-upgrade backup or Time Travel point (or forward-fix manually); refusing to rerun or rewrite state.`);
++            if (probes.some((probe) => !status.has(probe))) {
++                return yield* Effect.die(new Error(`Guarded self-host D1 migration ${files[index].id} completed without its expected schema. Stop and inspect; do not create Workers on an unverified database.`));
 +            }
 +        }
-+    };
-+    let status = yield* migrationProbeStatus(acct, databaseId);
-+    let names = yield* readApplied();
-+    try { verifyAgainstFiles(names); applyIndexes(names); } catch (error) { return yield* Effect.die(error instanceof Error ? error : new Error(String(error))); }
-+    if (names.length < files.length) {
-+        const appliedCount = names.length;
-+        yield* applyMigrations({ accountId: acct, databaseId, migrationsTable, migrationsFiles: files }).pipe(
-+            Effect.catch((error) => Effect.die(new Error(`Guarded self-host D1 migration failed after ${appliedCount} verified rows; remote state is unverified. Stop; inspect d1_migrations and schema against the pre-upgrade backup/Time Travel point before any retry or forward fix. Cause: ${String(error)}`))),
-+            Retry.none,
-+        );
-+        status = yield* migrationProbeStatus(acct, databaseId);
-+        names = yield* readApplied();
-+        try { verifyAgainstFiles(names); } catch (error) { return yield* Effect.die(error instanceof Error ? error : new Error(String(error))); }
-+        if (names.length !== files.length) {
++    }
++    return { observed, status, names, migrationsTable, localCurrent, localLegacy };
++});
++const reconcileGuardedSelfhostDatabase = ({ id, news, output }) => Effect.gen(function* () {
++    const guard = news.selfhostReleaseGuard;
++    const { accountId } = yield* yield* CloudflareEnvironment;
++    const configError = guardedSelfhostConfigError(news, guard, accountId);
++    if (configError)
++        return yield* Effect.die(new Error(configError));
++    const { files, expectedHashes, legacyHashes } = yield* guardedSelfhostMigrationFiles(news);
++    if (!output?.databaseId || output.databaseId !== guard.databaseId) {
++        return yield* Effect.die(new Error("Guarded self-host D1 does not match the pinned database ID; refusing adoption or replacement."));
++    }
++    let inspected = yield* inspectGuardedSelfhostDatabase({
++        accountId,
++        databaseId: output.databaseId,
++        news,
++        output,
++        files,
++        expectedHashes,
++        legacyHashes,
++    }).pipe(Retry.none);
++    if (inspected.names.length < files.length) {
++        const appliedCount = inspected.names.length;
++        yield* applyMigrations({
++            accountId,
++            databaseId: output.databaseId,
++            migrationsTable: inspected.migrationsTable,
++            migrationsFiles: files,
++        }).pipe(Effect.catch((error) => Effect.die(new Error(`Guarded self-host D1 migration failed after ${appliedCount} verified rows; remote state is unverified. Stop; inspect d1_migrations and schema against the pre-upgrade backup/Time Travel point before any retry or forward fix. Cause: ${String(error)}`))), Retry.none);
++        inspected = yield* inspectGuardedSelfhostDatabase({
++            accountId,
++            databaseId: output.databaseId,
++            news,
++            output,
++            files,
++            expectedHashes,
++            legacyHashes,
++        }).pipe(Retry.none);
++        if (inspected.names.length !== files.length) {
 +            return yield* Effect.die(new Error("Guarded self-host D1 migration verification failed: not all 92 migrations are recorded. Stop and inspect before retrying."));
 +        }
-+        try { applyIndexes(names); } catch (error) { return yield* Effect.die(error instanceof Error ? error : new Error(String(error))); }
-+    }
-+    // Verify every new migration's schema is present after completion.
-+    for (let index = SELFHOST_MIGRATION_BASELINE.legacyCount; index < files.length; index++) {
-+        const probes = SELFHOST_MIGRATION_PROBES[files[index].id] ?? [];
-+        if (probes.some((probe) => !status.has(probe))) {
-+            return yield* Effect.die(new Error(`Guarded self-host D1 migration ${files[index].id} completed without its expected schema. Stop and inspect; do not create Workers on an unverified database.`));
++        for (let index = SELFHOST_MIGRATION_BASELINE.legacyCount; index < files.length; index++) {
++            const probes = SELFHOST_MIGRATION_PROBES[files[index].id] ?? [];
++            if (probes.some((probe) => !inspected.status.has(probe))) {
++                return yield* Effect.die(new Error(`Guarded self-host D1 migration ${files[index].id} completed without its expected schema. Stop and inspect; do not create Workers on an unverified database.`));
++            }
 +        }
 +    }
 +    return {
-+        databaseId,
-+        databaseName: observed.name ?? name,
-+        jurisdiction: output?.jurisdiction ?? jurisdiction,
-+        readReplication: news.readReplication,
-+        accountId: acct,
++        databaseId: output.databaseId,
++        databaseName: inspected.observed.name ?? news.name ?? id,
++        jurisdiction: output.jurisdiction ?? news.jurisdiction ?? "default",
++        readReplication: news.readReplication ?? output.readReplication,
++        accountId,
 +        migrationsDir: news.migrationsDir,
-+        migrationsTable,
++        migrationsTable: inspected.migrationsTable,
 +        migrationsHashes: expectedHashes,
-+        importHashes: output?.importHashes ?? {},
++        importHashes: output.importHashes ?? {},
 +    };
 +});
  export const Database = Resource("Cloudflare.D1Database");
  export const DatabaseProvider = () => Provider.succeed(Database, {
      stables: ["databaseId", "accountId"],
-@@ -248,6 +484,10 @@ export const DatabaseProvider = () => Provider.succeed(Database, {
+@@ -142,6 +469,25 @@ export const DatabaseProvider = () => Provider.succeed(Database, {
+         const { accountId } = yield* yield* CloudflareEnvironment;
+         if (!isResolved(news))
+             return undefined;
++        const guardedDirect = news.selfhostReleaseGuard?.direct === true;
++        if (guardedDirect) {
++            const configError = guardedSelfhostConfigError(news, news.selfhostReleaseGuard, accountId);
++            if (configError)
++                return yield* Effect.die(new Error(configError));
++            if (!output?.databaseId || output.databaseId !== news.selfhostReleaseGuard.databaseId) {
++                return yield* Effect.die(new Error("Guarded self-host D1 state is missing its pinned database identity; refusing to create, adopt, or overwrite it."));
++            }
++            const { files, expectedHashes, legacyHashes } = yield* guardedSelfhostMigrationFiles(news);
++            yield* inspectGuardedSelfhostDatabase({
++                accountId,
++                databaseId: output.databaseId,
++                news,
++                output,
++                files,
++                expectedHashes,
++                legacyHashes,
++            }).pipe(Retry.none);
++        }
+         if ((output?.accountId ?? accountId) !== accountId) {
+             return { action: "replace" };
+         }
+@@ -187,6 +533,12 @@ export const DatabaseProvider = () => Provider.succeed(Database, {
+                 return { action: "update" };
+             }
+         }
++        if (guardedDirect) {
++            if (sameGuardedResourceProps(olds, news)) {
++                return { action: "noop" };
++            }
++            return { action: "update" };
++        }
+         return undefined;
+     }),
+     // Account-scoped collection — D1 databases live under an account and the
+@@ -248,6 +600,10 @@ export const DatabaseProvider = () => Provider.succeed(Database, {
          return undefined;
      }),
      reconcile: Effect.fn(function* ({ id, news = {}, output }) {
@@ -1884,7 +2035,7 @@ index d3df946724817800afc8fa08d21128f9d3f5810e..34ceb6bfa4047ddc56dc9cf34bfec157
  export interface WorkflowResourceAttrs {
      workflowId: string;
 diff --git a/lib/Cloudflare/Workflows/Workflow.js b/lib/Cloudflare/Workflows/Workflow.js
-index 81ac9a06d4e44f5bcb8ae9819781c24d4ad2a9d9..d7fc41378f462df45a496f27bde6ce67f5bf18b3 100644
+index 81ac9a06d4e44f5bcb8ae9819781c24d4ad2a9d9..20088dec71359de65967e961eb271f57d31ee305 100644
 --- a/lib/Cloudflare/Workflows/Workflow.js
 +++ b/lib/Cloudflare/Workflows/Workflow.js
 @@ -1,4 +1,5 @@
@@ -1893,7 +2044,33 @@ index 81ac9a06d4e44f5bcb8ae9819781c24d4ad2a9d9..d7fc41378f462df45a496f27bde6ce67
  import * as Context from "effect/Context";
  import * as Effect from "effect/Effect";
  import * as Stream from "effect/Stream";
-@@ -403,6 +404,7 @@ export const Workflow = taggedFunction(WorkflowScope, ((...args) => {
+@@ -11,6 +12,25 @@ import { effectClass, taggedFunction } from "../../Util/effect.js";
+ import { CloudflareEnvironment } from "../CloudflareEnvironment.js";
+ import { Worker, WorkerEnvironment, } from "../Workers/Worker.js";
+ const TypeId = "Cloudflare.Workflow";
++const normalizeGuardedWorkflowProps = (props) => {
++    if (!props || typeof props !== "object")
++        return props;
++    const { selfhostReleaseGuard, ...rest } = props;
++    if (!selfhostReleaseGuard || typeof selfhostReleaseGuard !== "object")
++        return rest;
++    const { sourceFingerprint: _legacySourceFingerprint, ...guard } = selfhostReleaseGuard;
++    return { ...rest, selfhostReleaseGuard: guard };
++};
++const stableGuardedWorkflowValue = (value) => {
++    if (Array.isArray(value))
++        return value.map(stableGuardedWorkflowValue);
++    if (value && typeof value === "object") {
++        return Object.fromEntries(Object.keys(value).sort().map((key) => [key, stableGuardedWorkflowValue(value[key])]));
++    }
++    return value;
++};
++const sameGuardedWorkflowProps = (left, right) => JSON.stringify(stableGuardedWorkflowValue(normalizeGuardedWorkflowProps(left))) ===
++    JSON.stringify(stableGuardedWorkflowValue(normalizeGuardedWorkflowProps(right)));
+ // ---------------------------------------------------------------------------
+ // Runtime services -- provided by the bridge when the workflow executes
+ // ---------------------------------------------------------------------------
+@@ -403,6 +423,7 @@ export const Workflow = taggedFunction(WorkflowScope, ((...args) => {
              workflowName: name,
              className: props?.className ?? name,
              scriptName: props?.scriptName,
@@ -1901,29 +2078,25 @@ index 81ac9a06d4e44f5bcb8ae9819781c24d4ad2a9d9..d7fc41378f462df45a496f27bde6ce67
          };
      }
      const impl = second;
-@@ -477,16 +479,98 @@ export const WorkflowProvider = () => Provider.effect(WorkflowResource, Effect.g
+@@ -477,16 +498,99 @@ export const WorkflowProvider = () => Provider.effect(WorkflowResource, Effect.g
                  accountId,
              })))));
          }),
 -        diff: Effect.fn(function* ({ output }) {
-+        diff: Effect.fn(function* ({ output, news }) {
++        diff: Effect.fn(function* ({ output, news, olds }) {
              // If the workflowId starts with "dev:", and we're not in dev mode, trigger an update so the workflow is created.
              if (output?.workflowId.startsWith("dev:") && !ctx.dev) {
                  return { action: "update" };
              }
 +            const guard = news?.selfhostReleaseGuard;
 +            if (guard?.direct === true) {
-+                if (!guard.accountId || !guard.databaseId || !guard.releaseTag ||
-+                    typeof guard.sourceFingerprint !== "string" || guard.sourceFingerprint.length < 20 ||
++                if (!guard.accountId || !guard.databaseId || !guard.accessAppId || !guard.releaseTag ||
 +                    news.scriptName !== guard.appScriptName ||
++                    guard.auditScriptName !== "open-seo-selfhost-audit" ||
 +                    !["search-notifications-workflow-selfhost", "weekly-report-workflow-selfhost"].includes(news.workflowName)) {
 +                    return yield* Effect.die(new Error("Guarded self-host Workflow target or guard is invalid."));
 +                }
-+                const listed = yield* workflows.listWorkflows.pages({ accountId: guard.accountId }).pipe(
-+                    Stream.runCollect,
-+                    Effect.map((chunks) => Array.from(chunks).flatMap((page) => page.result ?? [])),
-+                    Retry.none,
-+                );
++                const listed = yield* workflows.listWorkflows.pages({ accountId: guard.accountId }).pipe(Stream.runCollect, Effect.map((chunks) => Array.from(chunks).flatMap((page) => page.result ?? [])), Retry.none);
 +                const matches = listed.filter((wf) => wf.name === news.workflowName);
 +                if (matches.length > 1) {
 +                    return yield* Effect.die(new Error(`Guarded self-host Workflow ${news.workflowName} has duplicate remote registrations; refusing to guess an instance.`));
@@ -1933,7 +2106,7 @@ index 81ac9a06d4e44f5bcb8ae9819781c24d4ad2a9d9..d7fc41378f462df45a496f27bde6ce67
 +                    if (output?.workflowId) {
 +                        return yield* Effect.die(new Error(`Guarded self-host Workflow ${news.workflowName} is missing from remote state; refusing to recreate or adopt it.`));
 +                    }
-+                    return undefined;
++                    return sameGuardedWorkflowProps(olds, news) ? { action: "noop" } : { action: "update" };
 +                }
 +                if (existing.className !== news.className || existing.scriptName !== news.scriptName) {
 +                    return yield* Effect.die(new Error(`Guarded self-host Workflow ${news.workflowName} exists with a different class or script; refusing to overwrite or adopt it.`));
@@ -1941,7 +2114,7 @@ index 81ac9a06d4e44f5bcb8ae9819781c24d4ad2a9d9..d7fc41378f462df45a496f27bde6ce67
 +                if (output?.workflowId && existing.id !== output.workflowId) {
 +                    return yield* Effect.die(new Error(`Guarded self-host Workflow ${news.workflowName} remote instance does not match local state; refusing to adopt it.`));
 +                }
-+                return undefined;
++                return sameGuardedWorkflowProps(olds, news) ? { action: "noop" } : { action: "update" };
 +            }
          }),
 -        reconcile: Effect.fn(function* ({ news, output }) {
@@ -1951,8 +2124,9 @@ index 81ac9a06d4e44f5bcb8ae9819781c24d4ad2a9d9..d7fc41378f462df45a496f27bde6ce67
              yield* Effect.logInfo(`Cloudflare Workflow reconcile: ${news.workflowName}`);
 +            const guard = news.selfhostReleaseGuard;
 +            if (guard) {
-+                if (guard.direct !== true || acct !== guard.accountId || !guard.releaseTag ||
++                if (guard.direct !== true || accountId !== guard.accountId || acct !== guard.accountId || !guard.accessAppId || !guard.releaseTag ||
 +                    news.scriptName !== guard.appScriptName ||
++                    guard.auditScriptName !== "open-seo-selfhost-audit" ||
 +                    !["search-notifications-workflow-selfhost", "weekly-report-workflow-selfhost"].includes(news.workflowName)) {
 +                    return yield* Effect.die(new Error("Guarded self-host Workflow target or guard is invalid."));
 +                }
@@ -1961,7 +2135,11 @@ index 81ac9a06d4e44f5bcb8ae9819781c24d4ad2a9d9..d7fc41378f462df45a496f27bde6ce67
 +                    Effect.map((chunks) => Array.from(chunks).flatMap((page) => page.result ?? [])),
 +                    Retry.none,
 +                );
-+                const existing = listed.find((wf) => wf.name === news.workflowName);
++                const matches = listed.filter((wf) => wf.name === news.workflowName);
++                if (matches.length > 1) {
++                    return yield* Effect.die(new Error(`Guarded self-host Workflow ${news.workflowName} has duplicate remote registrations; refusing to guess an instance.`));
++                }
++                const existing = matches[0];
 +                if (existing) {
 +                    if (existing.className !== news.className || existing.scriptName !== news.scriptName) {
 +                        return yield* Effect.die(new Error(`Guarded self-host Workflow ${news.workflowName} exists with a different class or script; refusing to overwrite or adopt it.`));

@@ -104,14 +104,12 @@ const workerGuard = (inheritAuthSecrets: boolean) => ({
   auditScriptName: "open-seo-selfhost-audit",
 });
 const RELEASE_TAG = "v0.1.37";
-const SOURCE_FINGERPRINT = "a".repeat(64);
 const directGuard = {
   accountId: ACCOUNT_ID,
   databaseId: DATABASE_ID,
   accessAppId: ACCESS_APP_ID,
   direct: true,
   releaseTag: RELEASE_TAG,
-  sourceFingerprint: SOURCE_FINGERPRINT,
   appScriptName: "open-seo-selfhost",
   auditScriptName: "open-seo-selfhost-audit",
 };
@@ -126,7 +124,6 @@ const workflowProps = (fqn: keyof typeof workflowSpecs) => ({
           accessAppId: ACCESS_APP_ID,
           direct: true,
           releaseTag: RELEASE_TAG,
-          sourceFingerprint: SOURCE_FINGERPRINT,
           appScriptName: "open-seo-selfhost",
           auditScriptName: "open-seo-selfhost-audit",
         },
@@ -502,6 +499,16 @@ describe("validateGuardedSelfhostPlan", () => {
         ].props.selfhostReleaseGuard.inheritAuthSecrets = true;
       },
       /missing its expected protected upload guard/,
+    ],
+    [
+      "worker source fingerprints differ",
+      "mutation",
+      (plan: Reason) => {
+        plan.resources[
+          "open-seo-audit"
+        ].props.selfhostReleaseGuard.sourceFingerprint = "b".repeat(64);
+      },
+      /inconsistent source fingerprints/,
     ],
     [
       "new workflow already present before D1 migration",

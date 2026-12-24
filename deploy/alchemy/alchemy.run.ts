@@ -147,7 +147,6 @@ const makeResources = (
     accessAppId: string;
     direct: true;
     releaseTag: string;
-    sourceFingerprint: string;
     appScriptName: string;
     auditScriptName: string;
   },
@@ -805,7 +804,6 @@ const readDirectRelease = ({
         accessAppId: appId,
         direct: true as const,
         releaseTag,
-        sourceFingerprint,
         appScriptName,
         auditScriptName,
       },
@@ -1173,7 +1171,6 @@ export default Alchemy.Stack(
                         accessAppId: release.accessAppId,
                         direct: true as const,
                         releaseTag: release.releaseTag,
-                        sourceFingerprint: release.sourceFingerprint,
                         appScriptName: release.appScriptName,
                         auditScriptName: release.auditScriptName,
                       },

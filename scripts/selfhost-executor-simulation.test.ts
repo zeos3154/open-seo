@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import {
+  copyFileSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -24,18 +25,25 @@ describe("selfhost guarded executor simulation", () => {
       // or writes to the checkout's dist/ directory.
       const buildConfigPattern =
         /^(?:vite.*\.(?:ts|js|mjs)|tsconfig.*\.json|(?:cloudflare|everyapp)\.config\.ts)$/;
-      const entries = [
-        "src",
-        "deploy",
-        "drizzle",
-        "wrangler.jsonc",
-        "wrangler.audit.jsonc",
+      mkdirSync(join(workspace, "src"), { recursive: true });
+      for (const entry of readdirSync(join(repo, "src"))) {
+        symlinkSync(join(repo, "src", entry), join(workspace, "src", entry));
+      }
+      for (const entry of ["deploy", "drizzle"]) {
+        symlinkSync(join(repo, entry), join(workspace, entry));
+      }
+      for (const entry of [
         "package.json",
         "pnpm-lock.yaml",
-        ...readdirSync(repo).filter((entry) => buildConfigPattern.test(entry)),
-      ];
-      for (const entry of entries) {
-        symlinkSync(join(repo, entry), join(workspace, entry));
+        "wrangler.jsonc",
+        "wrangler.audit.jsonc",
+      ]) {
+        copyFileSync(join(repo, entry), join(workspace, entry));
+      }
+      for (const entry of readdirSync(repo).filter((name) =>
+        buildConfigPattern.test(name),
+      )) {
+        copyFileSync(join(repo, entry), join(workspace, entry));
       }
       mkdirSync(join(workspace, "dist", "server"), { recursive: true });
       mkdirSync(join(workspace, "dist", "client"), { recursive: true });
@@ -68,14 +76,18 @@ describe("selfhost guarded executor simulation", () => {
         [resolve(repo, "scripts/selfhost-executor-simulation.mjs")],
         {
           cwd: workspace,
-          env: { ...process.env, HOME: home },
+          env: {
+            ...process.env,
+            HOME: home,
+            SELFHOST_SIM_MUTABLE_WORKSPACE: "1",
+          },
           encoding: "utf8",
           stdio: ["ignore", "pipe", "pipe"],
           maxBuffer: 16 * 1024 * 1024,
         },
       );
-      expect(output).toContain(
-        "Selfhost executor simulation passed (20 scenarios)",
+      expect(output).toMatch(
+        /Selfhost executor simulation passed \(\d+ scenarios\)/,
       );
     } finally {
       rmSync(workspace, { recursive: true, force: true });

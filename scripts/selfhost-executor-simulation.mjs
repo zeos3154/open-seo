@@ -3,7 +3,7 @@
 // SQLite database acting as D1. No credentials, network, or cloud resources.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import * as ConfigProvider from "effect/ConfigProvider";
@@ -76,7 +76,7 @@ const failure = (message, status = 400) =>
 const sha = (text) => createHash("sha256").update(text).digest("hex");
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
-function setupD1(db) {
+function setupD1(db, appliedCount = 75) {
   db.exec(`
     PRAGMA foreign_keys = ON;
     CREATE TABLE d1_migrations (
@@ -85,12 +85,90 @@ function setupD1(db) {
       applied_at TEXT NOT NULL
     );
   `);
-  for (let index = 0; index < 75; index++) {
+  for (let index = 0; index < appliedCount; index++) {
     const name = migrationFiles[index];
     db.exec(migrationSql.get(name));
     db.prepare(
       "INSERT INTO d1_migrations (id, name, applied_at) VALUES (?, ?, datetime('now'))",
     ).run(String(index).padStart(5, "0"), name);
+  }
+}
+
+function createDbAtCount(appliedCount = 75) {
+  const db = new DatabaseSync(":memory:");
+  setupD1(db, appliedCount);
+  return db;
+}
+
+function applyLegacyFingerprints(world) {
+  for (const fqn of [
+    "DB",
+    "search-notifications-workflow-selfhost",
+    "weekly-report-workflow-selfhost",
+  ]) {
+    const row = world.store.get(fqn);
+    assert.ok(row?.props?.selfhostReleaseGuard, `missing guard on ${fqn}`);
+    row.props = {
+      ...row.props,
+      selfhostReleaseGuard: {
+        ...row.props.selfhostReleaseGuard,
+        sourceFingerprint: "a".repeat(64),
+      },
+    };
+  }
+}
+
+function seed0084Rows(world) {
+  world.db.exec(`
+    PRAGMA foreign_keys = ON;
+    INSERT INTO organization (id, name, slug, created_at)
+      VALUES ('sim-org', 'Sim Org', 'sim-org', 1);
+    INSERT INTO projects (id, organization_id, name, domain)
+      VALUES ('sim-proj', 'sim-org', 'Sim Project', 'example.com');
+    INSERT INTO project_context_sections
+      (project_id, key, title, content, updated_at, updated_by)
+      VALUES
+        ('sim-proj', 'sam-section', 'Sam', 'Content', '2026-01-01', 'sam'),
+        ('sim-proj', 'user-section', 'User', 'Content', '2026-01-01', 'user'),
+        ('sim-proj', 'case-section', 'Case', 'Content', '2026-01-01', 'Sam');
+    INSERT INTO project_competitors
+      (id, project_id, domain, updated_at, updated_by)
+      VALUES
+        ('sim-comp-sam', 'sim-proj', 'a.example', '2026-01-01', 'sam'),
+        ('sim-comp-legal', 'sim-proj', 'b.example', '2026-01-01', 'legacy');
+    INSERT INTO project_key_pages
+      (id, project_id, url, role, updated_at, updated_by)
+      VALUES
+        ('sim-page-sam', 'sim-proj', 'https://example.com/a', 'target', '2026-01-01', 'sam'),
+        ('sim-page-user', 'sim-proj', 'https://example.com/b', 'target', '2026-01-01', 'user');
+    INSERT INTO project_research_log
+      (id, project_id, entry_date, summary, created_by)
+      VALUES
+        ('sim-log-sam', 'sim-proj', '2026-01-01', 'Sam entry', 'sam'),
+        ('sim-log-case', 'sim-proj', '2026-01-01', 'Case entry', 'Sam');
+  `);
+}
+
+function applyMigrationsToWorld(
+  world,
+  fromIndex,
+  toIndex,
+  { partial84 = false } = {},
+) {
+  for (let index = fromIndex; index <= toIndex; index++) {
+    const name = migrationFiles[index];
+    if (partial84 && name === "0084_project_context_author.sql") {
+      world.db.exec(
+        "UPDATE project_context_sections SET updated_by = 'agent' WHERE updated_by = 'sam';",
+      );
+    } else {
+      world.db.exec(migrationSql.get(name));
+    }
+    world.db
+      .prepare(
+        "INSERT INTO d1_migrations (id, name, applied_at) VALUES (?, ?, datetime('now'))",
+      )
+      .run(String(index).padStart(5, "0"), name);
   }
 }
 
@@ -540,6 +618,8 @@ function createWorld({ delayD1Ms = 0 } = {}) {
     callLog: [],
     events: [],
     putPayloads: {},
+    d1Writes: 0,
+    d1MigrationInserts: 0,
     versionCounter: 100,
   };
   const okAccess = (result, extra = {}) => ok(result, extra);
@@ -737,6 +817,19 @@ async function handleCloudflare(
     if (world.delayD1Ms) await sleep(world.delayD1Ms);
     const body = JSON.parse(await bodyText());
     const sql = String(body.sql ?? "");
+    const isRead = /^\s*(SELECT|PRAGMA)\b/i.test(sql);
+    if (!isRead) world.d1Writes += 1;
+    if (isRead) {
+      const fail = checkFail(
+        "d1-read",
+        (candidate) => !candidate.match || sql.includes(candidate.match),
+      );
+      if (fail) {
+        return failure(
+          `simulated D1 read failure for ${fail.match ?? "query"}`,
+        );
+      }
+    }
     const insertMigration = sql.includes("INSERT INTO d1_migrations");
     if (insertMigration) {
       const parsed = migrationParts(sql);
@@ -753,11 +846,12 @@ async function handleCloudflare(
       }
       for (const chunk of parsed.chunks) if (chunk.trim()) world.db.exec(chunk);
       world.db.exec(parsed.insert);
+      world.d1MigrationInserts += 1;
       if (fail?.mode === "lost")
         return failure(`simulated lost D1 response after ${parsed.name}`);
       return ok([{ results: [], success: true }]);
     }
-    if (/^\s*(SELECT|PRAGMA)\b/i.test(sql)) {
+    if (isRead) {
       try {
         const rows = world.db.prepare(sql).all();
         return ok([{ results: rows, success: true }]);
@@ -1072,6 +1166,44 @@ function d1AppliedNames(world) {
     .prepare("SELECT name FROM d1_migrations ORDER BY id")
     .all()
     .map((row) => String(row.name));
+}
+
+const mutableWorkspace = process.env.SELFHOST_SIM_MUTABLE_WORKSPACE === "1";
+function requireMutableWorkspace() {
+  if (!mutableWorkspace) {
+    throw new Error(
+      "Mutation scenarios require the isolated workspace created by selfhost-executor-simulation.test.ts",
+    );
+  }
+}
+const workspaceEdits = [];
+function editViteConfig(marker) {
+  requireMutableWorkspace();
+  const path = resolve("vite.config.ts");
+  const original = readFileSync(path, "utf8");
+  writeFileSync(path, `${original}\n// ${marker}\n`);
+  workspaceEdits.push({
+    restore: () => writeFileSync(path, original),
+  });
+}
+function addSourceEdit(name, content) {
+  requireMutableWorkspace();
+  const path = resolve("src", name);
+  writeFileSync(path, content);
+  workspaceEdits.push({
+    restore: () => rmSync(path, { force: true }),
+  });
+}
+function restoreWorkspaceEdits() {
+  while (workspaceEdits.length > 0) workspaceEdits.pop().restore();
+}
+function countAllPuts(world) {
+  return world.callLog.filter((entry) => entry.startsWith("PUT ")).length;
+}
+function workerReleaseTag(world, scriptName) {
+  return world.workers[scriptName].tags.find((tag) =>
+    tag.startsWith("alchemy:selfhost:"),
+  );
 }
 
 const generated = [];
@@ -1434,6 +1566,21 @@ async function deployCurrent(world, overrides) {
     worldE.store.get("weekly-report-workflow-selfhost").status,
     "creating",
   );
+  // Simulate old saved properties carrying the removed Worker build
+  // fingerprint on both new Workflow guards; retry must remain compatible.
+  for (const fqn of [
+    "search-notifications-workflow-selfhost",
+    "weekly-report-workflow-selfhost",
+  ]) {
+    const row = worldE.store.get(fqn);
+    row.props = {
+      ...row.props,
+      selfhostReleaseGuard: {
+        ...row.props.selfhostReleaseGuard,
+        sourceFingerprint: "b".repeat(64),
+      },
+    };
+  }
   await deployCurrent(worldE);
   assert.equal(countPut(worldE, "worker", AUDIT_SCRIPT), 1);
   assert.equal(countPut(worldE, "worker", APP_SCRIPT), 1);
@@ -1445,7 +1592,7 @@ async function deployCurrent(world, overrides) {
     countPut(worldE, "workflow", "weekly-report-workflow-selfhost"),
     2,
   );
-  record("3e weekly Workflow failure resumes with first retained");
+  record("3e weekly Workflow failure resumes with legacy saved props");
 
   // 3f) A creating Workflow record from another build cannot be resumed.
   const worldF = createWorld();
@@ -1466,7 +1613,7 @@ async function deployCurrent(world, overrides) {
       ...creating.props,
       selfhostReleaseGuard: {
         ...creating.props.selfhostReleaseGuard,
-        sourceFingerprint: "0".repeat(64),
+        releaseTag: "v0.0.0-other",
       },
     },
   });
@@ -1738,7 +1885,7 @@ async function deployCurrent(world, overrides) {
         },
       }),
     ),
-    /D1 is missing its pinned direct release guard|D1 state does not match the pinned database and account/,
+    /D1 is missing its pinned direct release guard|D1 state does not match the pinned database and account|D1 state is missing its pinned database identity/,
   );
   assert.equal(
     wrong.callLog.filter((entry) => entry.startsWith("PUT ")).length,
@@ -1789,6 +1936,486 @@ async function deployCurrent(world, overrides) {
     0,
   );
   record("7c foreign workflow drift refused");
+}
+
+// 8) Upgrade immutability: real source/build edits update Workers only; legacy saved props compatible.
+{
+  requireMutableWorkspace();
+  const world = createWorld();
+  await deployCurrent(world);
+  applyLegacyFingerprints(world);
+  const d1Before = world.d1Writes;
+  const appBefore = countPut(world, "worker", APP_SCRIPT);
+  const auditBefore = countPut(world, "worker", AUDIT_SCRIPT);
+  const wf1Before = countPut(
+    world,
+    "workflow",
+    "search-notifications-workflow-selfhost",
+  );
+  const wf2Before = countPut(
+    world,
+    "workflow",
+    "weekly-report-workflow-selfhost",
+  );
+  editViteConfig("selfhost-sim-vite-edit-1");
+  try {
+    const edited = await deployCurrent(world);
+    assert.equal(edited.plan.resources.DB.action, "noop");
+    assert.equal(
+      edited.plan.resources["search-notifications-workflow-selfhost"].action,
+      "noop",
+    );
+    assert.equal(
+      edited.plan.resources["weekly-report-workflow-selfhost"].action,
+      "noop",
+    );
+    assert.equal(world.d1Writes, d1Before);
+    assert.equal(countPut(world, "worker", APP_SCRIPT), appBefore + 1);
+    assert.equal(countPut(world, "worker", AUDIT_SCRIPT), auditBefore + 1);
+    assert.equal(
+      countPut(world, "workflow", "search-notifications-workflow-selfhost"),
+      wf1Before,
+    );
+    assert.equal(
+      countPut(world, "workflow", "weekly-report-workflow-selfhost"),
+      wf2Before,
+    );
+    const putsAfterEdit = countAllPuts(world);
+    const repeat = await deployCurrent(world);
+    assert.equal(repeat.plan.resources.DB.action, "noop");
+    assert.equal(
+      repeat.plan.resources["search-notifications-workflow-selfhost"].action,
+      "noop",
+    );
+    assert.equal(
+      repeat.plan.resources["weekly-report-workflow-selfhost"].action,
+      "noop",
+    );
+    assert.equal(countAllPuts(world), putsAfterEdit);
+    assert.equal(world.d1Writes, d1Before);
+    record(
+      "8a real vite.config edit after 75->92 updates Workers only; D1/Workflows untouched; repeat zero-write",
+    );
+  } finally {
+    restoreWorkspaceEdits();
+  }
+
+  const d1AfterVite = world.d1Writes;
+  const appAfterVite = countPut(world, "worker", APP_SCRIPT);
+  const auditAfterVite = countPut(world, "worker", AUDIT_SCRIPT);
+  const wf1AfterVite = countPut(
+    world,
+    "workflow",
+    "search-notifications-workflow-selfhost",
+  );
+  const wf2AfterVite = countPut(
+    world,
+    "workflow",
+    "weekly-report-workflow-selfhost",
+  );
+  addSourceEdit(
+    "__selfhost_sim_src_edit__.ts",
+    "export const selfhostSimEdit = 1;\n",
+  );
+  try {
+    const edited = await deployCurrent(world);
+    assert.equal(edited.plan.resources.DB.action, "noop");
+    assert.equal(
+      edited.plan.resources["search-notifications-workflow-selfhost"].action,
+      "noop",
+    );
+    assert.equal(
+      edited.plan.resources["weekly-report-workflow-selfhost"].action,
+      "noop",
+    );
+    assert.equal(world.d1Writes, d1AfterVite);
+    assert.equal(countPut(world, "worker", APP_SCRIPT), appAfterVite + 1);
+    assert.equal(countPut(world, "worker", AUDIT_SCRIPT), auditAfterVite + 1);
+    assert.equal(
+      countPut(world, "workflow", "search-notifications-workflow-selfhost"),
+      wf1AfterVite,
+    );
+    assert.equal(
+      countPut(world, "workflow", "weekly-report-workflow-selfhost"),
+      wf2AfterVite,
+    );
+    const putsAfterSrc = countAllPuts(world);
+    const repeat = await deployCurrent(world);
+    assert.equal(repeat.plan.resources.DB.action, "noop");
+    assert.equal(countAllPuts(world), putsAfterSrc);
+    assert.equal(world.d1Writes, d1AfterVite);
+    record(
+      "8b real src edit after 75->92 updates Workers only; repeat zero-write",
+    );
+  } finally {
+    restoreWorkspaceEdits();
+  }
+}
+
+// 8c) D1 completed before a downstream failure; a forward source fix must
+// upload a consistent new Worker build without rewriting D1 or duplicating Workflows.
+{
+  requireMutableWorkspace();
+  const world = createWorld();
+  world.failOn = {
+    kind: "workflow",
+    workflowName: "weekly-report-workflow-selfhost",
+    mode: "before",
+  };
+  await assert.rejects(
+    runDeployPass(world, envConfig()),
+    /simulated workflow failure before/,
+  );
+  assert.equal(d1AppliedNames(world).length, 92);
+  assert.equal(world.store.get("DB").status, "updated");
+  const oldAuditTag = workerReleaseTag(world, AUDIT_SCRIPT);
+  const oldAppTag = workerReleaseTag(world, APP_SCRIPT);
+  const d1AfterInitial = world.d1Writes;
+  assert.equal(countPut(world, "worker", AUDIT_SCRIPT), 1);
+  assert.equal(countPut(world, "worker", APP_SCRIPT), 1);
+  assert.equal(
+    countPut(world, "workflow", "search-notifications-workflow-selfhost"),
+    1,
+  );
+  assert.equal(
+    countPut(world, "workflow", "weekly-report-workflow-selfhost"),
+    1,
+  );
+  editViteConfig("selfhost-sim-downstream-forward-fix");
+  try {
+    const forward = await deployCurrent(world);
+    assert.equal(forward.plan.resources.DB.action, "noop");
+    assert.equal(
+      forward.plan.resources["search-notifications-workflow-selfhost"].action,
+      "noop",
+    );
+    assert.equal(world.d1Writes, d1AfterInitial);
+    assert.deepEqual(d1AppliedNames(world), migrationFiles);
+    assert.equal(countPut(world, "worker", AUDIT_SCRIPT), 2);
+    assert.equal(countPut(world, "worker", APP_SCRIPT), 2);
+    assert.equal(
+      countPut(world, "workflow", "search-notifications-workflow-selfhost"),
+      1,
+    );
+    assert.equal(
+      countPut(world, "workflow", "weekly-report-workflow-selfhost"),
+      2,
+    );
+    assert.ok(world.workflows["weekly-report-workflow-selfhost"]);
+    const newAuditTag = workerReleaseTag(world, AUDIT_SCRIPT);
+    const newAppTag = workerReleaseTag(world, APP_SCRIPT);
+    assert.ok(oldAuditTag && newAuditTag && oldAuditTag !== newAuditTag);
+    assert.ok(oldAppTag && newAppTag && oldAppTag !== newAppTag);
+    const putsAfterForward = countAllPuts(world);
+    const repeat = await deployCurrent(world);
+    assert.equal(repeat.plan.resources.DB.action, "noop");
+    assert.equal(
+      repeat.plan.resources["search-notifications-workflow-selfhost"].action,
+      "noop",
+    );
+    assert.equal(
+      repeat.plan.resources["weekly-report-workflow-selfhost"].action,
+      "noop",
+    );
+    assert.equal(countAllPuts(world), putsAfterForward);
+    assert.equal(world.d1Writes, d1AfterInitial);
+    record(
+      "8c D1 completed + downstream failure + source edit forward-retries with new Worker build only",
+    );
+  } finally {
+    restoreWorkspaceEdits();
+  }
+}
+
+// 8d) An interrupted Worker update must not mix in a new source/config build.
+{
+  requireMutableWorkspace();
+  const world = createWorld();
+  world.failOn = {
+    kind: "worker",
+    scriptName: APP_SCRIPT,
+    mode: "before",
+  };
+  await assert.rejects(
+    runDeployPass(world, envConfig()),
+    /simulated Worker PUT failure before/,
+  );
+  assert.equal(d1AppliedNames(world).length, 92);
+  assert.equal(world.store.get("open-seo").status, "updating");
+  const auditPuts = countPut(world, "worker", AUDIT_SCRIPT);
+  const appPuts = countPut(world, "worker", APP_SCRIPT);
+  const d1Writes = world.d1Writes;
+  editViteConfig("selfhost-sim-interrupted-build-change");
+  try {
+    await assert.rejects(
+      deployCurrent(world),
+      /started from a different or incomplete build/,
+    );
+    assert.equal(countPut(world, "worker", AUDIT_SCRIPT), auditPuts);
+    assert.equal(countPut(world, "worker", APP_SCRIPT), appPuts);
+    assert.equal(world.d1Writes, d1Writes);
+  } finally {
+    restoreWorkspaceEdits();
+  }
+  await deployCurrent(world);
+  assert.equal(countPut(world, "worker", AUDIT_SCRIPT), auditPuts);
+  assert.equal(countPut(world, "worker", APP_SCRIPT), appPuts + 1);
+  assert.equal(world.d1Writes, d1Writes);
+  assert.equal(d1AppliedNames(world).length, 92);
+  record(
+    "8d interrupted Worker update refuses build change before further writes; original build resumes cleanly",
+  );
+}
+
+// 9) M1: even a D1 noop plan must read-only verify the remote target, migration
+// history, schema and actual state before any downstream write.
+{
+  const fresh = async () => {
+    const world = createWorld();
+    await deployCurrent(world);
+    return world;
+  };
+
+  let world = await fresh();
+  let d1Writes = world.d1Writes;
+  let puts = countAllPuts(world);
+  let oldDb = world.db;
+  world.db = createDbAtCount(75);
+  oldDb.close();
+  await assert.rejects(
+    deployCurrent(world),
+    /remote migration history has 75 records while local state records 92/,
+  );
+  assert.equal(world.d1Writes, d1Writes);
+  assert.equal(countAllPuts(world), puts);
+  assert.equal(d1AppliedNames(world).length, 75);
+
+  world = await fresh();
+  d1Writes = world.d1Writes;
+  puts = countAllPuts(world);
+  oldDb = world.db;
+  world.db = createDbAtCount(85);
+  oldDb.close();
+  await assert.rejects(
+    deployCurrent(world),
+    /remote migration history has 85 records while local state records 92/,
+  );
+  assert.equal(world.d1Writes, d1Writes);
+  assert.equal(countAllPuts(world), puts);
+  assert.equal(d1AppliedNames(world).length, 85);
+
+  world = await fresh();
+  d1Writes = world.d1Writes;
+  puts = countAllPuts(world);
+  world.db.exec("DROP TABLE notifications;");
+  await assert.rejects(
+    deployCurrent(world),
+    /0085_abnormal_thor_girl.*recorded but schema verification is incomplete/i,
+  );
+  assert.equal(world.d1Writes, d1Writes);
+  assert.equal(countAllPuts(world), puts);
+  assert.equal(
+    world.db
+      .prepare(
+        "SELECT count(*) AS count FROM sqlite_master WHERE type='table' AND name='notifications'",
+      )
+      .get().count,
+    0,
+  );
+
+  world = await fresh();
+  d1Writes = world.d1Writes;
+  puts = countAllPuts(world);
+  world.db.exec(
+    "DELETE FROM d1_migrations WHERE name = '0085_abnormal_thor_girl.sql'",
+  );
+  await assert.rejects(
+    deployCurrent(world),
+    /migration history diverges|partially applied without a migration row/i,
+  );
+  assert.equal(world.d1Writes, d1Writes);
+  assert.equal(countAllPuts(world), puts);
+  assert.equal(d1AppliedNames(world).length, 91);
+
+  world = await fresh();
+  d1Writes = world.d1Writes;
+  puts = countAllPuts(world);
+  world.db
+    .prepare(
+      "INSERT INTO d1_migrations (id, name, applied_at) VALUES ('00092', '0092_unexpected.sql', datetime('now'))",
+    )
+    .run();
+  await assert.rejects(
+    deployCurrent(world),
+    /migration history has 93 rows; expected 75\.\.92/,
+  );
+  assert.equal(world.d1Writes, d1Writes);
+  assert.equal(countAllPuts(world), puts);
+  assert.equal(d1AppliedNames(world).length, 93);
+
+  world = await fresh();
+  d1Writes = world.d1Writes;
+  puts = countAllPuts(world);
+  world.failOn = { kind: "d1-read", match: "d1_migrations" };
+  await assert.rejects(deployCurrent(world), /simulated D1 read failure/);
+  assert.equal(world.d1Writes, d1Writes);
+  assert.equal(countAllPuts(world), puts);
+  await deployCurrent(world);
+  assert.equal(world.d1Writes, d1Writes);
+  assert.equal(countAllPuts(world), puts);
+  record(
+    "9a D1 noop remote 75/85, missing table, history drift, extra row and read failure all refused without writes",
+  );
+}
+
+// 9b/9c) M2: 0084 four-column data postcondition and idempotent resume.
+{
+  const world = createWorld();
+  seed0084Rows(world);
+  applyMigrationsToWorld(world, 75, 83);
+  world.db.exec(
+    "UPDATE project_context_sections SET updated_by = 'agent' WHERE updated_by = 'sam';",
+  );
+  await deployCurrent(world);
+  assert.equal(d1AppliedNames(world).length, 92);
+  assert.equal(world.d1Writes, 8);
+  assert.equal(world.d1MigrationInserts, 8);
+  const section = (key) =>
+    world.db
+      .prepare(
+        "SELECT updated_by FROM project_context_sections WHERE project_id='sim-proj' AND key=?",
+      )
+      .get(key).updated_by;
+  assert.equal(section("sam-section"), "agent");
+  assert.equal(section("user-section"), "user");
+  assert.equal(section("case-section"), "Sam");
+  assert.equal(
+    world.db
+      .prepare(
+        "SELECT updated_by FROM project_competitors WHERE id='sim-comp-sam'",
+      )
+      .get().updated_by,
+    "agent",
+  );
+  assert.equal(
+    world.db
+      .prepare(
+        "SELECT updated_by FROM project_competitors WHERE id='sim-comp-legal'",
+      )
+      .get().updated_by,
+    "legacy",
+  );
+  assert.equal(
+    world.db
+      .prepare(
+        "SELECT updated_by FROM project_key_pages WHERE id='sim-page-sam'",
+      )
+      .get().updated_by,
+    "agent",
+  );
+  assert.equal(
+    world.db
+      .prepare(
+        "SELECT updated_by FROM project_key_pages WHERE id='sim-page-user'",
+      )
+      .get().updated_by,
+    "user",
+  );
+  assert.equal(
+    world.db
+      .prepare(
+        "SELECT created_by FROM project_research_log WHERE id='sim-log-sam'",
+      )
+      .get().created_by,
+    "agent",
+  );
+  assert.equal(
+    world.db
+      .prepare(
+        "SELECT created_by FROM project_research_log WHERE id='sim-log-case'",
+      )
+      .get().created_by,
+    "Sam",
+  );
+  const writesAfterResume = world.d1Writes;
+  const putsAfterResume = countAllPuts(world);
+  await deployCurrent(world);
+  assert.equal(world.d1Writes, writesAfterResume);
+  assert.equal(countAllPuts(world), putsAfterResume);
+  record(
+    "9b unrecorded partial 0084 resumes idempotently, preserves legal values, then zero-write",
+  );
+
+  const recorded = createWorld();
+  seed0084Rows(recorded);
+  await deployCurrent(recorded);
+  const recordedWrites = recorded.d1Writes;
+  const recordedPuts = countAllPuts(recorded);
+  const authorColumns = [
+    ["project_context_sections", "updated_by", "key = 'sam-section'"],
+    ["project_competitors", "updated_by", "id = 'sim-comp-sam'"],
+    ["project_key_pages", "updated_by", "id = 'sim-page-sam'"],
+    ["project_research_log", "created_by", "id = 'sim-log-sam'"],
+  ];
+  for (const [table, column, where] of authorColumns) {
+    recorded.db.exec(`UPDATE ${table} SET ${column} = 'sam' WHERE ${where}`);
+    await assert.rejects(deployCurrent(recorded), (error) => {
+      assert.match(String(error.message), /0084_project_context_author/);
+      assert.match(String(error.message), new RegExp(`${table}\\.${column}`));
+      assert.match(String(error.message), /backup|Time Travel/i);
+      assert.match(String(error.message), /do not edit d1_migrations/i);
+      return true;
+    });
+    assert.equal(recorded.d1Writes, recordedWrites);
+    assert.equal(countAllPuts(recorded), recordedPuts);
+    recorded.db.exec(`UPDATE ${table} SET ${column} = 'agent' WHERE ${where}`);
+  }
+  await deployCurrent(recorded);
+  assert.equal(recorded.d1Writes, recordedWrites);
+  assert.equal(countAllPuts(recorded), recordedPuts);
+  record(
+    "9c recorded 0084 stale sam in all four author columns refused with recovery guidance",
+  );
+}
+
+// 10) L1 boundaries: duplicate Workflow registration and missing prior guard.
+{
+  const world = createWorld();
+  await deployCurrent(world);
+  world.workflows["dup-search-notifications-workflow"] = {
+    id: "wf-dup",
+    name: "search-notifications-workflow-selfhost",
+    className: "SearchNotificationsWorkflow",
+    scriptName: APP_SCRIPT,
+  };
+  const d1Writes = world.d1Writes;
+  const puts = countAllPuts(world);
+  await assert.rejects(deployCurrent(world), /duplicate remote registrations/);
+  assert.equal(world.d1Writes, d1Writes);
+  assert.equal(countAllPuts(world), puts);
+  delete world.workflows["dup-search-notifications-workflow"];
+  record("10a duplicate remote Workflow registrations refused");
+
+  const guardWorld = createWorld();
+  guardWorld.failOn = {
+    kind: "worker",
+    scriptName: APP_SCRIPT,
+    mode: "before",
+  };
+  await assert.rejects(
+    runDeployPass(guardWorld, envConfig()),
+    /simulated Worker PUT failure/,
+  );
+  const appState = guardWorld.store.get("open-seo");
+  assert.equal(appState.status, "updating");
+  delete appState.old.props.selfhostReleaseGuard;
+  const putsBefore = countAllPuts(guardWorld);
+  await assert.rejects(
+    deployCurrent(guardWorld),
+    /Worker updating state lacks its prior guarded state/,
+  );
+  assert.equal(countAllPuts(guardWorld), putsBefore);
+  record("10b missing prior protected Worker guard refused safely");
 }
 
 console.log(
