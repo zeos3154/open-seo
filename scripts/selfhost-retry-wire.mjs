@@ -125,7 +125,9 @@ async function replay({
       id: "open-seo",
       news: {
         name,
-        script: "export default {fetch(){return new Response(null)}}",
+        script: direct
+          ? "export default {fetch(){return new Response(null)}}; export { SearchNotificationsWorkflow, WeeklyReportWorkflow, AgentTurn };"
+          : "export default {fetch(){return new Response(null)}}",
         url: false,
         selfhostReleaseGuard: {
           accountId: guardAccount,
@@ -134,6 +136,14 @@ async function replay({
           latestVersion: expected,
           inheritAuthSecrets: true,
           direct,
+          ...(direct
+            ? {
+                releaseTag: "v0.1.37",
+                sourceFingerprint: "a".repeat(64),
+                appScriptName: name,
+                auditScriptName: `${name}-audit`,
+              }
+            : {}),
         },
       },
       olds: {},

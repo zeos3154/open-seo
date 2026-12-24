@@ -17,6 +17,7 @@ const DIRECT = {
   accountId: ACCOUNT_ID,
   databaseId: DATABASE_ID,
   accessAppId: ACCESS_APP_ID,
+  releaseTag: "v0.1.37",
 };
 
 type Reason = Record<string, any>;
@@ -97,6 +98,39 @@ const workerGuard = (inheritAuthSecrets: boolean) => ({
   latestVersion: ACTIVE_VERSION,
   inheritAuthSecrets,
   direct: true,
+  releaseTag: "v0.1.37",
+  sourceFingerprint: "a".repeat(64),
+  appScriptName: "open-seo-selfhost",
+  auditScriptName: "open-seo-selfhost-audit",
+});
+const RELEASE_TAG = "v0.1.37";
+const SOURCE_FINGERPRINT = "a".repeat(64);
+const directGuard = {
+  accountId: ACCOUNT_ID,
+  databaseId: DATABASE_ID,
+  accessAppId: ACCESS_APP_ID,
+  direct: true,
+  releaseTag: RELEASE_TAG,
+  sourceFingerprint: SOURCE_FINGERPRINT,
+  appScriptName: "open-seo-selfhost",
+  auditScriptName: "open-seo-selfhost-audit",
+};
+const workflowProps = (fqn: keyof typeof workflowSpecs) => ({
+  ...workflowSpecs[fqn],
+  ...(legacyWorkflows.has(fqn)
+    ? {}
+    : {
+        selfhostReleaseGuard: {
+          accountId: ACCOUNT_ID,
+          databaseId: DATABASE_ID,
+          accessAppId: ACCESS_APP_ID,
+          direct: true,
+          releaseTag: RELEASE_TAG,
+          sourceFingerprint: SOURCE_FINGERPRINT,
+          appScriptName: "open-seo-selfhost",
+          auditScriptName: "open-seo-selfhost-audit",
+        },
+      }),
 });
 
 function makePlan({
@@ -131,8 +165,16 @@ function makePlan({
       props: {
         migrationsDir: "drizzle/sqlite",
         migrationsTable: "d1_migrations",
+        selfhostReleaseGuard: directGuard,
       },
-      resource: { Type: "Cloudflare.D1Database", Props: {} },
+      resource: {
+        Type: "Cloudflare.D1Database",
+        Props: {
+          migrationsDir: "drizzle/sqlite",
+          migrationsTable: "d1_migrations",
+          selfhostReleaseGuard: directGuard,
+        },
+      },
       state: {
         resourceType: "Cloudflare.D1Database",
         status: "updated",
@@ -178,19 +220,20 @@ function makePlan({
   }
   for (const [fqn, spec] of Object.entries(workflowSpecs)) {
     const exists = legacyWorkflows.has(fqn);
+    const props = workflowProps(fqn as keyof typeof workflowSpecs);
     if (!exists && legacyState) {
       resources[fqn] = {
         action: "create",
-        props: { ...spec },
-        resource: { Type: "Cloudflare.Workflow", Props: { ...spec } },
+        props,
+        resource: { Type: "Cloudflare.Workflow", Props: props },
         state: undefined,
         bindings: [],
       };
     } else {
       resources[fqn] = {
         action: "noop",
-        props: { ...spec },
-        resource: { Type: "Cloudflare.Workflow", Props: { ...spec } },
+        props,
+        resource: { Type: "Cloudflare.Workflow", Props: props },
         state: {
           resourceType: "Cloudflare.Workflow",
           status: "created",
@@ -200,6 +243,14 @@ function makePlan({
       };
     }
   }
+  resources["open-seo-audit"].prerequisites = ["DB"];
+  resources["open-seo"].prerequisites = ["open-seo-audit"];
+  resources["search-notifications-workflow-selfhost"].prerequisites = [
+    "open-seo",
+  ];
+  resources["weekly-report-workflow-selfhost"].prerequisites = [
+    "search-notifications-workflow-selfhost",
+  ];
   const plan: Reason = {
     resources,
     actions: {},
@@ -245,11 +296,15 @@ describe("validateGuardedSelfhostPlan", () => {
         ] as const) {
           plan.resources[fqn] = {
             action: "create",
-            props: workflowSpecs[fqn],
+            props: workflowProps(fqn),
             resource: {
               Type: "Cloudflare.Workflow",
-              Props: workflowSpecs[fqn],
+              Props: workflowProps(fqn),
             },
+            prerequisites:
+              fqn === "weekly-report-workflow-selfhost"
+                ? ["search-notifications-workflow-selfhost"]
+                : ["open-seo"],
             state: undefined,
             bindings: [],
           };
@@ -266,8 +321,12 @@ describe("validateGuardedSelfhostPlan", () => {
         const fqn = "search-notifications-workflow-selfhost";
         plan.resources[fqn] = {
           action: "create",
-          props: workflowSpecs[fqn],
-          resource: { Type: "Cloudflare.Workflow", Props: workflowSpecs[fqn] },
+          props: workflowProps(fqn),
+          resource: {
+            Type: "Cloudflare.Workflow",
+            Props: workflowProps(fqn),
+          },
+          prerequisites: ["open-seo"],
           state: undefined,
           bindings: [],
         };
@@ -295,7 +354,7 @@ describe("validateGuardedSelfhostPlan", () => {
       "wrong Access pin",
       "direct",
       { accessAppId: OTHER_VERSION },
-      /Access state does not match/,
+      /D1 is missing its pinned direct release guard|Access state does not match/,
     ],
     [
       "wrong migration hash",
@@ -450,15 +509,17 @@ describe("validateGuardedSelfhostPlan", () => {
       (plan: Reason) => {
         const fqn = "search-notifications-workflow-selfhost";
         const spec = workflowSpecs[fqn];
+        const props = workflowProps(fqn as keyof typeof workflowSpecs);
         plan.resources[fqn] = {
           action: "noop",
-          props: { ...spec },
-          resource: { Type: "Cloudflare.Workflow", Props: { ...spec } },
+          props,
+          resource: { Type: "Cloudflare.Workflow", Props: props },
           state: {
             resourceType: "Cloudflare.Workflow",
             status: "created",
             attr: { ...spec },
           },
+          prerequisites: ["open-seo"],
           bindings: [],
         };
       },

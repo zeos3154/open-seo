@@ -1,4 +1,8 @@
 /* eslint-disable max-lines -- the one production stack: every Worker, binding, var and secret is declared here */
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { sortBy } from "remeda";
 import * as Alchemy from "alchemy";
 import * as Cloudflare from "alchemy/Cloudflare";
 import * as CfWorkers from "@distilled.cloud/cloudflare/workers";
@@ -76,6 +80,47 @@ const wrangler = z
 // Physical names of the wrangler-era production resources (see git history of
 // wrangler.jsonc). Adoption matches on these exact names/titles.
 const DIRECT_SELFHOST_DOMAIN = "openseo.willship.dev";
+const SELFHOST_DIRECT_RELEASE = "v0.1.37";
+const SELFHOST_DIRECT_WORKFLOWS = new Set([
+  "search-notifications-workflow",
+  "weekly-report-workflow",
+]);
+// A deterministic fingerprint of the runtime source and lock/config files
+// that produce the two Workers. Guarded direct releases embed it in Worker
+// tags so a retry after a lost upload response can verify the remote target
+// without re-uploading, while any code/config change forces a new upload.
+const selfhostSourceFingerprint = () => {
+  const roots = [
+    "src",
+    "package.json",
+    "pnpm-lock.yaml",
+    "wrangler.jsonc",
+    "wrangler.audit.jsonc",
+    "deploy/alchemy/alchemy.run.ts",
+    "deploy/alchemy/alchemy.access.ts",
+    "deploy/alchemy/alchemy.domains.ts",
+  ];
+  const files: string[] = [];
+  const visit = (path: string) => {
+    const stat = statSync(path);
+    if (stat.isDirectory()) {
+      for (const name of sortBy(readdirSync(path), (entry) => entry)) {
+        visit(join(path, name));
+      }
+      return;
+    }
+    if (!/\.(test|spec)\.[cm]?[jt]sx?$/.test(path)) files.push(path);
+  };
+  for (const root of roots) visit(root);
+  const hash = createHash("sha256");
+  for (const file of sortBy(files, (entry) => entry)) {
+    hash.update(relative(process.cwd(), file));
+    hash.update("\0");
+    hash.update(readFileSync(file));
+    hash.update("\0");
+  }
+  return hash.digest("hex");
+};
 
 const PROD_NAMES = {
   d1: "open-seo",
@@ -84,7 +129,20 @@ const PROD_NAMES = {
   oauthKv: "OAUTH_KV",
 } as const;
 
-const makeResources = (stage: string, usesD1: boolean) => {
+const makeResources = (
+  stage: string,
+  usesD1: boolean,
+  dbGuard?: {
+    accountId: string;
+    databaseId: string;
+    accessAppId: string;
+    direct: true;
+    releaseTag: string;
+    sourceFingerprint: string;
+    appScriptName: string;
+    auditScriptName: string;
+  },
+) => {
   const prod = stage === HOSTED_PROD_STAGE;
   // Prod adopts the LIVE resources; retain makes `alchemy destroy --stage
   // hosted-prod` (or an orphaning refactor) forget state instead of deleting
@@ -101,6 +159,7 @@ const makeResources = (stage: string, usesD1: boolean) => {
             // wrangler-compatible table prod already uses.
             migrationsDir: "drizzle/sqlite",
             migrationsTable: "d1_migrations",
+            ...(dbGuard ? { selfhostReleaseGuard: dbGuard } : {}),
           }).pipe(keep),
         }
       : {}),
@@ -412,6 +471,10 @@ type ReleaseGuard = {
   latestVersion: string;
   inheritAuthSecrets: boolean;
   direct?: boolean;
+  releaseTag?: string;
+  sourceFingerprint?: string;
+  appScriptName?: string;
+  auditScriptName?: string;
 };
 
 const verifyCutoverBaseline = (scriptName: string, guard: ReleaseGuard) =>
@@ -687,6 +750,10 @@ const readDirectRelease = ({
         inheritAuthSecrets: false,
       },
     ];
+    const releaseTag = SELFHOST_DIRECT_RELEASE;
+    const sourceFingerprint = selfhostSourceFingerprint();
+    const appScriptName = workerName(stage);
+    const auditScriptName = `${appScriptName}-audit`;
     const guards: ReleaseGuard[] = [];
     for (const { scriptName, version, inheritAuthSecrets } of targets) {
       const urls = yield* CfWorkers.getScriptSubdomain({
@@ -711,6 +778,10 @@ const readDirectRelease = ({
         latestVersion: version,
         inheritAuthSecrets,
         direct: true,
+        releaseTag,
+        sourceFingerprint,
+        appScriptName,
+        auditScriptName,
       };
       yield* verifyCutoverBaseline(scriptName, guard);
       guards.push(guard);
@@ -719,6 +790,16 @@ const readDirectRelease = ({
     return {
       appGuard: guards[0],
       auditGuard: guards[1],
+      release: {
+        accountId,
+        databaseId,
+        accessAppId: appId,
+        direct: true as const,
+        releaseTag,
+        sourceFingerprint,
+        appScriptName,
+        auditScriptName,
+      },
       inheritedSecrets: existingAuthSecrets.map((name) => ({
         type: "inherit" as const,
         name,
@@ -860,12 +941,21 @@ export default Alchemy.Stack(
       direct,
     } = yield* resolveStageSettings(stage);
 
-    const { inheritedSecrets = [], appGuard, auditGuard } = direct ?? {};
+    const {
+      inheritedSecrets = [],
+      appGuard,
+      auditGuard,
+      release,
+    } = direct ?? {};
 
     // Created once and bound into BOTH workers — they share the same
     // D1/KV/R2 (and prod Hyperdrive). OAUTH_KV and FLAGS stay
     // app-worker-only.
-    const resources = makeResources(stage, databaseProvider !== "postgres");
+    const resources = makeResources(
+      stage,
+      databaseProvider !== "postgres",
+      release,
+    );
 
     // Aux worker: the site-audit engine (src/audit-worker.ts) — the
     // SiteAuditWorkflow orchestrator and the per-audit AuditScratchpad DO.
@@ -1066,6 +1156,20 @@ export default Alchemy.Stack(
                 scriptName: workflow.script_name
                   ? auditWorker.workerName
                   : undefined,
+                ...(release && SELFHOST_DIRECT_WORKFLOWS.has(workflow.name)
+                  ? {
+                      selfhostReleaseGuard: {
+                        accountId: release.accountId,
+                        databaseId: release.databaseId,
+                        accessAppId: release.accessAppId,
+                        direct: true as const,
+                        releaseTag: release.releaseTag,
+                        sourceFingerprint: release.sourceFingerprint,
+                        appScriptName: release.appScriptName,
+                        auditScriptName: release.auditScriptName,
+                      },
+                    }
+                  : {}),
               },
             ),
           ]),
