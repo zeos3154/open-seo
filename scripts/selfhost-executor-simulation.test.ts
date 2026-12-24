@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import {
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -21,7 +22,9 @@ describe("selfhost guarded executor simulation", () => {
       // The replay uses the real stack definition but reads only synthetic,
       // prebuilt fixtures from the temporary workspace so it never depends on
       // or writes to the checkout's dist/ directory.
-      for (const entry of [
+      const buildConfigPattern =
+        /^(?:vite.*\.(?:ts|js|mjs)|tsconfig.*\.json|(?:cloudflare|everyapp)\.config\.ts)$/;
+      const entries = [
         "src",
         "deploy",
         "drizzle",
@@ -29,7 +32,9 @@ describe("selfhost guarded executor simulation", () => {
         "wrangler.audit.jsonc",
         "package.json",
         "pnpm-lock.yaml",
-      ]) {
+        ...readdirSync(repo).filter((entry) => buildConfigPattern.test(entry)),
+      ];
+      for (const entry of entries) {
         symlinkSync(join(repo, entry), join(workspace, entry));
       }
       mkdirSync(join(workspace, "dist", "server"), { recursive: true });

@@ -1233,7 +1233,7 @@ index c85c157cba1a345617904246ad6dc7bc233cd52e..3d9324e95fee03cb2952aa19d8eba3c9
                  }
              }
 diff --git a/lib/Cloudflare/Workers/WorkerProvider.js b/lib/Cloudflare/Workers/WorkerProvider.js
-index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e33538600df26fe 100644
+index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74b11b377b 100644
 --- a/lib/Cloudflare/Workers/WorkerProvider.js
 +++ b/lib/Cloudflare/Workers/WorkerProvider.js
 @@ -1,3 +1,4 @@
@@ -1241,7 +1241,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
  import * as workers from "@distilled.cloud/cloudflare/workers";
  import * as wfp from "@distilled.cloud/cloudflare/workers-for-platforms";
  import * as zones from "@distilled.cloud/cloudflare/zones";
-@@ -107,6 +108,283 @@ const isBindingTargetNotFound = (e) => e._tag === "SecretsStoreBindingNotFound"
+@@ -107,6 +108,284 @@ const isBindingTargetNotFound = (e) => e._tag === "SecretsStoreBindingNotFound"
      e._tag === "DispatchNamespaceNotFound" ||
      e._tag === "MtlsCertificateNotFound";
  const bindingTargetNotFoundRetrySchedule = () => Schedule.fixed("2 seconds").pipe(Schedule.both(Schedule.recurs(10)));
@@ -1259,13 +1259,14 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
 +  (previous.dispatchNamespace ?? undefined) === (binding.dispatchNamespace ?? undefined);
 +const durableObjectBindings = (bindings) =>
 +  bindings.filter((binding) => binding.type === "durable_object_namespace");
-+const selfhostReleaseBuildTag = (guard, metadata) => {
++const selfhostReleaseBuildTag = (guard, metadata, artifact) => {
 +  const configHash = crypto.createHash("sha256")
 +    .update(canonicalConfig({
 +      bindings: metadata?.bindings,
 +      compatibilityDate: metadata?.compatibilityDate,
 +      compatibilityFlags: metadata?.compatibilityFlags,
 +      limits: metadata?.limits,
++      artifact,
 +    }))
 +    .digest("hex")
 +    .slice(0, 10);
@@ -1525,7 +1526,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
  /**
   * Upsert a Worker script, routing to the dispatch-namespace endpoint when
   * `dispatchNamespace` is set. The metadata/files contract is identical, and
-@@ -116,6 +394,16 @@ const bindingTargetNotFoundRetrySchedule = () => Schedule.fixed("2 seconds").pip
+@@ -116,6 +395,16 @@ const bindingTargetNotFoundRetrySchedule = () => Schedule.fixed("2 seconds").pip
   * @internal
   */
  const putWorkerScript = (params) => Effect.gen(function* () {
@@ -1542,7 +1543,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
      if (params.dispatchNamespace) {
          return yield* wfp
              .putDispatchNamespaceScript({
-@@ -134,6 +422,9 @@ const putWorkerScript = (params) => Effect.gen(function* () {
+@@ -134,6 +423,9 @@ const putWorkerScript = (params) => Effect.gen(function* () {
          .putScript({
          accountId: params.accountId,
          scriptName: params.scriptName,
@@ -1552,7 +1553,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
          metadata: params.metadata,
          files: params.files,
      })
-@@ -297,14 +588,14 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -297,14 +589,14 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
      // implementation in `.vendor/alchemy/.../worker-subdomain.ts`.
      // When enabling we also set `previewsEnabled: true` so the
      // script is reachable both at its stable workers.dev URL and at
@@ -1569,7 +1570,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
          });
      });
      // Convert non-ASCII hostnames (emoji, IDN, etc.) to punycode so the
-@@ -364,9 +655,10 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -364,9 +656,10 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
          const cached = zoneCache.get(hostname);
          if (cached)
              return cached;
@@ -1583,7 +1584,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
          for (const zone of zoneList) {
              zoneCache.set(zone.name, zone.id);
          }
-@@ -799,14 +1091,35 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -799,14 +1092,35 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
          const { directory: _, hash, ...config } = assets;
          return { config, hash, skip: hash === output?.hash?.assets };
      };
@@ -1620,7 +1621,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
          yield* Effect.logInfo(`Cloudflare Worker ${olds ? "update" : "create"}: preparing bundle for ${name}`);
          // If the caller handed us a precomputed asset hash that matches
          // what we previously stored, we can skip walking the directory
-@@ -954,7 +1267,6 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -954,7 +1268,6 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
          const oldMigrationTag = oldTags.flatMap((tag) => tag.startsWith("alchemy:migration-tag:")
              ? [tag.slice("alchemy:migration-tag:".length)]
              : [])[0];
@@ -1628,7 +1629,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
          // Compute deleted classes
          const deletedClasses = [];
          for (const [logicalId, className] of Object.entries(oldDoClassNameByLogicalId)) {
-@@ -1017,6 +1329,20 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1017,6 +1330,20 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
                  });
              }
          }
@@ -1649,18 +1650,22 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
          yield* Effect.logInfo(`Cloudflare Worker put: durable object reconciliation ${JSON.stringify({
              oldDoClassNameByLogicalId,
              currentDoClassNameByLogicalId,
-@@ -1029,12 +1355,22 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1029,12 +1356,26 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
          for (const binding of currentDoBindings) {
              alchemyDoTags.push(`alchemy:do:${binding.logicalId}:${binding.className}`);
          }
 +        const compatibility = getCompatibility(news);
++        const artifactIdentity = {
++            bundle: hash.bundle ?? null,
++            assets: hash.assets ?? null,
++        };
 +        const releaseBuildTag = news.selfhostReleaseGuard?.direct
 +            ? selfhostReleaseBuildTag(news.selfhostReleaseGuard, {
 +                bindings: metadataBindings,
 +                compatibilityDate: compatibility.date,
 +                compatibilityFlags: compatibility.flags,
 +                limits: news.limits,
-+            })
++            }, artifactIdentity)
 +            : undefined;
          const metadataTags = Array.from(new Set([
              ...createAlchemyWorkerTags(id),
@@ -1672,7 +1677,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
              ...(news.tags ?? []),
          ]));
          const migrations = {
-@@ -1049,7 +1385,11 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1049,7 +1390,11 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
          const metadataContainers = [...containerClassNames].map((className) => ({
              className,
          }));
@@ -1685,7 +1690,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
          const metadata = {
              assets: metadataAssets,
              bindings: metadataBindings,
-@@ -1063,7 +1403,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1063,7 +1408,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
              limits: news.limits,
              logpush: news.logpush,
              mainModule: bundle.main,
@@ -1694,7 +1699,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
              observability: news.observability ?? {
                  enabled: true,
                  logs: {
-@@ -1076,13 +1416,69 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1076,13 +1421,69 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
              tailConsumers: undefined,
              usageModel: undefined,
          };
@@ -1708,7 +1713,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
 +                guard: news.selfhostReleaseGuard,
 +            }).pipe(Retry.none);
 +            const remoteTags = existingSettings?.tags ?? [];
-+            const releaseTag = selfhostReleaseBuildTag(news.selfhostReleaseGuard, metadata);
++            const releaseTag = selfhostReleaseBuildTag(news.selfhostReleaseGuard, metadata, artifactIdentity);
 +            if (remoteTags.includes(releaseTag) && sameSelfhostConfig(recordedProps, news)) {
 +                yield* verifySelfhostPublishedTarget({
 +                    accountId,
@@ -1764,7 +1769,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
              // When adopting a Worker managed by Wrangler (or after a previous
              // deploy with mismatched migrations), the old_tag precondition
              // fails. The only way to discover the actual tag is through the
-@@ -1111,7 +1507,20 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1111,7 +1512,20 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
              // @effect-diagnostics-next-line anyUnknownInErrorContext:off
              return Effect.fail(err);
          }));
@@ -1786,7 +1791,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
          // Workers for Platforms user workers are invoked via dynamic dispatch,
          // never routed directly — they have no workers.dev subdomain, custom
          // domains, zone routes, or cron triggers. Skip all of that
-@@ -1132,6 +1541,22 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1132,6 +1546,22 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
                  hash,
              };
          }
@@ -1809,7 +1814,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
          // Reconcile workers.dev subdomain against observed cloud state.
          // We can't diff `news.url` against `olds.url` here because both
          // default to `undefined` (meaning "enable") — that comparison
-@@ -1504,6 +1929,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1504,6 +1934,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
                  yield* Effect.logInfo(`Cloudflare Worker precreate: reusing existing ${name}`);
              }
              else {
@@ -1817,7 +1822,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
                  yield* session.note("Pre-creating worker...");
                  const mainModule = "main.js";
                  const placeholderScript = `${doClasses.length > 0 ? 'import { DurableObject } from "cloudflare:workers";\n\n' : ""}export default { fetch() { return new Response("Alchemy worker is being deployed...") } };\n${doClasses
-@@ -1687,7 +2113,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1687,7 +2118,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
          // The dispatch-namespace endpoints report the same conditions as
          // `DispatchNamespaceScriptNotFound` / `DispatchNamespaceNotFound`.
          Effect.catchTag("WorkerNotFound", () => Effect.succeed(undefined)), Effect.catchTag("WorkerHasNoVersions", () => Effect.succeed(undefined)), Effect.catchTag("DispatchNamespaceScriptNotFound", () => Effect.succeed(undefined)), Effect.catchTag("DispatchNamespaceNotFound", () => Effect.succeed(undefined)))),
@@ -1826,7 +1831,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..d7c5f4ae27f266a9064538743e335386
              const { accountId } = yield* yield* CloudflareEnvironment;
              const name = output?.workerName ?? (yield* createWorkerName(id, news.name));
              const durableObjects = getDurableObjectBindings(bindings, name).map(({ logicalId, className }) => ({
-@@ -1712,7 +2138,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1712,7 +2143,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
              Effect.catchTag("WorkerNotFound", () => Effect.succeed(undefined)), Effect.catchTag("WorkerHasNoVersions", () => Effect.succeed(undefined)), Effect.catchTag("DispatchNamespaceScriptNotFound", () => Effect.succeed(undefined)), Effect.catchTag("DispatchNamespaceNotFound", () => Effect.succeed(undefined)));
              yield* Effect.logInfo(`Cloudflare Worker reconcile: existing durable object tags ${JSON.stringify((existingSettings?.tags ?? []).filter((tag) => tag.startsWith("alchemy:do:")))}`);
              yield* Effect.logInfo(`Cloudflare Worker reconcile: previous durable object tags ${JSON.stringify((output?.tags ?? []).filter((tag) => tag.startsWith("alchemy:do:")))}`);

@@ -90,6 +90,14 @@ const SELFHOST_DIRECT_WORKFLOWS = new Set([
 // tags so a retry after a lost upload response can verify the remote target
 // without re-uploading, while any code/config change forces a new upload.
 const selfhostSourceFingerprint = () => {
+  const buildConfigs = sortBy(
+    readdirSync(".").filter((name) =>
+      /^(?:vite.*\.(?:ts|js|mjs)|tsconfig.*\.json|(?:cloudflare|everyapp)\.config\.ts)$/.test(
+        name,
+      ),
+    ),
+    (name) => name,
+  );
   const roots = [
     "src",
     "package.json",
@@ -99,6 +107,7 @@ const selfhostSourceFingerprint = () => {
     "deploy/alchemy/alchemy.run.ts",
     "deploy/alchemy/alchemy.access.ts",
     "deploy/alchemy/alchemy.domains.ts",
+    ...buildConfigs,
   ];
   const files: string[] = [];
   const visit = (path: string) => {
