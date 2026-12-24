@@ -621,6 +621,7 @@ function createWorld({ delayD1Ms = 0 } = {}) {
     queryResponseOverride: null,
     d1Writes: 0,
     d1MigrationInserts: 0,
+    stateWrites: 0,
     versionCounter: 100,
   };
   const okAccess = (result, extra = {}) => ok(result, extra);
@@ -696,6 +697,7 @@ async function handleStateStore(world, method, pathname, init) {
   );
   if (mOutput) {
     if (method === "GET") return json(null);
+    world.stateWrites += 1;
     world.store.set(
       "__output__",
       JSON.parse(await new Response(init.body).text()),
@@ -711,10 +713,12 @@ async function handleStateStore(world, method, pathname, init) {
       return world.store.has(fqn) ? json(world.store.get(fqn)) : json(null);
     if (method === "PUT") {
       const value = JSON.parse(await new Response(init.body).text());
+      world.stateWrites += 1;
       world.store.set(fqn, value);
       return json(value);
     }
     if (method === "DELETE") {
+      world.stateWrites += 1;
       world.store.delete(fqn);
       return new Response(null, { status: 204 });
     }
@@ -1207,6 +1211,70 @@ function workerReleaseTag(world, scriptName) {
   return world.workers[scriptName].tags.find((tag) =>
     tag.startsWith("alchemy:selfhost:"),
   );
+}
+
+function removeWorkerBinding(world, scriptName, bindingName) {
+  const worker = world.workers[scriptName];
+  const filter = (bindings) =>
+    (bindings ?? []).filter((binding) => binding?.name !== bindingName);
+  worker.settingsBindings = filter(worker.settingsBindings);
+  for (const version of worker.versions.values()) {
+    version.bindings = filter(version.bindings);
+  }
+}
+function addWorkerSecretBinding(
+  world,
+  scriptName,
+  secretName,
+  { active = true } = {},
+) {
+  const worker = world.workers[scriptName];
+  const add = (bindings) => {
+    if ((bindings ?? []).some((binding) => binding?.name === secretName))
+      return bindings;
+    return [...(bindings ?? []), { type: "secret_text", name: secretName }];
+  };
+  worker.settingsBindings = add(worker.settingsBindings);
+  if (active) {
+    for (const version of worker.versions.values()) {
+      version.bindings = add(version.bindings);
+    }
+  }
+}
+function storeSnapshot(world) {
+  return JSON.stringify(
+    [...world.store.entries()]
+      .filter(([key]) => key !== "__output__")
+      .sort(([left], [right]) => left.localeCompare(right)),
+  );
+}
+function assertPreflightZeroWrites(world, beforeStore) {
+  assert.equal(world.d1Writes, 0, "preflight must not write D1");
+  assert.equal(
+    world.d1MigrationInserts,
+    0,
+    "preflight must not record migrations",
+  );
+  assert.equal(
+    world.stateWrites,
+    0,
+    "preflight must not persist Alchemy state",
+  );
+  assert.equal(
+    countAllPuts(world),
+    0,
+    "preflight must not write Workers/Workflows",
+  );
+  assert.equal(d1AppliedNames(world).length, 75);
+  assert.equal(world.store.get("DB")?.status, "updated");
+  assert.equal(world.store.get("open-seo")?.status, "updated");
+  assert.equal(world.store.get("open-seo-audit")?.status, "updated");
+  assert.equal(
+    world.store.has("search-notifications-workflow-selfhost"),
+    false,
+  );
+  assert.equal(world.store.has("weekly-report-workflow-selfhost"), false);
+  assert.equal(storeSnapshot(world), beforeStore);
 }
 
 const generated = [];
@@ -2831,6 +2899,195 @@ async function deployCurrent(world, overrides) {
   }
   record(
     "12d ApplyMigrations read anomalies fail before any migration write and retry without blind reapply",
+  );
+}
+
+// 13) Combined synthetic old-Alchemy state (no direct guard, no migration tag,
+// live-only business secret): refuse in Plan.make before any writes or state persistence.
+{
+  const world = createWorld();
+  for (const fqn of ["open-seo", "open-seo-audit"]) {
+    const row = world.store.get(fqn);
+    const prior = { ...row.props.selfhostReleaseGuard };
+    delete prior.direct;
+    row.props = { ...row.props, selfhostReleaseGuard: prior };
+  }
+  world.workers[APP_SCRIPT].tags = world.workers[APP_SCRIPT].tags.filter(
+    (tag) => !tag.startsWith("alchemy:migration-tag:"),
+  );
+  addWorkerSecretBinding(
+    world,
+    APP_SCRIPT,
+    "SYNTHETIC_LIVE_ONLY_BUSINESS_SECRET",
+  );
+  const snapshot = storeSnapshot(world);
+  await assert.rejects(
+    deployCurrent(world),
+    /preflight refused before any D1 migration|prior protected guard/,
+  );
+  assertPreflightZeroWrites(world, snapshot);
+  assert.ok(
+    world.workers[APP_SCRIPT].settingsBindings.some(
+      (binding) => binding.name === "SYNTHETIC_LIVE_ONLY_BUSINESS_SECRET",
+    ),
+    "live-only synthetic secret must remain untouched",
+  );
+  record(
+    "13 combined synthetic old-Alchemy state refused before any D1/Worker/Workflow/state write",
+  );
+}
+
+// 14) Independent missing migration evidence: all other conditions are normal,
+// but main Worker lacks its existing Alchemy custom migration tag.
+{
+  const world = createWorld();
+  world.workers[APP_SCRIPT].tags = world.workers[APP_SCRIPT].tags.filter(
+    (tag) => !tag.startsWith("alchemy:migration-tag:"),
+  );
+  const snapshot = storeSnapshot(world);
+  await assert.rejects(
+    deployCurrent(world),
+    /main Worker AgentTurn migration evidence is missing.*alchemy:migration-tag/,
+  );
+  assertPreflightZeroWrites(world, snapshot);
+  record(
+    "14 missing main Worker migration evidence refused before any D1/Worker/Workflow/state write",
+  );
+}
+// 14b) Migration tag must not be fabricated or guessed: malformed or duplicate tags are refused.
+{
+  for (const [label, tags, pattern] of [
+    [
+      "malformed",
+      (build) =>
+        build.map((tag) =>
+          tag.startsWith("alchemy:migration-tag:")
+            ? "alchemy:migration-tag:not-a-version"
+            : tag,
+        ),
+      /invalid existing alchemy:migration-tag/,
+    ],
+    [
+      "duplicate",
+      (build) => [...build, "alchemy:migration-tag:alchemy:v9"],
+      /expected exactly one existing alchemy:migration-tag/,
+    ],
+  ]) {
+    const world = createWorld();
+    world.workers[APP_SCRIPT].tags = tags(world.workers[APP_SCRIPT].tags);
+    const snapshot = storeSnapshot(world);
+    await assert.rejects(deployCurrent(world), pattern);
+    assertPreflightZeroWrites(world, snapshot);
+    assert.notEqual(
+      world.workers[APP_SCRIPT].tags.filter((tag) =>
+        tag.startsWith("alchemy:migration-tag:"),
+      ).length,
+      0,
+      `${label} migration tags must not be deleted or rewritten by preflight`,
+    );
+  }
+  record(
+    "14b malformed/duplicate migration tags refused without fabrication or writes",
+  );
+}
+
+// 15) Independent old guard missing direct on existing updated state with otherwise valid tags/bindings.
+{
+  const world = createWorld();
+  for (const fqn of ["open-seo", "open-seo-audit"]) {
+    const row = world.store.get(fqn);
+    const prior = { ...row.props.selfhostReleaseGuard };
+    delete prior.direct;
+    row.props = { ...row.props, selfhostReleaseGuard: prior };
+  }
+  const snapshot = storeSnapshot(world);
+  await assert.rejects(
+    deployCurrent(world),
+    /existing state lacks its prior protected guard with direct: true/,
+  );
+  assertPreflightZeroWrites(world, snapshot);
+  record(
+    "15 old guard missing direct refused before any D1/Worker/Workflow/state write",
+  );
+}
+
+// 16) Independent required binding loss on main and audit Workers.
+{
+  const cases = [
+    [
+      "app auth secret missing",
+      APP_SCRIPT,
+      "BETTER_AUTH_SECRET",
+      /missing required secret_text binding BETTER_AUTH_SECRET/,
+    ],
+    ["app KV binding missing", APP_SCRIPT, "KV", /required binding KV/],
+    ["audit R2 binding missing", AUDIT_SCRIPT, "R2", /required binding R2/],
+    [
+      "audit DO binding missing",
+      AUDIT_SCRIPT,
+      "AUDIT_SCRATCHPAD",
+      /required binding AUDIT_SCRATCHPAD/,
+    ],
+  ];
+  for (const [label, scriptName, bindingName, pattern] of cases) {
+    const world = createWorld();
+    removeWorkerBinding(world, scriptName, bindingName);
+    const snapshot = storeSnapshot(world);
+    await assert.rejects(deployCurrent(world), pattern);
+    assertPreflightZeroWrites(world, snapshot);
+    assert.equal(
+      world.workers[scriptName].settingsBindings.some(
+        (binding) => binding.name === bindingName,
+      ),
+      false,
+      `${label}: test mutation should remain in synthetic remote state`,
+    );
+  }
+  record(
+    "16 required bindings missing independently on main and audit Workers refused before any writes",
+  );
+}
+
+// 17) Independent live-only secret preservation: app and audit must not drop existing bindings.
+{
+  for (const [label, scriptName, secretName, active, pattern] of [
+    [
+      "app live-only secret",
+      APP_SCRIPT,
+      "SYNTHETIC_LIVE_ONLY_BUSINESS_SECRET",
+      true,
+      /plan would drop existing live secret binding.*SYNTHETIC_LIVE_ONLY_BUSINESS_SECRET/,
+    ],
+    [
+      "audit live-only secret in settings",
+      AUDIT_SCRIPT,
+      "SYNTHETIC_AUDIT_LIVE_ONLY_SECRET",
+      false,
+      /plan would drop existing live secret binding.*SYNTHETIC_AUDIT_LIVE_ONLY_SECRET/,
+    ],
+    [
+      "existing auth secret present on audit",
+      AUDIT_SCRIPT,
+      "BETTER_AUTH_SECRET",
+      true,
+      /plan would drop existing live secret binding.*BETTER_AUTH_SECRET/,
+    ],
+  ]) {
+    const world = createWorld();
+    addWorkerSecretBinding(world, scriptName, secretName, { active });
+    const snapshot = storeSnapshot(world);
+    await assert.rejects(deployCurrent(world), pattern);
+    assertPreflightZeroWrites(world, snapshot);
+    assert.equal(
+      world.workers[scriptName].settingsBindings.some(
+        (binding) => binding.name === secretName,
+      ),
+      true,
+      `${label}: existing synthetic secret must remain in live settings`,
+    );
+  }
+  record(
+    "17 live-only/business secret bindings blocked from silent deletion or audit exposure before any writes",
   );
 }
 

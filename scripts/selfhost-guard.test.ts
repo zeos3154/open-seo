@@ -143,7 +143,11 @@ function makePlan({
         Type: "Cloudflare.Worker",
         Props: { selfhostReleaseGuard: guard },
       },
-      state: { resourceType: "Cloudflare.Worker", status: "updated" },
+      state: {
+        resourceType: "Cloudflare.Worker",
+        status: "updated",
+        props: { selfhostReleaseGuard: { ...guard } },
+      },
       bindings: [
         {
           action: "noop",
@@ -352,6 +356,18 @@ describe("validateGuardedSelfhostPlan", () => {
       "direct",
       { accessAppId: OTHER_VERSION },
       /D1 is missing its pinned direct release guard|Access state does not match/,
+    ],
+    [
+      "existing worker prior guard missing direct",
+      "mutation",
+      (plan: Reason) => {
+        const prior = {
+          ...plan.resources["open-seo"].state.props.selfhostReleaseGuard,
+        };
+        delete prior.direct;
+        plan.resources["open-seo"].state.props.selfhostReleaseGuard = prior;
+      },
+      /existing state lacks its prior protected guard with direct: true/,
     ],
     [
       "wrong migration hash",

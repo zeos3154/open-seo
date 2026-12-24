@@ -89,7 +89,7 @@ index 9ff74f49defe92dd78e1a4fa1dc9d67fc6f1092a..29b0cf4e1bb5b194e5694df76bfc712a
  //# sourceMappingURL=deploy.d.ts.map
 \ No newline at end of file
 diff --git a/lib/Cli/commands/deploy.js b/lib/Cli/commands/deploy.js
-index f476c69a60bed5cb32bb2201e7671eaf0017556e..84a16fe7764e74571f73b4336b16301693942f6d 100644
+index f476c69a60bed5cb32bb2201e7671eaf0017556e..c7405d6996b069ac3567f30485dae515a7565a5e 100644
 --- a/lib/Cli/commands/deploy.js
 +++ b/lib/Cli/commands/deploy.js
 @@ -1,4 +1,8 @@
@@ -109,7 +109,7 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..84a16fe7764e74571f73b4336b163016
  import { loadConfigProvider } from "../../Util/ConfigProvider.js";
  import { fileLogger } from "../../Util/FileLogger.js";
  import { dryRun as dryRunFlag, envFile, force, importStack, instrumentCommand, profile, script, stage, yes, } from "./_shared.js";
-@@ -44,7 +49,499 @@ const stackSpanAttrs = (args) => ({
+@@ -44,7 +49,514 @@ const stackSpanAttrs = (args) => ({
  });
  const adopt = Flag.boolean("adopt").pipe(Flag.withDescription("Adopt pre-existing cloud resources that conflict with this stack instead of failing. " +
      "Useful for re-importing infrastructure into a fresh state store."), Flag.withDefault(false));
@@ -572,6 +572,21 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..84a16fe7764e74571f73b4336b163016
 +      ) {
 +        abort(`a Worker updating state lacks its prior protected guard for ${node.resource.LogicalId}`);
 +      }
++    } else if (direct) {
++      const current = node.state.props?.selfhostReleaseGuard;
++      if (
++        !current ||
++        current.databaseId !== id ||
++        current.accountId !== db.attr?.accountId ||
++        current.inheritAuthSecrets !== inheritAuthSecrets ||
++        current.direct !== true ||
++        (current.releaseTag !== undefined &&
++          current.releaseTag !== direct.releaseTag)
++      ) {
++        abort(
++          `a Worker ${node.resource.LogicalId} existing state lacks its prior protected guard with direct: true; refusing before any D1 migration, resource write, Workflow registration, or state write`,
++        );
++      }
 +    }
 +    const dbBindings = node.bindings
 +      .filter((binding) => binding.action !== "delete")
@@ -609,7 +624,7 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..84a16fe7764e74571f73b4336b163016
      const stackEffect = yield* importStack(main);
      const services = Layer.mergeAll(Layer.effect(AlchemyContext, AlchemyContext.pipe(Effect.map((ctx) => ({
          ...ctx,
-@@ -52,7 +549,7 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
+@@ -52,7 +564,7 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
          adopt,
          // `--yes` also auto-accepts (and performs) an out-of-date state
          // store upgrade, instead of prompting.
@@ -618,7 +633,7 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..84a16fe7764e74571f73b4336b163016
      })))), 
      // `--adopt` opts the entire deploy in to adoption-on-conflict.
      // Resource providers that wire `AdoptPolicy` (Worker domains,
-@@ -60,11 +557,14 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
+@@ -60,11 +572,14 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
      // pre-existing cloud resources instead of failing on duplicates.
      // Default is `false` so an unintentional collision still surfaces
      // loudly.
@@ -634,7 +649,7 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..84a16fe7764e74571f73b4336b163016
              const updatePlan = yield* Plan.make(destroy
                  ? {
                      ...stack,
-@@ -75,7 +575,22 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
+@@ -75,7 +590,22 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
                      actions: {},
                      output: {},
                  }
@@ -1501,7 +1516,7 @@ index c85c157cba1a345617904246ad6dc7bc233cd52e..3d9324e95fee03cb2952aa19d8eba3c9
                  }
              }
 diff --git a/lib/Cloudflare/Workers/WorkerProvider.js b/lib/Cloudflare/Workers/WorkerProvider.js
-index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74b11b377b 100644
+index 5c4c4555cbbe92330341c470079addd7af5e94cb..53183febfcb85fce715c14e27c0bba878fab85b4 100644
 --- a/lib/Cloudflare/Workers/WorkerProvider.js
 +++ b/lib/Cloudflare/Workers/WorkerProvider.js
 @@ -1,3 +1,4 @@
@@ -1509,7 +1524,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
  import * as workers from "@distilled.cloud/cloudflare/workers";
  import * as wfp from "@distilled.cloud/cloudflare/workers-for-platforms";
  import * as zones from "@distilled.cloud/cloudflare/zones";
-@@ -107,6 +108,284 @@ const isBindingTargetNotFound = (e) => e._tag === "SecretsStoreBindingNotFound"
+@@ -107,6 +108,588 @@ const isBindingTargetNotFound = (e) => e._tag === "SecretsStoreBindingNotFound"
      e._tag === "DispatchNamespaceNotFound" ||
      e._tag === "MtlsCertificateNotFound";
  const bindingTargetNotFoundRetrySchedule = () => Schedule.fixed("2 seconds").pipe(Schedule.both(Schedule.recurs(10)));
@@ -1743,6 +1758,17 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
 +    if (guard.inheritAuthSecrets && selfhostAuthSecrets.some((name) => !activeBindings.some((binding) => binding.name === name && binding.type === "secret_text"))) {
 +      return yield* Effect.die(new Error("Direct Worker source lacks one of the pinned secret_text bindings."));
 +    }
++    const plannedSecretNames = new Set(bindings
++      .filter((binding) => binding && (binding.type === "secret_text" || binding.type === "inherit") && typeof binding.name === "string")
++      .map((binding) => binding.name));
++    const writeTimeDropError = selfhostExistingSecretsError({
++      workerName: scriptName,
++      desiredSecretNames: plannedSecretNames,
++      activeBindings,
++    });
++    if (writeTimeDropError) {
++      return yield* Effect.die(new Error(writeTimeDropError));
++    }
 +    // A normal direct release keeps every Durable Object binding unchanged.
 +    // The single v0.1.37 upgrade may add only AGENT_TURN -> AgentTurn.
 +    const activeDurables = durableObjectBindings(activeBindings);
@@ -1778,9 +1804,11 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
 +    if (!noClassChanges ||
 +        !Array.isArray(migrations.newSqliteClasses) || migrations.newSqliteClasses.length !== 1 ||
 +        migrations.newSqliteClasses[0] !== agentTurnClass ||
++        typeof migrations.oldTag !== "string" || !validSelfhostMigrationTag(migrations.oldTag) ||
 +        typeof migrations.newTag !== "string" || !migrations.newTag ||
++        migrations.newTag !== bumpMigrationTagVersion(migrations.oldTag) ||
 +        migrations.newTag === migrations.oldTag) {
-+      return yield* Effect.die(new Error("Protected Worker upload may only register the AgentTurn Durable Object class."));
++      return yield* Effect.die(new Error("Protected Worker upload may only register the AgentTurn Durable Object class with a valid existing alchemy:migration-tag custom tag."));
 +    }
 +  } else if (upgrade) {
 +    return yield* Effect.die(new Error("Protected Worker upload must include the AgentTurn Durable Object migration."));
@@ -1791,10 +1819,301 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
 +  }
 +});
 +
++const selfhostAppDataEnvSecrets = [
++  "AUTUMN_SECRET_KEY",
++  "AUTUMN_WEBHOOK_SECRET",
++  "CLORO_API_KEY",
++  "CONTEXT_API_KEY",
++  "CRAWLER_ACCESS_SECRET",
++  "DATAFORSEO_API_KEY",
++  "DUB_API_KEY",
++  "GOOGLE_MAPS_API_KEY",
++  "LOOPS_API_KEY",
++  "LOOPS_WEBHOOK_SECRET",
++  "META_CONVERSIONS_API_TOKEN",
++  "OPENAI_SIWC_CLIENT_SECRET",
++  "OPENROUTER_API_KEY",
++  "POSTHOG_ACCOUNT_DELETION_API_KEY",
++  "STRIPE_PROJECTS_API_KEY",
++  "STRIPE_PROJECTS_SIGNING_SECRET",
++  "TREG_API_TOKEN",
++  "TRUSTPILOT_API_KEY",
++  "TRUSTPILOT_API_SECRET",
++  "TURNSTILE_SECRET_KEY",
++  "WEB_BOT_AUTH_JWK",
++];
++const selfhostAuditSecrets = [
++  "AUTUMN_SECRET_KEY",
++  "CONTEXT_API_KEY",
++  "CRAWLER_ACCESS_SECRET",
++  "DATAFORSEO_API_KEY",
++  "TREG_API_TOKEN",
++  "WEB_BOT_AUTH_JWK",
++];
++const selfhostAppWorkflows = [
++  ["AI_VISIBILITY_WORKFLOW", "AiVisibilityWorkflow"],
++  ["LOCAL_RANK_WORKFLOW", "LocalRankWorkflow"],
++  ["RANK_CHECK_WORKFLOW", "RankCheckWorkflow"],
++  ["SITE_AUDIT_WORKFLOW", "SiteAuditWorkflow"],
++  ["SEARCH_NOTIFICATIONS_WORKFLOW", "SearchNotificationsWorkflow"],
++  ["WEEKLY_REPORT_WORKFLOW", "WeeklyReportWorkflow"],
++];
++const selfhostAuditWorkflows = [["SITE_AUDIT_WORKFLOW", "SiteAuditWorkflow"]];
++const validSelfhostMigrationTag = (tag) =>
++  typeof tag === "string" &&
++  /^(?:alchemy:)?v(?:0|[1-9][0-9]*)$/.test(tag) &&
++  Number.isSafeInteger(Number(tag.replace(/^(?:alchemy:)?v/, "")));
++const selfhostPreflightError = (workerName, detail) =>
++  new Error(`Guarded self-host Worker ${workerName} preflight refused before any D1 migration, resource write, Workflow registration, or state write: ${detail}`);
++const selfhostDesiredBindingsError = ({ workerName, isApp, guard, desiredBindings, desiredSecretNames }) => {
++  const find = (name) => desiredBindings.filter((binding) => binding && binding.name === name);
++  const requireBinding = (name, type, predicate, label) => {
++    const matches = find(name);
++    if (matches.length !== 1 || matches[0].type !== type || (predicate && !predicate(matches[0]))) {
++      return `${label} is missing or has an invalid required binding ${name} (${type})`;
++    }
++    return undefined;
++  };
++  const requireWorkflow = (name, className) => {
++    const matches = find(name);
++    if (matches.length !== 1 || matches[0].type !== "workflow" || matches[0].className !== className) {
++      return `plan is missing or has an invalid required workflow binding ${name} (${className})`;
++    }
++    return undefined;
++  };
++  const dbErr = requireBinding("DB", "d1", undefined, "plan");
++  if (dbErr) return dbErr;
++  const kvErr = requireBinding("KV", "kv_namespace", undefined, "plan");
++  if (kvErr) return kvErr;
++  const r2Err = requireBinding("R2", "r2_bucket", undefined, "plan");
++  if (r2Err) return r2Err;
++  if (desiredBindings.some((binding) => binding && binding.name === operatorBinding)) {
++    return "direct release plan must not declare OPENSEO_OPERATOR_SECRET";
++  }
++  const inherits = desiredBindings.filter((binding) => binding && binding.type === "inherit");
++  if (isApp) {
++    const oauthErr = requireBinding("OAUTH_KV", "kv_namespace", undefined, "plan");
++    if (oauthErr) return oauthErr;
++    const samErr = requireBinding("SAM_CHAT", "durable_object_namespace", (b) => b.className === "SamChatAgent", "plan");
++    if (samErr) return samErr;
++    const agentErr = requireBinding("AGENT_TURN", "durable_object_namespace", (b) => b.className === "AgentTurn", "plan");
++    if (agentErr) return agentErr;
++    const serviceErr = requireBinding("AUDIT_ENGINE", "service", undefined, "plan");
++    if (serviceErr) return serviceErr;
++    for (const [wfName, wfClass] of selfhostAppWorkflows) {
++      const err = requireWorkflow(wfName, wfClass);
++      if (err) return err;
++    }
++    for (const secretName of selfhostAppDataEnvSecrets) {
++      const matches = find(secretName);
++      if (matches.length !== 1 || matches[0].type !== "secret_text") {
++        return `plan is missing or has an invalid required secret binding ${secretName} (secret_text)`;
++      }
++    }
++    for (const secretName of selfhostAuthSecrets) {
++      const matches = find(secretName);
++      if (matches.length !== 1 || matches[0].type !== "inherit" || matches[0].versionId !== "latest" || matches[0].oldName !== undefined) {
++        return `plan must inherit existing auth secret ${secretName} from literal latest`;
++      }
++    }
++    if (inherits.length !== selfhostAuthSecrets.length) {
++      return `direct plan must inherit exactly the two existing auth secrets, found ${inherits.length} inherit binding(s)`;
++    }
++    const allowedSecrets = new Set([...selfhostAppDataEnvSecrets, ...selfhostAuthSecrets]);
++    for (const secretName of desiredSecretNames) {
++      if (!allowedSecrets.has(secretName)) {
++        return `plan declares unexpected app secret binding ${secretName}; refusing to drop, rotate, or expand inheritance for live secret bindings`;
++      }
++    }
++  } else {
++    const scratchErr = requireBinding("AUDIT_SCRATCHPAD", "durable_object_namespace", (b) => b.className === "AuditScratchpad", "plan");
++    if (scratchErr) return scratchErr;
++    for (const [wfName, wfClass] of selfhostAuditWorkflows) {
++      const err = requireWorkflow(wfName, wfClass);
++      if (err) return err;
++    }
++    if (inherits.length !== 0) {
++      return "audit Worker plan must not inherit secrets or expand inheritance to the audit service";
++    }
++    for (const secretName of selfhostAuditSecrets) {
++      const matches = find(secretName);
++      if (matches.length !== 1 || matches[0].type !== "secret_text") {
++        return `audit plan is missing or has an invalid required secret binding ${secretName} (secret_text)`;
++      }
++    }
++    const allowedSecrets = new Set(selfhostAuditSecrets);
++    for (const secretName of desiredSecretNames) {
++      if (!allowedSecrets.has(secretName)) {
++        return `audit Worker plan declares unexpectedly scoped secret binding ${secretName}; refusing to pass extra secret bindings to the audit service`;
++      }
++    }
++    if (desiredBindings.some((binding) => binding && selfhostAuthSecrets.includes(binding.name))) {
++      return "audit Worker plan must not receive auth secret bindings";
++    }
++  }
++  return undefined;
++};
++const selfhostExistingBindingsError = ({ workerName, isApp, guard, desiredBindings, activeBindings, settingsBindings }) => {
++  const checks = [
++    ["DB", "d1"],
++    ["KV", "kv_namespace"],
++    ["R2", "r2_bucket"],
++  ];
++  if (isApp) checks.push(["OAUTH_KV", "kv_namespace"], ["SAM_CHAT", "durable_object_namespace"]);
++  else checks.push(["AUDIT_SCRATCHPAD", "durable_object_namespace"]);
++  const identity = (name, binding) => {
++    if (name === "DB") return binding.databaseId;
++    if (name === "KV" || name === "OAUTH_KV") return binding.namespaceId;
++    if (name === "R2") return binding.bucketName;
++    if (name === "SAM_CHAT") return binding.className === "SamChatAgent" ? "SamChatAgent" : undefined;
++    if (name === "AUDIT_SCRATCHPAD") return binding.className === "AuditScratchpad" ? "AuditScratchpad" : undefined;
++    return undefined;
++  };
++  const validActual = (name, binding) => {
++    if (name === "DB") return binding.type === "d1" && typeof binding.databaseId === "string" && binding.databaseId === guard.databaseId;
++    if (name === "KV" || name === "OAUTH_KV") return binding.type === "kv_namespace" && typeof binding.namespaceId === "string" && binding.namespaceId.length > 0;
++    if (name === "R2") return binding.type === "r2_bucket" && typeof binding.bucketName === "string" && binding.bucketName.length > 0;
++    if (name === "SAM_CHAT") return binding.type === "durable_object_namespace" && binding.className === "SamChatAgent";
++    if (name === "AUDIT_SCRATCHPAD") return binding.type === "durable_object_namespace" && binding.className === "AuditScratchpad";
++    return false;
++  };
++  for (const [label, bindings] of [["active version source", activeBindings], ["Worker settings", settingsBindings]]) {
++    for (const [name, type] of checks) {
++      const desired = desiredBindings.find((binding) => binding && binding.name === name && binding.type === type);
++      const matches = bindings.filter((binding) => binding && binding.name === name);
++      if (!desired || matches.length !== 1 || !validActual(name, matches[0])) {
++        const d1Hint = name === "DB" ? " (D1 state does not match the pinned database and account)" : "";
++        return `${label} is missing or mismatches required binding ${name} (${type})${d1Hint}`;
++      }
++    }
++    if (isApp) {
++      for (const secretName of selfhostAuthSecrets) {
++        const matches = bindings.filter((binding) => binding && binding.name === secretName);
++        if (matches.length !== 1 || matches[0].type !== "secret_text") {
++          return `${label} is missing required secret_text binding ${secretName} for strict secret inheritance`;
++        }
++      }
++    }
++  }
++  for (const [name] of checks) {
++    const active = activeBindings.filter((binding) => binding && binding.name === name);
++    const settings = settingsBindings.filter((binding) => binding && binding.name === name);
++    if (active.length === 1 && settings.length === 1 && identity(name, active[0]) !== identity(name, settings[0])) {
++      return `active version source and Worker settings disagree on required binding ${name}`;
++    }
++  }
++  return undefined;
++};
++const selfhostExistingSecretsError = ({ workerName, desiredSecretNames, activeBindings, settingsBindings }) => {
++  const liveSecretNames = new Set();
++  const sources = [activeBindings];
++  if (settingsBindings) sources.push(settingsBindings);
++  for (const bindings of sources) {
++    for (const binding of bindings ?? []) {
++      if (binding && (binding.type === "secret_text" || binding.type === "inherit") && typeof binding.name === "string") {
++        liveSecretNames.add(binding.name);
++      }
++    }
++  }
++  const dropped = [...liveSecretNames].filter((name) => !desiredSecretNames.has(name)).sort();
++  if (dropped.length > 0) {
++    return `plan would drop existing live secret binding(s): ${dropped.join(", ")}; preserving live secret bindings is required (no silent deletion, rotation, inheritance expansion, or passing secrets to the audit Worker)`;
++  }
++  return undefined;
++};
++const selfhostDurableObjectAndMigrationError = ({ workerName, isApp, guard, desiredBindings, activeBindings, settingsTags }) => {
++  const desiredDos = desiredBindings.filter((binding) => binding && binding.type === "durable_object_namespace");
++  const activeDos = activeBindings.filter((binding) => binding && binding.type === "durable_object_namespace");
++  if (isApp) {
++    const migrationTags = (settingsTags ?? []).filter((tag) => typeof tag === "string" && tag.startsWith("alchemy:migration-tag:"));
++    if (migrationTags.length !== 1) {
++      return `main Worker AgentTurn migration evidence is missing: expected exactly one existing alchemy:migration-tag custom tag, found ${migrationTags.length}; this is an Alchemy custom tag check, not an inference of the platform's actual last migration version, and tags must not be fabricated or probed with a production write`;
++    }
++    const oldMigrationTag = migrationTags[0].slice("alchemy:migration-tag:".length);
++    if (!validSelfhostMigrationTag(oldMigrationTag)) {
++      return `main Worker has an invalid existing alchemy:migration-tag custom tag; refusing to synthesize or infer a migration tag or platform migration version before any writes`;
++    }
++    const newMigrationTag = bumpMigrationTagVersion(oldMigrationTag);
++    if (!newMigrationTag || newMigrationTag === oldMigrationTag) {
++      return `main Worker existing alchemy:migration-tag custom tag cannot advance for AgentTurn; refusing to synthesize a migration tag before any writes`;
++    }
++    const activeAgentTurn = activeDos.filter(isAgentTurnBinding);
++    const desiredAgentTurn = desiredDos.filter(isAgentTurnBinding);
++    const upgrade = activeAgentTurn.length === 0 &&
++      desiredAgentTurn.length === 1 &&
++      desiredDos.length === activeDos.length + 1 &&
++      activeDos.every((previous) => desiredDos.filter((binding) => sameDurableObjectBinding(previous, binding, workerName)).length === 1) &&
++      !activeDos.some((previous) => previous.name === agentTurnBinding);
++    if (!upgrade &&
++        (activeDos.length !== desiredDos.length ||
++          desiredDos.some((binding) => activeDos.filter((previous) => sameDurableObjectBinding(previous, binding, workerName)).length !== 1))) {
++      return "plan changes main Worker Durable Object bindings beyond the single pinned AgentTurn addition";
++    }
++  } else if (activeDos.length !== desiredDos.length ||
++      desiredDos.some((binding) => activeDos.filter((previous) => sameDurableObjectBinding(previous, binding, workerName)).length !== 1)) {
++    return "plan changes audit Worker Durable Object bindings";
++  }
++  return undefined;
++};
++const preflightSelfhostWorkerRelease = Effect.fn(function* ({ id, accountId, news, newBindings }) {
++  const guard = news?.selfhostReleaseGuard;
++  if (guard?.direct !== true) return;
++  const workerName = yield* createWorkerName(id, news.name);
++  if (!validSelfhostDirectGuard(guard) || accountId !== guard.accountId) {
++    return yield* Effect.die(selfhostPreflightError(workerName, "guarded direct Worker preflight has an invalid target account or release guard"));
++  }
++  const isApp = workerName === guard.appScriptName;
++  const isAudit = workerName === guard.auditScriptName;
++  if (!isApp && !isAudit) {
++    return yield* Effect.die(selfhostPreflightError(workerName, "guarded direct Worker preflight target is neither the pinned main Worker nor audit Worker"));
++  }
++  const desiredBindings = Array.isArray(newBindings)
++    ? newBindings.flatMap((group) => Array.isArray(group?.data?.bindings) ? group.data.bindings : [])
++    : [];
++  const desiredSecretNames = new Set(desiredBindings
++    .filter((binding) => binding && (binding.type === "secret_text" || binding.type === "inherit") && typeof binding.name === "string")
++    .map((binding) => binding.name));
++  if (news.env) {
++    for (const [key, value] of Object.entries(news.env)) {
++      if (typeof key === "string" && Redacted.isRedacted(value)) desiredSecretNames.add(key);
++    }
++  }
++  const desiredError = selfhostDesiredBindingsError({ workerName, isApp, guard, desiredBindings, desiredSecretNames });
++  if (desiredError) return yield* Effect.die(selfhostPreflightError(workerName, desiredError));
++  const readFailure = (what, error) => Effect.die(selfhostPreflightError(workerName, `could not read ${what}: ${String(error)}`));
++  const settings = yield* getScriptSettings(accountId, workerName, undefined).pipe(Retry.none, Effect.catch((error) => readFailure("existing Worker settings", error)));
++  const settingsBindings = Array.isArray(settings?.bindings) ? settings.bindings : [];
++  const settingsTags = Array.isArray(settings?.tags) ? settings.tags : [];
++  const deployments = yield* workers.listScriptDeployments({ accountId, scriptName: workerName }).pipe(Retry.none, Effect.catch((error) => readFailure("existing Worker deployments", error)));
++  const activeVersions = deployments?.deployments?.[0]?.versions ?? [];
++  if (activeVersions.length !== 1 || activeVersions[0]?.percentage !== 100 || activeVersions[0]?.versionId !== guard.activeVersion) {
++    return yield* Effect.die(selfhostPreflightError(workerName, "existing active deployment is not the single pinned 100%-active version"));
++  }
++  const source = yield* workers.getScriptVersion({ accountId, scriptName: workerName, versionId: guard.activeVersion }).pipe(Retry.none, Effect.catch((error) => readFailure("active version source bindings", error)));
++  if (source?.id !== guard.activeVersion || !Array.isArray(source?.resources?.bindings)) {
++    return yield* Effect.die(selfhostPreflightError(workerName, "active version source bindings are unavailable"));
++  }
++  const activeBindings = source.resources.bindings;
++  const existingError = selfhostExistingBindingsError({ workerName, isApp, guard, desiredBindings, activeBindings, settingsBindings });
++  if (existingError) return yield* Effect.die(selfhostPreflightError(workerName, existingError));
++  if (isApp) {
++    for (const secretName of selfhostAuthSecrets) {
++      const observed = yield* workers.getScriptSecret({ accountId, scriptName: workerName, secretName }).pipe(Retry.none, Effect.catch((error) => readFailure(`existing script secret ${secretName}`, error)));
++      if (observed?.type !== "secret_text" || observed?.name !== secretName) {
++        return yield* Effect.die(selfhostPreflightError(workerName, `existing script secret ${secretName} is missing or not secret_text`));
++      }
++    }
++  }
++  const droppedError = selfhostExistingSecretsError({ workerName, desiredSecretNames, activeBindings, settingsBindings });
++  if (droppedError) return yield* Effect.die(selfhostPreflightError(workerName, droppedError));
++  const doError = selfhostDurableObjectAndMigrationError({ workerName, isApp, guard, desiredBindings, activeBindings, settingsTags });
++  if (doError) return yield* Effect.die(selfhostPreflightError(workerName, doError));
++});
++
  /**
   * Upsert a Worker script, routing to the dispatch-namespace endpoint when
   * `dispatchNamespace` is set. The metadata/files contract is identical, and
-@@ -116,6 +395,16 @@ const bindingTargetNotFoundRetrySchedule = () => Schedule.fixed("2 seconds").pip
+@@ -116,6 +699,16 @@ const bindingTargetNotFoundRetrySchedule = () => Schedule.fixed("2 seconds").pip
   * @internal
   */
  const putWorkerScript = (params) => Effect.gen(function* () {
@@ -1811,7 +2130,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
      if (params.dispatchNamespace) {
          return yield* wfp
              .putDispatchNamespaceScript({
-@@ -134,6 +423,9 @@ const putWorkerScript = (params) => Effect.gen(function* () {
+@@ -134,6 +727,9 @@ const putWorkerScript = (params) => Effect.gen(function* () {
          .putScript({
          accountId: params.accountId,
          scriptName: params.scriptName,
@@ -1821,7 +2140,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
          metadata: params.metadata,
          files: params.files,
      })
-@@ -297,14 +589,14 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -297,14 +893,14 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
      // implementation in `.vendor/alchemy/.../worker-subdomain.ts`.
      // When enabling we also set `previewsEnabled: true` so the
      // script is reachable both at its stable workers.dev URL and at
@@ -1838,7 +2157,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
          });
      });
      // Convert non-ASCII hostnames (emoji, IDN, etc.) to punycode so the
-@@ -364,9 +656,10 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -364,9 +960,10 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
          const cached = zoneCache.get(hostname);
          if (cached)
              return cached;
@@ -1852,7 +2171,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
          for (const zone of zoneList) {
              zoneCache.set(zone.name, zone.id);
          }
-@@ -799,14 +1092,35 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -799,14 +1396,35 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
          const { directory: _, hash, ...config } = assets;
          return { config, hash, skip: hash === output?.hash?.assets };
      };
@@ -1889,15 +2208,21 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
          yield* Effect.logInfo(`Cloudflare Worker ${olds ? "update" : "create"}: preparing bundle for ${name}`);
          // If the caller handed us a precomputed asset hash that matches
          // what we previously stored, we can skip walking the directory
-@@ -954,7 +1268,6 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
-         const oldMigrationTag = oldTags.flatMap((tag) => tag.startsWith("alchemy:migration-tag:")
+@@ -951,10 +1569,10 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+             binding.className,
+         ]));
+         // Parse alchemy:migration-tag:{version}
+-        const oldMigrationTag = oldTags.flatMap((tag) => tag.startsWith("alchemy:migration-tag:")
++        const oldMigrationTagEntries = (oldTags ?? []).flatMap((tag) => typeof tag === "string" && tag.startsWith("alchemy:migration-tag:")
              ? [tag.slice("alchemy:migration-tag:".length)]
-             : [])[0];
+-            : [])[0];
 -        const newMigrationTag = bumpMigrationTagVersion(oldMigrationTag);
++            : []);
++        const oldMigrationTag = oldMigrationTagEntries[0];
          // Compute deleted classes
          const deletedClasses = [];
          for (const [logicalId, className] of Object.entries(oldDoClassNameByLogicalId)) {
-@@ -1017,6 +1330,20 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1017,6 +1635,23 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
                  });
              }
          }
@@ -1910,6 +2235,9 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
 +          newSqliteClasses[0] === agentTurnClass &&
 +          currentDoBindings.some((binding) =>
 +            binding.bindingName === agentTurnBinding && binding.className === agentTurnClass);
++        if (selfhostUpgrade && oldMigrationTagEntries.length !== 1) {
++            return yield* Effect.die(new Error("Protected Worker upload may only register the AgentTurn Durable Object class with exactly one existing alchemy:migration-tag custom tag."));
++        }
 +        const newMigrationTag = news.selfhostReleaseGuard
 +          ? selfhostUpgrade
 +            ? bumpMigrationTagVersion(oldMigrationTag)
@@ -1918,7 +2246,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
          yield* Effect.logInfo(`Cloudflare Worker put: durable object reconciliation ${JSON.stringify({
              oldDoClassNameByLogicalId,
              currentDoClassNameByLogicalId,
-@@ -1029,12 +1356,26 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1029,12 +1664,26 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
          for (const binding of currentDoBindings) {
              alchemyDoTags.push(`alchemy:do:${binding.logicalId}:${binding.className}`);
          }
@@ -1945,7 +2273,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
              ...(news.tags ?? []),
          ]));
          const migrations = {
-@@ -1049,7 +1390,11 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1049,7 +1698,11 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
          const metadataContainers = [...containerClassNames].map((className) => ({
              className,
          }));
@@ -1958,7 +2286,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
          const metadata = {
              assets: metadataAssets,
              bindings: metadataBindings,
-@@ -1063,7 +1408,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1063,7 +1716,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
              limits: news.limits,
              logpush: news.logpush,
              mainModule: bundle.main,
@@ -1967,7 +2295,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
              observability: news.observability ?? {
                  enabled: true,
                  logs: {
-@@ -1076,13 +1421,69 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1076,13 +1729,69 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
              tailConsumers: undefined,
              usageModel: undefined,
          };
@@ -2037,7 +2365,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
              // When adopting a Worker managed by Wrangler (or after a previous
              // deploy with mismatched migrations), the old_tag precondition
              // fails. The only way to discover the actual tag is through the
-@@ -1111,7 +1512,20 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1111,7 +1820,20 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
              // @effect-diagnostics-next-line anyUnknownInErrorContext:off
              return Effect.fail(err);
          }));
@@ -2059,7 +2387,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
          // Workers for Platforms user workers are invoked via dynamic dispatch,
          // never routed directly — they have no workers.dev subdomain, custom
          // domains, zone routes, or cron triggers. Skip all of that
-@@ -1132,6 +1546,22 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1132,6 +1854,22 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
                  hash,
              };
          }
@@ -2082,7 +2410,17 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
          // Reconcile workers.dev subdomain against observed cloud state.
          // We can't diff `news.url` against `olds.url` here because both
          // default to `undefined` (meaning "enable") — that comparison
-@@ -1504,6 +1934,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1340,6 +2078,9 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+             if (workerName !== oldWorkerName) {
+                 return { action: "replace" };
+             }
++            if (news.selfhostReleaseGuard?.direct === true) {
++                yield* preflightSelfhostWorkerRelease({ id, accountId, news, newBindings });
++            }
+             if (!output) {
+                 return;
+             }
+@@ -1504,6 +2245,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
                  yield* Effect.logInfo(`Cloudflare Worker precreate: reusing existing ${name}`);
              }
              else {
@@ -2090,7 +2428,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
                  yield* session.note("Pre-creating worker...");
                  const mainModule = "main.js";
                  const placeholderScript = `${doClasses.length > 0 ? 'import { DurableObject } from "cloudflare:workers";\n\n' : ""}export default { fetch() { return new Response("Alchemy worker is being deployed...") } };\n${doClasses
-@@ -1687,7 +2118,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1687,7 +2429,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
          // The dispatch-namespace endpoints report the same conditions as
          // `DispatchNamespaceScriptNotFound` / `DispatchNamespaceNotFound`.
          Effect.catchTag("WorkerNotFound", () => Effect.succeed(undefined)), Effect.catchTag("WorkerHasNoVersions", () => Effect.succeed(undefined)), Effect.catchTag("DispatchNamespaceScriptNotFound", () => Effect.succeed(undefined)), Effect.catchTag("DispatchNamespaceNotFound", () => Effect.succeed(undefined)))),
@@ -2099,7 +2437,7 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..0a6533e7816bbaefcd1961e7d83e5a74
              const { accountId } = yield* yield* CloudflareEnvironment;
              const name = output?.workerName ?? (yield* createWorkerName(id, news.name));
              const durableObjects = getDurableObjectBindings(bindings, name).map(({ logicalId, className }) => ({
-@@ -1712,7 +2143,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
+@@ -1712,7 +2454,7 @@ export const LiveWorkerProvider = () => Provider.effect(Worker, Effect.gen(funct
              Effect.catchTag("WorkerNotFound", () => Effect.succeed(undefined)), Effect.catchTag("WorkerHasNoVersions", () => Effect.succeed(undefined)), Effect.catchTag("DispatchNamespaceScriptNotFound", () => Effect.succeed(undefined)), Effect.catchTag("DispatchNamespaceNotFound", () => Effect.succeed(undefined)));
              yield* Effect.logInfo(`Cloudflare Worker reconcile: existing durable object tags ${JSON.stringify((existingSettings?.tags ?? []).filter((tag) => tag.startsWith("alchemy:do:")))}`);
              yield* Effect.logInfo(`Cloudflare Worker reconcile: previous durable object tags ${JSON.stringify((output?.tags ?? []).filter((tag) => tag.startsWith("alchemy:do:")))}`);

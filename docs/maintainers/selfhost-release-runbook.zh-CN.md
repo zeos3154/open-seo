@@ -4,7 +4,7 @@
 
 **升级前生产基线（2026-11-28，历史记录）**：OpenSEO v0.1.32。正式站直接使用 OpenSEO 邮箱和密码登录；Codex 使用本实例的 OpenSEO API Key，不需要 Cloudflare Access 登录。原 Access 应用和策略保留供回退，仅指向已停用的旧地址。主 Worker 的临时账号管理凭据已移除，两个 Worker 的备用 URL 保持关闭。
 
-**常规发布走 `direct` 守卫。** 据当前记录，合并 `main` 会自动触发 Cloudflare Workers Builds 部署；实际 Builds 命令与顺序此前查询返回 403，尚未核实。核实前不得合并 `main`、不得臆测顺序，也不得另行从本机手动部署。以下历史验证没有改动线上 Worker、线上数据或远程 Alchemy 状态。
+**常规发布走 `direct` 守卫。** 已核实的当前状态：本实例没有配置 Cloudflare Workers Builds 的 Git/Connector，GitHub fork 也没有会部署该自托管 Worker 的 Actions workflow，历史发布由维护者通过 Cloudflare API 手动执行；因此**合并 `main` 本身不等于部署，也不会自动发布本实例**。发布前仍应只读确认没有新增的 Git 连接、其他 Builds 触发或新的部署 workflow；不要自行配置 Connector。若未来确认存在自动触发，先核对其唯一发布路径，停止额外的本机手动部署，避免并行/重复上线。以下历史验证没有改动线上 Worker、线上数据或远程 Alchemy 状态。
 
 ## v0.1.37 升级核对（未上线）
 
@@ -12,14 +12,27 @@
 
 - **基线与目标**：旧版生产基线为 75 个 D1 迁移（0000–0074）；上游 v0.1.37 为 92 个（0075–0091）。新增 `search-notifications-workflow`、`weekly-report-workflow` 和 `AgentTurn` Durable Object；0084 把 4 张表的作者 `sam` 改为 `agent`。
 - **direct 守卫**：日常规则仍是只更新两个 Worker，非 Worker 资源必须 `noop`，禁止替换/删除资源、增加任务/循环、丢失绑定、改密钥继承或开放备用 URL。仅此次精确升级允许：D1 从已校验的 75 文件哈希摘要迁移到 92 文件摘要（旧状态只允许 `update`，已升级状态只允许 `noop`）；只创建 `search-notifications-workflow-selfhost` 与 `weekly-report-workflow-selfhost`；只在主 Worker 增加 `AGENT_TURN -> AgentTurn` 绑定和 `new_sqlite_classes: ["AgentTurn"]` DO 迁移。错误账号/D1/Access 目标、迁移计数或哈希被改写、多余或缺失资源、意外动作/替换/删除、DO 改类/改名/移除、缺少守卫字段或继承配置都会被拒绝。
+- **写入前阻断（Plan 阶段，先于任何 D1 业务迁移、资源写入和 Alchemy 中间状态落盘）**：除上述规则外，受保护 `direct` 计划还会在真正 Apply 之前核对：
+  1. 主 Worker 必须存在恰好一个有效、可推进的 `alchemy:migration-tag` 自定义标签，用于 `AgentTurn` 迁移依据；缺失、格式异常或重复时直接阻断，不伪造/推算标签，也不把自定义标签与平台实际最后迁移版本混为一谈，亦不通过生产试写探测。该标签与 DO 类绑定分别核对。
+  2. 已存在的两个 Worker 旧 `selfhostReleaseGuard` 保护记录必须带有匹配的 `direct: true` 身份与继承模式；旧 guard 缺 `direct`、身份或继承字段时在首次 Plan 即拒绝，避免先写 D1/审计 Worker 后在中断重试时落入“缺旧 guard 拒绝续跑”。
+  3. 主 Worker 与审计 Worker 的必需绑定（D1、KV、R2、主 Worker 的 OAuth KV/DO/Workflows/身份绑定、审计 Worker 的 DO/Workflow 及两边声明的 secret binding）既要在目标计划中声明完整，也要在现有活动版本及 Worker 设置中存在；缺失或漂移即阻断。
+  4. 现网已经存在的 secret 绑定默认必须保留：若计划会删除任何现有 secret 名称，或新增超出批准声明的 app/audit secret、扩大继承到非批准名称、把业务 secret 传给审计 Worker，立即阻断；不静默删除、轮换或扩大继承权限。无法安全保留的旧绑定必须停在预检并走人工方案，而不是靠部署覆盖。
+     这些写入前检查不取代实际 `Apply`/上传前的重复保护检查（身份、绑定、密钥继承、DO/迁移 tag、D1 状态与后置条件仍会再次核对）。
 - **顺序与边界（已用真实 Plan.make/Apply.apply 隔离回放验证）**：受保护 `direct` 计划通过显式 `prerequisites` 串行约束，不依赖属性或 Alchemy 隐式排序：`DB` → `open-seo-audit` → `open-seo` → `search-notifications-workflow-selfhost` → `weekly-report-workflow-selfhost`。前一阶段失败会阻断其后所有写入；慢 D1 迁移期间审计 Worker 不得开始上传，两个 Worker 不得重叠，新 Workflow 不得早于主 Worker 注册。现有 DO namespace、D1/KV/R2 绑定和继承密钥不得替换；任何阶段失败或远端漂移都必须停止，不能靠放宽计划状态白名单绕过。实际 Cloudflare Builds 的命令与执行顺序仍属未验项（403）；合并前须用具备 `Workers CI Read` 的凭据核对。
 - **失败续跑与验收边界**：
   - **D1 `updating` 与只读预检**：仅允许精确 75 文件摘要或本地 state 已记录的 92 文件摘要。无论 D1 计划是 `update` 还是 `noop`，在后续任何资源写入前都先只读核对目标账号/D1 UUID、复制模式、`d1_migrations` 表结构与记录前缀、0075–0091 schema 探针和实际状态；本地记录 92 时若远端回退到 75/85、缺表、记录漂移、额外迁移行或读取失败，直接阻断且不自动迁移/覆盖。D1 HTTP 查询响应必须恰好包含一条语句结果、`success: true` 且 `results` 为数组；内层失败、空结果集封装、缺字段、非对象行等不可信响应一律失败关闭，不丢弃失败标志。一般查询允许合法的零行 `results: []`；但 0084 聚合查询必须恰好一行、仅含自有 `count` 字段且值为非负安全整数，禁止默认零或 `Number()`/字符串等宽松转换。写入后响应丢失时，凭已提交迁移行续跑而不重复执行。0084 还会检查四张表作者列（`project_context_sections.updated_by`、`project_competitors.updated_by`、`project_key_pages.updated_by`、`project_research_log.created_by`）：已登记但仍有 `'sam'` 值时拒绝并提示按升级前备份/Time Travel 恢复或经批准的前向修复；未登记时允许幂等续跑，`'user'`/`'Sam'`/`'legacy'` 等其他合法值保持不变。多语句迁移部分 DDL/DML 且无迁移行时拒绝重跑；迁移读取（已应用列表、下一序号、迁移表 schema）同样严格校验响应，异常时在写入迁移前失败且不猜测零行；不得手改 `d1_migrations` 或 Alchemy state。
   - **Worker `updating`**：重试前先从远端读回活动/最新版本并据此重新固定环境 pin；若上次上传已移动版本但响应丢失，只有远端活动/最新版本与 pin 一致、源绑定与继承配置匹配、Durable Object/迁移 tag 匹配且发布构建 tag 包含当前 source fingerprint、构建配置、运行时配置与产物哈希时才跳过重复上传。若远端活动版本已改变却缺少匹配的 release tag，拒绝再次上传或接管；不得通过改 pin 或清 tag 来“续跑”。在途 `updating` 记录还带有尝试构建的源码/配置指纹；若本次源码或构建配置已改变，计划阶段直接拒绝，不会先上传新的审计 Worker 再失败。上传后处于“最新版本已创建但活动版本仍是旧版”的中间态会被部署校验拒绝，须按远端实际状态完成/回退该版本后重新计划。
   - **新 Workflow `creating`**：只续跑本次受保护目标；本地 `creating` 必须无 attr，且 props 的名称/类/脚本/账号/D1/Access/release/脚本名与当前计划一致。已保存旧属性中的 `sourceFingerprint` 属于旧版 Worker 构建指纹，D1/Workflow 持久化属性已与它解耦，Plan 仅在归一化该遗留字段后比较；其他属性变化不得被忽略。远端已存在且类/脚本一致时只补记完成，不重复 PUT；远端不存在时创建一次；重复注册、类/脚本不符、实例 ID 不一致或已创建状态但远端缺失/漂移均在写入前拒绝。
   - **92→92 稳定态与升级后二次发布**：D1 迁移计划必须为 `noop`，不得重跑或新增迁移；真实修改 `src/` 或 `vite.config.ts` 等只改变 Worker 构建/产物指纹，两个 Worker 正确上传新构建，D1 与新 Workflow 保持零写；重复部署零写。若 D1 已完成而下游失败，修复源码/配置后的重试必须先确认远端 92 迁移与 0084 数据不变，再把新构建一致上传到两个 Worker，不混用旧构建，也不重复迁移/注册。两个新 Workflow 为 `noop` 且核对远端注册；任何迁移、Worker 或 Workflow 远端写入重复都停止。
-- **本地验证与未验项**：隔离 SQLite 合成数据实跑 0075–0091，覆盖 0084 数据转换、重复执行、迁移中断后继续、升级前备份恢复并重跑；隔离 mock Cloudflare HTTP + 内存 state + 本地 SQLite 的真实 `Plan.make`+`Apply.apply` 回放覆盖慢 D1 顺序、各阶段失败阻断、写入后响应丢失续跑、两 Workflow 部分成功、92→92 无重复写、升级后真实 `vite.config.ts`/`src` 二次发布、D1 完成后的下游失败前向修复、D1 noop 远端 75/85/缺表/历史漂移/额外行/读失败拒绝、0084 四列数据后置条件与合法值保留、重复 Workflow 与缺失旧 Worker guard 拒绝；并覆盖不可信 D1 HTTP 响应（空/多结果集、失败/缺失/空 results、缺/别名/空值/布尔/数组/非整数/越界 count、多行、非对象行、迁移内部读取异常）在四表、初次升级后验证、92→92 代码变更与迁移读取阶段均阻断后续写入且不盲重跑迁移。另计划守卫、Worker 上传 wire replay 均有回归测试。未使用生产凭据、未访问真实云资源；未验证真实 Builds 命令/顺序、线上 D1/DO 数据、Cloudflare 控制台回退和登录验收。
+- **本地验证与未验项**：隔离 SQLite 合成数据实跑 0075–0091，覆盖 0084 数据转换、重复执行、迁移中断后继续、升级前备份恢复并重跑；隔离 mock Cloudflare HTTP + 内存 state + 本地 SQLite 的真实 `Plan.make`+`Apply.apply` 回放（40 个合成场景）覆盖慢 D1 顺序、各阶段失败阻断、写入后响应丢失续跑、两 Workflow 部分成功、92→92 无重复写、升级后真实 `vite.config.ts`/`src` 二次发布、D1 完成后的下游失败前向修复、D1 noop 远端 75/85/缺表/历史漂移/额外行/读失败拒绝、0084 四列数据后置条件与合法值保留、重复 Workflow 与缺失旧 Worker guard 拒绝；并覆盖不可信 D1 HTTP 响应（空/多结果集、失败/缺失/空 results、缺/别名/空值/布尔/数组/非整数/越界 count、多行、非对象行、迁移内部读取异常）在四表、初次升级后验证、92→92 代码变更与迁移读取阶段均阻断后续写入且不盲重跑迁移。新增独立及组合合成场景覆盖：旧 guard 缺 `direct`、旧状态缺少/非法/重复 migration tag、主/审计 Worker 必需绑定缺失、现网独有 secret 将丢失或被传给审计 Worker 时，均在 Plan 阶段阻断且 D1/Worker/Workflow 写入与 Alchemy 状态写入均为零；正向 75→92、92→92、中断重试、密钥继承路径仍全部通过。另计划守卫、Worker 上传 wire replay 均有回归测试。未使用生产凭据、未访问真实云资源；未验证真实 Builds 命令/顺序、线上 D1/DO 数据、平台实际 DO migration 版本、Cloudflare 控制台回退和登录验收。
 - **回退证据与前提**：本地备份恢复可回到 75 迁移基线且数据完整；线上仍须在合并前保存 D1 Time Travel bookmark 与 SQL 导出、R2/KV 清单、两个 Worker 版本与 Alchemy state、原环境文件。`AgentTurn` 是本次新增的 Durable Object 类，并伴随主 Worker migration tag 递增；Worker version 回退只能回退代码/配置，不能撤销 DO 类迁移，也不能恢复 D1、R2、KV 或 DO 内部数据。因此升级后回退存在**前向限制**：不要删除/重建 `AgentTurn` namespace、不要改回更早 DO 迁移 tag，也不要指望旧 Worker 版本能读取新类实例数据；优先按第 6A 节回退到兼容的已备份版本并做前向修复，确需回滚数据时按第 6B 节恢复 D1，并单独评估 DO 数据。升级前确认主 Worker 带有 `alchemy:migration-tag`（否则升级上传会被拒绝）、版本 UUID 与 `direct` 环境 pin 一致、`SELFHOST_RELEASE_WRITES_FROZEN=1`。该环境变量是操作员写入冻结开关，不是 Cloudflare 锁；发布窗口内必须自行停止并行 Builds/手动部署和其他写操作。
+
+### 旧环境升级的迁移依据（旧机制 A 前提；未证实前不得执行）
+
+- **原生迁移标签的权威读取路径（离线核对）**：项目锁定的 Wrangler v4.151.0 在普通 Worker 部署时请求 `GET /accounts/{account_id}/workers/services/{script_name}`，取 `result.default_environment.script.migration_tag`（Workers for Platforms 读取对应 dispatch script 的 `script.migration_tag`）。若存在已部署 tag，上传使用 `old_tag = 当前 tag`、`new_tag = 目标 tag`、`steps = 剩余迁移`；若该字段缺失，Wrangler 会退化为不带 `old_tag`、提交完整迁移列表。Cloudflare 旧版 DO 迁移文档只规定“首次部署省略 `old_tag`（或空串）”，后续迁移必须设置 `old_tag` 为当前已部署 tag；对新迁移里的 `new_sqlite_classes` 使用已存在的已部署类不受支持。**已有 SQLite 命名空间但缺少原生 `migration_tag` 时，文档没有给出受支持的旧机制升级方式；不能把字段缺失推断为首次部署。** 远端版本/活动部署字段缺少 `migration_tag` 也不等于平台没有迁移状态，若只读查询无法给出权威 tag，应停止并请 Cloudflare 支持确认，不得通过生产试写探测。
+- **只新增 `AgentTurn` 的最小前提**：保留原 `SamChatAgent`/`AuditScratchpad` 及原命名空间与存储后端，不重建、不接管、不删除、不改类/存储；迁移步骤只允许新增 `AgentTurn`，绝不把已有类放进 `new_sqlite_classes` 或提交删除/重命名/转移步骤。上传前必须用只读方式核对活动/最新版本、现有 DO 类绑定与 namespace 身份、原生/Alchemy 迁移依据及 `bindings_inherit=strict`；无权威 tag 时 Plan 预检必须阻断（本 PR 已实现），等待 Cloudflare 提供可核验的 `old_tag` 或书面确认受支持的无旧标签迁移路径。
+- **旧 guard 与现网密钥前提**：旧 Alchemy state 缺少 `direct` 的 Worker 守卫时不得直接重试（本 PR 在 Plan 阶段即阻断）；进入获准流程前需要经评审的最小状态兼容/迁移方案，不能覆盖旧状态或放宽守卫。现网已存在的 secret 绑定默认保留：若缺少原值且计划未声明该绑定，本 PR 会阻断；只有经 Will/密钥所有者单独批准，才可由最小代码改动让主 Worker 严格按名从 `latest` 继承该精确绑定（`bindings_inherit=strict`，只限主 Worker，绝不传给审计 Worker、不扩大继承权限），或由所有者提供原值写入获准的 app-only `secret_text`。无法安全保留时继续阻断，不删除/不轮换/不猜测。
+- **未证实前**：不配置 GitHub Connector，不执行手动 API 上传或生产试写；合并 `main` 不发布本实例。最小改动/证据和待决事项由发布前评审记录。
 
 ## 日常从这里开始
 
@@ -49,14 +62,14 @@
 
 GitHub 的 main 是源码分支；Cloudflare Worker version 是线上运行版本，两者不自动等同。
 
-合并 main 会自动部署；每次发布前仍只读核对以下两处，确认实际触发方式。此前 Builds 配置查询返回 403，须先取得只读权限核实命令与顺序；不自行启用、删除或修改连接：
+**当前已核实（2026-12-24）**：本实例没有配置 Cloudflare Workers Builds Git/Connector，fork GitHub Actions 工作流也没有自托管 Worker 部署步骤；历史上通过 Cloudflare API 手动发布。因此合并 `main` 只合入源码，不会自动部署本实例。发布前仍需只读确认没有新增触发源（Builds/Connector/其他部署 workflow），不自行启用或修改连接；若发现新触发，先核对并只保留一条发布路径，避免重复手动上线：
 
 1. **GitHub Actions**：检查 `.github/workflows/` 的触发事件、仓库限制和部署目标。本仓库现有 `deploy-production.yml` 只接受手动 `workflow_dispatch`，且仅允许它列出的上游仓库部署托管版，不负责本自托管实例。`ci.yml` 在 main push 后执行检查，不部署本实例。
 2. **Cloudflare Workers Builds**：通过官方 Builds API 核对是否关联 Git、关联仓库、production branch、build/deploy commands、是否启用预览，以及变量与密钥来源。若已关联 production branch 为 main，推送或合并到 main 会触发构建并执行部署命令。API 读取失败不代表未关联；403 时需提供具备读取权限的凭据，或在允许使用浏览器时查控制台。
 
-**必须在合并 main 之前完成备份。** 自动部署已接通时，合并本身就是发布触发点。不要同时再从本机部署，避免两个发布过程互相覆盖。
+**合并与部署分开。** 当前无自动部署触发，合并前完成备份与验收，发布仍需另获手动 API/受保护入口批准。若未来核实存在自动触发，合并就是发布触发点；必须先完成备份并停止同时从本机手动部署，避免两个发布过程互相覆盖。
 
-先完成上述只读核对。若确认 main 已连接 Builds，合并前完成备份与验收，且不要同时从本机手动部署；Cloudflare 面板出现 “Automatic deployment on upload” 只表示上传后自动激活版本，不能证明关联了 Git。
+先完成上述只读核对。若未来确认 main 已连接 Builds/Connector，合并前完成备份与验收，且不要同时从本机手动部署；Cloudflare 面板出现 “Automatic deployment on upload” 只表示上传后自动激活版本，不能证明关联了 Git。当前已核实没有该连接，因此不能把合并当成已部署，也不要为了自动发布擅自配置 Connector。
 
 参考：[Workers Builds 分支规则](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/)、[Builds API](https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/)。
 
@@ -192,7 +205,7 @@ pnpm alchemy plan deploy/alchemy/alchemy.run.ts \
   --env-file "$OPENSEO_RELEASE_ENV" --stage selfhost
 ```
 
-- 日常计划只可更新已有主 Worker 或审计 Worker，也可以不变；D1、KV、R2、Workflow 等非 Worker 资源必须为 `noop`，不得改变 DO 生命周期。仅 v0.1.37 首次升级允许精确的 75→92 D1 迁移、创建 `search-notifications-workflow-selfhost`/`weekly-report-workflow-selfhost`，并在主 Worker 上传中只新增 `AgentTurn` DO 类与 `AGENT_TURN` 绑定。其余创建、替换、采用或销毁资源、D1 迁移、DO 变更、无关任务都停止；状态不全或出现其他动作就停止，不使用 `--force`、`--adopt` 或手工覆写状态来通过检查。即使 D1 计划为 `noop`，也会先只读核对远端 D1 目标、迁移记录/前缀、schema 与 0084 四表后置条件；远端回退、缺表、漂移或读取失败必须停止。升级后的 92→92 再发布可因真实源码/构建配置变化更新两个 Worker，但不得重写迁移、重复上传 Worker 或重复注册 Workflow；失败续跑须满足上文 `updating`/`creating` 的受保护续跑条件，不能把“允许续跑”理解为放宽状态白名单。
+- 日常计划只可更新已有主 Worker 或审计 Worker，也可以不变；D1、KV、R2、Workflow 等非 Worker 资源必须为 `noop`，不得改变 DO 生命周期。仅 v0.1.37 首次升级允许精确的 75→92 D1 迁移、创建 `search-notifications-workflow-selfhost`/`weekly-report-workflow-selfhost`，并在主 Worker 上传中只新增 `AgentTurn` DO 类与 `AGENT_TURN` 绑定。其余创建、替换、采用或销毁资源、D1 迁移、DO 变更、无关任务都停止；状态不全或出现其他动作就停止，不使用 `--force`、`--adopt` 或手工覆写状态来通过检查。即使 D1 计划为 `noop`，也会先只读核对远端 D1 目标、迁移记录/前缀、schema 与 0084 四表后置条件；远端回退、缺表、漂移或读取失败必须停止。Plan 阶段还会先阻断主 Worker migration-tag 缺失/异常/重复、旧 guard 缺 `direct`、两 Worker 必需绑定缺失以及现有 secret 将被删除或传给审计 Worker 的计划；这些预检不替代 Apply/上传时的实际复核。升级后的 92→92 再发布可因真实源码/构建配置变化更新两个 Worker，但不得重写迁移、重复上传 Worker 或重复注册 Workflow；失败续跑须满足上文 `updating`/`creating` 的受保护续跑条件，不能把“允许续跑”理解为放宽状态白名单。
 - 原 Access 应用和策略只读校验，计划必须为 `noop`：核对应用 ID、目标地址和原白名单，正式域名不能重新进入 Access 保护范围。复核线上路由、调度和备用 URL；不能只看 Alchemy 计划，或临时跳过 Access 检查。
 - 上传前再次读回两个 Worker 的版本。主 Worker 的预期 UUID 必须仍是唯一活动版本及最新上传版本，且原 Better Auth 和 Google Client Secret 仍为 `secret_text`。版本 UUID 用于比对；旧上传接口只接受 `version_id: latest`，并须开启 `bindings_inherit=strict`。审计 Worker 分别核对活动和最新上传版本。不自动重传失败或结果不明的上传，先读回实际部署。若上一轮已上传新版本但响应丢失，先核对该版本是否就是唯一活动/最新版本及其 release tag（包含源码与配置哈希）；确认匹配后才用新 pin 续跑，不匹配就停下并按第 6A/6B 节处理。
 - 写入冻结：`SELFHOST_RELEASE_WRITES_FROZEN=1` 只是操作员确认，不是平台锁。执行受保护发布前必须确认没有并行手动部署、已连通的 Builds、后台任务或他人写入；若上一阶段失败，后续阶段不会启动，先按失败阶段处理，不能直接重跑全流程。
@@ -204,7 +217,7 @@ pnpm alchemy plan deploy/alchemy/alchemy.run.ts \
 
 ### 合并与部署
 
-先用只读权限核对 Builds 配置与实际命令/顺序；确认 prerequisites、备份和线上版本后，再将已验收的开发分支按仓库规则合入 `main`。源码合并与生产部署分别获批；即使源码已合并，发布前仍需重新核对线上版本并备份。核对待发布提交：
+当前已核实没有自动部署触发（无 Cloudflare Builds Git/Connector，fork Actions 无自托管部署 workflow），因此**合并源码与生产部署是两个独立动作**。先只读确认没有新增触发源；确认 prerequisites、备份和线上版本后，再将已验收的开发分支按仓库规则合入 `main`；但合并本身不发布生产。源码合并与生产部署分别获批；即使源码已合并，发布前仍需重新核对线上版本并备份。核对待发布提交：
 
 ```sh
 git switch main
@@ -215,7 +228,7 @@ git status --short
 
 如果工作区改动阻止切换、分支已分叉，或拉取后 SHA 超出了已验收范围，先解决或重新验收，不使用 `reset --hard`、强推或清理文件。部署会使用当前目录内容，包括未提交源码；只以已验收的确切源码构建。需要隔离构建时用临时源码快照，不再开长期工作目录。
 
-以下命令仅用于经核对后仍需本机执行的受保护预演/发布；若 Builds 已连接，不要与自动部署并行执行：确认本地构建产物对应已验收的提交、第 4 节的线上计划通过、另获发布批准，且独占窗口仍有效后，用同一份私有环境文件部署：
+以下命令仅用于经核对后仍需本机/API 手动执行的受保护预演/发布；若发现已接通任何自动触发，不要与自动部署并行执行，避免重复上线：确认本地构建产物对应已验收的提交、第 4 节的线上计划通过、另获发布批准，且独占窗口仍有效后，用同一份私有环境文件部署：
 
 ```sh
 pnpm alchemy deploy deploy/alchemy/alchemy.run.ts \
@@ -259,7 +272,9 @@ pnpm exec wrangler rollback "$APP_GOOD_VERSION" \
 
 Cloudflare 仅允许回退最近 100 个已发布版本。DO 类生命周期迁移、删除依赖资源等可能阻止回滚；若 API 拒绝，不要使用 force/destroy 重建，应采用兼容的前向修复。参考：[Workers 回滚与限制](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)。
 
-**v0.1.37 新增 `AgentTurn` 后的回退边界**：本次主 Worker 发布会同时登记 `AgentTurn` Durable Object 类并递增 migration tag。Worker 版本回退仅切换脚本、静态资源绑定和兼容配置，不会撤销已发生的 DO 类迁移、不会删除已创建的 `AgentTurn` namespace/实例数据，也不会回滚 D1 迁移、R2/KV 对象。回退到 v0.1.32 旧版本前必须确认旧代码不依赖新类/新表；若 API 因 DO 迁移或绑定保护拒绝回滚，停止并采用与当前类生命周期兼容的前向修复，禁止 `force`、`destroy`、重建 namespace 或手改 state/tag 绕过。调度和写入必须先停止（包括原 cron/Workflow 在途任务），回退成功后重新核对活动/最新版本、迁移 tag、D1 schema 和两个 Workflow 注册状态；不要把旧 state 整份强写回去。
+**历史回退证据与临时操作员权限（2026-12-24 补充）**：据 Will 提供的历史记录，提交 `07860bb6` 曾通过 API 手动部署，随后 `a5e2796b` 通过 Wrangler 删除了临时操作员 Secret `OPENSEO_OPERATOR_SECRET`。因此绝不能未经核实就把包含临时操作员凭据的旧版本（尤其早于删除该 Secret 的版本，例如 `07860bb6` 对应的部署）当作回退目标；Git commit 不能直接证明对应 Cloudflare Worker version UUID 及绑定集。缺旧 Worker 版本 UUID/绑定清单证据时，应如实记录“无可验证的安全回退版本”，保持现状并采用前向修复，而不是猜测或重新开启临时操作员权限。回退前必须以只读方式核对目标版本的活动/最新部署、绑定列表不含 `OPENSEO_OPERATOR_SECRET`、继承的 auth secret 与预期一致、`alchemy:migration-tag`/migration tag 兼容；任何一项缺失或不符合，停止并把该版本标为不可用。
+
+**v0.1.37 新增 `AgentTurn` 后的回退边界**：本次主 Worker 发布会同时登记 `AgentTurn` Durable Object 类并递增 migration tag。需要区分三类证据：`alchemy:migration-tag` 是 Alchemy 写在 Worker tags 的自定义标签；Durable Object 类绑定来自 Worker 版本/绑定元数据；平台实际最后迁移版本属于 Cloudflare 侧迁移状态，历史资料/自定义标签不足以推算，不能在测试或部署中伪造，也不能通过生产试写探测。Worker 版本回退仅切换脚本、静态资源绑定和兼容配置，不会撤销已发生的 DO 类迁移、不会删除已创建的 `AgentTurn` namespace/实例数据，也不会回滚 D1 迁移、R2/KV 对象。回退到 v0.1.32 旧版本前必须确认旧代码不依赖新类/新表；若 API 因 DO 迁移或绑定保护拒绝回滚，停止并采用与当前类生命周期兼容的前向修复，禁止 `force`、`destroy`、重建 namespace 或手改 state/tag 绕过。调度和写入必须先停止（包括原 cron/Workflow 在途任务），回退成功后重新核对活动/最新版本、迁移 tag、D1 schema 和两个 Workflow 注册状态；不要把旧 state 整份强写回去。
 
 ### B. 数据确实损坏：先保全当前状态，再决定恢复点
 
