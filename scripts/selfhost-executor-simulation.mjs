@@ -618,6 +618,7 @@ function createWorld({ delayD1Ms = 0 } = {}) {
     callLog: [],
     events: [],
     putPayloads: {},
+    queryResponseOverride: null,
     d1Writes: 0,
     d1MigrationInserts: 0,
     versionCounter: 100,
@@ -818,6 +819,8 @@ async function handleCloudflare(
     const body = JSON.parse(await bodyText());
     const sql = String(body.sql ?? "");
     const isRead = /^\s*(SELECT|PRAGMA)\b/i.test(sql);
+    const override = world.queryResponseOverride?.(sql);
+    if (override !== undefined) return json(override, 200);
     if (!isRead) world.d1Writes += 1;
     if (isRead) {
       const fail = checkFail(
@@ -2416,6 +2419,419 @@ async function deployCurrent(world, overrides) {
   );
   assert.equal(countAllPuts(guardWorld), putsBefore);
   record("10b missing prior protected Worker guard refused safely");
+}
+
+// 11) Strict D1 response validation: malformed/inner-failed 0084 count
+// responses must fail closed across all four tables without any writes.
+{
+  const world = createWorld();
+  seed0084Rows(world);
+  await deployCurrent(world);
+  const d1Writes = world.d1Writes;
+  const puts = countAllPuts(world);
+  const authorColumns = [
+    ["project_context_sections", "updated_by", "key = 'sam-section'"],
+    ["project_competitors", "updated_by", "id = 'sim-comp-sam'"],
+    ["project_key_pages", "updated_by", "id = 'sim-page-sam'"],
+    ["project_research_log", "created_by", "id = 'sim-log-sam'"],
+  ];
+  const malformedResponses = [
+    ["empty result array", { success: true, result: [] }],
+    [
+      "empty results rows",
+      { success: true, result: [{ results: [], success: true }] },
+    ],
+    [
+      "null results",
+      { success: true, result: [{ results: null, success: true }] },
+    ],
+    ["omitted results", { success: true, result: [{ success: true }] }],
+    [
+      "missing count field",
+      { success: true, result: [{ results: [{}], success: true }] },
+    ],
+    [
+      "uppercase alias COUNT",
+      { success: true, result: [{ results: [{ COUNT: 5 }], success: true }] },
+    ],
+    [
+      "count null",
+      {
+        success: true,
+        result: [{ results: [{ count: null }], success: true }],
+      },
+    ],
+    [
+      "count empty string",
+      { success: true, result: [{ results: [{ count: "" }], success: true }] },
+    ],
+    [
+      "count whitespace string",
+      {
+        success: true,
+        result: [{ results: [{ count: "   " }], success: true }],
+      },
+    ],
+    [
+      "count numeric string zero",
+      { success: true, result: [{ results: [{ count: "0" }], success: true }] },
+    ],
+    [
+      "count numeric string positive",
+      { success: true, result: [{ results: [{ count: "5" }], success: true }] },
+    ],
+    [
+      "count boolean true",
+      {
+        success: true,
+        result: [{ results: [{ count: true }], success: true }],
+      },
+    ],
+    [
+      "count boolean false",
+      {
+        success: true,
+        result: [{ results: [{ count: false }], success: true }],
+      },
+    ],
+    [
+      "count empty array",
+      { success: true, result: [{ results: [{ count: [] }], success: true }] },
+    ],
+    [
+      "count array with zero",
+      { success: true, result: [{ results: [{ count: [0] }], success: true }] },
+    ],
+    [
+      "count object",
+      { success: true, result: [{ results: [{ count: {} }], success: true }] },
+    ],
+    [
+      "count extra field",
+      {
+        success: true,
+        result: [{ results: [{ count: 0, extra: 0 }], success: true }],
+      },
+    ],
+    [
+      "count non-integer fraction",
+      { success: true, result: [{ results: [{ count: 0.5 }], success: true }] },
+    ],
+    [
+      "count negative integer",
+      { success: true, result: [{ results: [{ count: -1 }], success: true }] },
+    ],
+    [
+      "count beyond safe integer",
+      {
+        success: true,
+        result: [{ results: [{ count: 9007199254740992 }], success: true }],
+      },
+    ],
+    [
+      "multiple result rows",
+      {
+        success: true,
+        result: [{ results: [{ count: 0 }, { count: 0 }], success: true }],
+      },
+    ],
+    [
+      "multiple statement result sets",
+      {
+        success: true,
+        result: [
+          { results: [{ count: 0 }], success: true },
+          { results: [{ count: 0 }], success: true },
+        ],
+      },
+    ],
+    [
+      "inner statement success false",
+      { success: true, result: [{ results: [], success: false }] },
+    ],
+    [
+      "inner statement success omitted",
+      { success: true, result: [{ results: [{ count: 0 }] }] },
+    ],
+    [
+      "inner statement success null",
+      { success: true, result: [{ results: [{ count: 0 }], success: null }] },
+    ],
+    [
+      "row null",
+      { success: true, result: [{ results: [null], success: true }] },
+    ],
+    [
+      "row primitive",
+      { success: true, result: [{ results: [0], success: true }] },
+    ],
+    ["top-level result missing", { success: true }],
+  ];
+  for (let index = 0; index < malformedResponses.length; index++) {
+    const [name, payload] = malformedResponses[index];
+    const [table, column, where] = authorColumns[index % authorColumns.length];
+    world.db.exec(`UPDATE ${table} SET ${column} = 'sam' WHERE ${where}`);
+    world.queryResponseOverride = (sql) =>
+      sql.startsWith("SELECT count(*) AS count FROM") &&
+      sql.includes(`FROM ${table} WHERE ${column} = 'sam'`)
+        ? payload
+        : undefined;
+    try {
+      await assert.rejects(deployCurrent(world), (error) => {
+        assert.match(
+          String(error.message),
+          /D1|0084|postcondition|response|result|success|count/i,
+          `malformed case ${name} should reject`,
+        );
+        return true;
+      });
+    } finally {
+      world.queryResponseOverride = null;
+      world.db.exec(`UPDATE ${table} SET ${column} = 'agent' WHERE ${where}`);
+    }
+    assert.equal(
+      world.d1Writes,
+      d1Writes,
+      `malformed case ${name} must not write D1`,
+    );
+    assert.equal(
+      countAllPuts(world),
+      puts,
+      `malformed case ${name} must not write Workers/Workflows`,
+    );
+  }
+  // A valid explicit zero count still passes and causes zero writes.
+  world.queryResponseOverride = (sql) =>
+    sql.startsWith("SELECT count(*) AS count FROM")
+      ? { success: true, result: [{ results: [{ count: 0 }], success: true }] }
+      : undefined;
+  try {
+    await deployCurrent(world);
+    assert.equal(world.d1Writes, d1Writes);
+    assert.equal(countAllPuts(world), puts);
+  } finally {
+    world.queryResponseOverride = null;
+  }
+  record(
+    "11 strict 0084 count parser rejects malformed/multi/failed D1 responses across all four tables with no writes",
+  );
+}
+
+// 12a) Initial 75->92 upgrade: malformed 0084 response during post-migration
+// verification blocks all Worker/Workflow writes; valid retry does not rerun migrations.
+{
+  const world = createWorld();
+  seed0084Rows(world);
+  const malformed = {
+    success: true,
+    result: [{ results: null, success: true }],
+  };
+  world.queryResponseOverride = (sql) =>
+    sql.startsWith("SELECT count(*) AS count FROM") ? malformed : undefined;
+  await assert.rejects(deployCurrent(world), (error) => {
+    assert.match(
+      String(error.message),
+      /D1|0084|postcondition|response|result|success|count/i,
+    );
+    return true;
+  });
+  assert.equal(d1AppliedNames(world).length, 92);
+  assert.equal(world.d1MigrationInserts, 17);
+  assert.equal(world.store.get("DB").status, "updating");
+  assert.equal(countAllPuts(world), 0);
+  world.queryResponseOverride = null;
+  await deployCurrent(world);
+  assert.equal(world.d1MigrationInserts, 17);
+  assert.equal(d1AppliedNames(world).length, 92);
+  assert.equal(countPut(world, "worker", APP_SCRIPT), 1);
+  assert.equal(countPut(world, "worker", AUDIT_SCRIPT), 1);
+  assert.equal(
+    countPut(world, "workflow", "search-notifications-workflow-selfhost"),
+    1,
+  );
+  assert.equal(
+    countPut(world, "workflow", "weekly-report-workflow-selfhost"),
+    1,
+  );
+  record(
+    "12a initial upgrade malformed 0084 response blocks downstream writes; valid retry resumes without rerunning migrations",
+  );
+}
+
+// 12b) 92->92 with a real code/config edit: malformed 0084 response in diff
+// blocks every write; clearing it deploys only Workers and repeats zero-write.
+{
+  requireMutableWorkspace();
+  const world = createWorld();
+  await deployCurrent(world);
+  const d1Writes = world.d1Writes;
+  const appPuts = countPut(world, "worker", APP_SCRIPT);
+  const auditPuts = countPut(world, "worker", AUDIT_SCRIPT);
+  const wfPuts = countPut(
+    world,
+    "workflow",
+    "search-notifications-workflow-selfhost",
+  );
+  const weeklyPuts = countPut(
+    world,
+    "workflow",
+    "weekly-report-workflow-selfhost",
+  );
+  editViteConfig("selfhost-sim-malformed-code-change");
+  try {
+    world.queryResponseOverride = (sql) =>
+      sql.startsWith("SELECT count(*) AS count FROM")
+        ? { success: true, result: [{ results: [], success: true }] }
+        : undefined;
+    await assert.rejects(deployCurrent(world), (error) => {
+      assert.match(
+        String(error.message),
+        /D1|0084|postcondition|response|result|success|count/i,
+      );
+      return true;
+    });
+    assert.equal(world.d1Writes, d1Writes);
+    assert.equal(countPut(world, "worker", APP_SCRIPT), appPuts);
+    assert.equal(countPut(world, "worker", AUDIT_SCRIPT), auditPuts);
+    assert.equal(
+      countPut(world, "workflow", "search-notifications-workflow-selfhost"),
+      wfPuts,
+    );
+    assert.equal(
+      countPut(world, "workflow", "weekly-report-workflow-selfhost"),
+      weeklyPuts,
+    );
+    world.queryResponseOverride = null;
+    const retry = await deployCurrent(world);
+    assert.equal(retry.plan.resources.DB.action, "noop");
+    assert.equal(world.d1Writes, d1Writes);
+    assert.equal(countPut(world, "worker", APP_SCRIPT), appPuts + 1);
+    assert.equal(countPut(world, "worker", AUDIT_SCRIPT), auditPuts + 1);
+    assert.equal(
+      countPut(world, "workflow", "search-notifications-workflow-selfhost"),
+      wfPuts,
+    );
+    assert.equal(
+      countPut(world, "workflow", "weekly-report-workflow-selfhost"),
+      weeklyPuts,
+    );
+    const putsAfterRetry = countAllPuts(world);
+    await deployCurrent(world);
+    assert.equal(countAllPuts(world), putsAfterRetry);
+    assert.equal(world.d1Writes, d1Writes);
+    record(
+      "12b 92->92 code-change diff rejects malformed 0084 response before writes; valid retry updates Workers only",
+    );
+  } finally {
+    world.queryResponseOverride = null;
+    restoreWorkspaceEdits();
+  }
+}
+
+// 12c) Other guarded D1 reads reject malformed/failed envelopes while normal
+// zero-row probe results remain valid (covered by clean 75->92 upgrade paths).
+{
+  const world = createWorld();
+  await deployCurrent(world);
+  const d1Writes = world.d1Writes;
+  const puts = countAllPuts(world);
+  const cases = [
+    [
+      "d1_migrations read null results",
+      "FROM d1_migrations ORDER BY id",
+      { success: true, result: [{ results: null, success: true }] },
+    ],
+    [
+      "sqlite_master probe omitted results",
+      "FROM sqlite_master",
+      { success: true, result: [{ success: true }] },
+    ],
+    [
+      "sqlite_master probe inner failure",
+      "FROM sqlite_master",
+      { success: true, result: [{ results: [], success: false }] },
+    ],
+  ];
+  for (const [name, match, payload] of cases) {
+    world.queryResponseOverride = (sql) =>
+      sql.includes(match) ? payload : undefined;
+    try {
+      await assert.rejects(deployCurrent(world), (error) => {
+        assert.match(
+          String(error.message),
+          /D1|response|result|success|statement|query/i,
+          name,
+        );
+        return true;
+      });
+    } finally {
+      world.queryResponseOverride = null;
+    }
+    assert.equal(world.d1Writes, d1Writes, `${name} must not write D1`);
+    assert.equal(countAllPuts(world), puts, `${name} must not write resources`);
+  }
+  await deployCurrent(world);
+  assert.equal(world.d1Writes, d1Writes);
+  assert.equal(countAllPuts(world), puts);
+  record(
+    "12c other guarded D1 reads reject malformed envelopes with no writes and valid zero-row probes still work",
+  );
+}
+
+// 12d) ApplyMigrations internal read queries also fail closed on malformed
+// envelopes before applying any migration, then resume cleanly.
+{
+  const cases = [
+    [
+      "getAppliedMigrations malformed",
+      (sql) => sql.trim() === "SELECT name FROM d1_migrations;",
+      { success: true, result: [{ results: null, success: true }] },
+    ],
+    [
+      "getNextSeq malformed row",
+      (sql) => sql.trim() === "SELECT id FROM d1_migrations ORDER BY id;",
+      {
+        success: true,
+        result: [{ results: [{ id: {} }], success: true }],
+      },
+    ],
+  ];
+  for (const [name, matches, payload] of cases) {
+    const world = createWorld();
+    world.queryResponseOverride = (sql) => (matches(sql) ? payload : undefined);
+    await assert.rejects(deployCurrent(world), (error) => {
+      assert.match(
+        String(error.message),
+        /D1|migration|response|result|success|row|read/i,
+        name,
+      );
+      return true;
+    });
+    assert.equal(
+      world.d1MigrationInserts,
+      0,
+      `${name} must fail before writes`,
+    );
+    assert.equal(d1AppliedNames(world).length, 75);
+    assert.equal(countAllPuts(world), 0);
+    world.queryResponseOverride = null;
+    await deployCurrent(world);
+    assert.equal(d1AppliedNames(world).length, 92);
+    assert.equal(world.d1MigrationInserts, 17);
+    assert.equal(countPut(world, "worker", APP_SCRIPT), 1);
+    assert.equal(countPut(world, "worker", AUDIT_SCRIPT), 1);
+    assert.equal(
+      countPut(world, "workflow", "search-notifications-workflow-selfhost"),
+      1,
+    );
+    assert.equal(
+      countPut(world, "workflow", "weekly-report-workflow-selfhost"),
+      1,
+    );
+  }
+  record(
+    "12d ApplyMigrations read anomalies fail before any migration write and retry without blind reapply",
+  );
 }
 
 console.log(

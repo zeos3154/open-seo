@@ -902,6 +902,93 @@ index c8ab1322347095c9f7cfda63c382c0b6ad17775d..7e311e120658debd792d45e99a2818d7
  };
  //# sourceMappingURL=Application.js.map
 \ No newline at end of file
+diff --git a/lib/Cloudflare/D1/ApplyMigrations.js b/lib/Cloudflare/D1/ApplyMigrations.js
+index ba1c3be608856556930a5895497c1071cec015c1..180003d83b0e4481360c6b6acda0f4d50c4ed20c 100644
+--- a/lib/Cloudflare/D1/ApplyMigrations.js
++++ b/lib/Cloudflare/D1/ApplyMigrations.js
+@@ -26,14 +26,36 @@ const executeSQL = (accountId, databaseId, sql) => Effect.gen(function* () {
+     const queryDb = yield* d1.queryDatabase;
+     return yield* queryDb({ accountId, databaseId, sql });
+ });
++const executeSQLRows = (accountId, databaseId, sql) => executeSQL(accountId, databaseId, sql).pipe(Effect.flatMap((response) => {
++    const statements = response?.result;
++    if (!Array.isArray(statements) || statements.length !== 1) {
++        return Effect.die(new Error("D1 migration read returned an unexpected number of statement results; expected exactly one successful statement."));
++    }
++    const statement = statements[0];
++    if (!statement || typeof statement !== "object" || Array.isArray(statement)) {
++        return Effect.die(new Error("D1 migration read returned an invalid statement result object."));
++    }
++    if (statement.success !== true) {
++        return Effect.die(new Error("D1 migration read statement did not report success: true; refusing to interpret the result."));
++    }
++    if (!Array.isArray(statement.results)) {
++        return Effect.die(new Error("D1 migration read statement did not return a results array (an empty array is required for zero rows); refusing to interpret the result."));
++    }
++    for (const row of statement.results) {
++        if (!row || typeof row !== "object" || Array.isArray(row)) {
++            return Effect.die(new Error("D1 migration read returned a non-object row; refusing to interpret the result."));
++        }
++    }
++    return Effect.succeed(statement.results);
++}));
+ const detectSchema = (accountId, databaseId, migrationsTable) => Effect.gen(function* () {
+-    const result = yield* executeSQL(accountId, databaseId, `PRAGMA table_info(${migrationsTable});`).pipe(Effect.option);
++    const rows = yield* executeSQLRows(accountId, databaseId, `PRAGMA table_info(${migrationsTable});`);
+     const columns = [];
+-    if (result._tag === "Some") {
+-        const rows = (result.value.result[0]?.results ?? []);
+-        for (const row of rows) {
+-            columns.push({ name: row.name, type: row.type, pk: row.pk });
++    for (const row of rows) {
++        if (typeof row.name !== "string" || typeof row.pk !== "number") {
++            return yield* Effect.die(new Error("D1 migration read returned a malformed table_info row; refusing to interpret the schema."));
+         }
++        columns.push({ name: row.name, type: row.type, pk: row.pk });
+     }
+     if (columns.length === 0) {
+         return {
+@@ -92,18 +114,32 @@ const ensureMigrationsTable = (accountId, databaseId, migrationsTable) => Effect
+     }
+ });
+ const getAppliedMigrations = (accountId, databaseId, migrationsTable) => Effect.gen(function* () {
+-    const result = yield* executeSQL(accountId, databaseId, `SELECT name FROM ${migrationsTable};`);
+-    const rows = (result.result[0]?.results ?? []);
+-    return new Set(rows.map((r) => r.name));
++    const rows = yield* executeSQLRows(accountId, databaseId, `SELECT name FROM ${migrationsTable};`);
++    const names = new Set();
++    for (const row of rows) {
++        if (!Object.hasOwn(row, "name") || Object.keys(row).length !== 1 || typeof row.name !== "string") {
++            return yield* Effect.die(new Error("D1 migration read returned a malformed applied migration row; refusing to treat it as applied or empty."));
++        }
++        names.add(row.name);
++    }
++    return names;
+ });
+ const getNextSeq = (accountId, databaseId, migrationsTable) => Effect.gen(function* () {
+-    const result = yield* executeSQL(accountId, databaseId, `SELECT id FROM ${migrationsTable} ORDER BY id;`);
+-    const rows = (result.result[0]?.results ?? []);
++    const rows = yield* executeSQLRows(accountId, databaseId, `SELECT id FROM ${migrationsTable} ORDER BY id;`);
+     let max = 0;
+-    for (const { id } of rows) {
+-        if (/^\d+$/.test(id)) {
+-            max = Math.max(max, Number.parseInt(id, 10));
++    for (const row of rows) {
++        if (!Object.hasOwn(row, "id") || Object.keys(row).length !== 1 || (typeof row.id !== "string" && typeof row.id !== "number")) {
++            return yield* Effect.die(new Error("D1 migration read returned a malformed migration id row; refusing to guess the next sequence."));
++        }
++        const id = String(row.id);
++        if (!/^\d+$/.test(id)) {
++            return yield* Effect.die(new Error("D1 migration read returned a non-numeric migration id; refusing to guess the next sequence."));
++        }
++        const parsed = Number.parseInt(id, 10);
++        if (!Number.isSafeInteger(parsed) || parsed < 0) {
++            return yield* Effect.die(new Error("D1 migration read returned an out-of-range migration id; refusing to guess the next sequence."));
+         }
++        max = Math.max(max, parsed);
+     }
+     return max + 1;
+ });
 diff --git a/lib/Cloudflare/D1/Database.d.ts b/lib/Cloudflare/D1/Database.d.ts
 index 7401b8590b495c8618baf2e18ebe02df615e17ca..7acd1858546f10d6480cee4ed7ed8523f2d55225 100644
 --- a/lib/Cloudflare/D1/Database.d.ts
@@ -922,7 +1009,7 @@ index 7401b8590b495c8618baf2e18ebe02df615e17ca..7acd1858546f10d6480cee4ed7ed8523
  export type Database = Resource<"Cloudflare.D1Database", DatabaseProps, {
      databaseId: string;
 diff --git a/lib/Cloudflare/D1/Database.js b/lib/Cloudflare/D1/Database.js
-index dd2d5ef7305b7ba61493d137cad0948bc6d8257b..a231cd1a0fa369df66ff58d54060020af241acf0 100644
+index dd2d5ef7305b7ba61493d137cad0948bc6d8257b..5c1e325f8b5bbc5da5729196a326c240d0f198cd 100644
 --- a/lib/Cloudflare/D1/Database.js
 +++ b/lib/Cloudflare/D1/Database.js
 @@ -1,4 +1,6 @@
@@ -932,7 +1019,7 @@ index dd2d5ef7305b7ba61493d137cad0948bc6d8257b..a231cd1a0fa369df66ff58d54060020a
  import * as Effect from "effect/Effect";
  import * as Stream from "effect/Stream";
  import { isResolved } from "../../Diff.js";
-@@ -135,6 +137,331 @@ const DEFAULT_MIGRATIONS_TABLE = "d1_migrations";
+@@ -135,6 +137,361 @@ const DEFAULT_MIGRATIONS_TABLE = "d1_migrations";
   *
   * @see https://developers.cloudflare.com/d1/
   */
@@ -1019,7 +1106,28 @@ index dd2d5ef7305b7ba61493d137cad0948bc6d8257b..a231cd1a0fa369df66ff58d54060020a
 +const migrationDigest = (hashes) => createHash("sha256")
 +    .update(Object.keys(hashes).sort().map((name) => `${name}:${hashes[name]}`).join("\n"))
 +    .digest("hex");
-+const guardedQueryRows = (accountId, databaseId, sql) => d1.queryDatabase({ accountId, databaseId, sql }).pipe(Effect.map((result) => result.result?.[0]?.results ?? []), Retry.none);
++const guardedQueryRows = (accountId, databaseId, sql) => d1.queryDatabase({ accountId, databaseId, sql }).pipe(Effect.flatMap((response) => {
++    const statements = response?.result;
++    if (!Array.isArray(statements) || statements.length !== 1) {
++        return Effect.die(new Error("Guarded self-host D1 query returned an unexpected number of statement results; expected exactly one successful statement."));
++    }
++    const statement = statements[0];
++    if (!statement || typeof statement !== "object" || Array.isArray(statement)) {
++        return Effect.die(new Error("Guarded self-host D1 query returned an invalid statement result object."));
++    }
++    if (statement.success !== true) {
++        return Effect.die(new Error("Guarded self-host D1 query statement did not report success: true; refusing to interpret the result."));
++    }
++    if (!Array.isArray(statement.results)) {
++        return Effect.die(new Error("Guarded self-host D1 query statement did not return a results array (an empty array is required for zero rows); refusing to interpret the result."));
++    }
++    for (const row of statement.results) {
++        if (!row || typeof row !== "object" || Array.isArray(row)) {
++            return Effect.die(new Error("Guarded self-host D1 query returned a non-object row; refusing to interpret the result."));
++        }
++    }
++    return Effect.succeed(statement.results);
++}), Retry.none);
 +const migrationProbeStatus = (accountId, databaseId) => Effect.gen(function* () {
 +    const objects = new Set();
 +    const tableColumns = new Map();
@@ -1142,11 +1250,20 @@ index dd2d5ef7305b7ba61493d137cad0948bc6d8257b..a231cd1a0fa369df66ff58d54060020a
 +    if (!names.includes(SELFHOST_0084_MIGRATION))
 +        return;
 +    for (const [table, column] of SELFHOST_0084_COLUMNS) {
-+        const rows = yield* guardedQueryRows(accountId, databaseId, `SELECT count(*) AS count FROM ${table} WHERE ${column} = 'sam';`).pipe(Effect.catch((error) => Effect.die(new Error(`Guarded self-host D1 migration 0084 postcondition query failed for ${table}.${column}. Stop writes; inspect the pre-upgrade D1 backup or Time Travel point and repair/restore before retrying; do not edit d1_migrations. Cause: ${String(error)}`))));
-+        const count = Number(rows[0]?.count ?? 0);
-+        if (!Number.isFinite(count) || count < 0) {
-+            return yield* Effect.die(new Error(`Guarded self-host D1 migration 0084 postcondition returned an invalid count for ${table}.${column}; refusing to continue.`));
++        const rows = yield* guardedQueryRows(accountId, databaseId, `SELECT count(*) AS count FROM ${table} WHERE ${column} = 'sam';`).pipe(Effect.catchCause((cause) => Effect.die(new Error(`Guarded self-host D1 migration 0084 postcondition query failed for ${table}.${column}. Stop writes; inspect the pre-upgrade D1 backup or Time Travel point and repair/restore before retrying; do not edit d1_migrations. Cause: ${String(cause)}`))));
++        if (rows.length !== 1) {
++            return yield* Effect.die(new Error(`Guarded self-host D1 migration 0084 postcondition for ${table}.${column} returned ${rows.length} rows; expected exactly one explicit count row. Refusing to continue or assume zero.`));
 +        }
++        const row = rows[0];
++        if (!row || typeof row !== "object" || Array.isArray(row) || !Object.hasOwn(row, "count") || Object.keys(row).length !== 1) {
++            return yield* Effect.die(new Error(`Guarded self-host D1 migration 0084 postcondition for ${table}.${column} returned an invalid count row; expected exactly one own "count" field and no other fields. Refusing to assume zero.`));
++        }
++        const count = row.count;
++        if (typeof count !== "number" || !Number.isSafeInteger(count) || count < 0 || Object.is(count, -0)) {
++            return yield* Effect.die(new Error(`Guarded self-host D1 migration 0084 postcondition for ${table}.${column} returned an invalid count; expected a non-negative safe integer and no coercion. Refusing to assume zero.`));
++        }
++        if (count === 0)
++            continue;
 +        if (count > 0) {
 +            return yield* Effect.die(new Error(`Guarded self-host D1 migration 0084_project_context_author.sql is recorded but ${count} legacy 'sam' author row(s) remain in ${table}.${column}. Stop writes. Inspect the pre-upgrade D1 backup/Time Travel point; restore from that backup/bookmark or apply an approved verified forward fix, and confirm no 'sam' rows remain in all four author columns before retrying; do not edit d1_migrations or blindly rerun migrations.`));
 +        }
@@ -1264,7 +1381,7 @@ index dd2d5ef7305b7ba61493d137cad0948bc6d8257b..a231cd1a0fa369df66ff58d54060020a
  export const Database = Resource("Cloudflare.D1Database");
  export const DatabaseProvider = () => Provider.succeed(Database, {
      stables: ["databaseId", "accountId"],
-@@ -142,6 +469,25 @@ export const DatabaseProvider = () => Provider.succeed(Database, {
+@@ -142,6 +499,25 @@ export const DatabaseProvider = () => Provider.succeed(Database, {
          const { accountId } = yield* yield* CloudflareEnvironment;
          if (!isResolved(news))
              return undefined;
@@ -1290,7 +1407,7 @@ index dd2d5ef7305b7ba61493d137cad0948bc6d8257b..a231cd1a0fa369df66ff58d54060020a
          if ((output?.accountId ?? accountId) !== accountId) {
              return { action: "replace" };
          }
-@@ -187,6 +533,12 @@ export const DatabaseProvider = () => Provider.succeed(Database, {
+@@ -187,6 +563,12 @@ export const DatabaseProvider = () => Provider.succeed(Database, {
                  return { action: "update" };
              }
          }
@@ -1303,7 +1420,7 @@ index dd2d5ef7305b7ba61493d137cad0948bc6d8257b..a231cd1a0fa369df66ff58d54060020a
          return undefined;
      }),
      // Account-scoped collection — D1 databases live under an account and the
-@@ -248,6 +600,10 @@ export const DatabaseProvider = () => Provider.succeed(Database, {
+@@ -248,6 +630,10 @@ export const DatabaseProvider = () => Provider.succeed(Database, {
          return undefined;
      }),
      reconcile: Effect.fn(function* ({ id, news = {}, output }) {
