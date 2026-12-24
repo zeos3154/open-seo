@@ -12,14 +12,12 @@ import { QueryError } from "@/client/components/QueryState";
 import { DashboardSkeleton } from "@/client/features/dashboard/DashboardPage";
 import { StatusScreen } from "@/client/components/StatusScreen";
 import { SUBSCRIBE_ROUTE } from "@/shared/billing";
-import { useT } from "@/client/lib/i18n";
 
 export const Route = createFileRoute("/_app/")({
   component: IndexRedirect,
 });
 
 function IndexRedirect() {
-  const t = useT();
   const navigate = useNavigate();
 
   // Open the remembered project at once instead of waiting on the project
@@ -33,7 +31,8 @@ function IndexRedirect() {
   });
 
   useEffect(() => {
-    // getProjects always returns at least one project.
+    // getProjects returns at least one project, except to a member with none
+    // picked.
     const projectId = lastProjectId ?? data?.[0]?.id;
     if (!projectId) return;
     void navigate({
@@ -58,9 +57,7 @@ function IndexRedirect() {
       return (
         <StatusScreen
           pending
-          description={t(
-            "Redirecting you to billing so you can start a hosted subscription.",
-          )}
+          description="Redirecting you to billing so you can start a hosted subscription."
         />
       );
     }
@@ -79,6 +76,15 @@ function IndexRedirect() {
             />
           </StatusScreen>
         }
+      />
+    );
+  }
+
+  if (data?.length === 0 && !lastProjectId) {
+    return (
+      <StatusScreen
+        title="No projects yet"
+        description="You don't have access to any projects in this organization. Ask an admin to add you to one."
       />
     );
   }

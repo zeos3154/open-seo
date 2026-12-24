@@ -1,10 +1,8 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { createFormHook } from "@tanstack/react-form";
-import { Button } from "@/client/components/ui/button";
-import { Checkbox } from "@/client/components/ui/checkbox";
+import { Btn } from "@/client/components/optic";
 import {
   Field,
-  FieldContent,
   FieldDescription,
   FieldError,
   FieldLabel,
@@ -17,8 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/client/components/ui/select";
-import { Switch } from "@/client/components/ui/switch";
-import { Textarea } from "@/client/components/ui/textarea";
 import {
   fieldContext,
   formContext,
@@ -26,7 +22,6 @@ import {
   useFormContext,
 } from "@/client/components/form/formContext";
 import { getFieldError } from "@/client/lib/forms";
-import { useT } from "@/client/lib/i18n";
 
 type FieldText = {
   label: ReactNode;
@@ -48,11 +43,7 @@ type BoundProps =
 function useFieldControl(description: ReactNode) {
   const field = useFieldContext<unknown>();
   const id = useId();
-  const t = useT();
   const error = getFieldError(field.state.meta.errors);
-  // Messages are English source text (schema/server strings); translate at
-  // display so module-scope validation schemas never freeze the locale.
-  const errorText = error ? t(error) : null;
   const descriptionId = description ? `${id}-description` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [descriptionId, errorId].filter(Boolean).join(" ");
@@ -65,7 +56,7 @@ function useFieldControl(description: ReactNode) {
         {description ? (
           <FieldDescription id={descriptionId}>{description}</FieldDescription>
         ) : null}
-        {errorText ? <FieldError id={errorId}>{errorText}</FieldError> : null}
+        {error ? <FieldError id={errorId}>{error}</FieldError> : null}
       </>
     ),
     controlProps: {
@@ -99,29 +90,6 @@ function TextField({
       </FieldLabel>
       <Input
         {...inputProps}
-        {...control.controlProps}
-        name={field.name}
-        value={field.state.value}
-        onChange={(event) => field.handleChange(event.target.value)}
-      />
-      {control.messages}
-    </Field>
-  );
-}
-
-function TextareaField({
-  label,
-  description,
-  ...textareaProps
-}: FieldText & Omit<ComponentProps<typeof Textarea>, BoundProps>) {
-  const field = useFieldContext<string>();
-  const control = useFieldControl(description);
-
-  return (
-    <Field data-invalid={control.invalid}>
-      <FieldLabel htmlFor={control.controlProps.id}>{label}</FieldLabel>
-      <Textarea
-        {...textareaProps}
         {...control.controlProps}
         name={field.name}
         value={field.state.value}
@@ -174,74 +142,21 @@ function SelectField<TValue>({
   );
 }
 
-function CheckboxField({
-  label,
-  description,
-  disabled,
-}: FieldText & { disabled?: boolean }) {
-  const field = useFieldContext<boolean>();
-  const control = useFieldControl(description);
-
-  return (
-    <Field
-      orientation="horizontal"
-      data-invalid={control.invalid}
-      data-disabled={disabled}
-    >
-      <Checkbox
-        {...control.controlProps}
-        name={field.name}
-        checked={field.state.value}
-        onCheckedChange={(checked) => field.handleChange(checked)}
-        disabled={disabled}
-      />
-      <FieldContent>
-        <FieldLabel htmlFor={control.controlProps.id}>{label}</FieldLabel>
-        {control.messages}
-      </FieldContent>
-    </Field>
-  );
-}
-
-function SwitchField({
-  label,
-  description,
-  disabled,
-}: FieldText & { disabled?: boolean }) {
-  const field = useFieldContext<boolean>();
-  const control = useFieldControl(description);
-
-  return (
-    <Field
-      orientation="horizontal"
-      data-invalid={control.invalid}
-      data-disabled={disabled}
-    >
-      <FieldContent>
-        <FieldLabel htmlFor={control.controlProps.id}>{label}</FieldLabel>
-        {control.messages}
-      </FieldContent>
-      <Switch
-        {...control.controlProps}
-        name={field.name}
-        checked={field.state.value}
-        onCheckedChange={(checked) => field.handleChange(checked)}
-        disabled={disabled}
-      />
-    </Field>
-  );
-}
-
-/** A submit button whose pending state comes from the form's `isSubmitting`. */
+/** The form's primary button, pending while the form submits. */
 function SubmitButton(
-  props: Omit<ComponentProps<typeof Button>, "type" | "pending">,
+  props: Omit<ComponentProps<typeof Btn>, "type" | "pending">,
 ) {
   const form = useFormContext();
 
   return (
     <form.Subscribe selector={(state) => state.isSubmitting}>
       {(isSubmitting) => (
-        <Button {...props} type="submit" pending={isSubmitting} />
+        <Btn
+          variant="primary"
+          {...props}
+          type="submit"
+          pending={isSubmitting}
+        />
       )}
     </form.Subscribe>
   );
@@ -290,12 +205,6 @@ function Form({
 export const { useAppForm } = createFormHook({
   fieldContext,
   formContext,
-  fieldComponents: {
-    TextField,
-    TextareaField,
-    SelectField,
-    CheckboxField,
-    SwitchField,
-  },
+  fieldComponents: { TextField, SelectField },
   formComponents: { Form, SubmitButton },
 });

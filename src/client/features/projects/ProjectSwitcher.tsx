@@ -3,9 +3,18 @@ import { projectsQueryOptions } from "@/client/features/projects/projectQueries"
 import { Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { findLast } from "remeda";
-import { FolderCog, Plus, Settings } from "lucide-react";
+import {
+  CaretUpDownIcon,
+  FoldersIcon,
+  GearSixIcon,
+  PlusIcon,
+} from "@phosphor-icons/react";
 import { setLastProjectId } from "@/client/lib/active-project";
 import { CreateProjectModal } from "@/client/features/projects/CreateProjectModal";
+import {
+  useIsLimitedToPickedProjects,
+  useOrgPermission,
+} from "@/client/features/team/organizationQueries";
 import {
   Combobox,
   ComboboxContent,
@@ -13,12 +22,11 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
+  ComboboxSeparator,
   ComboboxTrigger,
 } from "@/client/components/ui/combobox";
-import { Button } from "@/client/components/ui/button";
-import { Separator } from "@/client/components/ui/separator";
-import { Skeleton } from "@/client/components/ui/skeleton";
-import { useT } from "@/client/lib/i18n";
+import { cn } from "cn";
+import { Btn, btnClass, Favicon } from "@/client/components/optic";
 import { LOCATIONS } from "@/shared/keyword-locations";
 import type { ProjectSummary } from "./types";
 
@@ -58,30 +66,29 @@ export function ProjectSwitcher({
 }) {
   const router = useRouter();
   const [creating, setCreating] = React.useState(false);
+  const canCreateProject = useOrgPermission({ project: ["create"] });
+  const canManageProjects = !useIsLimitedToPickedProjects();
   const [open, setOpen] = React.useState(false);
-  const t = useT();
   const projectsQuery = useQuery({ ...projectsQueryOptions(), enabled: ready });
   const projects = projectsQuery.data ?? [];
   const activeProject =
     projects.find((project) => project.id === activeProjectId) ?? null;
 
   if (projectsQuery.isPending) {
-    // The loaded switcher's box: a name line, a domain line and the settings
-    // button's slot, so nothing moves when the projects arrive.
+    // The loaded switcher's box: the mark, a name line and a domain line, so
+    // nothing moves when the projects arrive. Both keep two lines' height, so
+    // a project without a domain doesn't lift the nav.
     return (
-      <div
-        className="flex items-stretch rounded-lg border border-sidebar-border bg-card"
-        aria-busy
-      >
-        <div className="flex min-w-0 flex-1 flex-col px-3 py-1.5">
+      <div className="o-switcher" aria-busy>
+        <span className="o-ghost o-switcher-mark" />
+        <span className="o-switcher-text">
           <span className="flex h-5 items-center">
-            <Skeleton className="h-3.5 w-28" />
+            <span className="o-ghost" style={{ width: 112, height: 10 }} />
           </span>
           <span className="flex h-4 items-center">
-            <Skeleton className="h-3 w-20" />
+            <span className="o-ghost" style={{ width: 80, height: 8 }} />
           </span>
-        </div>
-        <div className="w-12 border-l border-sidebar-border" />
+        </span>
       </div>
     );
   }
@@ -91,6 +98,10 @@ export function ProjectSwitcher({
     onCloseDrawer?.();
     if (project.id === activeProjectId) return;
     setLastProjectId(project.id);
+    if (router.state.location.pathname === "/agent") {
+      void router.navigate({ to: "/agent", search: { project: project.id } });
+      return;
+    }
     // Keep the current section when it exists in the new project. Detail
     // routes refer to entities in the old project and fall back to the section.
     const stayable = findLast(
@@ -124,55 +135,35 @@ export function ProjectSwitcher({
           if (project) handleSelect(project);
         }}
       >
-        <div className="flex items-stretch rounded-lg border border-sidebar-border bg-card">
-          <ComboboxTrigger
-            aria-label={t("Switch project")}
-            className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-l-lg px-3 py-1.5 text-left hover:bg-accent"
-          >
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate text-sm font-medium">
-                {activeProject?.name ?? t("Select project")}
-              </span>
-              {activeProject?.domain ? (
-                <span className="truncate text-xs text-muted-foreground">
-                  {activeProject.domain}
-                </span>
-              ) : null}
+        {/* The switcher is the one place the page names its project, so the
+            name gets the whole row and wraps rather than being cut. Project
+            settings lives in its menu. */}
+        <ComboboxTrigger
+          aria-label="Switch project"
+          className="o-switcher"
+          caret={CaretUpDownIcon}
+        >
+          {activeProject ? <ProjectMark project={activeProject} /> : null}
+          <span className="o-switcher-text">
+            <span className="o-switcher-name">
+              {activeProject?.name ?? "Select project"}
             </span>
-          </ComboboxTrigger>
-          {activeProject ? (
-            <Button
-              nativeButton={false}
-              render={
-                <Link
-                  to="/p/$projectId/settings"
-                  params={{ projectId: activeProject.id }}
-                  aria-label={t("Project settings")}
-                  title={t("Project settings")}
-                  onClick={() => {
-                    setOpen(false);
-                    onCloseDrawer?.();
-                  }}
-                />
-              }
-              variant="ghost"
-              className="h-auto self-stretch rounded-l-none border-0 border-l border-sidebar-border"
-            >
-              <Settings className="size-4" />
-            </Button>
-          ) : null}
-        </div>
+            {activeProject?.domain ? (
+              <span className="o-switcher-domain">{activeProject.domain}</span>
+            ) : null}
+          </span>
+        </ComboboxTrigger>
         <ComboboxContent className="w-(--anchor-width)">
           {projects.length >= SEARCH_THRESHOLD ? (
             <ComboboxInput
               className="w-auto"
-              placeholder={t("Find project…")}
-              aria-label={t("Filter projects")}
+              placeholder="Find project…"
+              aria-label="Filter projects"
               showTrigger={false}
             />
           ) : null}
           {projects.length > 0 ? (
-            <ComboboxEmpty>{t("No projects match.")}</ComboboxEmpty>
+            <ComboboxEmpty>No projects match.</ComboboxEmpty>
           ) : null}
           <ComboboxList className="max-h-[min(60vh,21rem)]">
             {(project: ProjectSummary) => (
@@ -194,37 +185,53 @@ export function ProjectSwitcher({
               </ComboboxItem>
             )}
           </ComboboxList>
-          <Separator />
-          <div className="grid gap-0.5 p-1">
-            <Button
-              variant="ghost"
-              className="justify-start"
-              onClick={() => {
-                setOpen(false);
-                setCreating(true);
-              }}
-            >
-              <Plus className="size-4" />
-              {t("New project")}
-            </Button>
-            <Button
-              nativeButton={false}
-              render={
-                <Link
-                  to="/projects"
-                  onClick={() => {
-                    setOpen(false);
-                    onCloseDrawer?.();
-                  }}
-                />
-              }
-              variant="ghost"
-              className="justify-start"
-            >
-              <FolderCog className="size-4" />
-              {t("Manage projects")}
-            </Button>
-          </div>
+          {activeProject || canCreateProject || canManageProjects ? (
+            <>
+              <ComboboxSeparator className="mx-0 my-0" />
+              <div className="grid gap-0.5 p-1">
+                {activeProject ? (
+                  <Link
+                    to="/p/$projectId/settings"
+                    params={{ projectId: activeProject.id }}
+                    className={cn(btnClass("quiet"), "o-switcher-action")}
+                    onClick={() => {
+                      setOpen(false);
+                      onCloseDrawer?.();
+                    }}
+                  >
+                    <GearSixIcon aria-hidden />
+                    Project settings
+                  </Link>
+                ) : null}
+                {canCreateProject ? (
+                  <Btn
+                    variant="quiet"
+                    className="o-switcher-action"
+                    icon={<PlusIcon aria-hidden />}
+                    onClick={() => {
+                      setOpen(false);
+                      setCreating(true);
+                    }}
+                  >
+                    New project
+                  </Btn>
+                ) : null}
+                {canManageProjects ? (
+                  <Link
+                    to="/projects"
+                    className={cn(btnClass("quiet"), "o-switcher-action")}
+                    onClick={() => {
+                      setOpen(false);
+                      onCloseDrawer?.();
+                    }}
+                  >
+                    <FoldersIcon aria-hidden />
+                    Manage projects
+                  </Link>
+                ) : null}
+              </div>
+            </>
+          ) : null}
         </ComboboxContent>
       </Combobox>
       {creating ? (
@@ -236,5 +243,25 @@ export function ProjectSwitcher({
         />
       ) : null}
     </>
+  );
+}
+
+/** The project's favicon on a tile, or the first letter of its name. */
+function ProjectMark({ project }: { project: ProjectSummary }) {
+  const letter = Array.from(project.name.trim())[0] ?? "";
+  return (
+    <span className="o-switcher-mark" aria-hidden>
+      {project.domain ? (
+        // Keyed, so switching projects starts a fresh load of the new icon.
+        <Favicon
+          key={project.domain}
+          domain={project.domain}
+          letter={letter}
+          size={64}
+        />
+      ) : (
+        letter
+      )}
+    </span>
   );
 }

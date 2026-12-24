@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useT, translateCurrent } from "@/client/lib/i18n";
-import { ChevronDown, Plus } from "lucide-react";
-import { Button } from "@/client/components/ui/button";
+import { CaretDownIcon, PlusIcon } from "@phosphor-icons/react";
+import { cn } from "cn";
+import { Btn, btnClass } from "@/client/components/optic";
 import {
   Popover,
   PopoverContent,
@@ -19,18 +19,15 @@ type AccountsProps = {
   loading: boolean;
   linking: boolean;
   saving: boolean;
+  /** Where the account is switched or removed instead, behind Every App. */
+  manageAccountsUrl: string | null;
   onReconnect: () => void;
   onRetry: () => void;
   onRemove: (account: GooglePickerAccount) => void;
 };
 
 export function accountLabel(account: GooglePickerAccount) {
-  return (
-    account.email ??
-    translateCurrent("Google account · {id}", {
-      id: account.accountId.slice(-6),
-    })
-  );
+  return account.email ?? `Google account · ${account.accountId.slice(-6)}`;
 }
 
 export function accountStatus(
@@ -64,7 +61,6 @@ export function GoogleAccounts({
   ...props
 }: AccountsProps & { inline: boolean }) {
   const [open, setOpen] = useState(false);
-  const t = useT();
   if (inline) return <AccountList {...props} />;
   if (props.accounts.length === 0) return <AddAccountButton {...props} />;
   return (
@@ -84,25 +80,24 @@ export function GoogleAccounts({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
-            <Button
-              variant="ghost"
-              size="xs"
-              className="-ml-2 max-w-full text-muted-foreground"
+            <button
+              type="button"
+              className={cn(btnClass("quiet", "sm"), "-ml-2.5 max-w-full")}
             />
           }
         >
           <span className="truncate">
             {props.accounts.length === 1
               ? accountLabel(props.accounts[0])
-              : t("{count} Google accounts", { count: props.accounts.length })}
+              : `${props.accounts.length} Google accounts`}
           </span>
-          <ChevronDown className="size-3.5 shrink-0" />
+          <CaretDownIcon className="size-3.5 shrink-0" />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-80">
           <PopoverHeader>
-            <PopoverTitle>{t("Google accounts")}</PopoverTitle>
+            <PopoverTitle>Google accounts</PopoverTitle>
             <PopoverDescription>
-              {t("Properties come from these accounts.")}
+              Properties come from these accounts.
             </PopoverDescription>
           </PopoverHeader>
           <AccountList
@@ -126,7 +121,9 @@ function AccountList(props: AccountsProps) {
           key={account.accountId}
           {...props}
           account={account}
-          onRemove={() => props.onRemove(account)}
+          onRemove={
+            props.manageAccountsUrl ? undefined : () => props.onRemove(account)
+          }
         />
       ))}
       <AddAccountButton {...props} />
@@ -137,22 +134,39 @@ function AccountList(props: AccountsProps) {
 function AddAccountButton({
   linking,
   saving,
+  manageAccountsUrl,
   onReconnect,
-}: Pick<AccountsProps, "linking" | "saving" | "onReconnect">) {
-  const t = useT();
+}: Pick<
+  AccountsProps,
+  "linking" | "saving" | "manageAccountsUrl" | "onReconnect"
+>) {
+  if (manageAccountsUrl) {
+    return (
+      <div>
+        <a
+          href={manageAccountsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(btnClass("quiet", "sm"), "-ml-2.5")}
+        >
+          Change Google account ↗
+        </a>
+      </div>
+    );
+  }
   return (
     <div>
-      <Button
-        variant="ghost"
-        size="xs"
-        className="-ml-2"
+      <Btn
+        variant="quiet"
+        size="sm"
+        className="-ml-2.5"
         onClick={onReconnect}
         disabled={saving || linking}
         pending={linking}
+        icon={<PlusIcon aria-hidden />}
       >
-        {linking ? null : <Plus className="size-4" />}
-        {linking ? t("Opening Google…") : t("Add Google account")}
-      </Button>
+        {linking ? "Opening Google…" : "Add Google account"}
+      </Btn>
     </div>
   );
 }
@@ -170,7 +184,6 @@ function AccountRow({
   account: GooglePickerAccount;
   onRemove?: () => void;
 }) {
-  const t = useT();
   const label = accountLabel(account);
   const status = loading ? null : accountStatus(account, provider);
   return (
@@ -178,7 +191,7 @@ function AccountRow({
       <span className="min-w-0 break-all">
         {label}
         {status ? (
-          <span className="text-muted-foreground"> · {t(status)}</span>
+          <span className="text-muted-foreground"> · {status}</span>
         ) : null}
         {account.apiDisabled ? (
           <>
@@ -187,46 +200,45 @@ function AccountRow({
               href={`${GSC_SELF_HOSTED_SETUP_DOCS_URL}#troubleshooting`}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-4"
+              className="o-ws-link"
             >
-              {t("How to enable it ↗")}
+              How to enable it ↗
             </a>
           </>
         ) : null}
       </span>
       <span className="flex shrink-0 items-center">
         {account.requiresReconnect ? (
-          <Button
-            variant="ghost"
-            size="xs"
+          <Btn
+            variant="quiet"
+            size="sm"
             onClick={onReconnect}
             aria-label={`Reconnect ${label}`}
             disabled={linking}
             aria-busy={linking}
           >
-            {linking ? t("Opening Google…") : t("Reconnect")}
-          </Button>
+            {linking ? "Opening Google…" : "Reconnect"}
+          </Btn>
         ) : account.unavailable ? (
-          <Button
-            variant="ghost"
-            size="xs"
+          <Btn
+            variant="quiet"
+            size="sm"
             onClick={onRetry}
             aria-label={`Retry ${label}`}
           >
-            {t("Try again")}
-          </Button>
+            Try again
+          </Btn>
         ) : null}
         {onRemove ? (
-          <Button
-            variant="ghost"
-            size="xs"
-            className="text-muted-foreground hover:text-destructive"
+          <Btn
+            variant="quiet"
+            size="sm"
             disabled={saving}
             onClick={onRemove}
             aria-label={`Remove ${label}`}
           >
-            {t("Remove")}
-          </Button>
+            Remove
+          </Btn>
         ) : null}
       </span>
     </div>

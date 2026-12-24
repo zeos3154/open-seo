@@ -1,13 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
-import { Button } from "@/client/components/ui/button";
 import { getAiVisibilitySources } from "@/serverFunctions/ai-visibility";
 import { updateProjectContext } from "@/serverFunctions/projectContext";
 import type { AiTrackerState } from "@/shared/ai-visibility";
-import { DomainFavicon } from "./DomainFavicon";
-import { translateCurrent, useT } from "@/client/lib/i18n";
 import { aiVisibilityKey } from "./shared";
+import { Favicon } from "@/client/components/optic";
 
 /** Third-party domains cited most often in the run; add them to shared context. */
 export function SuggestedCompetitors({
@@ -20,7 +18,6 @@ export function SuggestedCompetitors({
   runId: string;
 }) {
   const queryClient = useQueryClient();
-  const t = useT();
   const sources = useQuery({
     queryKey: [...aiVisibilityKey(projectId), "sources", "suggested", runId],
     queryFn: () =>
@@ -42,9 +39,7 @@ export function SuggestedCompetitors({
       });
     },
     onSuccess: (_, domain) => {
-      toast.success(
-        translateCurrent("{domain} added as a competitor", { domain }),
-      );
+      toast.success(`${domain} added as a competitor`);
       void Promise.all([
         queryClient.invalidateQueries({ queryKey: aiVisibilityKey(projectId) }),
         queryClient.invalidateQueries({
@@ -64,39 +59,37 @@ export function SuggestedCompetitors({
   if (!rows.length) return null;
   const top = rows.slice(0, 5);
   return (
-    <div className="space-y-3 border-t border-border p-4">
-      <h2 className="text-sm font-semibold">{t("Suggested competitors")}</h2>
-      <p className="text-xs text-muted-foreground">
-        {t("Other sites AI answers cite most for your prompts.")}
-      </p>
-      <div className="divide-y divide-border">
+    <section className="av-suggest" aria-labelledby="av-suggest-title">
+      <div className="av-suggest-head">
+        <h3 className="o-sub-title" id="av-suggest-title">
+          Suggested competitors
+        </h3>
+        <span className="o-hint">
+          Other sites AI answers cite most for your prompts
+        </span>
+      </div>
+      <ul className="av-suggest-list">
         {top.map((row) => (
-          <div
-            key={row.key}
-            className="flex items-center justify-between gap-3 py-2"
-          >
-            <span className="flex items-center gap-2 text-sm">
-              <DomainFavicon domain={row.domain} />
-              {row.domain}
-              <span className="ml-2 text-xs text-muted-foreground">
-                {t("cited in {count} answers", {
-                  count: row.answerCount,
-                })}
-              </span>
+          <li key={row.key}>
+            <Favicon domain={row.domain} />
+            <span className="av-suggest-domain">{row.domain}</span>
+            <span className="av-suggest-count">
+              Cited in {row.answerCount}{" "}
+              {row.answerCount === 1 ? "answer" : "answers"}
             </span>
-            <Button
-              variant="ghost"
-              size="xs"
+            <button
+              type="button"
+              className="o-btn o-btn-quiet o-sm"
               disabled={add.isPending}
               onClick={() => add.mutate(row.domain)}
             >
-              <Plus />
-              {t("Add")}
-            </Button>
-          </div>
+              <PlusIcon aria-hidden />
+              Add
+            </button>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }
 

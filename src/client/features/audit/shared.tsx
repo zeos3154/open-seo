@@ -1,21 +1,5 @@
-import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  AlertCircle,
-  Ban,
-  CheckCircle,
-  FileWarning,
-  Info,
-  TriangleAlert,
-  type LucideIcon,
-} from "lucide-react";
-import { cn } from "cn";
-import { Badge } from "@/client/components/ui/badge";
-import { Spinner } from "@/client/components/ui/spinner";
 import { getAuditCapabilities } from "@/serverFunctions/audit";
-import { useT } from "@/client/lib/i18n";
-import type { IssueSeverity } from "@/shared/audit-issues";
-import { AuditStatus } from "@/shared/audit-status";
 import { parseDbTimestamp } from "@/client/lib/db-timestamp";
 
 export function extractPathname(url: string): string {
@@ -34,14 +18,6 @@ export function extractHostname(url: string): string {
   }
 }
 
-export function formatDate(dateStr: string): string {
-  return parseDbTimestamp(dateStr).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
 export function formatStartedAt(dateStr: string): string {
   return parseDbTimestamp(dateStr).toLocaleString("en-US", {
     month: "short",
@@ -49,106 +25,6 @@ export function formatStartedAt(dateStr: string): string {
     hour: "numeric",
     minute: "2-digit",
   });
-}
-
-export function StatusBadge({ status }: { status: AuditStatus }) {
-  const t = useT();
-  if (status === AuditStatus.Running) {
-    return (
-      <Badge variant="info">
-        <Spinner /> {t("Running")}
-      </Badge>
-    );
-  }
-
-  if (status === AuditStatus.Completed) {
-    return (
-      <Badge variant="success">
-        <CheckCircle /> {t("Done")}
-      </Badge>
-    );
-  }
-
-  if (status === AuditStatus.Refused) {
-    return (
-      <Badge variant="destructive">
-        <Ban /> Blocked
-      </Badge>
-    );
-  }
-
-  return (
-    <Badge variant="destructive">
-      <AlertCircle /> {t("Failed")}
-    </Badge>
-  );
-}
-
-export function HttpStatusBadge({ code }: { code: number | null }) {
-  if (!code) return <Badge variant="outline">-</Badge>;
-  const variant =
-    code >= 200 && code < 300
-      ? "success"
-      : code >= 300 && code < 400
-        ? "warning"
-        : "destructive";
-  return <Badge variant={variant}>{code}</Badge>;
-}
-
-type ScoreTone = "success" | "warning" | "destructive";
-
-/** Lighthouse score bands: 90 and up is good, 50 to 89 needs work, below 50 is poor. */
-export function scoreTone(score: number | null): ScoreTone | null {
-  if (score == null) return null;
-  if (score >= 90) return "success";
-  if (score >= 50) return "warning";
-  return "destructive";
-}
-
-export const SCORE_TEXT_CLASS: Record<ScoreTone, string> = {
-  success: "text-success",
-  warning: "text-warning",
-  destructive: "text-destructive",
-};
-
-export function LighthouseScoreBadge({ score }: { score: number | null }) {
-  const tone = scoreTone(score);
-  if (tone == null) {
-    return <span className="text-xs text-muted-foreground">-</span>;
-  }
-  return (
-    <span className={cn("text-sm font-medium", SCORE_TEXT_CLASS[tone])}>
-      {score}
-    </span>
-  );
-}
-
-const SEVERITY_BADGE: Record<
-  IssueSeverity,
-  { variant: "destructive" | "warning" | "info"; icon: LucideIcon }
-> = {
-  critical: { variant: "destructive", icon: FileWarning },
-  warning: { variant: "warning", icon: TriangleAlert },
-  info: { variant: "info", icon: Info },
-};
-
-/** The one way audit and Lighthouse pages show an issue severity. */
-export function SeverityBadge({
-  severity,
-  children,
-  title,
-}: {
-  severity: IssueSeverity;
-  children: ReactNode;
-  title?: string;
-}) {
-  const { variant, icon: Icon } = SEVERITY_BADGE[severity];
-  return (
-    <Badge variant={variant} title={title}>
-      <Icon />
-      {children}
-    </Badge>
-  );
 }
 
 /** Whether this deployment can render JavaScript in site audits. */
@@ -168,7 +44,6 @@ export function BotProtectionAdvice({
   /** Whether this audit already rendered JavaScript. */
   rendered: boolean;
 }) {
-  const t = useT();
   const canRender =
     useAuditCapabilities(projectId).data?.canRenderJavaScript === true;
   const desktopCrawlers = (
@@ -180,7 +55,7 @@ export function BotProtectionAdvice({
       >
         LibreCrawl
       </a>{" "}
-      {t("or")}{" "}
+      or{" "}
       <a
         href="https://www.screamingfrog.co.uk/seo-spider/"
         target="_blank"
@@ -194,18 +69,15 @@ export function BotProtectionAdvice({
   if (!rendered && canRender) {
     return (
       <>
-        {t("Turn on Render JavaScript and run the audit again.")}{" "}
-        {t("To avoid the extra cost, use a free desktop crawler like")}{" "}
-        {desktopCrawlers}
-        {t(".")}
+        Turn on Render JavaScript and run the audit again. To avoid the extra
+        cost, use a free desktop crawler like {desktopCrawlers}.
       </>
     );
   }
   return (
     <>
-      {rendered ? t("Rendering couldn't get past it. ") : null}
-      {t("Try a free desktop crawler like")} {desktopCrawlers}
-      {t(".")}
+      {rendered ? "Rendering couldn't get past it. " : null}
+      Try a free desktop crawler like {desktopCrawlers}.
     </>
   );
 }

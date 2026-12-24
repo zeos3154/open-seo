@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { dismissSetupDialog } from "./setup-dialog";
 
 async function getProjectId(page: Page) {
   await page.goto("/");
@@ -21,9 +20,8 @@ test.describe("Keyword Research navigation", () => {
     await page.goto(
       `/p/${projectId}/keywords?q=keyword%20research&loc=2840&kLimit=150&mode=auto`,
     );
-    await dismissSetupDialog(page);
     await expect(
-      page.getByRole("heading", { name: "Keyword Research", exact: true }),
+      page.getByRole("heading", { name: "Keywords", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("row", { name: /keyword research/i }).first(),
@@ -33,6 +31,12 @@ test.describe("Keyword Research navigation", () => {
     );
     await expect(recentSearchesButton).toBeVisible();
 
+    const research = page
+      .getByRole("navigation", { name: "Keywords" })
+      .getByRole("link", { name: "Research", exact: true });
+    await expect(research).toHaveAttribute("href", /[?&]q=keyword/);
+    await research.click();
+    await expect(recentSearchesButton).toBeVisible();
     await recentSearchesButton.click();
 
     await expect
@@ -52,7 +56,6 @@ test.describe("Keyword Research navigation", () => {
     await page.goto(
       `/p/${projectId}/keywords?q=keyword%20research&loc=2840&kLimit=150&mode=auto`,
     );
-    await dismissSetupDialog(page);
     await expect(
       page.getByRole("row", { name: /keyword research/i }).first(),
     ).toBeVisible({ timeout: 30_000 });
@@ -60,7 +63,6 @@ test.describe("Keyword Research navigation", () => {
     await page.goto(
       `/p/${projectId}/keywords?q=backlinks&loc=2840&kLimit=150&mode=auto`,
     );
-    await dismissSetupDialog(page);
     await expect(
       page.getByRole("row", { name: /backlinks/i }).first(),
     ).toBeVisible({ timeout: 30_000 });
@@ -91,7 +93,6 @@ test.describe("Keyword Research navigation", () => {
       await page.goto(
         `/p/${projectId}/keywords?q=${encodeURIComponent(keyword)}&loc=2840&kLimit=150&mode=auto`,
       );
-      await dismissSetupDialog(page);
       await expect(
         page.getByRole("row", { name: new RegExp(keyword, "i") }).first(),
       ).toBeVisible({ timeout: 30_000 });

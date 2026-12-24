@@ -222,6 +222,39 @@ it("hands back the report with the sites its results pages named", async () => {
   });
 });
 
+it.each([
+  [2826, "United Kingdom", "en", "English", "car hire"],
+  [2276, "Germany", "de", "German", "Mietwagen"],
+  [2392, "Japan", "ja", "Japanese", "レンタカー"],
+] as const)(
+  "uses the requested market %i for all five lookups",
+  async (locationCode, country, languageCode, language, keyword) => {
+    const domain = "example.com";
+    const keywords = [keyword];
+    script(
+      reply([
+        { name: "get_domain_overview", input: { domain } },
+        { name: "get_domain_keyword_suggestions", input: { domain } },
+        { name: "get_keyword_metrics", input: { keywords } },
+        { name: "research_keywords", input: { seeds: keywords } },
+        { name: "get_serp_results", input: { keywords } },
+      ]),
+      handIn(),
+    );
+    expect(await writeReport(env, domain, locationCode)).toMatchObject({
+      locationCode,
+    });
+    expect(told[0]).toContain(`Market: ${country}, ${language}`);
+    expect(told[0]).not.toContain("United States");
+    expect(lookups).toHaveLength(5);
+    for (const { payload } of lookups)
+      expect(payload).toMatchObject({
+        location_code: locationCode,
+        language_code: languageCode,
+      });
+  },
+);
+
 it("holds every lookup to the size the budget was reserved for, whatever the model asks", async () => {
   script(
     reply([
@@ -256,10 +289,19 @@ it("holds every lookup to the size the budget was reserved for, whatever the mod
       include_clickstream_data: false,
       location_code: 2840,
     });
-  // Five keywords, each read three times, page one only.
-  expect(sent("/serp/")).toHaveLength(15);
-  for (const { payload } of sent("/serp/")) expect(payload.depth).toBe(10);
-  expect(sent("ranked_keywords")[0]!.payload.limit).toBe(100);
+  // Five keywords, page one only, with the poisoned-page check the budget
+  // prices in.
+  expect(sent("/serp/")).toHaveLength(5);
+  for (const { payload } of sent("/serp/"))
+    expect(payload).toMatchObject({
+      depth: 10,
+      resolve_poisoned_results: true,
+    });
+  // Organic rankings only: DataForSEO counts ads unless asked not to.
+  expect(sent("ranked_keywords")[0]!.payload).toMatchObject({
+    limit: 100,
+    item_types: ["organic"],
+  });
 });
 
 it("refuses a tool once it has had its calls, and reads no more than twelve pages", async () => {
@@ -296,7 +338,7 @@ it("refuses a tool once it has had its calls, and reads no more than twelve page
   expect(sent("domain_rank_overview")).toBe(1);
   expect(sent("keyword_suggestions")).toBe(1);
   expect(sent("keyword_overview")).toBe(3);
-  expect(sent("/serp/")).toBe(3 * 3);
+  expect(sent("/serp/")).toBe(3);
   expect(pagesRead).toHaveLength(REPORT_LIMITS.pages);
 });
 
@@ -325,7 +367,7 @@ it("never sends DataForSEO a keyword with a search operator, which it charges fi
   const keywords = lookups
     .filter(({ path }) => path.includes("/serp/"))
     .map(({ payload }) => payload.keyword);
-  expect(keywords).toEqual(Array(3).fill("crm for plumbers"));
+  expect(keywords).toEqual(["crm for plumbers"]);
 });
 
 it("ends without a report at the model-call limit", async () => {
@@ -437,11 +479,11 @@ it("passes on a listed reason for stopping, and nothing else the model says", as
     handIn({
       ...report,
       status: "blocked",
-      reason: "not_united_states",
+      reason: "outside_market",
       markdown: "",
     }),
   );
-  expect(await writeReport(env, "example.com")).toBe("not_united_states");
+  expect(await writeReport(env, "example.com")).toBe("outside_market");
   expect(failureLogged()).toMatchObject({ side: "site" });
 });
 

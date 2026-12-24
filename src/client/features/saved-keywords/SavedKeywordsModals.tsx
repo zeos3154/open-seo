@@ -1,49 +1,40 @@
-import { AlertCircle } from "lucide-react";
-import { ConfirmDialog } from "@/client/components/ConfirmDialog";
-import { Alert, AlertDescription } from "@/client/components/ui/alert";
-import { useT } from "@/client/lib/i18n";
+import { WarningIcon } from "@phosphor-icons/react";
+import { ConfirmAction, fmtInt } from "@/client/components/optic";
 
-export function RemoveSavedKeywordsError({ message }: { message: string }) {
-  const t = useT();
-  return (
-    <Alert variant="destructive">
-      <AlertCircle />
-      <AlertDescription>{t(message)}</AlertDescription>
-    </Alert>
-  );
-}
-
+/** Confirms deleting the selected keywords; a failure shows inside it. */
 export function DeleteSavedKeywordsModal({
   selectedCount,
   isPending,
+  error,
   onClose,
   onConfirm,
 }: {
   selectedCount: number;
   isPending: boolean;
+  error: string | null;
   onClose: () => void;
   onConfirm: () => void;
 }) {
-  const t = useT();
+  const noun = selectedCount === 1 ? "keyword" : "keywords";
   return (
-    <ConfirmDialog
-      title={t("Delete keywords?")}
-      confirmLabel={
-        selectedCount === 1
-          ? t("Delete 1 keyword")
-          : t("Delete {count} keywords", { count: selectedCount })
-      }
-      destructive
+    <ConfirmAction
+      title={`Delete ${fmtInt(selectedCount)} ${noun}?`}
+      confirmLabel={`Delete ${fmtInt(selectedCount)} ${noun}`}
       pending={isPending}
       onClose={onClose}
       onConfirm={onConfirm}
+      extra={
+        error ? (
+          <div className="o-error-strip" role="alert">
+            <WarningIcon aria-hidden />
+            <span>{error}</span>
+          </div>
+        ) : null
+      }
     >
-      {t(
-        selectedCount === 1
-          ? "This will permanently delete 1 saved keyword."
-          : "This will permanently delete {count} saved keywords.",
-        selectedCount === 1 ? undefined : { count: selectedCount },
-      )}
-    </ConfirmDialog>
+      {selectedCount === 1 ? "It leaves" : "They leave"} this project’s saved
+      keywords, along with {selectedCount === 1 ? "its" : "their"} tags. You can
+      save {selectedCount === 1 ? "it" : "them"} again from Keyword Research.
+    </ConfirmAction>
   );
 }

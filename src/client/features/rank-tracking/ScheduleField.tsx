@@ -1,13 +1,11 @@
 import { useId, useState } from "react";
-import { Info } from "lucide-react";
-import { Button } from "@/client/components/ui/button";
+import { InfoIcon } from "@phosphor-icons/react";
 import {
   Field,
   FieldDescription,
   FieldLabel,
 } from "@/client/components/ui/field";
 import { Input } from "@/client/components/ui/input";
-import { useT } from "@/client/lib/i18n";
 import {
   Select,
   SelectContent,
@@ -25,8 +23,6 @@ import {
 
 type Schedule = RankTrackingConfig["scheduleInterval"];
 
-// Labels are English source text; translate at render so a locale switch
-// applies to the open dialog.
 const SCHEDULE_ITEMS: { value: Schedule; label: string }[] = [
   { value: "daily", label: "Daily" },
   { value: "weekly", label: "Weekly" },
@@ -34,7 +30,10 @@ const SCHEDULE_ITEMS: { value: Schedule; label: string }[] = [
   { value: "manual", label: "Manual only" },
 ];
 
-// Weekday option values stay indexes; labels translate at render.
+const WEEKDAY_ITEMS = WEEKDAYS.map((day, index) => ({
+  value: index,
+  label: day,
+}));
 
 type Props = {
   schedule: Schedule;
@@ -43,6 +42,7 @@ type Props = {
   onScheduleTimeChange: (scheduleTime: LocalScheduleTime) => void;
   /** AI visibility pauses tracking instead of offering a manual schedule. */
   allowManual?: boolean;
+  allowedIntervals?: readonly Schedule[];
 };
 
 export function ScheduleField({
@@ -51,23 +51,19 @@ export function ScheduleField({
   scheduleTime,
   onScheduleTimeChange,
   allowManual = true,
+  allowedIntervals,
 }: Props) {
   const id = useId();
-  const t = useT();
-  const items = (
-    allowManual
-      ? SCHEDULE_ITEMS
-      : SCHEDULE_ITEMS.filter((item) => item.value !== "manual")
-  ).map((item) => ({ ...item, label: t(item.label) }));
-  const weekdayItems = WEEKDAYS.map((day, index) => ({
-    value: index,
-    label: t(day),
-  }));
+  const items = SCHEDULE_ITEMS.filter(
+    ({ value }) =>
+      (allowManual || value !== "manual") &&
+      (!allowedIntervals || allowedIntervals.includes(value)),
+  );
   const [showScheduleTime, setShowScheduleTime] = useState(false);
 
   return (
     <Field>
-      <FieldLabel htmlFor={id}>{t("Schedule")}</FieldLabel>
+      <FieldLabel htmlFor={id}>Schedule</FieldLabel>
       <Select
         items={items}
         value={schedule}
@@ -88,19 +84,18 @@ export function ScheduleField({
       </Select>
       {schedule !== "manual" && (
         <FieldDescription>
-          {describeSchedule(schedule, scheduleTime, t)}
+          {describeSchedule(schedule, scheduleTime)}
           {!showScheduleTime && (
             <>
               {" "}
               &middot;{" "}
-              <Button
+              <button
                 type="button"
-                variant="link"
-                className="h-auto p-0 text-xs"
+                className="o-ws-link"
                 onClick={() => setShowScheduleTime(true)}
               >
-                {t("change")}
-              </Button>
+                change
+              </button>
             </>
           )}
         </FieldDescription>
@@ -110,7 +105,7 @@ export function ScheduleField({
           <div className="flex gap-2">
             {schedule === "weekly" && (
               <Select
-                items={weekdayItems}
+                items={WEEKDAY_ITEMS}
                 value={scheduleTime.weekday}
                 onValueChange={(weekday) => {
                   if (weekday !== null) {
@@ -118,11 +113,11 @@ export function ScheduleField({
                   }
                 }}
               >
-                <SelectTrigger aria-label={t("Day of week")}>
+                <SelectTrigger aria-label="Day of week">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {weekdayItems.map((item) => (
+                  {WEEKDAY_ITEMS.map((item) => (
                     <SelectItem key={item.value} value={item.value}>
                       {item.label}
                     </SelectItem>
@@ -133,7 +128,7 @@ export function ScheduleField({
             <Input
               type="time"
               className="w-auto"
-              aria-label={t("Time of day")}
+              aria-label="Time of day"
               value={`${String(scheduleTime.hour).padStart(2, "0")}:${String(scheduleTime.minute).padStart(2, "0")}`}
               onChange={(e) => {
                 const [hour, minute] = e.target.value.split(":").map(Number);
@@ -144,14 +139,14 @@ export function ScheduleField({
             />
           </div>
           <FieldDescription>
-            {t("In your local timezone: {tz}", { tz: browserTimeZoneLabel() })}
+            In your local timezone: {browserTimeZoneLabel()}
           </FieldDescription>
         </>
       )}
       {schedule === "daily" && (
         <p className="flex items-start gap-1.5 text-xs text-warning">
-          <Info className="mt-0.5 size-3.5 shrink-0" />
-          {t("Daily checks use 7x more credits than weekly")}
+          <InfoIcon className="mt-0.5 size-3.5 shrink-0" />
+          Daily checks use 7x more credits than weekly
         </p>
       )}
     </Field>

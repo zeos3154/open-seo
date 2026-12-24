@@ -2,9 +2,19 @@
 
 适用实例：`openseo.willship.dev`，主 Worker `open-seo-selfhost`，审计 Worker `open-seo-selfhost-audit`，Alchemy stack `open-seo` / stage `selfhost`。这份文档说明操作流程；每次实际执行的版本号、备份、时间和验收结果另存私有发布记录，不提交到 Git。
 
-**当前生产基线（2026-11-28）**：OpenSEO v0.1.32。正式站直接使用 OpenSEO 邮箱和密码登录；Codex 使用本实例的 OpenSEO API Key，不需要 Cloudflare Access 登录。原 Access 应用和策略保留供回退，仅指向已停用的旧地址。主 Worker 的临时账号管理凭据已移除，两个 Worker 的备用 URL 保持关闭。
+**升级前生产基线（2026-11-28，历史记录）**：OpenSEO v0.1.32。正式站直接使用 OpenSEO 邮箱和密码登录；Codex 使用本实例的 OpenSEO API Key，不需要 Cloudflare Access 登录。原 Access 应用和策略保留供回退，仅指向已停用的旧地址。主 Worker 的临时账号管理凭据已移除，两个 Worker 的备用 URL 保持关闭。
 
-**常规发布走 `direct`。** 继续由 CLI 手动发布，不接 GitHub 自动部署。此次源码合并把第二阶段现状纳入部署声明，不是一次生产部署：没有改线上 Worker 或补写远程 Alchemy 状态，也没有在线执行本版发布。下次先刷新生产版本和资源 ID，按第 2、4 节核对并预演；不能沿用迁移阶段的环境文件或重跑受门禁保护的第一阶段。
+**常规发布走 `direct` 守卫。** 据当前记录，合并 `main` 会自动触发 Cloudflare Workers Builds 部署；实际 Builds 命令与顺序此前查询返回 403，尚未核实。核实前不得合并 `main`、不得臆测顺序，也不得另行从本机手动部署。以下历史验证没有改动线上 Worker、线上数据或远程 Alchemy 状态。
+
+## v0.1.37 升级核对（未上线）
+
+本节只记录待上线分支的核对项；实际部署、版本/备份记录仍以私有发布记录为准。
+
+- **基线与目标**：旧版生产基线为 75 个 D1 迁移（0000–0074）；上游 v0.1.37 为 92 个（0075–0091）。新增 `search-notifications-workflow`、`weekly-report-workflow` 和 `AgentTurn` Durable Object；0084 把 4 张表的作者 `sam` 改为 `agent`。
+- **direct 守卫**：日常规则仍是只更新两个 Worker，非 Worker 资源必须 `noop`，禁止替换/删除资源、增加任务/循环、丢失绑定、改密钥继承或开放备用 URL。仅此次精确升级允许：D1 从已校验的 75 文件哈希摘要迁移到 92 文件摘要（旧状态只允许 `update`，已升级状态只允许 `noop`）；只创建 `search-notifications-workflow-selfhost` 与 `weekly-report-workflow-selfhost`；只在主 Worker 增加 `AGENT_TURN -> AgentTurn` 绑定和 `new_sqlite_classes: ["AgentTurn"]` DO 迁移。错误账号/D1/Access 目标、迁移计数或哈希被改写、多余或缺失资源、意外动作/替换/删除、DO 改类/改名/移除、缺少守卫字段或继承配置都会被拒绝。
+- **顺序与边界（依赖关系推导，本地模拟）**：Alchemy 依赖图要求 D1 迁移先于绑定它的两个 Worker；审计 Worker 先于引用它的主 Worker；`AgentTurn` 迁移随主 Worker 上传；两个新 Workflow 在主 Worker 上传后注册。现有 DO namespace、D1/KV/R2 绑定和继承密钥不得替换。实际 Cloudflare Builds 的命令与执行顺序仍属未验项（403）；合并前须用具备 `Workers CI Read` 的凭据核对。
+- **本地验证与未验项**：隔离 SQLite 合成数据实跑 0075–0091，覆盖 0084 数据转换、重复执行、迁移中断后继续、升级前备份恢复并重跑；另有计划守卫夹具和 Worker 上传 wire replay。未使用生产凭据、未访问真实云资源；未验证真实 Builds 命令/顺序、线上 D1/DO 数据、Cloudflare 控制台回退和登录验收。
+- **回退证据与前提**：本地备份恢复可回到 75 迁移基线且数据完整；线上仍须在合并前保存 D1 Time Travel bookmark 与 SQL 导出、R2/KV 清单、两个 Worker 版本与 Alchemy state、原环境文件。Worker 版本回退不会回滚 D1；若需数据回退，按第 6B 节恢复 bookmark。升级前确认主 Worker 带有 `alchemy:migration-tag`（否则升级上传会被拒绝）、版本 UUID 与 `direct` 环境 pin 一致、`SELFHOST_RELEASE_WRITES_FROZEN=1`。
 
 ## 日常从这里开始
 
@@ -20,9 +30,9 @@
 一次日常更新：
 
 1. 更新源码，记录准备上线的提交，检查变更范围及 CI；保留已有未提交文件。
-2. 核对账号、Alchemy 授权、原环境文件和线上资源；确认 Git 自动构建仍未连接。
+2. 核对账号、Alchemy 授权、原环境文件和线上资源；核对 Cloudflare Builds 的仓库、分支、命令与顺序（403 时先补齐只读权限）。
 3. 建立本次私有备份并验证可恢复；涉及结构或资源迁移时先确认方案。
-4. 核对生产与候选配置并完成对齐；检查准确提交的构建与 Alchemy 计划，另获发布授权后手动发布。
+4. 核对生产与候选配置并完成对齐；检查准确提交的构建与 Alchemy 计划，按已核实的 Builds 流程或获准的受保护计划发布；未核实前不合并 main、不手动部署。
 5. 核对版本、数据、登录后健康接口和主要页面，观察至少 15 分钟并检查原调度。
 6. 保存私有记录，写清通过项、未验收项及回退点；有未完成项时保留“待验收”状态。
 
@@ -34,14 +44,14 @@
 
 GitHub 的 main 是源码分支；Cloudflare Worker version 是线上运行版本，两者不自动等同。
 
-本实例采用本机手动发布。每次发布仍需只读核对以下两处，防止后来接入的自动构建与本机发布冲突；若发现触发器，先查明并确认发布方式，不自行启用、删除或修改连接：
+合并 main 会自动部署；每次发布前仍只读核对以下两处，确认实际触发方式。此前 Builds 配置查询返回 403，须先取得只读权限核实命令与顺序；不自行启用、删除或修改连接：
 
 1. **GitHub Actions**：检查 `.github/workflows/` 的触发事件、仓库限制和部署目标。本仓库现有 `deploy-production.yml` 只接受手动 `workflow_dispatch`，且仅允许它列出的上游仓库部署托管版，不负责本自托管实例。`ci.yml` 在 main push 后执行检查，不部署本实例。
 2. **Cloudflare Workers Builds**：通过官方 Builds API 核对是否关联 Git、关联仓库、production branch、build/deploy commands、是否启用预览，以及变量与密钥来源。若已关联 production branch 为 main，推送或合并到 main 会触发构建并执行部署命令。API 读取失败不代表未关联；403 时需提供具备读取权限的凭据，或在允许使用浏览器时查控制台。
 
 **必须在合并 main 之前完成备份。** 自动部署已接通时，合并本身就是发布触发点。不要同时再从本机部署，避免两个发布过程互相覆盖。
 
-确认未关联自动部署后，合并 main 只更新源码；之后仍需从本机按已验收的方案发布。Cloudflare 面板出现 “Automatic deployment on upload” 只表示上传后自动激活版本，不能证明关联了 Git。
+先完成上述只读核对。若确认 main 已连接 Builds，合并前完成备份与验收，且不要同时从本机手动部署；Cloudflare 面板出现 “Automatic deployment on upload” 只表示上传后自动激活版本，不能证明关联了 Git。
 
 参考：[Workers Builds 分支规则](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/)、[Builds API](https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/)。
 
@@ -177,7 +187,7 @@ pnpm alchemy plan deploy/alchemy/alchemy.run.ts \
   --env-file "$OPENSEO_RELEASE_ENV" --stage selfhost
 ```
 
-- 计划只可更新已有主 Worker 或审计 Worker，也可以不变。D1、KV、R2、Workflow 等非 Worker 资源必须为 `noop`。不得创建、替换、采用或销毁资源，不得执行 D1 迁移、改变 DO 生命周期、重建状态存储或加入无关任务。状态不全或出现其他动作就停止，不使用 `--force`、`--adopt` 或手工覆写状态来通过检查。
+- 日常计划只可更新已有主 Worker 或审计 Worker，也可以不变；D1、KV、R2、Workflow 等非 Worker 资源必须为 `noop`，不得改变 DO 生命周期。仅 v0.1.37 首次升级允许精确的 75→92 D1 迁移、创建 `search-notifications-workflow-selfhost`/`weekly-report-workflow-selfhost`，并在主 Worker 上传中只新增 `AgentTurn` DO 类与 `AGENT_TURN` 绑定。其余创建、替换、采用或销毁资源、D1 迁移、DO 变更、无关任务都停止；状态不全或出现其他动作就停止，不使用 `--force`、`--adopt` 或手工覆写状态来通过检查。
 - 原 Access 应用和策略只读校验，计划必须为 `noop`：核对应用 ID、目标地址和原白名单，正式域名不能重新进入 Access 保护范围。复核线上路由、调度和备用 URL；不能只看 Alchemy 计划，或临时跳过 Access 检查。
 - 上传前再次读回两个 Worker 的版本。主 Worker 的预期 UUID 必须仍是唯一活动版本及最新上传版本，且原 Better Auth 和 Google Client Secret 仍为 `secret_text`。版本 UUID 用于比对；旧上传接口只接受 `version_id: latest`，并须开启 `bindings_inherit=strict`。审计 Worker 分别核对活动和最新上传版本。不自动重传失败或结果不明的上传，先读回实际部署。
 - 部署会同步 Worker 变量和绑定。只在控制台设置的值也要列入比对。自托管默认使用账户原生限制；只有确认 Workers Paid 且确实要提高上限时才设置 `OPENSEO_WORKERS_PLAN=paid`。
@@ -188,7 +198,7 @@ pnpm alchemy plan deploy/alchemy/alchemy.run.ts \
 
 ### 合并与部署
 
-确认自动部署未连接后，将已验收的开发分支按仓库规则合入 `main`。源码合并与生产部署分别获批；即使源码已合并，发布前仍需重新核对线上版本并备份。核对待发布提交：
+先用只读权限核对 Builds 配置与实际命令/顺序；确认 prerequisites、备份和线上版本后，再将已验收的开发分支按仓库规则合入 `main`。源码合并与生产部署分别获批；即使源码已合并，发布前仍需重新核对线上版本并备份。核对待发布提交：
 
 ```sh
 git switch main
@@ -199,7 +209,7 @@ git status --short
 
 如果工作区改动阻止切换、分支已分叉，或拉取后 SHA 超出了已验收范围，先解决或重新验收，不使用 `reset --hard`、强推或清理文件。部署会使用当前目录内容，包括未提交源码；只以已验收的确切源码构建。需要隔离构建时用临时源码快照，不再开长期工作目录。
 
-**本次合并没有获准或执行生产部署。** 以下命令只适用于未来发布：确认本地构建产物对应已验收的提交、第 4 节的线上计划通过、另获发布批准，且独占窗口仍有效后，用同一份私有环境文件部署：
+以下命令仅用于经核对后仍需本机执行的受保护预演/发布；若 Builds 已连接，不要与自动部署并行执行：确认本地构建产物对应已验收的提交、第 4 节的线上计划通过、另获发布批准，且独占窗口仍有效后，用同一份私有环境文件部署：
 
 ```sh
 pnpm alchemy deploy deploy/alchemy/alchemy.run.ts \
@@ -217,7 +227,7 @@ pnpm alchemy deploy deploy/alchemy/alchemy.run.ts \
 1. 主 Worker 最新部署的 100% 流量指向预期新版本；审计 Worker 如未变更，记录保持原版本。
 2. 正式站直接显示 OpenSEO 登录页；匿名虽然能进登录页，但不能通过实际项目数据接口读项目或 GSC。公开注册保持关闭；临时管理和导入入口不可用；`workers.dev` 与版本预览仍关闭。
 3. `/api/health` 的应用和数据库检查正常；用已有账号登录后可读原项目及 GSC，不重新授权。MCP 必须分别验证未带 Key／错误 Key 被拒绝，以及新客户端仅带有效 Key 就能连接并列出工具，不会触发 OAuth；不启动收费工具。
-4. 设置页切换简体中文/English、刷新及跨页后语言正确；关键词、排名、审计等主要界面无异常。查看既有数据即可，不为发布验收启动收费的关键词查询或审计任务。
+4. 应用界面保持上游英文（无简中切换入口），刷新及跨页正常；关键词、排名、审计等主要界面无异常。查看既有数据即可，不为发布验收启动收费的关键词查询或审计任务。
 5. 发布前后比对 D1 UUID、R2 bucket、KV/DO namespace、workflow/service 目标、域名、Access AUD/策略/OAuth 设置。业务数据计数没有无法解释的减少。
 6. 检查主/审计 Worker 日志或 Observability，关注新出现的 5xx、异常、数据库错误和资源绑定错误；至少观察 15 分钟，并在下一次原有调度之后补查后台任务。
 
@@ -323,5 +333,6 @@ Alchemy 使用 Cloudflare state store，Git 和本地 `.alchemy/` 都不是全�
 - `deploy/alchemy/alchemy.access.ts`、`deploy/alchemy/alchemy.domains.ts`：Access 与自有域名逻辑。
 - `wrangler.jsonc`：Alchemy 读取的兼容配置、调度、DO/workflow 声明；其默认资源配置不直接作为本实例发布目标。
 - `.github/workflows/ci.yml`、`.github/workflows/deploy-production.yml`：CI 与上游托管版部署的边界。
+- `scripts/selfhost-guard.test.ts`、`scripts/selfhost-migration-simulation.test.ts`、`scripts/selfhost-retry-wire.mjs`：本地合成数据迁移模拟、计划守卫与 Worker 上传 wire replay。
 
 部署脚本、权限或资源声明变动时，同步核对本 SOP。不要为手动发布重新加入 Git 自动构建的临时适配。

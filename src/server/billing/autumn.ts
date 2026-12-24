@@ -11,10 +11,9 @@ function loadAutumn(): Promise<Autumn> {
     ({ Autumn }) =>
       new Autumn({
         secretKey: () => getRequiredEnvValue("AUTUMN_SECRET_KEY"),
-        // Without this client-wide value the SDK aborts check/track after
-        // 5s; a per-call timeoutMs cannot raise it. A timed-out call fails
-        // open: track then never charges the usage, and check returns no
-        // balance.
+        // Without a timeout set the SDK aborts check/track after 5s. A
+        // timed-out call fails open: track then never charges the usage,
+        // and check returns no balance.
         timeoutMs: 10_000,
         // Retries 429/500/502/503/504 (per-operation retryCodes) plus
         // connection errors. Cloudflare 52x statuses are not in the SDK's
@@ -24,8 +23,9 @@ function loadAutumn(): Promise<Autumn> {
         // hot path, so keep the total retry window short: when Autumn is
         // rate-limiting or slow, an 8s backoff window held the isolate open
         // for seconds on every request and cascaded into region-wide
-        // congestion (incident 2026-07-06). Fail fast instead — a caller that
-        // can't gate surfaces an error rather than hanging.
+        // congestion (incident 2026-07-06). Fail fast instead. A call that
+        // gets no answer at all (an outage) is retried longer by the billing
+        // calls that use untilAutumnAnswers.
         retryConfig: {
           strategy: "backoff",
           backoff: {
@@ -88,20 +88,6 @@ export const autumn = {
   },
 };
 
-// The SDK's own errors for a request that did not get an answer: a charge
-// may still have gone through on Autumn's side. Matched by class name, as
-// the SDK does not set `name` on them.
-const NO_ANSWER_ERROR_NAMES = new Set([
-  "RequestTimeoutError",
-  "ConnectionError",
-  "RequestAbortedError",
-  "UnexpectedClientError",
-]);
-export const isNoAnswerError = (error: unknown): error is Error =>
-  error instanceof Error &&
-  (NO_ANSWER_ERROR_NAMES.has(error.name) ||
-    NO_ANSWER_ERROR_NAMES.has(error.constructor.name));
-
 // track() has no idempotency key, so replaying a deduction Autumn already
 // processed (5xx after a successful write, dropped connection) would
 // double-charge. Retry only 429s, which are rejected before processing.
@@ -124,3 +110,10 @@ export const AUTUMN_TRACK_RETRY_OPTIONS: Parameters<Autumn["track"]>[1] = {
     retryConnectionErrors: false,
   },
 };
+
+// A billing.attach that charges the saved card answers only once Stripe has
+// taken the payment: 7 to 12s for a plan upgrade (20 measured in December
+// 2026). At the client-wide 10s the customer was shown a failure for a
+// charge that went through. Not replayed, for the reason above.
+export const AUTUMN_CHARGE_OPTIONS: Parameters<Autumn["billing"]["attach"]>[1] =
+  { ...AUTUMN_TRACK_RETRY_OPTIONS, timeoutMs: 30_000 };

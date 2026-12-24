@@ -2,7 +2,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
-import { translateCurrent } from "@/client/lib/i18n";
 import {
   deleteSavedKeywordTag,
   updateSavedKeywordTag,
@@ -41,13 +40,9 @@ export function useTagManage(projectId: string) {
         },
       });
       await invalidate();
-      toast.success(translateCurrent("Tag updated"));
+      toast.success("Tag updated");
     } catch (error) {
-      toast.error(
-        translateCurrent(
-          getStandardErrorMessage(error, "Could not update tag"),
-        ),
-      );
+      toast.error(getStandardErrorMessage(error, "Could not update tag"));
     } finally {
       markBusy(input.tagId, false);
     }
@@ -58,15 +53,13 @@ export function useTagManage(projectId: string) {
     try {
       await deleteSavedKeywordTag({ data: { projectId, tagId } });
       await invalidate();
-      toast.success(translateCurrent("Tag deleted"));
+      toast.success("Tag deleted");
       return true;
     } catch (error) {
       toast.error(
-        translateCurrent(
-          getStandardErrorMessage(
-            error,
-            "Could not delete tag. Detach it from all keywords and try again.",
-          ),
+        getStandardErrorMessage(
+          error,
+          "Could not delete tag. Detach it from all keywords and try again.",
         ),
       );
       return false;

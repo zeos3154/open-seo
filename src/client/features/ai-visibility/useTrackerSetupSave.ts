@@ -6,7 +6,6 @@ import {
   setAiVisibilitySchedule,
 } from "@/serverFunctions/ai-visibility";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
-import { translateCurrent } from "@/client/lib/i18n";
 import type { AiRun, AiTrackerState } from "@/shared/ai-visibility";
 import type { TrackerSetupReviewData } from "./TrackerSetupReview";
 
@@ -32,7 +31,12 @@ export function useTrackerSetupSave({
       try {
         // A first schedule also collects a baseline now.
         const scheduled = await setAiVisibilitySchedule({
-          data: { projectId, enabled: true, scheduleInterval: "weekly" },
+          data: {
+            projectId,
+            enabled: true,
+            scheduleInterval: "weekly",
+            maxBaselineCostUsd: accepted.estimate.baselineCostUsd ?? 0,
+          },
         });
         return { state: scheduled.state, run: scheduled.run ?? undefined };
       } catch (scheduleError) {
@@ -48,7 +52,7 @@ export function useTrackerSetupSave({
       onSaved(result.state, result.run);
       if (result.scheduleError)
         toast.error(
-          `${translateCurrent(result.state.tracker?.enabled ? "Weekly tracking is on, but the first check couldn't start." : "Prompts saved. We couldn't start weekly tracking.")} ${translateCurrent(getStandardErrorMessage(result.scheduleError))}`,
+          `${result.state.tracker?.enabled ? "Weekly tracking is on, but the first check couldn't start." : "Prompts saved. We couldn't start weekly tracking."} ${getStandardErrorMessage(result.scheduleError)}`,
         );
     },
   });

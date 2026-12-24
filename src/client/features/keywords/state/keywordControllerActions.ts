@@ -2,18 +2,15 @@ import { useMemo } from "react";
 import { toast } from "sonner";
 import type { CsvValue } from "@/client/lib/csv";
 import { exportRows } from "@/client/lib/exportRows";
+import { fromUsd, type Money } from "@/client/lib/money";
+import { useMoney } from "@/client/lib/useMoney";
 import { captureClientEvent } from "@/client/lib/posthog";
 import type { KeywordResearchRow } from "@/types/keywords";
 import type { SaveKeywordsInput } from "@/types/schemas/keywords";
 import type { SortDir, SortField } from "@/client/features/keywords/components";
-import type {
-  KeywordMode,
-  ResultLimit,
-} from "@/client/features/keywords/keywordResearchTypes";
 import type { KeywordResearchControllerInput } from "./useKeywordResearchController";
 import type { KeywordResearchDisplayRow } from "@/client/features/keywords/groupSharedVolumeRows";
 import { formatLocationLabel } from "@/shared/keyword-locations";
-import { translateCurrent } from "@/client/lib/i18n";
 
 /** Local exports name the area the volume, CPC, and competition cover. */
 function keywordResearchHeaders(locationName?: string) {
@@ -30,16 +27,21 @@ function keywordResearchHeaders(locationName?: string) {
 
 export const KEYWORD_RESEARCH_HEADERS = keywordResearchHeaders();
 
-function keywordResearchExportRow(row: KeywordResearchRow): CsvValue[] {
+function keywordResearchExportRow(
+  row: KeywordResearchRow,
+  money: Money,
+): CsvValue[] {
   return [
     row.keyword,
     row.searchVolume ?? "",
-    row.cpc ?? "",
+    row.cpc == null ? "" : fromUsd(row.cpc, money),
     row.competition ?? "",
     row.keywordDifficulty ?? "",
     row.intent,
   ];
 }
+
+type KeywordExportFormat = "csv" | "excel" | "sheets";
 
 type SaveExportActionParams = {
   selectedRows: Set<string>;
@@ -57,31 +59,6 @@ export function parseKeywordInput(value: string) {
     .split(/[\n,]/)
     .map((keyword) => keyword.trim())
     .filter(Boolean);
-}
-
-/**
- * Stable identity for a keyword-research request. Used to dedup the
- * URL-driven search trigger against the form-submit path so the same
- * params don't fire two requests back-to-back.
- */
-export function buildKeywordSearchKey(params: {
-  keyword: string;
-  locationCode: number | undefined;
-  locationName: string | undefined;
-  resultLimit: ResultLimit;
-  mode: KeywordMode;
-  clickstream: boolean;
-  groupKeywords: boolean;
-}) {
-  return [
-    parseKeywordInput(params.keyword).join(""),
-    params.locationCode,
-    params.locationName,
-    params.resultLimit,
-    params.mode,
-    params.clickstream ? "cs" : "",
-    params.groupKeywords ? "grouped" : "",
-  ].join("|");
 }
 
 export function getNextSortParams(
@@ -107,6 +84,7 @@ export function useSaveAndExportActions(params: SaveExportActionParams) {
     saveKeywordsMutate,
     setShowSaveDialog,
   } = params;
+  const money = useMoney();
 
   // Save and export act on the same rows: the selected rows that the current
   // filters show.
@@ -148,7 +126,7 @@ export function useSaveAndExportActions(params: SaveExportActionParams) {
             source_feature: "keyword_research",
             keyword_count: count,
           });
-          toast.success(translateCurrent("Saved {count} keywords", { count }));
+          toast.success(`Saved ${count} keywords`);
           setShowSaveDialog(false);
         },
       },
@@ -156,16 +134,19 @@ export function useSaveAndExportActions(params: SaveExportActionParams) {
   };
 
   const exportKeywords = (
-    format: "csv" | "sheets",
+    format: KeywordExportFormat,
     exportedRows: KeywordResearchRow[],
     scope?: "selection",
   ) => {
-    const tableRows = exportedRows.map(keywordResearchExportRow);
+    const tableRows = exportedRows.map((row) =>
+      keywordResearchExportRow(row, money),
+    );
     void exportRows({
       format,
       feature: "keyword_research",
       headers: keywordResearchHeaders(input.locationName),
-      rows: format === "csv" ? formatCentsForCsv(tableRows) : tableRows,
+      // CSV and the Excel copy of it show cents; Sheets keeps raw numbers.
+      rows: format === "sheets" ? tableRows : formatCentsForCsv(tableRows),
       filename: "keyword-research",
       scope,
     });
@@ -175,9 +156,9 @@ export function useSaveAndExportActions(params: SaveExportActionParams) {
     handleSaveKeywords,
     confirmSave,
     selectedKeywordRows,
-    exportAll: (format: "csv" | "sheets") =>
+    exportAll: (format: KeywordExportFormat) =>
       exportKeywords(format, filteredRows),
-    exportSelection: (format: "csv" | "sheets") =>
+    exportSelection: (format: KeywordExportFormat) =>
       exportKeywords(format, selectedKeywordRows, "selection"),
   };
 }

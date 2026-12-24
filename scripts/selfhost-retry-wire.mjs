@@ -28,6 +28,10 @@ async function replay({
   changedSchedule = false,
   direct = false,
   activeOperator = false,
+  activeBindings,
+  tags = [],
+  guardAccount = "fake",
+  checkMetadata,
   failure = "mock legacy validation: accepted latest, stopping here",
   status = 400,
   expectedError = /mock legacy validation: accepted latest/,
@@ -48,7 +52,7 @@ async function replay({
     if (init.method === "GET") {
       switch (path) {
         case "/settings":
-          return ok({ bindings: [], tags: [] });
+          return ok({ bindings: [], tags });
         case "/schedules":
           return ok({
             schedules: changedSchedule ? [{ cron: "0 0 * * *" }] : [],
@@ -72,7 +76,7 @@ async function replay({
           return ok({
             id: expected,
             resources: {
-              bindings: [
+              bindings: activeBindings ?? [
                 ...names.map((name) => ({ type: "secret_text", name })),
                 ...(activeOperator
                   ? [{ type: "secret_text", name: "OPENSEO_OPERATOR_SECRET" }]
@@ -104,7 +108,8 @@ async function replay({
       metadata.bindings.filter((b) => b.type === "inherit"),
       names.map((name) => ({ type: "inherit", name, version_id: "latest" })),
     );
-    assert.equal(metadata.migrations, undefined);
+    if (checkMetadata) checkMetadata(metadata);
+    else assert.equal(metadata.migrations, undefined);
     assert.equal(JSON.stringify(metadata).includes(expected), false);
     return Response.json(
       {
@@ -123,7 +128,7 @@ async function replay({
         script: "export default {fetch(){return new Response(null)}}",
         url: false,
         selfhostReleaseGuard: {
-          accountId: "fake",
+          accountId: guardAccount,
           databaseId: db,
           activeVersion: expected,
           latestVersion: expected,
@@ -133,21 +138,28 @@ async function replay({
       },
       olds: {},
       output: { workerName: name },
-      bindings: [
-        {
-          sid: "env",
-          data: {
-            bindings: bindings ?? [
-              { type: "d1", name: "DB", databaseId: db },
-              ...names.map((name) => ({
-                type: "inherit",
-                name,
-                versionId: "latest",
-              })),
-            ],
-          },
-        },
-      ],
+      bindings: (() => {
+        const all = bindings ?? [
+          { type: "d1", name: "DB", databaseId: db },
+          ...names.map((name) => ({
+            type: "inherit",
+            name,
+            versionId: "latest",
+          })),
+        ];
+        const other = all.filter(
+          (binding) => binding.type !== "durable_object_namespace",
+        );
+        return [
+          ...(other.length ? [{ sid: "env", data: { bindings: other } }] : []),
+          ...all
+            .filter((binding) => binding.type === "durable_object_namespace")
+            .map((binding) => ({
+              sid: binding.name,
+              data: { bindings: [binding] },
+            })),
+        ];
+      })(),
       session: { note: () => Effect.void },
     });
   });
@@ -252,6 +264,146 @@ await replay({
   failure: "synthetic ambiguous upload response",
   expectedError: /synthetic ambiguous upload response/,
 });
+await replay({
+  direct: true,
+  guardAccount: "another-account",
+  expectedError: /Unexpected protected Worker upload target/,
+});
+await replay({
+  direct: true,
+  bindings: [
+    {
+      type: "d1",
+      name: "DB",
+      databaseId: "11111111-2222-4333-8444-555555555555",
+    },
+    ...names.map((name) => ({ type: "inherit", name, versionId: "latest" })),
+  ],
+  expectedError: /unexpected D1 binding/,
+});
+const appDurable = {
+  type: "durable_object_namespace",
+  name: "SAM_CHAT",
+  className: "SamChatAgent",
+};
+const agentTurnDurable = {
+  type: "durable_object_namespace",
+  name: "AGENT_TURN",
+  className: "AgentTurn",
+};
+// Version/settings responses use Cloudflare's snake_case binding fields.
+const activeAppDurable = {
+  type: "durable_object_namespace",
+  name: "SAM_CHAT",
+  class_name: "SamChatAgent",
+};
+const activeAgentTurnDurable = {
+  type: "durable_object_namespace",
+  name: "AGENT_TURN",
+  class_name: "AgentTurn",
+};
+const baseBindings = [
+  { type: "d1", name: "DB", databaseId: db },
+  ...names.map((name) => ({ type: "inherit", name, versionId: "latest" })),
+];
+const baseActiveBindings = names.map((name) => ({
+  type: "secret_text",
+  name,
+}));
+// Normal post-upgrade direct deploy: both Durable Object bindings already
+// match, so class migration metadata stays omitted.
+await replay({
+  direct: true,
+  calls: 1,
+  tags: [
+    "alchemy:migration-tag:alchemy:v6",
+    "alchemy:do:SAM_CHAT:SamChatAgent",
+    "alchemy:do:AGENT_TURN:AgentTurn",
+  ],
+  activeBindings: [
+    ...baseActiveBindings,
+    activeAppDurable,
+    activeAgentTurnDurable,
+  ],
+  bindings: [...baseBindings, appDurable, agentTurnDurable],
+});
+// Exact v0.1.37 transition: the pinned source has SAM_CHAT only, the upload
+// adds AGENT_TURN -> AgentTurn and includes only that one DO migration step.
+await replay({
+  direct: true,
+  calls: 1,
+  tags: [
+    "alchemy:migration-tag:alchemy:v5",
+    "alchemy:do:SAM_CHAT:SamChatAgent",
+  ],
+  activeBindings: [...baseActiveBindings, activeAppDurable],
+  bindings: [...baseBindings, appDurable, agentTurnDurable],
+  failure: "mock stop after exact upgrade PUT",
+  expectedError: /mock stop after exact upgrade PUT/,
+  checkMetadata: (metadata) => {
+    assert.ok(metadata.migrations, "upgrade PUT must include DO migrations");
+    assert.equal(metadata.migrations.old_tag, "alchemy:v5");
+    assert.equal(metadata.migrations.new_tag, "alchemy:v6");
+    assert.deepEqual(metadata.migrations.new_sqlite_classes, ["AgentTurn"]);
+    assert.deepEqual(metadata.migrations.new_classes ?? [], []);
+    assert.deepEqual(metadata.migrations.deleted_classes ?? [], []);
+    assert.deepEqual(metadata.migrations.renamed_classes ?? [], []);
+    assert.deepEqual(metadata.migrations.transferred_classes ?? [], []);
+  },
+});
+// The upgrade metadata is refused before PUT when no migration tag exists.
+await replay({
+  direct: true,
+  activeBindings: [...baseActiveBindings, activeAppDurable],
+  bindings: [...baseBindings, appDurable, agentTurnDurable],
+  tags: ["alchemy:do:SAM_CHAT:SamChatAgent"],
+  expectedError: /may only register the AgentTurn|migration metadata/,
+});
+// The same binding change is refused when it adds another DO class.
+await replay({
+  direct: true,
+  activeBindings: [...baseActiveBindings, activeAppDurable],
+  bindings: [
+    ...baseBindings,
+    appDurable,
+    { ...agentTurnDurable, name: "OTHER_DO", className: "OtherAgent" },
+  ],
+  tags: [
+    "alchemy:migration-tag:alchemy:v5",
+    "alchemy:do:SAM_CHAT:SamChatAgent",
+  ],
+  expectedError: /would change Durable Object classes/,
+});
+// Removing the pinned SAM_CHAT binding is refused even during upgrade.
+await replay({
+  direct: true,
+  activeBindings: [...baseActiveBindings, activeAppDurable],
+  bindings: [...baseBindings, agentTurnDurable],
+  tags: [
+    "alchemy:migration-tag:alchemy:v5",
+    "alchemy:do:SAM_CHAT:SamChatAgent",
+  ],
+  expectedError: /would change Durable Object classes/,
+});
+// Retargeting the AgentTurn binding to another class is refused.
+await replay({
+  direct: true,
+  activeBindings: [...baseActiveBindings, activeAppDurable],
+  bindings: [
+    ...baseBindings,
+    appDurable,
+    {
+      name: "AGENT_TURN",
+      type: "durable_object_namespace",
+      className: "OtherAgent",
+    },
+  ],
+  tags: [
+    "alchemy:migration-tag:alchemy:v5",
+    "alchemy:do:SAM_CHAT:SamChatAgent",
+  ],
+  expectedError: /would change Durable Object classes/,
+});
 console.log(
-  "Guarded Alchemy wire replay passed: mismatches stop before PUT; verified source sends one strict latest PUT with no automatic retry.",
+  "Guarded Alchemy wire replay passed: mismatches stop before PUT; the exact v0.1.37 AgentTurn upgrade and normal direct paths send one strict latest PUT with no automatic retry.",
 );
