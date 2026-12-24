@@ -1,9 +1,12 @@
+import { useId } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
 import { revalidateLogic } from "@tanstack/react-form";
 import { useAppForm } from "@/client/components/form/useAppForm";
-import { translateCurrent, useT } from "@/client/lib/i18n";
+import { useFieldContext } from "@/client/components/form/formContext";
+import { Spinner } from "@/client/components/optic";
+import { getFieldError } from "@/client/lib/forms";
 import { useAuditCapabilities } from "@/client/features/audit/shared";
 import { isEveryAppClientAuthMode } from "@/lib/auth-mode";
 import { saveCrawlerCredential } from "@/serverFunctions/crawlerAccess";
@@ -20,7 +23,6 @@ export const saveCrawlerCredentialMutationKey = ["save-crawler-credential"];
  * and the Shopify crawl warning say how to set it instead of failing on save.
  */
 export function CrawlerAccessSetupHint() {
-  const t = useT();
   if (isEveryAppClientAuthMode()) {
     return (
       <>
@@ -28,7 +30,7 @@ export function CrawlerAccessSetupHint() {
         <code>
           pnpm everyapp secret set CRAWLER_ACCESS_SECRET --app openseo
         </code>
-        {t(".")}
+        .
       </>
     );
   }
@@ -75,7 +77,6 @@ export function CrawlerAccessForm({
   onSaved?: () => void;
 }) {
   const queryClient = useQueryClient();
-  const t = useT();
 
   const saveMutation = useMutation({
     mutationKey: saveCrawlerCredentialMutationKey,
@@ -88,11 +89,7 @@ export function CrawlerAccessForm({
       await queryClient.invalidateQueries({
         queryKey: crawlerCredentialsQueryKey,
       });
-      toast.success(
-        translateCurrent("Crawler access saved for {host}", {
-          host: result.credential.host,
-        }),
-      );
+      toast.success(`Crawler access saved for ${result.credential.host}`);
       onSaved?.();
     },
   });
@@ -110,14 +107,8 @@ export function CrawlerAccessForm({
             fields: {
               signatureInput:
                 problem.reason === "wrong_domain"
-                  ? translateCurrent(
-                      "This signature was created for {signedHost}, not {host}. In Shopify admin, create a signature for {host}.",
-                      { signedHost: problem.signedHost, host: problem.host },
-                    )
-                  : translateCurrent(
-                      "Shopify won't accept this signature for {host}. Check that you created it for {host} and copied both values in full.",
-                      { host: problem.host },
-                    ),
+                  ? `This signature was created for ${problem.signedHost}, not ${problem.host}. In Shopify admin, create a signature for ${problem.host}.`
+                  : `Shopify won't accept this signature for ${problem.host}. Check that you created it for ${problem.host} and copied both values in full.`,
             },
           },
         });
@@ -129,65 +120,124 @@ export function CrawlerAccessForm({
 
   if (useCrawlerAccessNeedsSetup(projectId)) {
     return (
-      <p className="text-sm text-muted-foreground">
-        {t("Crawler access isn't set up yet.")} <CrawlerAccessSetupHint />
+      <p className="text-sm text-(--o-ink-2)">
+        Crawler access isn't set up yet. <CrawlerAccessSetupHint />
       </p>
     );
   }
 
   return (
     <form.AppForm>
-      <form.Form className="space-y-3">
+      <form.Form className="flex max-w-[520px] flex-col gap-4">
         {!lockHost ? (
           <form.AppField name="host">
-            {(field) => (
-              <field.TextField
-                label={t("Domain")}
-                placeholder="store.example.com"
-                className="font-mono"
-                required
-              />
+            {() => (
+              <SignatureField label="Domain" placeholder="store.example.com" />
             )}
           </form.AppField>
         ) : null}
         <form.AppField name="signatureInput">
-          {(field) => (
-            <field.TextField
-              label={t("Signature-Input")}
-              type="password"
-              autoComplete="off"
-              data-ph-mask
-              className="font-mono"
+          {() => (
+            <SignatureField
+              label="Signature-Input"
+              secret
               placeholder="sig1=(...);expires=..."
-              required
             />
           )}
         </form.AppField>
         <form.AppField name="signature">
-          {(field) => (
-            <field.TextField
-              label={t("Signature")}
-              description={<SignatureDescription />}
-              type="password"
-              autoComplete="off"
-              data-ph-mask
-              className="font-mono"
+          {() => (
+            <SignatureField
+              label="Signature"
+              secret
               placeholder="sig1=:...:"
-              required
+              hint="Shopify also shows a Signature-Agent value. You don't need to paste it: OpenSEO sends it with every request."
             />
           )}
         </form.AppField>
-        <form.SubmitButton disabled={!projectId}>
-          {t("Save signature")}
-        </form.SubmitButton>
+        <form.Subscribe selector={(state) => state.isSubmitting}>
+          {(isSubmitting) => (
+            <div>
+              <button
+                type="submit"
+                className="o-btn o-btn-primary o-sm"
+                disabled={!projectId || isSubmitting}
+              >
+                {isSubmitting ? <Spinner size="xs" /> : null}
+                Save signature
+              </button>
+            </div>
+          )}
+        </form.Subscribe>
       </form.Form>
     </form.AppForm>
   );
 }
 
-function SignatureDescription() {
-  const t = useT();
-  return t(
-    "Shopify also shows a Signature-Agent value. You don't need to paste it: OpenSEO sends it with every request.",
+/** A label, an Optic text field, then its hint or error 10px below. */
+function SignatureField({
+  label,
+  placeholder,
+  hint,
+  secret = false,
+}: {
+  label: string;
+  placeholder: string;
+  hint?: string;
+  secret?: boolean;
+}) {
+  const field = useFieldContext<string>();
+  const id = useId();
+  const error = getFieldError(field.state.meta.errors);
+  const noteId = error || hint ? `${id}-note` : undefined;
+  return (
+    <div className="flex flex-col">
+      <label
+        htmlFor={id}
+        className="pb-1.5 text-[13px] leading-5 font-medium text-(--o-ink)"
+      >
+        {label}
+      </label>
+      <span
+        className="o-field"
+        style={
+          error ? { boxShadow: "inset 0 0 0 1px var(--o-bad)" } : undefined
+        }
+      >
+        <input
+          id={id}
+          name={field.name}
+          type={secret ? "password" : "text"}
+          autoComplete="off"
+          spellCheck={false}
+          data-ph-mask={secret ? true : undefined}
+          required
+          // Inline: the field's own rule resets the font.
+          style={{ fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace" }}
+          placeholder={placeholder}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={noteId}
+          value={field.state.value}
+          onBlur={field.handleBlur}
+          onChange={(event) => field.handleChange(event.target.value)}
+        />
+      </span>
+      {error ? (
+        <p
+          id={noteId}
+          role="alert"
+          className="pt-2.5 pl-2.5 text-xs leading-4 text-(--o-bad)"
+        >
+          {error}
+        </p>
+      ) : hint ? (
+        <p
+          id={noteId}
+          className="pt-2.5 pl-2.5 text-xs leading-4 text-(--o-ink-2)"
+        >
+          {hint}
+        </p>
+      ) : null}
+    </div>
   );
 }

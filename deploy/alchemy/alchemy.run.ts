@@ -1,4 +1,8 @@
 /* eslint-disable max-lines -- the one production stack: every Worker, binding, var and secret is declared here */
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { sortBy } from "remeda";
 import * as Alchemy from "alchemy";
 import * as Cloudflare from "alchemy/Cloudflare";
 import * as CfWorkers from "@distilled.cloud/cloudflare/workers";
@@ -7,7 +11,7 @@ import * as Config from "effect/Config";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
-import { Redacted } from "effect";
+import { Option, Redacted } from "effect";
 import { unstable_readConfig } from "wrangler";
 import { z } from "zod";
 import {
@@ -21,8 +25,7 @@ import { readCustomDomain } from "./alchemy.domains.ts";
 
 // Preview hostnames are `open-seo-<stage>.<WORKERS_SUBDOMAIN>` — the naming
 // lives in alchemy.access.ts, shared with the Access wildcard the security
-// boundary depends on. The shell copy in .github/workflows/pr-preview.yml
-// must be kept in sync by hand.
+// boundary depends on.
 
 // Alchemy v2 stack for SaaS deployments — previews, prod, and Cloudflare
 // self-hosting. Stage semantics, security model, and credentials are
@@ -76,8 +79,57 @@ const wrangler = z
 
 // Physical names of the wrangler-era production resources (see git history of
 // wrangler.jsonc). Adoption matches on these exact names/titles.
-const PRE_DOMAIN = "pre-openseo.willship.dev";
 const DIRECT_SELFHOST_DOMAIN = "openseo.willship.dev";
+const SELFHOST_DIRECT_RELEASE = "v0.1.37";
+const SELFHOST_DIRECT_WORKFLOWS = new Set([
+  "search-notifications-workflow",
+  "weekly-report-workflow",
+]);
+// A deterministic fingerprint of the runtime source and lock/config files
+// that produce the two Workers. Guarded direct releases embed it in Worker
+// tags so a retry after a lost upload response can verify the remote target
+// without re-uploading, while any code/config change forces a new upload.
+const selfhostSourceFingerprint = () => {
+  const buildConfigs = sortBy(
+    readdirSync(".").filter((name) =>
+      /^(?:vite.*\.(?:ts|js|mjs)|tsconfig.*\.json|(?:cloudflare|everyapp)\.config\.ts)$/.test(
+        name,
+      ),
+    ),
+    (name) => name,
+  );
+  const roots = [
+    "src",
+    "package.json",
+    "pnpm-lock.yaml",
+    "wrangler.jsonc",
+    "wrangler.audit.jsonc",
+    "deploy/alchemy/alchemy.run.ts",
+    "deploy/alchemy/alchemy.access.ts",
+    "deploy/alchemy/alchemy.domains.ts",
+    ...buildConfigs,
+  ];
+  const files: string[] = [];
+  const visit = (path: string) => {
+    const stat = statSync(path);
+    if (stat.isDirectory()) {
+      for (const name of sortBy(readdirSync(path), (entry) => entry)) {
+        visit(join(path, name));
+      }
+      return;
+    }
+    if (!/\.(test|spec)\.[cm]?[jt]sx?$/.test(path)) files.push(path);
+  };
+  for (const root of roots) visit(root);
+  const hash = createHash("sha256");
+  for (const file of sortBy(files, (entry) => entry)) {
+    hash.update(relative(process.cwd(), file));
+    hash.update("\0");
+    hash.update(readFileSync(file));
+    hash.update("\0");
+  }
+  return hash.digest("hex");
+};
 
 const PROD_NAMES = {
   d1: "open-seo",
@@ -86,7 +138,19 @@ const PROD_NAMES = {
   oauthKv: "OAUTH_KV",
 } as const;
 
-const makeResources = (stage: string, usesD1: boolean) => {
+const makeResources = (
+  stage: string,
+  usesD1: boolean,
+  dbGuard?: {
+    accountId: string;
+    databaseId: string;
+    accessAppId: string;
+    direct: true;
+    releaseTag: string;
+    appScriptName: string;
+    auditScriptName: string;
+  },
+) => {
   const prod = stage === HOSTED_PROD_STAGE;
   // Prod adopts the LIVE resources; retain makes `alchemy destroy --stage
   // hosted-prod` (or an orphaning refactor) forget state instead of deleting
@@ -103,6 +167,7 @@ const makeResources = (stage: string, usesD1: boolean) => {
             // wrangler-compatible table prod already uses.
             migrationsDir: "drizzle/sqlite",
             migrationsTable: "d1_migrations",
+            ...(dbGuard ? { selfhostReleaseGuard: dbGuard } : {}),
           }).pipe(keep),
         }
       : {}),
@@ -158,8 +223,19 @@ const optionalVar = (name: string) =>
 
 const optionalSecret = (name: string) =>
   Config.redacted(name).pipe(
-    Config.withDefault(Redacted.make("")),
-    Config.map((value) => Redacted.make(Redacted.value(value).trim())),
+    Config.option,
+    Config.mapOrFail((value) => {
+      if (Option.isNone(value)) return Effect.succeed(undefined);
+      const trimmed = Redacted.value(value.value).trim();
+      if (!trimmed) {
+        return Effect.die(
+          new Error(
+            `Secret ${name} is configured but empty or whitespace-only; refusing to bind an empty secret.`,
+          ),
+        );
+      }
+      return Effect.succeed(Redacted.make(trimmed));
+    }),
   );
 
 const accessScopeHint =
@@ -323,6 +399,9 @@ const dataEnv = {
   // below, which also replaces an unset BETTER_AUTH_SECRET in password mode.
   DATAFORSEO_API_KEY: optionalSecret("DATAFORSEO_API_KEY"),
   TREG_API_TOKEN: optionalSecret("TREG_API_TOKEN"),
+  CLORO_API_KEY: optionalSecret("CLORO_API_KEY"),
+  SERP_PROVIDER: optionalVar("SERP_PROVIDER"),
+  AI_VISIBILITY_PROVIDER: optionalVar("AI_VISIBILITY_PROVIDER"),
   BYPASS_EMAIL_VERIFICATION: optionalVar("BYPASS_EMAIL_VERIFICATION"),
   CRAWLER_ACCESS_SECRET: optionalSecret("CRAWLER_ACCESS_SECRET"),
   WEB_BOT_AUTH_JWK: optionalSecret("WEB_BOT_AUTH_JWK"),
@@ -334,6 +413,7 @@ const dataEnv = {
   OPENROUTER_API_KEY: optionalSecret("OPENROUTER_API_KEY"),
   OPENROUTER_BASE_URL: optionalVar("OPENROUTER_BASE_URL"),
   OPENROUTER_MODEL: optionalVar("OPENROUTER_MODEL"),
+  AGENT_MODEL: optionalVar("AGENT_MODEL"),
   CONTEXT_API_KEY: optionalSecret("CONTEXT_API_KEY"),
   AUTUMN_SECRET_KEY: optionalSecret("AUTUMN_SECRET_KEY"),
   AUTUMN_WEBHOOK_SECRET: optionalSecret("AUTUMN_WEBHOOK_SECRET"),
@@ -341,6 +421,7 @@ const dataEnv = {
   STRIPE_PROJECTS_SIGNING_SECRET: optionalSecret(
     "STRIPE_PROJECTS_SIGNING_SECRET",
   ),
+  STRIPE_PROJECTS_API_KEY: optionalSecret("STRIPE_PROJECTS_API_KEY"),
   META_PIXEL_ID: optionalVar("META_PIXEL_ID"),
   META_CONVERSIONS_API_TOKEN: optionalSecret("META_CONVERSIONS_API_TOKEN"),
   LOOPS_API_KEY: optionalSecret("LOOPS_API_KEY"),
@@ -357,9 +438,12 @@ const dataEnv = {
   LOOPS_TRANSACTIONAL_ACCOUNT_DELETION_ID: optionalVar(
     "LOOPS_TRANSACTIONAL_ACCOUNT_DELETION_ID",
   ),
+  LOOPS_WEEKLY_REPORT_EVENT_NAME: optionalVar("LOOPS_WEEKLY_REPORT_EVENT_NAME"),
+  LOOPS_WEBHOOK_SECRET: optionalSecret("LOOPS_WEBHOOK_SECRET"),
   POSTHOG_PUBLIC_KEY: optionalVar("POSTHOG_PUBLIC_KEY"),
   POSTHOG_HOST: optionalVar("POSTHOG_HOST"),
   POSTHOG_PROJECT_ID: optionalVar("POSTHOG_PROJECT_ID"),
+  POSTHOG_API_HOST: optionalVar("POSTHOG_API_HOST"),
   POSTHOG_ACCOUNT_DELETION_API_KEY: optionalSecret(
     "POSTHOG_ACCOUNT_DELETION_API_KEY",
   ),
@@ -379,8 +463,8 @@ const dataEnv = {
 
 const requireDataForSeoCredentials = (prod: boolean) =>
   Effect.gen(function* () {
-    const dataforseoApiKey = Redacted.value(yield* dataEnv.DATAFORSEO_API_KEY);
-    const tregApiToken = Redacted.value(yield* dataEnv.TREG_API_TOKEN);
+    const dataforseoApiKey = yield* dataEnv.DATAFORSEO_API_KEY;
+    const tregApiToken = yield* dataEnv.TREG_API_TOKEN;
     if (prod && !dataforseoApiKey) {
       return yield* Effect.die(
         new Error("hosted-prod requires DATAFORSEO_API_KEY."),
@@ -406,6 +490,10 @@ type ReleaseGuard = {
   latestVersion: string;
   inheritAuthSecrets: boolean;
   direct?: boolean;
+  releaseTag?: string;
+  sourceFingerprint?: string;
+  appScriptName?: string;
+  auditScriptName?: string;
 };
 
 const verifyCutoverBaseline = (scriptName: string, guard: ReleaseGuard) =>
@@ -599,7 +687,7 @@ const readDirectRelease = ({
   databaseProvider: string;
   customDomain: string;
   workersSubdomain: string;
-  operatorSecret: Redacted.Redacted;
+  operatorSecret: Redacted.Redacted | undefined;
 }) =>
   Effect.gen(function* () {
     const mode = yield* optionalVar("SELFHOST_PASSWORD_CUTOVER");
@@ -658,9 +746,9 @@ const readDirectRelease = ({
       [
         teamDomain,
         policyAud,
-        Redacted.value(operatorSecret),
-        Redacted.value(authValue),
-        Redacted.value(googleValue),
+        operatorSecret ? Redacted.value(operatorSecret) : "",
+        authValue ? Redacted.value(authValue) : "",
+        googleValue ? Redacted.value(googleValue) : "",
       ].some(Boolean)
     ) {
       return yield* Effect.die(
@@ -681,6 +769,10 @@ const readDirectRelease = ({
         inheritAuthSecrets: false,
       },
     ];
+    const releaseTag = SELFHOST_DIRECT_RELEASE;
+    const sourceFingerprint = selfhostSourceFingerprint();
+    const appScriptName = workerName(stage);
+    const auditScriptName = `${appScriptName}-audit`;
     const guards: ReleaseGuard[] = [];
     for (const { scriptName, version, inheritAuthSecrets } of targets) {
       const urls = yield* CfWorkers.getScriptSubdomain({
@@ -705,6 +797,10 @@ const readDirectRelease = ({
         latestVersion: version,
         inheritAuthSecrets,
         direct: true,
+        releaseTag,
+        sourceFingerprint,
+        appScriptName,
+        auditScriptName,
       };
       yield* verifyCutoverBaseline(scriptName, guard);
       guards.push(guard);
@@ -713,6 +809,15 @@ const readDirectRelease = ({
     return {
       appGuard: guards[0],
       auditGuard: guards[1],
+      release: {
+        accountId,
+        databaseId,
+        accessAppId: appId,
+        direct: true as const,
+        releaseTag,
+        appScriptName,
+        auditScriptName,
+      },
       inheritedSecrets: existingAuthSecrets.map((name) => ({
         type: "inherit" as const,
         name,
@@ -724,91 +829,14 @@ const readDirectRelease = ({
 const resolveStageSettings = (stage: string) =>
   Effect.gen(function* () {
     const prod = stage === HOSTED_PROD_STAGE;
-    const pre = stage === "pre";
-    const preOperatorSecret = yield* optionalSecret("PRE_OPERATOR_SECRET");
-    const preSessionSecret = yield* optionalSecret("PRE_SESSION_SECRET");
-    if (pre !== Boolean(Redacted.value(preSessionSecret))) {
-      return yield* Effect.die(
-        new Error(
-          "PRE_SESSION_SECRET is required for stage pre and forbidden elsewhere.",
-        ),
-      );
-    }
-    if (pre !== Boolean(Redacted.value(preOperatorSecret))) {
-      return yield* Effect.die(
-        new Error(
-          "PRE_OPERATOR_SECRET is required for stage pre and forbidden elsewhere.",
-        ),
-      );
-    }
-    const prePublish = yield* Config.string("PRE_PUBLISH").pipe(Config.option);
-    if (prePublish._tag === "Some" && (!pre || prePublish.value !== "1")) {
-      return yield* Effect.die(
-        new Error("PRE_PUBLISH may only be set to 1 on stage pre."),
-      );
-    }
-    const preAccount = yield* Config.string("PRE_EXPECTED_ACCOUNT_ID").pipe(
-      Config.option,
-    );
-    if (pre) {
-      const { accountId } = yield* yield* Cloudflare.CloudflareEnvironment;
-      if (preAccount._tag !== "Some" || preAccount.value !== accountId) {
-        return yield* Effect.die(
-          new Error("Stage pre requires a matching PRE_EXPECTED_ACCOUNT_ID."),
-        );
-      }
-      for (const name of [
-        ...Object.keys(dataEnv),
-        "BETTER_AUTH_SECRET",
-        "GOOGLE_CLIENT_SECRET",
-        "AUTH_MODE",
-        "DATABASE_PROVIDER",
-        "CUSTOM_DOMAIN",
-        "SELFHOST_DOMAIN",
-        "BETTER_AUTH_URL",
-        "WORKERS_SUBDOMAIN",
-        "TEAM_DOMAIN",
-        "POLICY_AUD",
-        "ACCESS_ALLOWED_EMAILS",
-        "HYPERDRIVE_ID",
-        "OPENSEO_OPERATOR_SECRET",
-        "OPENSEO_OPERATOR_ONLY_BOOTSTRAP",
-      ]) {
-        const value = yield* Config.string(name).pipe(Config.option);
-        if (value._tag === "Some") {
-          return yield* Effect.die(
-            new Error(`Stage pre forbids setting ${name}.`),
-          );
-        }
-      }
-      if (
-        Redacted.value(preSessionSecret).length < 32 ||
-        Redacted.value(preSessionSecret) === Redacted.value(preOperatorSecret)
-      ) {
-        return yield* Effect.die(
-          new Error(
-            "PRE_SESSION_SECRET must be at least 32 characters and differ from PRE_OPERATOR_SECRET.",
-          ),
-        );
-      }
-      if (Redacted.value(preOperatorSecret).length < 32) {
-        return yield* Effect.die(
-          new Error("PRE_OPERATOR_SECRET must be at least 32 characters."),
-        );
-      }
-    }
     // Fail closed: an unset AUTH_MODE gets the Access-gated mode (matching the
     // app's own default in src/lib/auth-mode.ts), never public hosted signup.
     // New self-host deployments get AUTH_MODE=password from deploy/.env.selfhost.example;
     // hosted/local_noauth must be set explicitly.
-    const authMode = pre
-      ? "password"
-      : yield* Config.string("AUTH_MODE").pipe(
-          Config.withDefault("cloudflare_access"),
-        );
-    const databaseProvider = pre
-      ? "d1"
-      : yield* optionalVar("DATABASE_PROVIDER");
+    const authMode = yield* Config.string("AUTH_MODE").pipe(
+      Config.withDefault("cloudflare_access"),
+    );
+    const databaseProvider = yield* optionalVar("DATABASE_PROVIDER");
     const hyperdriveId = prod ? yield* Config.string("HYPERDRIVE_ID") : "";
     if (prod && (authMode !== "hosted" || databaseProvider !== "postgres")) {
       return yield* Effect.die(
@@ -817,17 +845,12 @@ const resolveStageSettings = (stage: string) =>
         ),
       );
     }
-    if (!pre) yield* requireDataForSeoCredentials(prod);
-    const customDomain = pre
-      ? PRE_DOMAIN
-      : yield* readCustomDomain(stage, prod);
-    const workersSubdomain = pre
-      ? ""
-      : yield* readWorkersSubdomain({ required: false });
+    yield* requireDataForSeoCredentials(prod);
+    const customDomain = yield* readCustomDomain(stage, prod);
+    const workersSubdomain = yield* readWorkersSubdomain({ required: false });
 
     // Auth needs an absolute BETTER_AUTH_URL. Prod sets it explicitly;
-    // previews always derive it from the deterministic worker name — a wrong
-    // WORKERS_SUBDOMAIN surfaces in CI's post-deploy Access verify step.
+    // previews derive it from the worker name and WORKERS_SUBDOMAIN.
     let authUrl: string;
     if (prod) {
       authUrl = yield* optionalVar("BETTER_AUTH_URL");
@@ -863,9 +886,7 @@ const resolveStageSettings = (stage: string) =>
     // Operator account commands (`pnpm selfhost:admin`: password resets,
     // accounts outside the invitation flow) stay off until the self-hoster
     // sets a secret for them.
-    const operatorSecret = pre
-      ? preOperatorSecret
-      : yield* optionalSecret("OPENSEO_OPERATOR_SECRET");
+    const operatorSecret = yield* optionalSecret("OPENSEO_OPERATOR_SECRET");
 
     const direct = yield* readDirectRelease({
       stage,
@@ -887,24 +908,17 @@ const resolveStageSettings = (stage: string) =>
     // none: the deploy mints one and keeps it in alchemy state, so redeploys
     // keep every session valid. An explicit BETTER_AUTH_SECRET always wins.
     const configuredAuthSecret = yield* authSecret;
-    const betterAuthSecret = pre
-      ? preSessionSecret
-      : !direct &&
-          authMode === "password" &&
-          !Redacted.value(configuredAuthSecret)
+    const betterAuthSecret =
+      configuredAuthSecret === undefined && !direct && authMode === "password"
         ? yield* Alchemy.makeRandom("BetterAuthSecret")
         : configuredAuthSecret;
 
-    const workerLimits = pre
-      ? {}
-      : yield* resolveWorkerLimits(
-          authMode === "cloudflare_access" || authMode === "password",
-        );
+    const workerLimits = yield* resolveWorkerLimits(
+      authMode === "cloudflare_access" || authMode === "password",
+    );
 
     return {
       prod,
-      pre,
-      prePublish,
       authMode,
       databaseProvider,
       hyperdriveId,
@@ -931,8 +945,6 @@ export default Alchemy.Stack(
     const stage = yield* Alchemy.Stage;
     const {
       prod,
-      pre,
-      prePublish,
       authMode,
       databaseProvider,
       hyperdriveId,
@@ -945,12 +957,21 @@ export default Alchemy.Stack(
       direct,
     } = yield* resolveStageSettings(stage);
 
-    const { inheritedSecrets = [], appGuard, auditGuard } = direct ?? {};
+    const {
+      inheritedSecrets = [],
+      appGuard,
+      auditGuard,
+      release,
+    } = direct ?? {};
 
     // Created once and bound into BOTH workers — they share the same
     // D1/KV/R2 (and prod Hyperdrive). OAUTH_KV and FLAGS stay
     // app-worker-only.
-    const resources = makeResources(stage, databaseProvider !== "postgres");
+    const resources = makeResources(
+      stage,
+      databaseProvider !== "postgres",
+      release,
+    );
 
     // Aux worker: the site-audit engine (src/audit-worker.ts) — the
     // SiteAuditWorkflow orchestrator and the per-audit AuditScratchpad DO.
@@ -985,19 +1006,15 @@ export default Alchemy.Stack(
         // PostHog (capture), CRAWLER_ACCESS_SECRET (Shopify signatures),
         // WEB_BOT_AUTH_JWK (request signing). No auth/OAuth/Loops/Turnstile
         // secrets.
-        ...(!pre
-          ? {
-              BROWSER: Cloudflare.Browser(),
-              CRAWLER_ACCESS_SECRET: dataEnv.CRAWLER_ACCESS_SECRET,
-              WEB_BOT_AUTH_JWK: dataEnv.WEB_BOT_AUTH_JWK,
-              CONTEXT_API_KEY: dataEnv.CONTEXT_API_KEY,
-              DATAFORSEO_API_KEY: dataEnv.DATAFORSEO_API_KEY,
-              TREG_API_TOKEN: dataEnv.TREG_API_TOKEN,
-              AUTUMN_SECRET_KEY: dataEnv.AUTUMN_SECRET_KEY,
-              POSTHOG_PUBLIC_KEY: dataEnv.POSTHOG_PUBLIC_KEY,
-              POSTHOG_HOST: dataEnv.POSTHOG_HOST,
-            }
-          : { OPENSEO_TELEMETRY_DISABLED: "true" }),
+        BROWSER: Cloudflare.Browser(),
+        CRAWLER_ACCESS_SECRET: dataEnv.CRAWLER_ACCESS_SECRET,
+        WEB_BOT_AUTH_JWK: dataEnv.WEB_BOT_AUTH_JWK,
+        CONTEXT_API_KEY: dataEnv.CONTEXT_API_KEY,
+        DATAFORSEO_API_KEY: dataEnv.DATAFORSEO_API_KEY,
+        TREG_API_TOKEN: dataEnv.TREG_API_TOKEN,
+        AUTUMN_SECRET_KEY: dataEnv.AUTUMN_SECRET_KEY,
+        POSTHOG_PUBLIC_KEY: dataEnv.POSTHOG_PUBLIC_KEY,
+        POSTHOG_HOST: dataEnv.POSTHOG_HOST,
         AUTH_MODE: authMode,
         DATABASE_PROVIDER: databaseProvider || "d1",
         // This worker is the code home of the scratchpad DO and the
@@ -1024,14 +1041,10 @@ export default Alchemy.Stack(
       name: workerName(stage),
       selfhostReleaseGuard: appGuard,
       // Prod serves the real domains; the zone is inferred from the hostname.
-      ...(pre || direct ? { url: false } : {}),
-      domain: pre
-        ? prePublish._tag === "Some"
-          ? PRE_DOMAIN
-          : undefined
-        : prod
-          ? ["app.openseo.so", "www.app.openseo.so"]
-          : customDomain || undefined,
+      ...(direct ? { url: false } : {}),
+      domain: prod
+        ? ["app.openseo.so", "www.app.openseo.so"]
+        : customDomain || undefined,
       // Prebuilt worker from `vite build` (@cloudflare/vite-plugin). The entry
       // exports the DO + WorkflowEntrypoint classes (re-exported by
       // src/server.ts), which `bundle: false` requires. Sibling chunks under
@@ -1062,15 +1075,10 @@ export default Alchemy.Stack(
           ? { mode: "smart" }
           : undefined,
       // Scheduled rank checks — src/server.ts `scheduled` handler.
-      crons: pre ? [] : wrangler.triggers.crons,
+      crons: wrangler.triggers.crons,
       env: {
         ...resources,
-        ...(pre
-          ? {
-              OPENSEO_TELEMETRY_DISABLED: "true",
-              OPENSEO_OPERATOR_ONLY_BOOTSTRAP: "1",
-            }
-          : dataEnv),
+        ...dataEnv,
         ...(direct ? { OPENSEO_OPERATOR_ONLY_BOOTSTRAP: "1" } : {}),
         AUTH_MODE: authMode,
         DATABASE_PROVIDER: databaseProvider || "d1",
@@ -1078,15 +1086,17 @@ export default Alchemy.Stack(
         ...(inheritedSecrets.length
           ? {}
           : { BETTER_AUTH_SECRET: betterAuthSecret }),
-        ...(!pre && !inheritedSecrets.length
+        ...(!inheritedSecrets.length
           ? { GOOGLE_CLIENT_SECRET: googleClientSecret }
           : {}),
-        ...(authMode === "password" && Redacted.value(operatorSecret)
+        ...(authMode === "password" &&
+        operatorSecret &&
+        Redacted.value(operatorSecret)
           ? { OPENSEO_OPERATOR_SECRET: operatorSecret }
           : {}),
         // The audit worker above always binds BROWSER; the app worker checks
         // this before it offers "Render JavaScript".
-        AUDIT_BROWSER_RENDERING: pre ? "false" : "true",
+        AUDIT_BROWSER_RENDERING: "true",
         TEAM_DOMAIN: access.teamDomain,
         POLICY_AUD: access.policyAud,
 
@@ -1136,10 +1146,8 @@ export default Alchemy.Stack(
           simple: { limit: 60, period: 60 },
         }),
 
-        // Durable Objects (the chat agents; the audit scratchpad lives
-        // privately in the open-seo-audit worker). Alchemy backs new DO
-        // classes with SQLite storage; wrangler.jsonc's `migrations` only
-        // apply to the wrangler/workerd surfaces.
+        // Preserve the legacy transcript binding for erasure. The audit
+        // scratchpad lives privately in the open-seo-audit worker.
         ...Object.fromEntries(
           wrangler.durable_objects.bindings.map((binding) => [
             binding.name,
@@ -1166,6 +1174,19 @@ export default Alchemy.Stack(
                 scriptName: workflow.script_name
                   ? auditWorker.workerName
                   : undefined,
+                ...(release && SELFHOST_DIRECT_WORKFLOWS.has(workflow.name)
+                  ? {
+                      selfhostReleaseGuard: {
+                        accountId: release.accountId,
+                        databaseId: release.databaseId,
+                        accessAppId: release.accessAppId,
+                        direct: true as const,
+                        releaseTag: release.releaseTag,
+                        appScriptName: release.appScriptName,
+                        auditScriptName: release.auditScriptName,
+                      },
+                    }
+                  : {}),
               },
             ),
           ]),

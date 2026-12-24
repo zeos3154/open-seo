@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { dismissSetupDialog } from "./setup-dialog";
 import {
   applyFilters,
   ensureFiltersOpen,
@@ -22,7 +21,6 @@ test.describe("Domain Overview filters", () => {
     const secondUrl = new URL(page.url());
     secondUrl.searchParams.set("domain", SECONDARY_TEST_DOMAIN);
     await page.goto(secondUrl.toString());
-    await dismissSetupDialog(page);
     await expect(
       page.getByRole("tab", { name: SECONDARY_TEST_DOMAIN }),
     ).toHaveAttribute("aria-selected", "true");
@@ -52,7 +50,6 @@ test.describe("Domain Overview filters", () => {
     const secondUrl = new URL(page.url());
     secondUrl.searchParams.set("domain", SECONDARY_TEST_DOMAIN);
     await page.goto(secondUrl.toString());
-    await dismissSetupDialog(page);
     await expect(
       page.getByRole("tab", { name: SECONDARY_TEST_DOMAIN }),
     ).toHaveAttribute("aria-selected", "true");
@@ -166,7 +163,6 @@ test.describe("Domain Overview filters", () => {
     const keywordUrl = new URL(page.url());
     keywordUrl.searchParams.delete("tab");
     await page.goto(keywordUrl.toString());
-    await dismissSetupDialog(page);
     await ensureFiltersOpen(page, "Include Terms");
     await expect(page.getByPlaceholder("Min").nth(0)).toHaveValue("10");
   });
@@ -222,7 +218,6 @@ test.describe("Domain Overview filters", () => {
     const urlWithoutPageFilters = new URL(page.url());
     urlWithoutPageFilters.searchParams.delete("pMinTraffic");
     await page.goto(urlWithoutPageFilters.toString());
-    await dismissSetupDialog(page);
     await ensureFiltersOpen(page, "Include Page Terms");
     await expect(page.getByPlaceholder("Min").nth(0)).toHaveValue("20");
     expect(new URL(page.url()).searchParams.get("pMinTraffic")).toBe(null);
@@ -230,7 +225,6 @@ test.describe("Domain Overview filters", () => {
     const urlWithExplicitPageFilters = new URL(page.url());
     urlWithExplicitPageFilters.searchParams.set("pMinTraffic", "30");
     await page.goto(urlWithExplicitPageFilters.toString());
-    await dismissSetupDialog(page);
     await ensureFiltersOpen(page, "Include Page Terms");
     await expect(page.getByPlaceholder("Min").nth(0)).toHaveValue("30");
   });

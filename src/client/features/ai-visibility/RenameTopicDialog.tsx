@@ -1,9 +1,7 @@
 import { useId, useState } from "react";
-import { FormDialog } from "@/client/components/FormDialog";
-import { Button } from "@/client/components/ui/button";
+import { Btn, GlassDialog } from "@/client/components/optic";
 import { Field, FieldLabel } from "@/client/components/ui/field";
 import { Input } from "@/client/components/ui/input";
-import { useT } from "@/client/lib/i18n";
 
 /** Renames a topic. A saved topic's name moves its prompts into that topic. */
 export function RenameTopicDialog({
@@ -15,39 +13,19 @@ export function RenameTopicDialog({
   onClose: () => void;
   onRename: (name: string) => void;
 }) {
-  const formId = useId();
   const inputId = useId();
   const [name, setName] = useState(topic);
-  const t = useT();
   const next = name.trim();
   return (
-    <FormDialog
-      title={t("Rename topic")}
-      onClose={onClose}
-      actions={
-        <>
-          <Button variant="ghost" onClick={onClose}>
-            {t("Cancel")}
-          </Button>
-          <Button
-            type="submit"
-            form={formId}
-            disabled={!next || next === topic}
-          >
-            {t("Rename")}
-          </Button>
-        </>
-      }
-    >
+    <GlassDialog title="Rename topic" closeButton onClose={onClose}>
       <form
-        id={formId}
         onSubmit={(event) => {
           event.preventDefault();
           onRename(next);
         }}
       >
         <Field>
-          <FieldLabel htmlFor={inputId}>{t("Topic name")}</FieldLabel>
+          <FieldLabel htmlFor={inputId}>Topic name</FieldLabel>
           <Input
             id={inputId}
             autoFocus
@@ -56,7 +34,19 @@ export function RenameTopicDialog({
             onChange={(event) => setName(event.target.value)}
           />
         </Field>
+        <div className="o-dialog-actions">
+          <Btn variant="quiet" onClick={onClose}>
+            Cancel
+          </Btn>
+          <Btn
+            type="submit"
+            variant="primary"
+            disabled={!next || next === topic}
+          >
+            Rename
+          </Btn>
+        </div>
       </form>
-    </FormDialog>
+    </GlassDialog>
   );
 }

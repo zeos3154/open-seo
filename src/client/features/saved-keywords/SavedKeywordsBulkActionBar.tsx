@@ -1,80 +1,59 @@
-import { Copy, FileDown, Sheet, Tags, Trash2 } from "lucide-react";
+import { CopyIcon, TagIcon, TrashIcon } from "@phosphor-icons/react";
 import {
-  TableBulkActionBar,
-  TableBulkActionButton,
-  TableBulkExportMenu,
-} from "@/client/components/table/TableBulkActionBar";
-import { useT } from "@/client/lib/i18n";
+  copyLines,
+  ExportMenu,
+  fmtInt,
+  SelectionDock,
+} from "@/client/components/optic";
+import type { SavedKeywordRow } from "@/types/keywords";
+import type { SavedKeywordsExportFormat } from "./useSavedKeywordsExport";
 
-export function SavedKeywordsBulkActionBar({
-  selectedCount,
-  onCopy,
-  onOpenTags,
-  onExportCsv,
-  onExportSheets,
+/** The selection bar: tag, export, copy or delete the selected keywords. */
+export function SavedKeywordsDock({
+  selectedRows,
+  pageCount,
+  onTag,
+  onExport,
   onDelete,
   onClear,
-  exportingSelection,
 }: {
-  selectedCount: number;
-  onCopy: () => void;
-  onOpenTags: () => void;
-  onExportCsv: () => void;
-  onExportSheets: () => void;
+  selectedRows: SavedKeywordRow[];
+  /** Rows on this page: the most a selection can hold. */
+  pageCount: number;
+  onTag: () => void;
+  onExport: (format: SavedKeywordsExportFormat) => void;
   onDelete: () => void;
   onClear: () => void;
-  exportingSelection: boolean;
 }) {
-  const t = useT();
-  if (selectedCount === 0) return null;
-
+  const count = selectedRows.length;
   return (
-    <TableBulkActionBar
-      selectedCount={selectedCount}
-      onClear={onClear}
-      actions={
-        <>
-          <div className="flex items-center gap-0.5 px-1.5">
-            <TableBulkActionButton
-              icon={<Tags className="size-3.5" />}
-              onClick={onOpenTags}
-            >
-              {t("Tag")}
-            </TableBulkActionButton>
-
-            <TableBulkExportMenu
-              busy={exportingSelection}
-              actions={[
-                {
-                  label: t("Copy keywords"),
-                  icon: <Copy className="size-4" />,
-                  onClick: onCopy,
-                },
-                {
-                  label: t("Export to Sheets"),
-                  icon: <Sheet className="size-4" />,
-                  onClick: onExportSheets,
-                },
-                {
-                  label: t("Export CSV"),
-                  icon: <FileDown className="size-4" />,
-                  onClick: onExportCsv,
-                },
-              ]}
-            />
-          </div>
-
-          <div className="flex items-center border-l border-border px-1.5">
-            <TableBulkActionButton
-              icon={<Trash2 className="size-3.5" />}
-              onClick={onDelete}
-              variant="danger"
-            >
-              {t("Delete")}
-            </TableBulkActionButton>
-          </div>
-        </>
-      }
-    />
+    <SelectionDock count={count} total={pageCount} onClear={onClear}>
+      <button type="button" className="o-btn o-btn-quiet" onClick={onTag}>
+        <TagIcon aria-hidden />
+        <span className="o-t">Tag</span>
+      </button>
+      <ExportMenu
+        trigger="dock"
+        label={`Export ${fmtInt(count)} selected ${count === 1 ? "keyword" : "keywords"}`}
+        onExport={onExport}
+      />
+      <button
+        type="button"
+        className="o-btn o-btn-quiet"
+        onClick={() => void copyLines(selectedRows.map((row) => row.keyword))}
+      >
+        <CopyIcon aria-hidden />
+        <span className="o-t">Copy</span>
+      </button>
+      <span className="o-bar-sep" aria-hidden />
+      <button
+        type="button"
+        className="o-btn o-btn-quiet o-btn-danger"
+        onClick={onDelete}
+      >
+        <TrashIcon aria-hidden />
+        <span className="o-t">Delete</span>
+      </button>
+    </SelectionDock>
   );
 }

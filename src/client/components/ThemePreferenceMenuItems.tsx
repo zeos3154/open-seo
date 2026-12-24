@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Monitor, Moon, Sun } from "lucide-react";
-import { SegmentedToggle } from "@/client/components/SegmentedToggle";
+import { MonitorIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
+import { Seg } from "@/client/components/optic";
 import {
   DropdownMenuLabel,
   DropdownMenuGroup,
@@ -8,47 +8,46 @@ import {
   DropdownMenuRadioItem,
 } from "@/client/components/ui/dropdown-menu";
 import { type ThemePreference, useThemePreference } from "@/client/lib/theme";
-import { useT } from "@/client/lib/i18n";
 
 const THEME_OPTIONS: {
   value: ThemePreference;
   label: string;
   icon: ReactNode;
 }[] = [
-  { value: "system", label: "System", icon: <Monitor /> },
-  { value: "light", label: "Light", icon: <Sun /> },
-  { value: "dark", label: "Dark", icon: <Moon /> },
+  { value: "system", label: "System", icon: <MonitorIcon /> },
+  { value: "light", label: "Light", icon: <SunIcon /> },
+  { value: "dark", label: "Dark", icon: <MoonIcon /> },
 ];
 
-/** Labels are translated at render so the control follows the current locale. */
-function localizedThemeOptions(t: (key: string) => string) {
-  return THEME_OPTIONS.map((option) => ({
-    ...option,
-    label: t(option.label),
-  }));
-}
-
-/** System / Light / Dark segmented radio, shared by Settings and account menus. */
+/** System / Light / Dark segmented radio for the account menu. */
 export function ThemePreferenceRadio() {
   const { themePreference, setThemePreference } = useThemePreference();
-  const t = useT();
 
   return (
-    <SegmentedToggle
-      items={localizedThemeOptions(t)}
+    <Seg
+      size="sm"
+      label="Theme"
       value={themePreference}
       onChange={setThemePreference}
+      options={THEME_OPTIONS.map(({ value, label, icon }) => ({
+        value,
+        label: (
+          <span title={label} className="flex items-center [&_svg]:size-4">
+            {icon}
+            <span className="sr-only">{label}</span>
+          </span>
+        ),
+      }))}
     />
   );
 }
 
 export function ThemePreferenceDropdownItems() {
   const { themePreference, setThemePreference } = useThemePreference();
-  const t = useT();
 
   return (
     <DropdownMenuGroup>
-      <DropdownMenuLabel>{t("Theme")}</DropdownMenuLabel>
+      <DropdownMenuLabel>Theme</DropdownMenuLabel>
       <DropdownMenuRadioGroup
         value={themePreference}
         onValueChange={(value) => {
@@ -56,7 +55,7 @@ export function ThemePreferenceDropdownItems() {
           if (option) setThemePreference(option.value);
         }}
       >
-        {localizedThemeOptions(t).map(({ value, label, icon }) => (
+        {THEME_OPTIONS.map(({ value, label, icon }) => (
           <DropdownMenuRadioItem key={value} value={value}>
             {icon} {label}
           </DropdownMenuRadioItem>

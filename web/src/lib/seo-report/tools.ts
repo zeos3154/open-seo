@@ -51,7 +51,7 @@ export const submissionSchema = z.strictObject({
     .enum(STOP_REASONS)
     .nullable()
     .describe(
-      'Why you stopped, when status is "blocked": closed, moved, not_united_states, or failed when the research tools failed. Null when status is "done".',
+      'Why you stopped, when status is "blocked": closed, moved, outside_market, or failed when the research tools failed. Null when status is "done".',
     ),
   headline: z
     .string()
@@ -81,6 +81,8 @@ export type Submission = z.infer<typeof submissionSchema>;
 export interface Run {
   /** The site the report is about. Pages are read from it and nowhere else. */
   site: string;
+  locationCode: number;
+  languageCode: string;
   /** How many times each tool has been called. */
   calls: Partial<Record<ToolName, number>>;
   /** Sites named on the results pages it checked, which the report may link to. */
@@ -89,8 +91,14 @@ export interface Run {
   /** What DataForSEO has charged this report. */
   dataUsd: number;
 }
-export const newRun = (site: string): Run => ({
+export const newRun = (
+  site: string,
+  locationCode: number,
+  languageCode: string,
+): Run => ({
   site,
+  locationCode,
+  languageCode,
   calls: {},
   hosts: new Set(),
   robots: new Map(),
@@ -148,6 +156,8 @@ export function reportTools(apiKey: string | null, run: Run): ToolSet {
 
   const lookup = {
     apiKey,
+    locationCode: run.locationCode,
+    languageCode: run.languageCode,
     charge: (usd: number) => {
       run.dataUsd += usd;
     },
@@ -201,7 +211,7 @@ export function reportTools(apiKey: string | null, run: Run): ToolSet {
     ),
     get_serp_results: limited(
       "get_serp_results",
-      `Get page one of Google for up to ${TOOL_LIMITS.get_serp_results.keywords} keywords. Each is read 3 times and merged into one row per site: quote \`best position\` as a site's position, and treat a site seen in 1 read as weak evidence. Plain keywords only: one with a search operator such as site: is dropped.`,
+      `Get page one of Google for up to ${TOOL_LIMITS.get_serp_results.keywords} keywords, in page order: quote \`position\` as a site's organic position. Plain keywords only: one with a search operator such as site: is dropped.`,
       z.object({ keywords: z.array(z.string()).min(1) }),
       async ({ keywords }) => {
         const plain = phrases(
