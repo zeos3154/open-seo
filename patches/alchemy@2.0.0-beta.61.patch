@@ -1,5 +1,5 @@
 diff --git a/lib/Cli/commands/deploy.d.ts b/lib/Cli/commands/deploy.d.ts
-index 9ff74f49defe92dd78e1a4fa1dc9d67fc6f1092a..7d678e40e3e7ae7c12998ba52bd155fd0be0b0a3 100644
+index 9ff74f49defe92dd78e1a4fa1dc9d67fc6f1092a..e76d8f8ee49f033f3dfe9fb22e2a1712aa246c66 100644
 --- a/lib/Cli/commands/deploy.d.ts
 +++ b/lib/Cli/commands/deploy.d.ts
 @@ -1,3 +1,4 @@
@@ -25,8 +25,9 @@ index 9ff74f49defe92dd78e1a4fa1dc9d67fc6f1092a..7d678e40e3e7ae7c12998ba52bd155fd
 +    | undefined,
 +) => void;
  //# sourceMappingURL=deploy.d.ts.map
+\ No newline at end of file
 diff --git a/lib/Cli/commands/deploy.js b/lib/Cli/commands/deploy.js
-index f476c69a60bed5cb32bb2201e7671eaf0017556e..9fc400cad4f676699a08fe3ed5e437bcafd6b153 100644
+index f476c69a60bed5cb32bb2201e7671eaf0017556e..f2a54aebe8f83b3573e77ffa24dfa6b75d90fc92 100644
 --- a/lib/Cli/commands/deploy.js
 +++ b/lib/Cli/commands/deploy.js
 @@ -1,4 +1,8 @@
@@ -46,7 +47,7 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..9fc400cad4f676699a08fe3ed5e437bc
  import { loadConfigProvider } from "../../Util/ConfigProvider.js";
  import { fileLogger } from "../../Util/FileLogger.js";
  import { dryRun as dryRunFlag, envFile, force, importStack, instrumentCommand, profile, script, stage, yes, } from "./_shared.js";
-@@ -44,7 +49,340 @@ const stackSpanAttrs = (args) => ({
+@@ -44,7 +49,343 @@ const stackSpanAttrs = (args) => ({
  });
  const adopt = Flag.boolean("adopt").pipe(Flag.withDescription("Adopt pre-existing cloud resources that conflict with this stack instead of failing. " +
      "Useful for re-importing infrastructure into a fresh state store."), Flag.withDefault(false));
@@ -299,6 +300,9 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..9fc400cad4f676699a08fe3ed5e437bc
 +      ) {
 +        abort(`unexpected Workflow creation for ${fqn}`);
 +      }
++      if (!legacyWorkflow && legacyState && node.action !== "create") {
++        abort(`expected initial Workflow creation for ${fqn}`);
++      }
 +      const declared =
 +        node.action === "noop" ? node.resource.Props : node.props;
 +      const attr = node.state?.attr;
@@ -387,7 +391,7 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..9fc400cad4f676699a08fe3ed5e437bc
      const stackEffect = yield* importStack(main);
      const services = Layer.mergeAll(Layer.effect(AlchemyContext, AlchemyContext.pipe(Effect.map((ctx) => ({
          ...ctx,
-@@ -52,7 +390,7 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
+@@ -52,7 +393,7 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
          adopt,
          // `--yes` also auto-accepts (and performs) an out-of-date state
          // store upgrade, instead of prompting.
@@ -396,7 +400,7 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..9fc400cad4f676699a08fe3ed5e437bc
      })))), 
      // `--adopt` opts the entire deploy in to adoption-on-conflict.
      // Resource providers that wire `AdoptPolicy` (Worker domains,
-@@ -60,11 +398,14 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
+@@ -60,11 +401,14 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
      // pre-existing cloud resources instead of failing on duplicates.
      // Default is `false` so an unintentional collision still surfaces
      // loudly.
@@ -412,7 +416,7 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..9fc400cad4f676699a08fe3ed5e437bc
              const updatePlan = yield* Plan.make(destroy
                  ? {
                      ...stack,
-@@ -75,7 +416,15 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
+@@ -75,7 +419,21 @@ export const execStack = Effect.fn(function* ({ main, stage, envFile, profile, d
                      actions: {},
                      output: {},
                  }
@@ -421,6 +425,12 @@ index f476c69a60bed5cb32bb2201e7671eaf0017556e..9fc400cad4f676699a08fe3ed5e437bc
 +                force,
 +                requireExistingState: guarded,
 +                forceUpdateFqns: phase1Retry ? new Set(["open-seo-audit"]) : undefined,
++                allowMissingStateFqns: direct
++                    ? new Set([
++                        "search-notifications-workflow-selfhost",
++                        "weekly-report-workflow-selfhost",
++                    ])
++                    : undefined,
 +            });
 +            if (phase1Retry || direct) {
 +                const state = yield* yield* State;
@@ -1042,20 +1052,21 @@ index 5c4c4555cbbe92330341c470079addd7af5e94cb..549f6a82caaacf01e736ec2ec54d8f48
                  const mainModule = "main.js";
                  const placeholderScript = `${doClasses.length > 0 ? 'import { DurableObject } from "cloudflare:workers";\n\n' : ""}export default { fetch() { return new Response("Alchemy worker is being deployed...") } };\n${doClasses
 diff --git a/lib/Plan.d.ts b/lib/Plan.d.ts
-index 4f29d34927bbb1fd4604a9ff982aff124df1d0e3..35625a3a631c77b0c3938ca00ac98fc8e2f6989c 100644
+index 4f29d34927bbb1fd4604a9ff982aff124df1d0e3..b4a6d9263588c9ed2e9468c0306efb087d3c55a9 100644
 --- a/lib/Plan.d.ts
 +++ b/lib/Plan.d.ts
-@@ -100,6 +100,8 @@ export type Plan<Output = any> = {
+@@ -100,6 +100,9 @@ export type Plan<Output = any> = {
  };
  export interface MakePlanOptions {
      force?: boolean;
 +    forceUpdateFqns?: ReadonlySet<string>;
 +    requireExistingState?: boolean;
++    allowMissingStateFqns?: ReadonlySet<string>;
  }
  export declare const make: <A>(stack: StackSpec<A>, options?: MakePlanOptions) => Effect.Effect<Plan<A>, never, State>;
  declare const DeleteResourceHasDownstreamDependencies_base: new <A extends Record<string, any> = {}>(args: import("effect/Types").VoidIfEmpty<{ readonly [P in keyof A as P extends "_tag" ? never : P]: A[P]; }>) => import("effect/Cause").YieldableError & {
 diff --git a/lib/Plan.js b/lib/Plan.js
-index 37afd8a330da07a65b8adb75bd24bb5ab27917a9..9a74dcb71767db5f3bc6422b9a92ad259522d739 100644
+index 37afd8a330da07a65b8adb75bd24bb5ab27917a9..d182d6aa1896e9521c6fbcb23581ce7b7121c989 100644
 --- a/lib/Plan.js
 +++ b/lib/Plan.js
 @@ -124,6 +124,9 @@ Effect.gen(function* () {
@@ -1072,7 +1083,7 @@ index 37afd8a330da07a65b8adb75bd24bb5ab27917a9..9a74dcb71767db5f3bc6422b9a92ad25
          // not-yet-created upstreams cannot themselves be pre-existing
          // — there's nothing to adopt.
          let forceUpdateAfterAdoption = false;
-+        if (oldState === undefined && options.requireExistingState) {
++        if (oldState === undefined && options.requireExistingState && !options.allowMissingStateFqns?.has(fqn)) {
 +            return yield* Effect.die(new Error(`Missing existing state for resource '${fqn}'; adoption is forbidden.`));
 +        }
          if (oldState === undefined && provider.read && isResolved(news)) {
@@ -1088,7 +1099,7 @@ index 37afd8a330da07a65b8adb75bd24bb5ab27917a9..9a74dcb71767db5f3bc6422b9a92ad25
                  action: "update",
              }
 diff --git a/src/Cli/commands/deploy.ts b/src/Cli/commands/deploy.ts
-index 6eeead80cfd7a55cb653a3d30cb8902cc0714d02..747e4decf6420e3e62b8cdb55ec72cf1dbd91d40 100644
+index 6eeead80cfd7a55cb653a3d30cb8902cc0714d02..91e955337c08b16f25ce0ff7e3c9a49d82463d1f 100644
 --- a/src/Cli/commands/deploy.ts
 +++ b/src/Cli/commands/deploy.ts
 @@ -1,4 +1,8 @@
@@ -1108,7 +1119,7 @@ index 6eeead80cfd7a55cb653a3d30cb8902cc0714d02..747e4decf6420e3e62b8cdb55ec72cf1
  import { loadConfigProvider } from "../../Util/ConfigProvider.ts";
  import { fileLogger } from "../../Util/FileLogger.ts";
  
-@@ -67,6 +72,331 @@ const adopt = Flag.boolean("adopt").pipe(
+@@ -67,6 +72,334 @@ const adopt = Flag.boolean("adopt").pipe(
    Flag.withDefault(false),
  );
  
@@ -1371,6 +1382,9 @@ index 6eeead80cfd7a55cb653a3d30cb8902cc0714d02..747e4decf6420e3e62b8cdb55ec72cf1
 +      ) {
 +        abort(`unexpected Workflow creation for ${fqn}`);
 +      }
++      if (!legacyWorkflow && legacyState && node.action !== "create") {
++        abort(`expected initial Workflow creation for ${fqn}`);
++      }
 +      const declared =
 +        node.action === "noop" ? node.resource.Props : node.props;
 +      const attr = node.state?.attr;
@@ -1440,7 +1454,7 @@ index 6eeead80cfd7a55cb653a3d30cb8902cc0714d02..747e4decf6420e3e62b8cdb55ec72cf1
  export const execStack = Effect.fn(function* ({
    main,
    stage,
-@@ -79,6 +409,39 @@ export const execStack = Effect.fn(function* ({
+@@ -79,6 +412,39 @@ export const execStack = Effect.fn(function* ({
    dev = false,
    adopt = false,
  }: ExecStackOptions) {
@@ -1480,7 +1494,7 @@ index 6eeead80cfd7a55cb653a3d30cb8902cc0714d02..747e4decf6420e3e62b8cdb55ec72cf1
    const stackEffect = yield* importStack(main);
  
    const services = Layer.mergeAll(
-@@ -91,7 +454,7 @@ export const execStack = Effect.fn(function* ({
+@@ -91,7 +457,7 @@ export const execStack = Effect.fn(function* ({
            adopt,
            // `--yes` also auto-accepts (and performs) an out-of-date state
            // store upgrade, instead of prompting.
@@ -1489,7 +1503,7 @@ index 6eeead80cfd7a55cb653a3d30cb8902cc0714d02..747e4decf6420e3e62b8cdb55ec72cf1
          })),
        ),
      ),
-@@ -109,9 +472,7 @@ export const execStack = Effect.fn(function* ({
+@@ -109,9 +475,7 @@ export const execStack = Effect.fn(function* ({
          Effect.map(Option.getOrElse(() => ({}))),
        ),
      ),
@@ -1500,7 +1514,7 @@ index 6eeead80cfd7a55cb653a3d30cb8902cc0714d02..747e4decf6420e3e62b8cdb55ec72cf1
      Logger.layer([fileLogger("out")], { mergeWithExisting: true }),
      Layer.succeed(Stage, stage),
    );
-@@ -121,6 +482,14 @@ export const execStack = Effect.fn(function* ({
+@@ -121,6 +485,14 @@ export const execStack = Effect.fn(function* ({
      const stack = yield* stackEffect;
  
      yield* Effect.gen(function* () {
@@ -1515,7 +1529,7 @@ index 6eeead80cfd7a55cb653a3d30cb8902cc0714d02..747e4decf6420e3e62b8cdb55ec72cf1
        const updatePlan = yield* Plan.make(
          destroy
            ? {
-@@ -133,8 +502,22 @@ export const execStack = Effect.fn(function* ({
+@@ -133,8 +505,28 @@ export const execStack = Effect.fn(function* ({
                output: {},
              }
            : stack,
@@ -1525,6 +1539,12 @@ index 6eeead80cfd7a55cb653a3d30cb8902cc0714d02..747e4decf6420e3e62b8cdb55ec72cf1
 +          requireExistingState: guarded,
 +          forceUpdateFqns: phase1Retry
 +            ? new Set(["open-seo-audit"])
++            : undefined,
++          allowMissingStateFqns: direct
++            ? new Set([
++                "search-notifications-workflow-selfhost",
++                "weekly-report-workflow-selfhost",
++              ])
 +            : undefined,
 +        },
        );
@@ -2177,19 +2197,21 @@ index ac4b5508499e089a7a7a4b92fb3a5159a634e49d..08ccc6844d966fc4da2ad4e8b63b2d76
              const mainModule = "main.js";
              const placeholderScript = `${doClasses.length > 0 ? 'import { DurableObject } from "cloudflare:workers";\n\n' : ""}export default { fetch() { return new Response("Alchemy worker is being deployed...") } };\n${doClasses
 diff --git a/src/Plan.ts b/src/Plan.ts
-index 27c96450613c945491f04f9b2e401c059ee6336b..102409cf472b7e82ad94a6800f7307dc083694c9 100644
+index 27c96450613c945491f04f9b2e401c059ee6336b..5acffe49b77133ebfb8052565c0d985d1fd730fa 100644
 --- a/src/Plan.ts
 +++ b/src/Plan.ts
-@@ -231,6 +231,8 @@ export type Plan<Output = any> = {
+@@ -231,6 +231,10 @@ export type Plan<Output = any> = {
  
  export interface MakePlanOptions {
    force?: boolean;
 +  forceUpdateFqns?: ReadonlySet<string>;
 +  requireExistingState?: boolean;
++  /** Exact FQNs that may be created without prior state during a guarded upgrade. */
++  allowMissingStateFqns?: ReadonlySet<string>;
  }
  
  export const make = <A>(
-@@ -362,6 +364,9 @@ export const make = <A>(
+@@ -362,6 +366,9 @@ export const make = <A>(
                } else if (diff.action === "replace") {
                  return resourceExpr;
                }
@@ -2199,11 +2221,11 @@ index 27c96450613c945491f04f9b2e401c059ee6336b..102409cf472b7e82ad94a6800f7307dc
                if (
                  oldState.status === "created" ||
                  oldState.status === "updated" ||
-@@ -725,6 +730,13 @@ export const make = <A>(
+@@ -725,6 +732,13 @@ export const make = <A>(
              // not-yet-created upstreams cannot themselves be pre-existing
              // — there's nothing to adopt.
              let forceUpdateAfterAdoption = false;
-+            if (oldState === undefined && options.requireExistingState) {
++            if (oldState === undefined && options.requireExistingState && !options.allowMissingStateFqns?.has(fqn)) {
 +              return yield* Effect.die(
 +                new Error(
 +                  `Missing existing state for resource '${fqn}'; adoption is forbidden.`,
@@ -2213,7 +2235,7 @@ index 27c96450613c945491f04f9b2e401c059ee6336b..102409cf472b7e82ad94a6800f7307dc
              if (oldState === undefined && provider.read && isResolved(news)) {
                const adoptInstanceId = yield* generateInstanceId();
                const readResult = yield* provider
-@@ -858,7 +870,8 @@ export const make = <A>(
+@@ -858,7 +872,8 @@ export const make = <A>(
                    } as UpdateDiff | NoopDiff),
                ),
                Effect.map((diff) =>

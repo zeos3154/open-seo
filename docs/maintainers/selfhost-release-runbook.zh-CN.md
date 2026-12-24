@@ -333,6 +333,6 @@ Alchemy 使用 Cloudflare state store，Git 和本地 `.alchemy/` 都不是全�
 - `deploy/alchemy/alchemy.access.ts`、`deploy/alchemy/alchemy.domains.ts`：Access 与自有域名逻辑。
 - `wrangler.jsonc`：Alchemy 读取的兼容配置、调度、DO/workflow 声明；其默认资源配置不直接作为本实例发布目标。
 - `.github/workflows/ci.yml`、`.github/workflows/deploy-production.yml`：CI 与上游托管版部署的边界。
-- `scripts/selfhost-guard.test.ts`、`scripts/selfhost-migration-simulation.test.ts`、`scripts/selfhost-retry-wire.mjs`：本地合成数据迁移模拟、计划守卫与 Worker 上传 wire replay。
+- `scripts/selfhost-guard.test.ts`、`scripts/selfhost-plan-make.test.ts`、`scripts/selfhost-migration-simulation.test.ts`、`scripts/selfhost-retry-wire.mjs`：本地合成数据迁移模拟、计划构造/守卫与 Worker 上传 wire replay。
 
 部署脚本、权限或资源声明变动时，同步核对本 SOP。不要为手动发布重新加入 Git 自动构建的临时适配。

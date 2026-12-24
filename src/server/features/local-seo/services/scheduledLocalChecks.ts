@@ -108,12 +108,14 @@ async function startScheduledCheck(
       "scheduled local rank check",
     );
   } catch (error) {
+    // A refused create may still have started an instance. Wait for
+    // termination before failing the check and releasing its active slot.
+    await terminateStuckWorkflow(env.LOCAL_RANK_WORKFLOW, check.id);
     await finalizeLocalCheck(
       tracker.projectId,
       check.id,
       "Failed to start scheduled workflow.",
     );
-    await terminateStuckWorkflow(env.LOCAL_RANK_WORKFLOW, check.id);
     throw error;
   }
   return { ok: true, checkId: check.id };

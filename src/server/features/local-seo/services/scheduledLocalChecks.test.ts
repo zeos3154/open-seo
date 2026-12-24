@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- scheduled check admission and Workflow custody tests share one database fixture. */
 import { readFileSync } from "node:fs";
 import type { Client, InValue } from "@libsql/client";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
@@ -14,6 +15,7 @@ import { FeatureFlag } from "@/server/lib/featureFlags";
 import { LocalSeoRepository as repo } from "../repositories/LocalSeoRepository";
 import { claimDueTracker } from "../repositories/localScheduleQueries";
 import { LocalSeoService } from "./LocalSeoService";
+import { LocalPointStatus, LocalScanStatus } from "@/shared/local-seo";
 import { runScheduledLocalChecks } from "./scheduledLocalChecks";
 
 type WorkflowCreateCall = {
@@ -397,6 +399,36 @@ describe("runScheduledLocalChecks", () => {
     const afterErr = await repo.getTracker("project-b", errTracker.id);
     expect(afterErr?.nextCheckAt).toBe(PAST_ANCHOR);
     expect(afterErr?.lastSkipReason).toBeNull();
+  });
+
+  it("keeps a scheduled check active when its possible workflow cannot be confirmed stopped", async () => {
+    const tracker = await seedTracker({
+      scheduleInterval: "weekly",
+      nextCheckAt: PAST_ANCHOR,
+    });
+    mocks.createWorkflow.mockRejectedValue(new Error("create reply lost"));
+    mocks.workflowStatus.mockRejectedValue(
+      new Error("Workflow RPC unavailable"),
+    );
+    mocks.terminateWorkflow.mockRejectedValue(new Error("terminate failed"));
+
+    vi.useFakeTimers();
+    try {
+      const run = runScheduledLocalChecks();
+      await vi.advanceTimersByTimeAsync(10_000);
+      await run;
+    } finally {
+      vi.useRealTimers();
+    }
+
+    expect(mocks.terminateWorkflow).toHaveBeenCalledOnce();
+    const active = await repo.getActiveCheck("project-a", tracker.id);
+    expect(active?.status).toBe(LocalScanStatus.Queued);
+    if (!active) throw new Error("scheduled check was not left active");
+    const [scan] = await repo.getScansForCheck("project-a", active.id);
+    expect(
+      (await repo.getPoints(scan.id)).map((point) => point.status),
+    ).toEqual(Array.from({ length: 9 }, () => LocalPointStatus.Pending));
   });
 
   it("enforces the per-tick search budget while never starving a full 500-search tracker", async () => {

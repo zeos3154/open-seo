@@ -445,6 +445,26 @@ describe("validateGuardedSelfhostPlan", () => {
       /missing its expected protected upload guard/,
     ],
     [
+      "new workflow already present before D1 migration",
+      "mutation",
+      (plan: Reason) => {
+        const fqn = "search-notifications-workflow-selfhost";
+        const spec = workflowSpecs[fqn];
+        plan.resources[fqn] = {
+          action: "noop",
+          props: { ...spec },
+          resource: { Type: "Cloudflare.Workflow", Props: { ...spec } },
+          state: {
+            resourceType: "Cloudflare.Workflow",
+            status: "created",
+            attr: { ...spec },
+          },
+          bindings: [],
+        };
+      },
+      /expected initial Workflow creation/,
+    ],
+    [
       "deletion present",
       "mutation",
       (plan: Reason) => {
